@@ -3544,3 +3544,11 @@ Bối cảnh: GradStudio PA#3, PR #40 của TV2 đã merge vào `origin/main` (`
 4. Chốt `SELF_ASSESSMENT_REPORT.md` đủ 9 tiêu chí PA#3 với bằng chứng thật và điểm tự đánh giá trung thực theo `rubric.txt` (khớp tên file zip `24120184-24120211-24120354_<tổng>.zip`).
 5. Dọn sạch đường dẫn cục bộ `file:///home/hungj2020/...` trong `PROTOTYPE.md` & `AI-LOG.md`; chạy lại trọn 5 Gate kiểm tra và xác nhận không sửa `docs/api/`, `mock/`, `client/`, `tools/`.
 ```
+
+
+
+## 43. [TV1 · 29–30/11/2026 · Antigravity] Chạy W3C Nu HTML Validator offline (`vnu-jar`), bổ sung link PO Facebook và chốt điểm tự đánh giá (`98/100`)
+
+```text
+Chạy W3C Nu HTML Checker offline (vnu-jar + java -jar --errors-only) trên HTML render thật của các màn chính từ bản build client/dist/, lưu kết quả vào checks/, bổ sung link bài đăng PO Facebook (https://www.facebook.com/share/p/1K2FNPfQPx/) vào FRONTEND.md mục 5, bỏ mục W3C khỏi "Not done" / "What We Did Not Manage", nâng tiêu chí 6 lên 5/5 và chốt tổng điểm tự đánh giá 98/100, sau đó build lại client/dist/ và đóng gói file zip tên chuẩn 24120184-24120211-24120354_98.zip.
+```

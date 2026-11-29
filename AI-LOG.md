@@ -1204,3 +1204,21 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
   - Gate 4 (`cd client && npm run build`): **PASS (`95 modules transformed`, `client/dist/`)**.
   - Gate 5 (`git diff --check`, conflict markers & `git diff --stat origin/main -- docs/api mock client tools`): **CLEAN** (0 lỗi, 0 conflict markers, code/contract/mock/tools không đổi so với `6875966`).
 - **Commits:** Giữ thay đổi để thành viên kiểm tra trước khi commit cục bộ và mở PR QA12 vào `main`.
+
+
+
+### [TV1] 43. Xác thực W3C Nu HTML Validator offline (`vnu-jar`), bổ sung link PO và chốt điểm (`98/100`) (29–30/11/2026)
+
+- **Tool:** Antigravity (Google Deepmind), Headless Chrome CDP, `vnu-jar` `26.11.28 (c15d66a)` (cài tạm tại `/tmp/vnu-tool`, không thêm vào `client/package.json`), OpenJDK `17.0.21.1`.
+- **Request:** `brief.md` mục 43. Chạy kiểm tra W3C Nu offline trên HTML render thật của bản build `client/dist/` (`b713cc5`), lưu kết quả vào `checks/pa3-vnu-validator.txt`, bổ sung link bài đăng PO Facebook (`https://www.facebook.com/share/p/1K2FNPfQPx/`) vào `FRONTEND.md` §5, bỏ lý do chưa chạy W3C khỏi `FRONTEND.md` & `SELF_ASSESSMENT_REPORT.md`, nâng tiêu chí 6 lên `5/5`, chốt tổng điểm **`98 / 100`** (`24120184-24120211-24120354_98.zip`).
+- **Changed:**
+  - `checks/pa3-vnu-validator.txt` (mới): lưu báo cáo kiểm chứng W3C Nu offline trên **18 màn hình render thật** phủ 4 vai trò (**18/18 PASS, 0 lỗi, exit code 0**).
+  - `FRONTEND.md`: bổ sung link bài đăng PO Facebook (`https://www.facebook.com/share/p/1K2FNPfQPx/`) vào mục 5, bỏ dòng chưa chạy W3C Nu và dòng chưa có link PO ở mục 7 *Not done*, cập nhật dẫn chiếu `checks/pa3-vnu-validator.txt`.
+  - `SELF_ASSESSMENT_REPORT.md`: nâng tiêu chí 6 lên `5/5` kèm bằng chứng `checks/pa3-vnu-validator.txt`, xóa mục W3C và mục thiếu link PO khỏi *What We Did Not Manage*, chốt tổng **`98 / 100`** (`25/25` C1, `10/10` C2, `10/10` C3, `10/10` C4, `14/15` C5, `5/5` C6, `10/10` C7, `10/10` C8, `4/5` C9) và tên file zip `24120184-24120211-24120354_98.zip`.
+  - `brief.md`, `AI-LOG.md`: bổ sung mục 43.
+- **Rejected:** Không thêm `vnu-jar` vào `client/package.json` (cài tạm ngoài repo tại `/tmp/vnu-tool` và dọn sạch sau khi chạy).
+- **Checked:**
+  - Kết xuất 18 file HTML render thật từ `client/dist/` (có SPA fallback + `/api` proxy → mock `normal`, bao gồm cả `/test-gateway/PAY-1` và `/payments/PAY-1/result` sau khi tạo `PAY-1` cho `GS-1023`).
+  - `java -jar vnu.jar --errors-only /tmp/vnu-html/*.html`: **exit code 0, 0 lỗi trên cả 18/18 màn hình**.
+  - Đã dọn sạch `/tmp/vnu-html`, `/tmp/vnu-tool` và mọi tiến trình nền.
+- **Commits:** Commit trên `docs/qa12-vnu-and-score-calibration`, hợp nhất vào `main`, build lại `client/dist/` và đóng gói `24120184-24120211-24120354_98.zip`.
