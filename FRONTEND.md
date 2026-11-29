@@ -70,24 +70,24 @@ Router: `react-router-dom` với `BrowserRouter`. Trang chủ sau khi đăng nh�
 
 ## 5. Product owner decisions
 
-Câu hỏi đặt dưới bài *GradStudio — questions for the product owners* (#WAD2431) trong group Facebook của môn. Đường dẫn tới bài trả lời PO chưa được cung cấp (sẽ bổ sung khi có, không tự tạo link).
+Câu hỏi đặt dưới bài *GradStudio — questions for the product owners* (`#WAD2431`) trong group Facebook của môn: [Bài đăng QA Product Owner](https://www.facebook.com/share/p/1K2FNPfQPx/).
 
 > **Nguyên tắc áp dụng sau cập nhật 27/11/2026:** Khi hai quyết định PO cùng điều chỉnh một quy tắc, áp dụng câu mới hơn (đợt QA ngày 27/11 ở mục **5.3**). Cụ thể, **B2.2** thay thế quy ước cũ ngày 23/11 về việc tạo booking thay thế trong cùng hội thoại.
 
 ### 5.1 Phản hồi 10 mục từ Product Owner (23/11/2026)
 
-| Ngày | Link tới comment | Mục / Câu hỏi | Quyết định | Áp dụng ở |
+| Ngày | Link tới bài/comment | Mục / Câu hỏi | Quyết định | Áp dụng ở |
 |---|---|---|---|---|
-| 23/11/2026 | Chưa có link | #1 Phạm vi quản lý Admin (G11) | Superadmin chỉ xem và tạo Admin; không sửa thông tin, không xóa. *(Nhóm chọn bổ sung khóa/mở khóa ở mục 5.2.)* | `12-admins.md`, `01-auth.md`, G11 |
-| 23/11/2026 | Chưa có link | #2 Trạng thái việc Staff (G8) | Makeup, chụp ảnh, chỉnh ảnh dùng chung 3 nhãn **Chưa bắt đầu** (`todo`), **Đang làm** (`in_progress`), **Hoàn thành** (`done`). Staff chỉ sửa việc của mình; cập nhật việc không tự đổi trạng thái booking/hội thoại. | `README.md`, `08-jobs.md`, `status.js`, G8 |
-| 23/11/2026 | Chưa có link | #3 Hủy booking (G10/G7) | Chỉ Admin hủy booking `Chờ cọc 30%` hoặc `Đã đặt lịch` (`Hoàn thành` trả 409). Cả Admin và khách thấy **Đã hủy** (`cancelled`); khách yêu cầu hủy qua chat. Hủy nhả người/phòng, ngừng nhắc lịch, giữ khoản đã thu; hoàn tiền xử lý ngoài hệ thống. | `05-bookings.md`, `08-jobs.md`, `10-admin-bookings.md`, G7, G8, G10 |
-| 23/11/2026 | Chưa có link | #4 Vòng đời hội thoại (G4/G9) | Hội thoại tự chuyển `Chưa trả lời` → `Đang tư vấn` khi Admin trả lời lần đầu; → `Đã chốt lịch` khi khách đồng ý đề xuất giờ; giữ `Đã chốt lịch` đến khi bấm *Nhận ảnh* mới chuyển `Hoàn thành`. Admin không đặt tay. | `03-conversations.md`, `11-receive.md`, G4, G9 |
-| 23/11/2026 | Chưa có link | #5 Đổi lịch booking (G10) | Admin đổi lịch trực tiếp có kiểm tra trùng (trùng trả 409 kèm lý do), **không** bắt khách đồng ý lại proposal. Giữ trạng thái booking/tiền, cập nhật việc và tính lại nhắc lịch từ mốc sớm nhất mới. | `10-admin-bookings.md`, G10 |
-| 23/11/2026 | Chưa có link | #6 Giá gói và extras (G6/G7) | Máy chủ lấy giá gói để tính cọc 30% và 70% còn lại; Admin không sửa giá/giảm giá. Extras không có giá riêng, chỉ ghi để bố trí người/trang phục. GS-1024 giữ 1.800.000đ (cọc 540.000đ, còn 1.260.000đ). | `02-catalog.md`, `05-bookings.md`, `06-payments.md`, G1, G6, G7 |
-| 23/11/2026 | Chưa có link | #7 Thanh toán thất bại & thử lại (G7/G9) | Thanh toán thất bại giữ nguyên trạng thái booking và tiền đã thu, báo rõ khoản đang chờ và cho thử lại không giới hạn. Khoản đã thành công không được thanh toán lại (409). | `06-payments.md`, G7, G9 |
-| 23/11/2026 | Chưa có link | #8 Cọc đã xác nhận nhưng trùng giờ (G7/G10) | Hai booking cùng chờ cọc chưa giữ chỗ. Khoản cọc xác nhận trước và còn trống sẽ giữ chỗ; khoản sau đã nhận tiền nhưng trùng vẫn ghi nhận tiền đã thu, giữ booking `Chờ cọc 30%`, báo lý do, không sinh việc/nhắc lịch, không tự hoàn tiền và không mời trả cọc lại. | `06-payments.md`, `10-admin-bookings.md`, G7, G10 |
-| 23/11/2026 | Chưa có link | #9 Chỉnh sửa danh sách chọn ảnh (G9) | Khách được sửa lựa chọn trong giới hạn của gói cho đến trước khi trả xong 70%; sau khi trả đủ 70% thì khóa lựa chọn (API trả 409). | `09-gallery.md`, G9 |
-| 23/11/2026 | Chưa có link | #10 Kiểm tra trùng trang phục (G5/G10) | Chỉ kiểm tra trùng nhân sự và phòng. Thuê trang phục chỉ là extra, không kiểm tra tồn kho / số lượng trang phục. | `04-availability.md`, `02-catalog.md`, G5, G10 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #1 Phạm vi quản lý Admin (G11) | Superadmin chỉ xem và tạo Admin; không sửa thông tin, không xóa. *(Nhóm chọn bổ sung khóa/mở khóa ở mục 5.2.)* | `12-admins.md`, `01-auth.md`, G11 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #2 Trạng thái việc Staff (G8) | Makeup, chụp ảnh, chỉnh ảnh dùng chung 3 nhãn **Chưa bắt đầu** (`todo`), **Đang làm** (`in_progress`), **Hoàn thành** (`done`). Staff chỉ sửa việc của mình; cập nhật việc không tự đổi trạng thái booking/hội thoại. | `README.md`, `08-jobs.md`, `status.js`, G8 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #3 Hủy booking (G10/G7) | Chỉ Admin hủy booking `Chờ cọc 30%` hoặc `Đã đặt lịch` (`Hoàn thành` trả 409). Cả Admin và khách thấy **Đã hủy** (`cancelled`); khách yêu cầu hủy qua chat. Hủy nhả người/phòng, ngừng nhắc lịch, giữ khoản đã thu; hoàn tiền xử lý ngoài hệ thống. | `05-bookings.md`, `08-jobs.md`, `10-admin-bookings.md`, G7, G8, G10 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #4 Vòng đời hội thoại (G4/G9) | Hội thoại tự chuyển `Chưa trả lời` → `Đang tư vấn` khi Admin trả lời lần đầu; → `Đã chốt lịch` khi khách đồng ý đề xuất giờ; giữ `Đã chốt lịch` đến khi bấm *Nhận ảnh* mới chuyển `Hoàn thành`. Admin không đặt tay. | `03-conversations.md`, `11-receive.md`, G4, G9 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #5 Đổi lịch booking (G10) | Admin đổi lịch trực tiếp có kiểm tra trùng (trùng trả 409 kèm lý do), **không** bắt khách đồng ý lại proposal. Giữ trạng thái booking/tiền, cập nhật việc và tính lại nhắc lịch từ mốc sớm nhất mới. | `10-admin-bookings.md`, G10 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #6 Giá gói và extras (G6/G7) | Máy chủ lấy giá gói để tính cọc 30% và 70% còn lại; Admin không sửa giá/giảm giá. Extras không có giá riêng, chỉ ghi để bố trí người/trang phục. GS-1024 giữ 1.800.000đ (cọc 540.000đ, còn 1.260.000đ). | `02-catalog.md`, `05-bookings.md`, `06-payments.md`, G1, G6, G7 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #7 Thanh toán thất bại & thử lại (G7/G9) | Thanh toán thất bại giữ nguyên trạng thái booking và tiền đã thu, báo rõ khoản đang chờ và cho thử lại không giới hạn. Khoản đã thành công không được thanh toán lại (409). | `06-payments.md`, G7, G9 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #8 Cọc đã xác nhận nhưng trùng giờ (G7/G10) | Hai booking cùng chờ cọc chưa giữ chỗ. Khoản cọc xác nhận trước và còn trống sẽ giữ chỗ; khoản sau đã nhận tiền nhưng trùng vẫn ghi nhận tiền đã thu, giữ booking `Chờ cọc 30%`, báo lý do, không sinh việc/nhắc lịch, không tự hoàn tiền và không mời trả cọc lại. | `06-payments.md`, `10-admin-bookings.md`, G7, G10 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #9 Chỉnh sửa danh sách chọn ảnh (G9) | Khách được sửa lựa chọn trong giới hạn của gói cho đến trước khi trả xong 70%; sau khi trả đủ 70% thì khóa lựa chọn (API trả 409). | `09-gallery.md`, G9 |
+| 23/11/2026 | [Link PO (#WAD2431)](https://www.facebook.com/share/p/1K2FNPfQPx/) | #10 Kiểm tra trùng trang phục (G5/G10) | Chỉ kiểm tra trùng nhân sự và phòng. Thuê trang phục chỉ là extra, không kiểm tra tồn kho / số lượng trang phục. | `04-availability.md`, `02-catalog.md`, G5, G10 |
 
 ### 5.2 Các lựa chọn bổ sung và quy ước triển khai của nhóm (chốt 23/11/2026 — không phải phản hồi PO)
 
@@ -102,7 +102,7 @@ Câu hỏi đặt dưới bài *GradStudio — questions for the product owners*
 
 ### 5.3 Đợt QA bổ sung của Product Owner (cập nhật 27/11/2026)
 
-Nguồn: các bài QA bổ sung (`B2`, `B3`, `B4`, `BS.1`, giải thích ký hiệu tại `docs/qa-reference.md`; đường dẫn trực tiếp tới comment Facebook `#WAD2431` chưa trích xuất được trong gói nộp nên giữ trung thực là chưa có link, không tự tạo URL). Trạng thái dưới đây phản ánh đúng bản chốt trên `main` (`6875966`).
+Nguồn: các bài QA bổ sung (`B2`, `B3`, `B4`, `BS.1`, giải thích ký hiệu tại `docs/qa-reference.md`; bài đăng Facebook `#WAD2431`: [https://www.facebook.com/share/p/1K2FNPfQPx/](https://www.facebook.com/share/p/1K2FNPfQPx/)). Trạng thái dưới đây phản ánh đúng bản chốt trên `main` (`6875966`).
 
 | Mã QA | Bước / R | Quyết định PO | Phụ trách | Trạng thái tại `6875966` |
 |---|---|---|---|---|
@@ -151,9 +151,7 @@ Nguồn: các bài QA bổ sung (`B2`, `B3`, `B4`, `BS.1`, giải thích ký hi�
 
 ## 7. Not done
 
-Toàn bộ luồng chính **G1–G11** cho cả 4 vai trò đã hoạt động trên bản build `client/dist/`. Các giới hạn còn lại trong phạm vi bản nộp PA#3:
+Toàn bộ luồng chính **G1–G11** cho cả 4 vai trò đã hoạt động trên bản build `client/dist/` và đã qua kiểm tra W3C Nu HTML Checker offline (`vnu.jar` `26.11.28`, `18/18` màn hình render **0 lỗi**, lưu tại `checks/pa3-vnu-validator.txt`). Các giới hạn còn lại trong phạm vi bản nộp PA#3:
 
 - **Ánh xạ job theo loại ca khi đổi lịch / khôi phục booking:** PA#3 dùng một job theo mỗi loại ca (`makeup`, `shoot`, `edit`). Đổi lịch khi đã có jobs mà thêm, bớt hoặc lặp loại ca trả `409 CONFLICT`; khôi phục booking đã nhận cọc cũng trả `409 CONFLICT` nếu lịch mới cần nhiều job cùng loại.
 - **Hạng mục chuyển sang PA#4 (Express Back-end):** cổng thanh toán sandbox thật (PA#3 dùng `/test-gateway/:paymentId` mô phỏng), gửi e-mail nhắc lịch thật qua SMTP và scheduler, lưu file upload thật kèm kiểm chữ ký file (magic bytes, S5).
-- **Kiểm tra W3C Nu HTML Validator trực tuyến:** khi gửi DOM lên `https://validator.w3.org/nu/` qua CLI bị Cloudflare anti-bot challenge (`403`) nên chưa hoàn tất xác thực trực tuyến; nhóm đã thay bằng kiểm tra cấu trúc HTML ngữ nghĩa và responsive qua Headless Chrome (`48/48` lượt PASS ở 16 route × `360/768/1280px`).
-- **Link trực tiếp tới từng comment PO trên Facebook (`#WAD2431`):** chưa trích xuất được URL từng bình luận vào cột *Link tới comment* ở mục 5 (nhóm giữ nguyên `"Chưa có link"` và không tự tạo URL).

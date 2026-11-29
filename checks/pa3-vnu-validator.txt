@@ -1,0 +1,28 @@
+W3C Nu HTML Checker (offline vnu-jar) — GradStudio PA#3
+Date: 2026-11-29
+Commit base: b713cc5 (main, production build client/dist/ — 95 modules)
+Tool: vnu.jar 26.11.28 (c15d66a) on OpenJDK 17.0.21.1
+Command: java -jar vnu.jar --errors-only /tmp/vnu-html/*.html
+Exit code: 0 (0 errors across all 18 rendered HTML routes)
+
+Validated rendered HTML screens (captured via Headless Chrome CDP after settled API render):
+01. /                              -> 0 errors
+02. /packages/pkg-tn-premium       -> 0 errors
+03. /sign-in                       -> 0 errors
+04. /my-bookings (han)             -> 0 errors
+05. /my-bookings/GS-1023 (han)     -> 0 errors
+06. /notifications (han)           -> 0 errors
+07. /test-gateway/PAY-1 (han)      -> 0 errors
+08. /payments/PAY-1/result (han)   -> 0 errors
+09. /chat (linh)                   -> 0 errors
+10. /my-bookings/GS-1024/gallery   -> 0 errors
+11. /admin/conversations (thao)    -> 0 errors
+12. /admin/conversations/c-linh    -> 0 errors
+13. /admin/bookings (thao)         -> 0 errors
+14. /admin/bookings/GS-1023 (thao) -> 0 errors
+15. /staff/jobs (tuan)             -> 0 errors
+16. /staff/jobs/J-GS-1022-shoot    -> 0 errors
+17. /superadmin/admins             -> 0 errors
+18. /superadmin/settings           -> 0 errors
+
+Result: PASS — 18/18 rendered screens validated with 0 errors.
