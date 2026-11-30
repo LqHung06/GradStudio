@@ -33,6 +33,8 @@ Booking is returned in full, including requestedTime, items[].room and finalLink
 
 Creating awaiting_deposit does **not** reserve any staff or room. Only successful deposit payment with resources checked again in file 06 changes status to booked, holds time, and creates jobs/reminder. Failure keeps awaiting_deposit/unpaid. Do not create jobs here.
 
+Keep the extras in the latest structured customer request and add any extras selected by Admin, deduplicated by ID. The final package's `includesMakeup` or the effective `ex-makeup` option requires a makeup slot assigned to a makeup artist and starting no later than the first shoot. The accepted schedule must contain a shoot. A booking without makeup uses a shoot-only schedule, even when it has a costume option. An incompatible accepted schedule must be replaced by a new proposal the customer agrees to.
+
 ## POST /api/bookings
 
 - **Roles:** admin. **Path/query:** none.
@@ -48,7 +50,7 @@ Creating awaiting_deposit does **not** reserve any staff or room. Only successfu
 | `editorId` | string | yes | Existing staff ID with photo skill from GET /api/resources |
 
 - **201 Created:** `{booking: Booking}`. The latest accepted proposal supplies date/items, after revalidating current opening hours. The server stores the selected editor separately from the shoot assignment and from the shared Booking shape. Sets conversation.bookingCode, awaiting_deposit and unpaid. The first success is GS-1024, with Tuấn selected as editor. One thread can create only one booking. Cancellation retains that link and history.
-- **Errors:** inherited 401/403/500; 400 VALIDATION for invalid input including `editorId`, or applicable `items.N.start/end` when configured hours no longer cover the accepted slots; 404 NOT_FOUND for missing conversation/proposal; 409 CONFLICT if the thread already has any booking, the proposal belongs to another thread, or it is no longer the latest accepted proposal. Creating a booking does not reserve its time.
+- **Errors:** inherited 401/403/500; 400 VALIDATION for invalid input including `editorId`, or applicable `items.N.start/end` when configured hours no longer cover the accepted slots; 404 NOT_FOUND for missing conversation/proposal; 409 CONFLICT if the thread already has any booking, the proposal belongs to another thread, it is no longer the latest accepted proposal, or its schedule does not match the booking's services. The schedule conflict explains what to change and ask the customer to accept. Creating a booking does not reserve its time.
 
 Mock handoff for confirmation: `db.bookingEditors[booking.code]` holds the selected editor `{id, name}`. Confirmation and recovery use this reference for `J-<code>-edit`. Changing the shoot staff leaves this assignment intact. For new bookings, confirmation must not substitute the photographer when an editor is assigned. Older seeded bookings without an entry fall back to the photographer.
 
@@ -385,6 +387,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-11-30: PO resubmission §§1, 2, 4. Preserve selected customer extras and reject an accepted schedule that does not match the package and extras. Keep the accepted schedule and package-only pricing.
 
 - 2026-11-27: B4.1 integration uses the QA9 confirmation helper and retains the editor selected at booking creation.
 
