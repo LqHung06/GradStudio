@@ -1,4 +1,5 @@
 import { checkClash } from '../lib/clash.mjs';
+import { bookingScheduleError, requiresMakeup } from '../lib/booking-services.mjs';
 import { isId, isObject, isDate, isTime, validateSchedule, toScheduleItems } from './resources.mjs';
 
 export const nowIso = () => new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 19) + '+07:00';
@@ -7,6 +8,7 @@ export const summary = ({ messages, acceptedProposalId, ...conversation }) => co
 export const allMessages = (db) => db.conversations.flatMap((conversation) => conversation.messages);
 export const allProposals = (db) => allMessages(db).flatMap((message) => message.proposal ? [message.proposal] : []);
 export const latestProposal = (conversation) => conversation.messages.findLast((message) => message.proposal)?.proposal;
+export const latestRequest = (conversation) => conversation.messages.findLast((message) => message.request)?.request;
 const nextId = (items, prefix) => `${prefix}${1 + Math.max(0, ...items.map(({ id }) => {
   const suffix = id.startsWith(prefix) ? id.slice(prefix.length) : '';
   return /^\d+$/.test(suffix) ? Number(suffix) : 0;
@@ -122,6 +124,12 @@ export default [
     if (Object.keys(fields).length) return invalid(ctx, fields);
     if (conversation.bookingCode || conversation.status === 'done') {
       return ctx.fail(409, 'CONFLICT', 'Hội thoại này đã có booking hoặc đã hoàn thành. Cần yêu cầu đặt lịch mới.');
+    }
+    const request = latestRequest(conversation);
+    const pkg = ctx.db.packages?.find(({ id }) => id === request?.packageId);
+    if (requiresMakeup(pkg, request?.extraIds ?? [])) {
+      const error = bookingScheduleError(ctx.body.items, true);
+      if (error) return invalid(ctx, { items: error });
     }
     const result = checkClash(ctx.db, ctx.body.date, ctx.body.items);
     if (!result.available) return ctx.fail(409, 'CLASH', result.clashes[0].reason, {}, { clashes: result.clashes, suggestions: result.suggestions });
