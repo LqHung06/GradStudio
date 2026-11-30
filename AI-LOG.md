@@ -1222,3 +1222,20 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
   - `java -jar vnu.jar --errors-only /tmp/vnu-html/*.html`: **exit code 0, 0 lỗi trên cả 18/18 màn hình**.
   - Đã dọn sạch `/tmp/vnu-html`, `/tmp/vnu-tool` và mọi tiến trình nền.
 - **Commits:** Commit trên `docs/qa12-vnu-and-score-calibration`, hợp nhất vào `main`, build lại `client/dist/` và đóng gói `24120184-24120211-24120354_98.zip`.
+
+### 44. Nộp lại PA#3 theo phản hồi PO (30/11/2026)
+
+- **Tool:** Codex, Node.js 22.16.0, Vite 7, Chrome headless CDP.
+- **Request:** [brief.md](brief.md) mục 44, đối chiếu [bản tổng hợp PO](docs/po-requirements-pa3.md) rồi sửa và kiểm bản PA3 dùng React + mock. Bắt đầu ở `33acb6a`, cùng commit với `origin/main` của checkout, working tree sạch.
+- **Changed:**
+  - Trước sửa, mock trả đúng lý do Mai bận và gợi ý, giữ lịch sử tư vấn, tính giá theo gói, tạo hai việc và nhắc theo giờ chụp cho lịch CV chỉ chụp. G6 vẫn trả `201` cho Premium thiếu makeup và có thể làm mất cả hai extra đã chọn trong yêu cầu. Kiểm trực tiếp handler với seed mới cho từng trường hợp.
+  - Bổ sung cờ `includesMakeup` trong catalog. G5 kiểm thợ makeup và yêu cầu đã biết từ yêu cầu có cấu trúc. G6 giữ lựa chọn của khách, đối chiếu gói và extras với lịch được khách đồng ý, báo lý do và yêu cầu gửi đề xuất mới khi lịch không khớp. G10 áp cùng quy tắc cho đổi lịch và khôi phục cọc.
+  - Định dạng nhắc theo mẫu PO, dùng chung nội dung cho thông báo và email mô phỏng. Thêm kiểm tra HTTP và mở rộng luồng trình duyệt. Cập nhật contract và ghi `## Changes` trước khi sửa mock/UI.
+- **Rejected:** Giữ lịch khách đã đồng ý nguyên vẹn khi G6 từ chối và tiếp tục dùng cổng thanh toán, email mô phỏng của PA3. Các kiểm tra cũ về giờ, trạng thái và không tạo trùng được giữ. Chỉ đổi kỳ vọng chuỗi nhắc theo mẫu mới và dùng gói CV cho ca trình duyệt chỉ chụp, vì Premium hiện cần makeup.
+- **Checked:**
+  - `node tools/contract-check.mjs --base http://127.0.0.1:13031` trên mock mới. 112/112 ví dụ, 40/40 endpoint, 0 FAIL.
+  - `node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs`. 52/52 qua, gồm năm trường hợp PO mới, với giờ nhắc 13:00 hoặc 14:00 ngày 23/10 khi lịch ngày 24/10 và lead time 24 giờ. Ca khôi phục lịch chỉ chụp cũng kiểm không thêm việc hoặc nhắc trùng khi lặp thao tác.
+  - `npm run build` trong `client/`. Vite build 95 mô-đun. `node tools/qa11-app-check.mjs` đạt 124/124 ca trên bốn chế độ mock.
+  - `node tools/tv3-admin-build-check.mjs` với `vite preview`. Kiểm G5 ca trùng và giờ thay thế, lịch sử chat, thông tin GS-1024 ở hai màn khách, hai extra ở cả ba gói, lỗi G6 có lý do, chỉnh giờ, nhắc lịch và số việc trên màn Staff. Kiểm tiếp giao link và khách nhận ảnh cho booking CV, cùng 360/768/1280 px ở các màn Admin trong harness. Không có lỗi JavaScript hoặc `console.error`; các request khớp danh sách route kiểm thử.
+  - Nu HTML Checker 26.11.28 chạy offline trên 8 trạng thái HTML render từ bản mới. Exit 0, không có lỗi. Báo cáo tại `checks/pa3-vnu-validator.txt`. Kiểm thêm cú pháp 29 mô-đun, parse 14 seed JSON và `git diff --check`.
+- **Commits:** Diff trên nền `33acb6a` để nhóm review và commit.
