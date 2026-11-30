@@ -3552,3 +3552,36 @@ Bối cảnh: GradStudio PA#3, PR #40 của TV2 đã merge vào `origin/main` (`
 ```text
 Chạy W3C Nu HTML Checker offline (vnu-jar + java -jar --errors-only) trên HTML render thật của các màn chính từ bản build client/dist/, lưu kết quả vào checks/, bổ sung link bài đăng PO Facebook (https://www.facebook.com/share/p/1K2FNPfQPx/) vào FRONTEND.md mục 5, bỏ mục W3C khỏi "Not done" / "What We Did Not Manage", nâng tiêu chí 6 lên 5/5 và chốt tổng điểm tự đánh giá 98/100, sau đó build lại client/dist/ và đóng gói file zip tên chuẩn 24120184-24120211-24120354_98.zip.
 ```
+
+
+## 44. [30/11/2026 · Codex] Nộp lại PA#3 theo phản hồi PO
+
+```text
+Hãy sửa repo `GradStudio/` theo `../GradStudio_PO_Requirements.md` để chuẩn bị nộp lại PA#3. Dùng React và mock API hiện tại. Đọc AGENTS.md, FRONTEND.md, contract trong docs/api/, rubric PA3 và phản hồi PO trước khi sửa. Kiểm tra branch, commit và working tree, rồi làm trên nền bản nộp PA3 hiện tại.
+
+Trước khi sửa, đối chiếu từng dòng checklist PO với mã nguồn và hành vi thực tế. Ghi ngắn mục nào đã đạt, mục nào tái hiện được lỗi và điểm nào còn thiếu bằng chứng. Sau đó triển khai và kiểm chứng các sửa đổi trong cùng lượt làm việc.
+
+1. Makeup, trang phục và giá booking
+
+- Sửa lỗi G6 đã tái hiện. Gói Premium đã bao gồm makeup nhưng API vẫn tạo booking khi đề xuất được khách đồng ý chỉ chứa ca chụp.
+- Xác định booking có makeup từ dữ liệu nghiệp vụ của gói hoặc lựa chọn `ex-makeup`. Dùng dữ liệu có cấu trúc nếu hiện chưa có, thay vì suy ra từ tên gói hoặc mô tả hiển thị. Đối chiếu lựa chọn trong yêu cầu G3, đề xuất G5 và dữ liệu chốt G6 để tránh bỏ sót makeup đã chọn khi Admin tạo booking.
+- Mọi gói đều cho khách chọn thêm Makeup và Thuê trang phục khi gửi yêu cầu. Ghi nhận lựa chọn vào booking để Admin sắp xếp. Giá luôn bằng giá gói, cọc 30% và phần còn lại tính từ giá đó. Thuê trang phục chỉ được ghi nhận, không tham gia kiểm trùng.
+- Booking có makeup phải có ca makeup và thợ được phân công, đồng thời kiểm trùng thợ đó. Nếu lịch đã được khách đồng ý thiếu ca bắt buộc, API phải từ chối tạo booking và UI giải thích để Admin gửi đề xuất phù hợp. Không tự chèn thêm ca vào lịch khách đã đồng ý.
+- Khi chuyển sang Đã đặt lịch, booking không có makeup chỉ sinh hai việc `shoot` và `edit`. Booking có makeup sinh thêm `makeup` đúng một lần, kể cả khi gói đã bao gồm makeup và khách cũng chọn thêm. Kiểm cả đường cọc thành công và đường khôi phục booking đã thu cọc qua G10. Booking không có makeup không yêu cầu phân công hay kiểm lịch thợ makeup.
+
+2. Tư vấn, lịch đã chốt và nhắc lịch
+
+- Trên G5, kiểm ca 09:00 ngày 24/10/2026. Admin phải thấy bằng chữ rằng Mai bận 08:00–12:00 và thấy khung giờ thay thế. Kiểm ca makeup 13:00–14:00 và chụp 14:00–16:00 với Tuấn tại Phòng B. Kiểm khách mở lại hội thoại vẫn thấy lịch sử tư vấn.
+- Trên danh sách và chi tiết Lịch của tôi, kiểm GS-1024 hiển thị rõ lịch đã chốt, trạng thái, gói Premium, giá 1.800.000đ, cọc 540.000đ và còn lại 1.260.000đ. PO cho phép bỏ phần gạch ca 09:00 và lý do trùng trên phiếu khách.
+- Tính nhắc lịch từ mốc bắt đầu sớm nhất thực tế. Có makeup thì lấy giờ bắt đầu makeup, không có thì lấy giờ bắt đầu chụp. Nội dung phải gọi tên mốc và ghi giờ bắt đầu. Dùng mẫu GS-1024 trong tài liệu PO để đối chiếu. Tên nhân viên và phòng là thông tin bổ sung. Kiểm thông báo trong tài khoản và nội dung email mô phỏng của PA3. Khi đổi lịch, kiểm giờ và nội dung nhắc được tính lại theo lịch mới.
+
+3. Test, hồ sơ và bản nộp lại
+
+- Thêm ca hồi quy ở API cho gói có makeup sẵn, gói không có makeup nhưng khách chọn thêm, và gói không có makeup lẫn lựa chọn thêm. Có ca gói bao gồm makeup đồng thời được chọn thêm để kiểm không sinh việc trùng. Kiểm cả giá, danh sách jobs và mốc nhắc. Với lead time 24 giờ, lịch ngày 24/10 bắt đầu lúc 13:00 hoặc 14:00 phải cho giờ nhắc tương ứng ngày 23/10 theo múi giờ Việt Nam.
+- Rà dữ liệu mẫu, contract và test hiện có trước khi đổi. Nếu contract cần cập nhật, chỉnh đúng file và ví dụ liên quan, ghi `## Changes` theo mục PO trước khi sửa mock/UI. Giữ GS-1024 và các luồng demo cũ. Chỉ cập nhật kỳ vọng test cũ khi quy tắc PO thực sự thay đổi, kèm lý do trong log.
+- Chạy contract-check trên mock mới, bốn bộ test nghiệp vụ trong CI, rồi `npm run build` trong `client/`. Dùng `vite preview` kiểm luồng bị ảnh hưởng từ bản build qua các vai trò Admin, Customer và Staff. Ghi lệnh, kết quả thực tế và ca nào chưa kiểm được.
+- Cập nhật mục Product Owner decisions và hướng dẫn demo liên quan trong FRONTEND.md. Ghi prompt thực tế vào brief.md và nhật ký vào AI-LOG.md theo format repo. Cập nhật bằng chứng và điểm tự chấm nếu kết quả thay đổi.
+- Chuẩn bị zip nộp lại từ repo đã kiểm, gồm thư mục `.git` và `client/dist/` build mới, loại `node_modules/`. Kiểm lại nội dung zip. Đặt tên `24120184-24120211-24120354_<tổng>.zip` theo tổng trong báo cáo tự chấm. Để nhóm thực hiện commit, push và nộp Classroom.
+
+Cuối lượt, trả bảng đối chiếu từng mục PO với file đã sửa, test hoặc bước demo chứng minh và kết quả. Kèm đường dẫn zip nếu đã tạo và ghi rõ các mục còn chờ nhóm xử lý.
+```
