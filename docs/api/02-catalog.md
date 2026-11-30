@@ -68,7 +68,7 @@ Content-Type: application/json
 
 ## GET /api/packages
 
-Returns packages, optionally filtered by `serviceId`.
+Returns packages, optionally filtered by `serviceId`. Each Package has a boolean `includesMakeup`, independent of the display descriptions in `includes`.
 
 - **Roles:** public.
 - **Query parameters:**
@@ -101,6 +101,7 @@ Content-Type: application/json
       "durationHours": 2,
       "editedPhotos": 30,
       "price": 1800000,
+      "includesMakeup": true,
       "includes": [
         "Make-up và làm tóc 60 phút trước giờ chụp",
         "2 giờ chụp cùng thợ chính tại studio hoặc ngoại cảnh",
@@ -166,6 +167,7 @@ Content-Type: application/json
     "durationHours": 2,
     "editedPhotos": 30,
     "price": 1800000,
+    "includesMakeup": true,
     "includes": [
       "Make-up và làm tóc 60 phút trước giờ chụp",
       "2 giờ chụp cùng thợ chính tại studio hoặc ngoại cảnh",
@@ -203,7 +205,7 @@ Content-Type: application/json
 
 ## GET /api/extras
 
-Returns optional add-on services (make-up, costume rental). Per product owner decision #6, extras have no separate price: they are recorded for staff/costume preparation, and booking prices come from the selected package only.
+Returns optional add-on services (make-up, costume rental) for every package. Extras have no separate price: they are recorded for staff/costume preparation, and booking prices come from the selected package only. Selecting Makeup on a package that already includes it still requires only one makeup job.
 
 - **Roles:** public.
 - **200 OK:** `{"extras": [Extra…]}`.
@@ -317,6 +319,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-11-30: PO resubmission §§1, 4. Add `includesMakeup` to catalog packages and clarify that both free extras are available for every package.
 
 - 2026-11-20: initial version: services, packages, package detail, extras, portfolio, reviews. (TV2)
 - 2026-11-22: `79728f9`, `6937490` split catalog data into per-resource seed files (`services`, `packages`, `extras`, `portfolio`, `reviews`) and aligned catalog routes to read them directly. (TV2)

@@ -12,12 +12,13 @@ export function BookingForm({ conversation, request, proposal, resources, busy, 
   const packageList = packages.data?.packages ?? [];
   const extraList = extras.data?.extras ?? [];
   const editors = (resources.data?.staff ?? []).filter(({ skill }) => skill === 'photo');
+  const requestedExtras = request?.extraIds ?? [];
 
   const form = useForm({
     initial: {
       shootType: request?.shootType ?? '',
       packageId: request?.packageId ?? '',
-      extraIds: request?.extraIds ?? [],
+      extraIds: [],
       editorId: '',
     },
     validate(values) {
@@ -34,7 +35,8 @@ export function BookingForm({ conversation, request, proposal, resources, busy, 
         proposalId: proposal.id,
         shootType: values.shootType.trim(),
         packageId: values.packageId,
-        extraIds: values.extraIds.filter((id) => extraList.some((extra) => extra.id === id)),
+        extraIds: extraList.filter(({ id }) => requestedExtras.includes(id) || values.extraIds.includes(id))
+          .map(({ id }) => id),
         editorId: values.editorId,
       },
     })),
@@ -43,10 +45,18 @@ export function BookingForm({ conversation, request, proposal, resources, busy, 
   const selected = packageList.find(({ id }) => id === form.values.packageId);
   const deposit = selected && Math.round(selected.price * 0.3);
   const locked = busy || form.submitting;
+  const selectedMakeup = selected?.includesMakeup || requestedExtras.includes('ex-makeup')
+    || form.values.extraIds.includes('ex-makeup');
+  const scheduledMakeup = proposal?.items.some(({ kind }) => kind === 'makeup');
+  const makeupMismatch = Boolean(selected && proposal && Boolean(selectedMakeup) !== scheduledMakeup);
   const unavailable = !proposal ? 'Cần đề xuất mới nhất được khách đồng ý trước khi tạo booking.'
     : !packageList.length || !extras.data || extras.error ? 'Cần tải danh mục gói chụp và dịch vụ thêm.'
     : !editors.length || resources.loading || resources.error ? 'Cần có danh sách nhân viên chỉnh ảnh.'
-    : busy ? 'Đang xử lý yêu cầu trong hội thoại.' : '';
+    : busy ? 'Đang xử lý yêu cầu trong hội thoại.'
+    : makeupMismatch ? (selectedMakeup
+      ? 'Dịch vụ đã chọn cần có ca makeup và thợ makeup. Hãy gửi đề xuất mới để khách đồng ý.'
+      : 'Dịch vụ đã chọn không có makeup. Hãy gửi đề xuất mới chỉ có ca chụp để khách đồng ý.')
+    : '';
 
   function change(event) {
     if (!locked) form.handleChange(event);
@@ -91,10 +101,12 @@ export function BookingForm({ conversation, request, proposal, resources, busy, 
           aria-invalid={form.errors.extraIds ? true : undefined}
           aria-describedby={form.errors.extraIds ? 'booking-extras-error' : undefined}>
           <legend>Dịch vụ thêm</legend>
+          {requestedExtras.length > 0 && <p>Dịch vụ khách đã chọn được giữ trong booking.</p>}
           <AsyncState loading={extras.loading} error={extras.error} onRetry={extras.reload}
             isEmpty={!extraList.length} emptyMessage="Không có dịch vụ thêm.">
             {extraList.map(({ id, name }) => (
-              <label key={id}><input type="checkbox" checked={form.values.extraIds.includes(id)}
+              <label key={id}><input type="checkbox" disabled={locked || requestedExtras.includes(id)}
+                checked={requestedExtras.includes(id) || form.values.extraIds.includes(id)}
                 onChange={(event) => toggleExtra(id, event.target.checked)} />{name}</label>
             ))}
           </AsyncState>
@@ -108,7 +120,7 @@ export function BookingForm({ conversation, request, proposal, resources, busy, 
         {unavailable && <p id="booking-unavailable">{unavailable}</p>}
         {(form.submitError || form.errors.conversationId || form.errors.proposalId) &&
           <p role="alert">{form.submitError || form.errors.conversationId || form.errors.proposalId}</p>}
-        {Object.entries(form.errors).filter(([field]) => field === 'date' || field.startsWith('items.'))
+        {Object.entries(form.errors).filter(([field]) => field === 'date' || field === 'items' || field.startsWith('items.'))
           .map(([field, message]) => <p key={field} role="alert">{message}</p>)}
         {form.submitting && <p role="status">Đang tạo booking…</p>}
         <button type="submit" className="button button-dark" disabled={Boolean(unavailable) || locked}

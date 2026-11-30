@@ -98,7 +98,7 @@ Submits the simulated gateway outcome in PA#3 and returns the result page URL.
   - Re-checks `booking.paymentStatus` (`deposit` when not `unpaid`, or `remaining` when not `deposit_paid` → `409 CONFLICT`).
   - For `kind: "deposit"`:
     1. Calls the shared confirmation helper `confirmBookingReservation(db, booking)` (in `mock/lib/booking-confirmation.mjs`), which runs `checkClash(db, booking.date, booking.items, { ignoreBooking: code })` from `mock/lib/clash.mjs`.
-    2. If there is **no clash**: atomically sets `booking.status = "booked"`, `booking.paymentStatus = "deposit_paid"`, prepares and commits staff jobs (`J-<code>-makeup`, `J-<code>-shoot`, `J-<code>-edit`, assigning `J-<code>-edit` from `db.bookingEditors[code]` with fallback to the `shoot` staff only when missing — `B4.11`) and queued reminder (`B4.12`) scheduled `db.settings.reminderHoursBefore` hours before the earliest item. Sets `payment.status = "succeeded"`, `payment.failureReason = null`, `payment.reservationFailure = null`. (`confirmBookingReservation` is also usable directly by Admin reschedule recovery `B4.1`.)
+    2. If there is **no clash**: atomically sets `booking.status = "booked"`, `booking.paymentStatus = "deposit_paid"`, creates `J-<code>-shoot` and `J-<code>-edit`, and creates `J-<code>-makeup` only if the agreed booking includes makeup. Each job is created at most once. The edit job uses `db.bookingEditors[code]`, with fallback to the shoot staff only when missing (B4.11). The queued reminder is scheduled `db.settings.reminderHoursBefore` hours before the earliest item. Sets `payment.status = "succeeded"`, `payment.failureReason = null`, `payment.reservationFailure = null`. Admin reschedule recovery (B4.1) uses the same confirmation helper.
     3. If there **is a clash** (PO #8 / R08 / `B2.2`): sets `payment.status = "succeeded"`, `payment.failureReason = null`, `payment.reservationFailure = {"message": "Khung giờ vừa có người đặt. Studio sẽ liên hệ bạn", "clashes": clashResult.clashes}`, sets `booking.paymentStatus = "deposit_paid"`, and keeps `booking.status = "awaiting_deposit"`. No jobs or reminders are created, and retrying deposit returns `409 CONFLICT` (admin resolves via `PATCH /api/bookings/:code` direct reschedule `B4.1` or cancels to open a new consultation).
   - For `kind: "remaining"`: sets `payment.status = "succeeded"`, `payment.failureReason = null`, `payment.reservationFailure = null`, and `booking.paymentStatus = "paid_in_full"`.
 - **Mock behaviour on `result: "failed"`:**
@@ -376,6 +376,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-11-30: PO resubmission §§1, 4. Document shoot/edit jobs for a booking without makeup, and one additional makeup job for a booking with makeup, on deposit or recovery.
 
 - 2026-11-20: initial version: deposit and remaining payments, PA#3 test gateway, failure and success examples. (TV2)
 - 2026-11-22: `6937490` aligned mock payment timestamps with shared `+07:00` `nowIso()`. (TV2)

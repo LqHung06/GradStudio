@@ -137,6 +137,19 @@ Nguồn: các bài QA bổ sung (`B2`, `B3`, `B4`, `BS.1`, giải thích ký hi�
 - B4.2–3 và BS.1. QA9 áp dụng hạn 15 phút cho cọc và khoản 70%. Admin bị khóa đổi/hủy khi giao dịch còn hạn. QA9 xử lý thử lại sau hết hạn và trường hợp cổng đã thực thu sau khi hủy.
 - B4.4, B4.7 và B4.11. Admin dùng giờ mở cửa theo ngày thường/cuối tuần khi kiểm, đề xuất, tạo và đổi lịch. Việc chụp đã bắt đầu hoặc booking đã trả đủ thì khóa đổi lịch. Chỉ giao link khi booking đã trả đủ và việc chỉnh đã hoàn thành. Khách hoàn tất qua Nhận ảnh.
 
+### 5.5 Yêu cầu PO áp dụng cho bản nộp lại PA#3
+
+Nguồn nhóm cung cấp cho đợt này là [bản tổng hợp yêu cầu PO](docs/po-requirements-pa3.md).
+
+| Mục PO | Hành vi trong bản nộp lại | Cách kiểm nhanh |
+|---|---|---|
+| §1 · Booking không có makeup | Khi Đã đặt lịch, chỉ sinh việc chụp và chỉnh. Thuê trang phục chỉ được ghi trong booking. | Yêu cầu gói Chân dung / CV Studio, chọn thuê trang phục, đề xuất một ca chụp rồi xác nhận cọc. Tuấn thấy việc chụp và chỉnh nếu được phân công cả hai. Mai không có việc ở booking này. |
+| §2 · Tư vấn và lịch đã chốt | Admin thấy lý do trùng và giờ thay thế bằng chữ. Khách xem lịch sử trong chat và xem lịch đã chốt, gói, trạng thái, giá, cọc và số tiền còn lại trong Lịch chụp của tôi. | Với Linh, kiểm 09:00 ngày 24/10/2026. Mai bận 08:00–12:00. Dùng gợi ý makeup 13:00–14:00 và chụp 14:00–16:00 tại Phòng B, để Linh đồng ý rồi tạo GS-1024. |
+| §3 · Nhắc lịch | Mốc nhắc là giờ bắt đầu makeup hoặc giờ bắt đầu chụp, tùy lịch thực tế. Màn Nhắc lịch và email mô phỏng dùng cùng nội dung, ghi mã booking, ngày và các mốc. Đổi lịch tính lại giờ và nội dung nhắc. | Với lead time 24 giờ, GS-1024 nhắc lúc 13:00 ngày 23/10/2026. Nếu lịch ngày 24/10 chỉ có ca chụp bắt đầu lúc 14:00, giờ nhắc là 14:00 ngày 23/10/2026. |
+| §4 · Makeup và thuê trang phục | Mọi gói đều có hai lựa chọn thêm miễn phí. Booking giữ các lựa chọn của khách và giá gói. Gói có makeup sẵn hoặc có lựa chọn Makeup cần ca makeup với thợ makeup. G6 từ chối lịch thiếu ca và hướng dẫn gửi đề xuất mới. | Với GS-1024, giữ giá 1.800.000đ, cọc 540.000đ, còn lại 1.260.000đ. Sau cọc thành công, kiểm đúng một việc makeup, một việc chụp và một việc chỉnh. |
+
+Chạy lại các ca HTTP bằng `node --test tools/tv3-booking-rules.test.mjs` và kiểm trên bản build bằng `node tools/tv3-admin-build-check.mjs` từ thư mục gốc repo.
+
 ## 6. Libraries
 
 | Thư viện | Vì sao |
@@ -151,7 +164,7 @@ Nguồn: các bài QA bổ sung (`B2`, `B3`, `B4`, `BS.1`, giải thích ký hi�
 
 ## 7. Not done
 
-Toàn bộ luồng chính **G1–G11** cho cả 4 vai trò đã hoạt động trên bản build `client/dist/` và đã qua kiểm tra W3C Nu HTML Checker offline (`vnu.jar` `26.11.28`, `18/18` màn hình render **0 lỗi**, lưu tại `checks/pa3-vnu-validator.txt`). Các giới hạn còn lại trong phạm vi bản nộp PA#3:
+Toàn bộ luồng chính **G1–G11** cho cả 4 vai trò đã hoạt động trên bản chốt trước đợt nộp lại. W3C Nu HTML Checker offline kiểm 18 màn hình bản chốt và 8 trạng thái màn hình bị ảnh hưởng trên bản nộp lại, đều 0 lỗi. Xem `checks/pa3-vnu-validator.txt` và mục 44 của `AI-LOG.md`. Các giới hạn của PA#3 gồm:
 
 - **Ánh xạ job theo loại ca khi đổi lịch / khôi phục booking:** PA#3 dùng một job theo mỗi loại ca (`makeup`, `shoot`, `edit`). Đổi lịch khi đã có jobs mà thêm, bớt hoặc lặp loại ca trả `409 CONFLICT`; khôi phục booking đã nhận cọc cũng trả `409 CONFLICT` nếu lịch mới cần nhiều job cùng loại.
 - **Hạng mục chuyển sang PA#4 (Express Back-end):** cổng thanh toán sandbox thật (PA#3 dùng `/test-gateway/:paymentId` mô phỏng), gửi e-mail nhắc lịch thật qua SMTP và scheduler, lưu file upload thật kèm kiểm chữ ký file (magic bytes, S5).

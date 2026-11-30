@@ -201,7 +201,7 @@ What a request sends for one part of a shoot day. Used by `POST /api/conversatio
 | `kind` | string | yes | `makeup` or `shoot` |
 | `start` | string | yes | `HH:mm` |
 | `end` | string | yes | `HH:mm`, later than `start` |
-| `staffId` | string | yes | An existing staff user |
+| `staffId` | string | yes | An existing staff user with makeup skill when `kind` is `makeup` |
 | `roomId` | string or `null` | yes | An existing room for `shoot`; may be `null` for `makeup` |
 
 A request holds 1 to 4 items, all on the same `date`.
@@ -462,6 +462,8 @@ The mock is **lenient**. It refuses only what the flow needs to show:
 The mock does not invent other rules.
 
 ## Changes
+
+- 2026-11-30: PO resubmission §§1, 4. Clarify the staff skill for makeup schedule items. The scheduling request/response fields are unchanged.
 
 - 2026-11-23: TV3 sync only: direct G10 date/items (PO); replacement after cancellation and one-VND deposit rounding (group choices, plan 2.7). File 03 appends a new c-1 after the canonical proposal chain.
 

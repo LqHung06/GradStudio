@@ -40,7 +40,11 @@ export function validateSchedule(values, staff, rooms) {
     if (!isTime(item.end) || item.end <= item.start) {
       errors[prefix + 'end'] = 'Giờ kết thúc phải sau giờ bắt đầu.';
     }
-    if (!staff.some(({ id }) => id === item.staffId)) errors[prefix + 'staffId'] = 'Vui lòng chọn nhân sự.';
+    const assigned = staff.find(({ id }) => id === item.staffId);
+    if (!assigned) errors[prefix + 'staffId'] = 'Vui lòng chọn nhân sự.';
+    else if (item.kind === 'makeup' && assigned.skill !== 'makeup') {
+      errors[prefix + 'staffId'] = 'Vui lòng chọn thợ makeup cho ca makeup.';
+    }
     if ((item.kind === 'shoot' || item.roomId) && !rooms.some(({ id }) => id === item.roomId)) {
       errors[prefix + 'roomId'] = 'Vui lòng chọn phòng.';
     }

@@ -16,17 +16,20 @@ function formatDateVi(dateStr) {
 
 export function buildReminderPayload(db, booking) {
   const items = [...(booking.items || [])]
-    .filter((it) => typeof it?.start === 'string' && /^\d{2}:\d{2}$/.test(it.start))
-    .sort((a, b) => a.start.localeCompare(b.start));
+    .filter((it) => ['makeup', 'shoot'].includes(it?.kind) && /^\d{2}:\d{2}$/.test(it.start))
+    .sort((a, b) => a.start.localeCompare(b.start) || a.kind.localeCompare(b.kind));
   const earliest = items[0];
   if (!earliest) return null;
   const leadHours = Number(db.settings?.reminderHoursBefore ?? 24);
-  const kindLabel = earliest.kind === 'makeup' ? 'makeup' : 'chụp ảnh';
-  const roomPart = earliest.room?.name ? ` (${earliest.room.name})` : '';
+  const milestones = items.map(({ kind, start, end, staff, room }) => {
+    const label = kind === 'makeup' ? 'makeup' : 'chụp';
+    const time = end ? `${start}–${end}` : start;
+    return `${label} ${time}${staff?.name ? ` với ${staff.name}` : ''}${room?.name ? ` tại ${room.name}` : ''}`;
+  });
   return {
     sendAt: formatOffsetIso(booking.date, earliest.start, leadHours),
     channels: ['email', 'account'],
-    text: `Nhắc lịch: ${kindLabel} ${earliest.start} ngày ${formatDateVi(booking.date)} với ${earliest.staff?.name || 'studio'}${roomPart} tại GradStudio`,
+    text: `Nhắc lịch ${booking.code} ngày ${formatDateVi(booking.date)}: ${milestones.join(', ')}.`,
   };
 }
 

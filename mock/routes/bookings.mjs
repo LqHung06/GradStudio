@@ -1,7 +1,8 @@
 import { isId } from './resources.mjs';
 import { checkClash, openingHoursErrors } from '../lib/clash.mjs';
 import { finalLinkBlockedReason, rescheduleBlockedReason } from '../lib/admin-booking-rules.mjs';
-import { allProposals, latestProposal, validateCatalog, invalid, dependency, nowIso } from './conversations.mjs';
+import { bookingScheduleError, requiresMakeup } from '../lib/booking-services.mjs';
+import { allProposals, latestProposal, latestRequest, validateCatalog, invalid, dependency, nowIso } from './conversations.mjs';
 
 export const findBooking = (ctx) => ctx.db.bookings.find((booking) => booking.code === ctx.params.code);
 export const bookingMissing = (ctx) => ctx.fail(404, 'NOT_FOUND', 'Không tìm thấy booking');
@@ -38,7 +39,10 @@ export default [
     const pkg = db.packages.find((entry) => entry.id === body.packageId);
     const service = db.services.find((entry) => entry.id === pkg.serviceId);
     if (!service) return dependency(ctx, 'Gói chụp chưa có dịch vụ tương ứng trong catalog');
-    const request = conversation.messages.findLast((message) => message.request)?.request;
+    const request = latestRequest(conversation);
+    const extraIds = [...new Set([...(request?.extraIds ?? []), ...body.extraIds])];
+    const scheduleError = bookingScheduleError(proposal.items, requiresMakeup(pkg, extraIds));
+    if (scheduleError) return ctx.fail(409, 'CONFLICT', `${scheduleError} Hãy gửi đề xuất mới để khách đồng ý.`);
     const changedTime = request && (request.preferredDate !== proposal.date || request.preferredTime !== proposal.items[0].start);
     let requestedTime = null;
     if (changedTime) {
@@ -63,7 +67,7 @@ export default [
       code: `GS-${number}`, customer: { ...conversation.customer }, conversationId: conversation.id,
       serviceName: service.name, shootType: body.shootType,
       package: { id: pkg.id, name: pkg.name, durationHours: pkg.durationHours, editedPhotos: pkg.editedPhotos },
-      extras: body.extraIds.map((id) => { const extra = db.extras.find((entry) => entry.id === id); return { id: extra.id, name: extra.name }; }),
+      extras: extraIds.map((id) => { const extra = db.extras.find((entry) => entry.id === id); return { id: extra.id, name: extra.name }; }),
       date: proposal.date, requestedTime,
       items: structuredClone(proposal.items), price, deposit, remaining: price - deposit,
       status: 'awaiting_deposit', paymentStatus: 'unpaid', selection: { limit: pkg.editedPhotos, selectedCount: 0 },

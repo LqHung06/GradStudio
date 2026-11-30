@@ -94,7 +94,7 @@ test('buildReminderPayload handles unsorted items, null-start items, and month-b
   const payload = buildReminderPayload(db, booking);
   assert.equal(payload.sendAt, '2026-10-30T09:30:00+07:00');
   assert.deepEqual(payload.channels, ['email', 'account']);
-  assert.match(payload.text, /makeup 09:30 ngày 01\/11\/2026 với Mai/);
+  assert.match(payload.text, /01\/11\/2026: makeup 09:30–10:30 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B/);
 });
 
 test('recalculateBookingReminders stays idempotent and skips non-booked bookings', () => {

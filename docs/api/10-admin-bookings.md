@@ -46,6 +46,7 @@ The Admin guard reads the transaction's `expiresAt` timestamp. Legacy pending tr
 - For awaiting_deposit/unpaid, do not create jobs. For awaiting_deposit/deposit_paid, carry over the same code, package and deposit. After validation and a clash-free schedule, the shared confirmation operation creates jobs and one reminder. Repeating the same schedule does not provision them again or start a charge. Prepare all related changes before publishing any of them. If confirmation fails or concurrent changes invalidate the draft, leave booking, jobs, reminders and payments unchanged by the failed request.
 - **Errors:** inherited 401/403/500; 400 VALIDATION with date/items.*; 404 NOT_FOUND for missing booking; 409 CONFLICT for cancelled/completed, paid_in_full, a shoot job in_progress/done, or a live payment; 409 CLASH with details.clashes/details.suggestions. Validation, clash and conflicts leave booking, jobs, reminders and payments unchanged.
 - **PA#3 mapping limitation:** job IDs are J-code-kind. Return 409 CONFLICT without mutation when an existing job would require adding, removing or repeating a schedule kind, or when paid recovery would need more than one job for the same kind. Unpaid schedules without jobs are subject to normal ScheduleItemInput validation.
+- A reschedule keeps the service scope defined by the booking's package and recorded extras, whether unpaid, paid but waiting for a free slot, or already booked. A mismatch with the makeup/shoot requirements in file 05 returns 409 CONFLICT before checking for clashes. A valid move recalculates the reminder using the new actual start.
 
 ## POST /api/bookings/:code/cancel
 
@@ -511,6 +512,8 @@ Content-Type: application/json
 
 
 ## Changes
+
+- 2026-11-30: PO resubmission §§1, 3, 4. Keep the booking's makeup/shoot requirements during rescheduling and paid recovery, and recalculate the reminder from the new schedule.
 
 - 2026-11-27: Integrate B4.1 paid-deposit recovery with QA9 confirmation on the new schedule. Document atomic failure behavior, retry behavior and the PA#3 job mapping limitation.
 
