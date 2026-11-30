@@ -229,7 +229,7 @@ test('R04: lead hours and earliest item update queued, preserve sent and stay id
     assert.equal((await patch(db, booking.code, schedule)).status, 200);
     assert.deepEqual(db.reminders, [
       { ...queued, sendAt: '2026-10-26T07:00:00+07:00',
-        text: 'Nhắc lịch: makeup 13:00 ngày 26/10/2026 với Mai tại GradStudio' },
+        text: 'Nhắc lịch GS-1021 ngày 26/10/2026: makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B.' },
       history,
     ]);
   }
@@ -422,6 +422,119 @@ async function createLinhBooking(send, schedule, editorId, beforeCreate = async 
   return (await send('POST', '/api/bookings', body, 'u-thao', 201)).booking;
 }
 
+test('HTTP PO §§1–4: booking services determine schedule, jobs, price and reminder', async (t) => {
+  const date = '2026-10-24';
+  const fullSchedule = input(date);
+  const shootOnly = { date, items: [fullSchedule.items[1]] };
+  const conversation = '/api/conversations/c-linh';
+  for (const scenario of [
+    { name: 'included makeup', packageId: 'pkg-tn-premium', price: 1800000, hasMakeup: true, requested: [], added: [] },
+    { name: 'optional makeup and costume', packageId: 'pkg-cv', price: 690000, hasMakeup: true,
+      requested: ['ex-makeup', 'ex-costume'], added: [] },
+    { name: 'included and optional makeup', packageId: 'pkg-tn-premium', price: 1800000, hasMakeup: true,
+      requested: ['ex-makeup'], added: ['ex-makeup'] },
+    { name: 'shoot only', packageId: 'pkg-cv', price: 690000, hasMakeup: false, requested: [], added: [] },
+    { name: 'costume only, paid-clash recovery', packageId: 'pkg-cv', price: 690000, hasMakeup: false,
+      requested: ['ex-costume'], added: [], recover: true },
+  ]) {
+    await t.test(scenario.name, async (step) => {
+      const server = await startMock('normal');
+      step.after(() => server.stop());
+      const send = expectHttp(server);
+      const { packages } = await send('GET', '/api/packages', null, 'u-linh');
+      assert.deepEqual(packages.map(({ includesMakeup }) => includesMakeup), [true, true, false]);
+      const { extras } = await send('GET', '/api/extras', null, 'u-linh');
+      assert.deepEqual(extras.map(({ id }) => id).sort(), ['ex-costume', 'ex-makeup']);
+      const accept = async (schedule) => {
+        const { proposal } = await send('POST', conversation + '/proposals', schedule, 'u-thao', 201);
+        await send('PATCH', conversation + '/proposals/' + proposal.id, { decision: 'accepted' }, 'u-linh');
+        return proposal;
+      };
+      const create = (proposal, status) => send('POST', '/api/bookings', {
+        conversationId: 'c-linh', proposalId: proposal.id, shootType: 'Chụp studio',
+        packageId: scenario.packageId, extraIds: scenario.added, editorId: 'u-tuan',
+      }, 'u-thao', status);
+
+      if (scenario.name === 'included makeup') {
+        const legacyProposal = await accept(shootOnly);
+        const refused = await create(legacyProposal, 409);
+        assert.match(refused.error.message, /makeup.*đề xuất mới/);
+      }
+
+      await send('POST', conversation + '/messages', {
+        text: 'Mình muốn đặt lịch chụp',
+        request: { shootType: 'Chụp studio', packageId: scenario.packageId,
+          preferredDate: date, preferredTime: scenario.hasMakeup ? '13:00' : '14:00',
+          extraIds: scenario.requested },
+      }, 'u-linh', 201);
+      if (scenario.hasMakeup) {
+        const noMakeup = await send('POST', conversation + '/proposals', shootOnly, 'u-thao', 400);
+        assert.match(noMakeup.error.fields.items, /ca makeup/);
+        const wrongSkill = await send('POST', '/api/availability/check', {
+          date, items: [{ ...fullSchedule.items[0], staffId: 'u-ha' }, fullSchedule.items[1]],
+        }, 'u-thao', 400);
+        assert.match(wrongSkill.error.fields['items.0.staffId'], /thợ makeup/);
+      }
+      const schedule = scenario.hasMakeup ? fullSchedule : shootOnly;
+      assert.equal((await send('POST', '/api/availability/check', schedule, 'u-thao')).available, true);
+      const proposal = await accept(schedule);
+      const { booking } = await create(proposal, 201);
+      assert.equal(booking.code, 'GS-1024');
+      assert.deepEqual(booking.items, proposal.items);
+      assert.deepEqual(booking.extras.map(({ id }) => id), [...new Set([...scenario.requested, ...scenario.added])]);
+      assert.equal(booking.price, scenario.price);
+      assert.equal(booking.deposit, Math.round(scenario.price * 0.3));
+      assert.equal(booking.remaining, scenario.price - booking.deposit);
+      const { conversation: history } = await send('GET', conversation, null, 'u-linh');
+      assert.ok(history.messages.some(({ request }) => request?.packageId === scenario.packageId));
+      assert.equal(history.messages.at(-1).proposal.status, 'accepted');
+
+      const deposit = async (code, customer) => {
+        const { payment } = await send('POST', '/api/bookings/' + code + '/payments', { kind: 'deposit' }, customer, 201);
+        await send('POST', '/api/test-gateway/' + payment.id, { result: 'success' }, customer);
+      };
+      const path = '/api/bookings/' + booking.code;
+      const getJobs = async () => {
+        const { jobs: photo } = await send('GET', '/api/jobs', null, 'u-tuan');
+        const { jobs: makeup } = await send('GET', '/api/jobs', null, 'u-mai');
+        return [...photo, ...makeup].filter(({ bookingCode }) => bookingCode === booking.code);
+      };
+      if (scenario.recover) {
+        await send('PATCH', '/api/bookings/GS-1023', fullSchedule, 'u-thao');
+        await deposit('GS-1023', 'u-han');
+      }
+      await deposit(booking.code, 'u-linh');
+      let expectedDate = date;
+      if (scenario.recover) {
+        assert.equal((await send('GET', path, null, 'u-linh')).booking.status, 'awaiting_deposit');
+        assert.deepEqual(await getJobs(), []);
+        expectedDate = '2026-10-25';
+        await send('PATCH', path, { ...fullSchedule, date: expectedDate }, 'u-thao', 409);
+        const recovery = { ...shootOnly, date: expectedDate };
+        await send('PATCH', path, recovery, 'u-thao');
+        await send('PATCH', path, recovery, 'u-thao');
+      }
+      const { booking: confirmed } = await send('GET', path, null, 'u-linh');
+      assert.equal(confirmed.date, expectedDate);
+      assert.equal(confirmed.status, 'booked');
+      assert.equal(confirmed.paymentStatus, 'deposit_paid');
+      assert.deepEqual((await getJobs()).map(({ kind }) => kind).sort(),
+        scenario.hasMakeup ? ['edit', 'makeup', 'shoot'] : ['edit', 'shoot']);
+      const { reminders } = await send('GET', '/api/reminders', null, 'u-linh');
+      assert.equal(reminders.length, 1);
+      const [reminder] = reminders;
+      assert.equal(reminder.bookingCode, booking.code);
+      assert.deepEqual(reminder.channels, ['email', 'account']);
+      assert.equal(reminder.sendAt, scenario.recover ? '2026-10-24T14:00:00+07:00'
+        : scenario.hasMakeup ? '2026-10-23T13:00:00+07:00' : '2026-10-23T14:00:00+07:00');
+      assert.equal(reminder.emailStatus, Date.parse(reminder.sendAt) <= Date.now() ? 'sent' : 'queued');
+      const dateLabel = scenario.recover ? '25/10/2026' : '24/10/2026';
+      const milestone = scenario.hasMakeup ? 'makeup 13:00–14:00' : 'chụp 14:00–16:00';
+      assert.ok(reminder.text.startsWith(`Nhắc lịch GS-1024 ngày ${dateLabel}: ${milestone}`));
+    });
+  }
+});
+
 test('HTTP B4.4: Superadmin settings govern all four Admin scheduling routes; deposits only recheck resources', async (t) => {
   const server = await startMock('normal');
   t.after(() => server.stop());
@@ -575,7 +688,7 @@ test('HTTP: rescheduling and cancelling preserve reminder history on the real mo
     assert.deepEqual(reminders.find(({ id }) => id === sent.id), sent);
     const queued = reminders.find((entry) => entry.bookingCode === code && entry.emailStatus === 'queued');
     assert.equal(queued.sendAt, '2027-10-26T13:00:00+07:00');
-    assert.match(queued.text, /13:00.*27\/10\/2027.*Mai/);
+    assert.match(queued.text, /27\/10\/2027: makeup 13:00–14:00 với Mai/);
 
     await send('PATCH', bookingPath, schedule, 'u-thao');
     await send('PATCH', bookingPath, input('2026-02-30'), 'u-thao', 400);
