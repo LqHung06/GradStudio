@@ -350,6 +350,21 @@ try {
   await switchRole('/chat', 'linh');
   await see('Chat với GradStudio');
   await measureExtras('.extras-fieldset label.checkbox-option', false);
+  const packageIds = await run(() => [...document.getElementById('packageId').options]
+    .map(({ value }) => value).filter(Boolean));
+  assert.equal(packageIds.length, 3);
+  for (const packageId of packageIds) {
+    await fill('packageId', packageId);
+    const [selected, reset] = await run(() => {
+      const options = [...document.querySelectorAll('.extras-fieldset input[type=checkbox]')];
+      options.forEach((option) => option.click());
+      const selected = options.every(({ checked, disabled }) => checked && !disabled);
+      options.forEach((option) => option.click());
+      return [options.length === 2 && selected, options.every(({ checked }) => !checked)];
+    });
+    assert(selected && reset, 'Both add-ons can be selected for ' + packageId);
+  }
+  await see('Gói tốt nghiệp có makeup còn lịch 24/10 lúc 09:00 không?');
   await click('Đồng ý giờ này');
   await see('Khách đã đồng ý');
   await switchRole(detail, 'thao');
@@ -405,6 +420,13 @@ try {
   await see('GS-1024');
   await send('Page.reload');
   await see('GS-1024');
+  await switchRole('/my-bookings', 'linh');
+  for (const path of ['/my-bookings', '/my-bookings/GS-1024']) {
+    await navigate(path);
+    for (const text of ['GS-1024', 'Gói Tốt nghiệp Premium', 'Chờ cọc 30%', '13:00–14:00', '14:00–16:00',
+      '1.800.000đ', '540.000đ', '1.260.000đ']) await see(text);
+  }
+  await switchRole(bookingList, 'thao');
   console.log('PASS UI: Customer accepts in chat, Admin signs in again, refreshes and creates once; amounts from API');
 
   const { token: tuan } = await api('POST', '/api/auth/login', null, credentials('tuan'), 200);
@@ -481,6 +503,16 @@ try {
   assert.deepEqual(reminders.find(({ id }) => id === sent.id), sent);
   assert.equal(reminders.find(({ emailStatus }) => emailStatus === 'queued').sendAt,
     '2027-10-31T' + rescheduled.items[0].start + ':00+07:00');
+  await switchRole('/notifications', 'linh');
+  await see(sent.text);
+  await see(reminders.find(({ emailStatus }) => emailStatus === 'queued').text);
+  await switchRole('/staff/jobs', 'mai');
+  await see('Makeup · GS-1024');
+  await switchRole('/staff/jobs', 'tuan');
+  await see('Chụp ảnh · GS-1024');
+  await see('Chỉnh ảnh · GS-1024');
+  await switchRole(firstDetail, 'thao');
+  console.log('PASS PO resubmission: revised reminder on Customer account; three jobs visible to assigned Staff');
   await click('Hủy booking');
   await click('Xác nhận hủy');
   await see('Nhập lý do từ 5 đến 500 ký tự.');
@@ -510,8 +542,8 @@ try {
   assert.equal(await buttonDisabled(), undefined);
   const { conversation: newThread } = await api('POST', '/api/conversations', linh, {
     text: 'Mình muốn đặt lịch mới',
-    request: { shootType: 'Tốt nghiệp cá nhân', packageId: 'pkg-tn-premium',
-      preferredDate: '2026-10-25', preferredTime: '14:00', extraIds: [] },
+    request: { shootType: 'Ảnh CV / Profile', packageId: 'pkg-cv',
+      preferredDate: '2026-10-25', preferredTime: '14:00', extraIds: ['ex-costume'] },
   }, 201);
   assert.notEqual(newThread.id, 'c-linh');
   await navigate('/admin/conversations/' + newThread.id);
@@ -528,8 +560,11 @@ try {
     linh, { decision: 'accepted' }, 200);
   await click('Làm mới hội thoại');
   await waitFor(async () => (await buttonDisabled()) === false, 'replacement enabled');
-  await fill('shootType', 'Tốt nghiệp cá nhân');
+  await see('Dịch vụ khách đã chọn được giữ trong booking.');
   await fill('packageId', 'pkg-tn-premium');
+  await see('Dịch vụ đã chọn cần có ca makeup và thợ makeup. Hãy gửi đề xuất mới để khách đồng ý.');
+  assert.equal(await buttonDisabled(), true);
+  await fill('packageId', 'pkg-cv');
   await fill('editorId', 'u-tuan');
   await click('Tạo booking');
   await see('GS-1025');
@@ -546,6 +581,17 @@ try {
   const replacementApi = '/api/bookings/GS-1025';
   const replacementDetail = bookingList + '/GS-1025';
   await pay(replacementApi, 'deposit');
+  await switchRole('/notifications', 'linh');
+  await see('Nhắc lịch GS-1025 ngày 25/10/2026: chụp 14:00–16:00 với Tuấn tại Phòng B.');
+  await switchRole('/staff/jobs', 'tuan');
+  await see('Chụp ảnh · GS-1025');
+  await see('Chỉnh ảnh · GS-1025');
+  await switchRole('/staff/jobs', 'mai');
+  await see('Việc của tôi');
+  await see('Makeup · GS-1024');
+  assert.equal(await run(() => document.querySelector('main').innerText.includes('GS-1025')), false);
+  await switchRole(bookingList, 'thao');
+  console.log('PASS PO resubmission: shoot-only CV booking keeps costume, shows two jobs and shoot reminder');
   const { photo } = await api('POST', replacementApi + '/previews', tuan, upload(), 201);
   await api('PATCH', '/api/jobs/J-GS-1025-shoot', tuan, { status: 'done' }, 200);
   await api('PUT', replacementApi + '/selection', linh, { photoIds: [photo.id] }, 200);
