@@ -26,3 +26,20 @@ Validated rendered HTML screens (captured via Headless Chrome CDP after settled 
 18. /superadmin/settings           -> 0 errors
 
 Result: PASS — 18/18 rendered screens validated with 0 errors.
+
+PA#3 resubmission following the PO checklist
+Date: 2026-11-30
+Base commit: 33acb6a and resubmission working tree (brief.md entry 44)
+Tool: vnu.jar 26.11.28 on OpenJDK 17; HTML from the production build via Vite preview and Chrome CDP.
+Command: java -jar vnu.jar --errors-only <eight captured HTML files>
+
+01. /admin/conversations/:id · makeup required for selected package
+02. /admin/bookings/GS-1024 · paid deposit without a confirmed slot
+03. /my-bookings/GS-1024 · agreed schedule and amounts
+04. /my-bookings · agreed schedule on the booking card
+05. /chat · consultation history and add-on choices
+06. /notifications · reminder for the shoot-only booking
+07. /staff/jobs · assigned makeup job
+08. /staff/jobs · assigned shoot and edit jobs for the shoot-only booking
+
+Result: PASS — exit 0, no HTML validation errors across the eight rendered states.
