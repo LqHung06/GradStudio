@@ -184,7 +184,7 @@ Admin scheduling uses Superadmin's configured opening hours for weekdays (Monday
 | `items[].roomId` | string or null | yes | Existing room for shoot; null allowed for makeup; proposed maximum 100 characters |
 
 - **200 OK:** `{available: boolean, clashes: Clash[], suggestions: Suggestion[]}`. Even a clash is 200 here: it is a check result, not a failed write. A free schedule returns true and two empty arrays. Clash.reason and Suggestion.label are readable Vietnamese explanations; suggestions contain sendable ScheduleItemInput values.
-- Checks staff and room intervals on the same date. Half-open intervals overlap when a.start < b.end and b.start < a.end; touching endpoints are allowed. Only booked slots block time in this PA#3 check; awaiting_deposit does not. Suggestions are alternatives, never reservations.
+- Checks staff and room intervals on the same date. For each makeup slot, `staffId` must identify a makeup artist. A shoot-only check uses only the submitted people and rooms. Half-open intervals overlap when a.start < b.end and b.start < a.end; touching endpoints are allowed. Only booked slots block time in this PA#3 check; awaiting_deposit does not. Suggestions are alternatives, never reservations.
 - **Errors:** inherited 401/403/500; 400 VALIDATION on date/items/items.N.* for invalid values or unknown staff/room IDs. No 404 for an unknown body resource (field error); no 409 for an availability result.
 - There is no ignoreBooking request field in the spec: do not add it. The linked-conversation proposal and PATCH booking checks infer the excluded booking internally. Proposed ID length limit: 100 characters, pending team confirmation.
 
@@ -340,6 +340,8 @@ Content-Type: application/json
 The exact same clashes/suggestions objects are placed inside error.details for 409 CLASH in files 03, 05 (if rechecked) and 10. A check never creates proposals, bookings or jobs.
 
 ## Changes
+
+- 2026-11-30: PO resubmission §§1, 2, 4. Validate the staff skill on makeup slots and keep clash checks scoped to people and rooms in the proposed schedule.
 
 - 2026-11-28: Backfill traceability for `34e8e14` and its integration in `700ebab`. Clash suggestions use the configured opening hours of the candidate date, including alternatives on the next day. The integration shares the same date-specific helper with schedule validation.
 
