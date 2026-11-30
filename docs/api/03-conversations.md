@@ -381,7 +381,8 @@ Content-Type: application/json
 
 - **201 Created:** `{proposal: Proposal, message: Message}`; the proposal is pending, and a studio Message of type proposal is appended. Its text is the proposal note; request is null. This does not hold a slot.
 - Proposals are for conversations without a booking. G10 changes a booking schedule directly. Sending a valid proposal marks earlier pending or accepted proposals `superseded` (Đã bị thay thế), clears acceptedProposalId and changes the conversation to consulting. Earlier declined proposals remain in history. Validate opening hours (04) and clashes before changing any existing proposal.
-- **Errors:** inherited 401/403/500; 404 NOT_FOUND for missing conversation; 400 VALIDATION for date, items, items.N.kind/start/end/staffId/roomId or note; 409 CLASH with clashes and suggestions; 409 CONFLICT if the conversation is completed or has any linked booking. A failed proposal allocates neither proposal nor message ID.
+- If the latest structured request includes makeup through its package or options, the proposal must include a makeup slot with a makeup artist starting no later than the first shoot. A text-only conversation can still be consulted before a package is chosen. The final package and options are checked again at G6.
+- **Errors:** inherited 401/403/500; 404 NOT_FOUND for missing conversation; 400 VALIDATION for date, items, items.N.kind/start/end/staffId/roomId or note, including a missing or late makeup slot when the request requires one; 409 CLASH with clashes and suggestions; 409 CONFLICT if the conversation is completed or has any linked booking. A failed proposal allocates neither proposal nor message ID.
 
 ### Examples
 
@@ -887,6 +888,8 @@ Content-Type: application/json
 ```
 
 ## Changes
+
+- 2026-11-30: PO resubmission §§2, 4. When the latest structured request requires makeup, validate the makeup slot before sending a proposal.
 
 - 2026-11-28: Backfill traceability for `b4a5277`. A new booking request sent from a linked thread follows the unbooked-thread rule, and the response identifies the destination thread. A stale tab cannot respond to a superseded proposal.
 
