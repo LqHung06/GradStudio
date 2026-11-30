@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { confirmBookingReservation } from '../lib/booking-confirmation.mjs';
+import { bookingScheduleError, requiresMakeup } from '../lib/booking-services.mjs';
 import { checkClash } from '../lib/clash.mjs';
 import { recalculateBookingReminders, stopBookingReminders } from '../lib/reminders.mjs';
 import { activePaymentLock, finalLinkBlockedReason, rescheduleBlockedReason } from '../lib/admin-booking-rules.mjs';
@@ -61,6 +62,11 @@ export default [
     const fields = validateSchedule(ctx.db, ctx.body);
     if (Object.keys(fields).length) return invalid(ctx, fields);
     const items = toScheduleItems(ctx.db, ctx.body.items);
+    const pkg = ctx.db.packages?.find(({ id }) => id === booking.package?.id);
+    const hasMakeup = requiresMakeup(pkg, (booking.extras ?? []).map(({ id }) => id))
+      || (typeof pkg?.includesMakeup !== 'boolean' && booking.items.some(({ kind }) => kind === 'makeup'));
+    const scheduleError = bookingScheduleError(items, hasMakeup);
+    if (scheduleError) return ctx.fail(409, 'CONFLICT', scheduleError);
     const schedule = { date: ctx.body.date, items };
     const result = checkClash(ctx.db, schedule.date, items, { ignoreBooking: booking.code });
     if (!result.available) return clashConflict(ctx, result);
