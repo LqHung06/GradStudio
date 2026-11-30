@@ -21,8 +21,11 @@ export function validateSchedule(db, body) {
     if (!isTime(item.start)) fields[prefix + 'start'] = 'Giờ không đúng định dạng HH:mm';
     if (!isTime(item.end)) fields[prefix + 'end'] = 'Giờ không đúng định dạng HH:mm';
     else if (isTime(item.start) && item.end <= item.start) fields[prefix + 'end'] = 'Giờ kết thúc phải sau giờ bắt đầu';
-    if (!isId(item.staffId) || !db.resources.staff.some((staff) => staff.id === item.staffId)) {
+    const staff = db.resources.staff.find(({ id }) => id === item.staffId);
+    if (!staff) {
       fields[prefix + 'staffId'] = 'Nhân sự không tồn tại';
+    } else if (item.kind === 'makeup' && staff.skill !== 'makeup') {
+      fields[prefix + 'staffId'] = 'Vui lòng chọn thợ makeup cho ca makeup';
     }
     if (!(item.kind === 'makeup' && item.roomId === null)
       && (!isId(item.roomId) || !db.resources.rooms.some((room) => room.id === item.roomId))) {
