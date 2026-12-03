@@ -1334,3 +1334,20 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 | **S4** | Linh đọc đúng mình, Hân đọc mã/hội thoại của Linh trả 404. Admin là vai duy nhất cho tạo/đổi/hủy/gắn link. Staff chỉ đọc/sửa việc được gán và bị khóa sau hủy. Trường đối soát chỉ trả cho Admin. |
 
 - **Commits** — `18d0340` (`brief.md`), `cd552af` (03), `7a8ae9f` (04), `04ec129` (05), `d6ee8df` (10). Mỗi commit chứa đúng một file. Mục 46 cùng ghi chú tái hiện M0 nằm trong commit `docs(pa4): record TV3 M1 and M2 review handoff` của `AI-LOG.md`.
+
+
+### [TV3] 47. PA4 M2 — Xử lý review của Hưng trên PR #44 (03/12/2026)
+
+- **Tool** — Codex, Git, PowerShell, Node.js và GitHub REST. Dùng skill humanizer cho mô tả PR M2.
+- **Request** — Áp dụng review của Hưng, push nhánh M2, mở PR và mời thành viên liên quan review. [brief.md, mục 47](brief.md#L3677)
+- **Changed**
+  - `03-conversations.md` và `05-bookings.md` ghi xác nhận `customer2` là Hân (`u-han`) trên PA4. S4 dùng `staff3` (Hà, `u-ha`, `ha@gradstudio.test`) để đọc GS-1021 có việc được gán và kiểm `404` trên GS-1024. Đọc GS-1023 là đối chứng hợp lệ cho Hân. Hưng sẽ bật các tài khoản trong seed PA4.
+  - `05-bookings.md` và `10-admin-bookings.md` ghi thứ tự `rescheduleBlockedReason` trước `activePaymentLock` trên PATCH và ID `J-<code>-<kind>` cho booking có một ca mỗi loại. Khi dời giữ ID/tiến độ. Khi khôi phục dùng cùng định danh để tạo việc một lần. Việc sau hủy chỉ đọc. Còn chờ Hưng và Kiệt duyệt khóa ca nếu hỗ trợ ca lặp, ranh giới giao dịch và điểm giao khóa 70%.
+  - `03-conversations.md`, `04-availability.md` và mục 46 đã có đối chứng G5 cho góp ý chung của Kiệt và Hưng. Ba quy tắc PO 03/12 đã có trong 03/05/10 và danh sách ca M3 ở mục 46.
+  - Hưng xác nhận `2526dc5` là nền làm việc. `main` đã tiến lên `db09b5e` khi merge #44 và có cùng cây Git với `f1167bd`. PR M2 lấy `main` làm nhánh đích. Khi chuyển `brief.md` sang PA4 ở nhánh setup, Hưng sẽ giữ mục 45 ngay đầu và chỉnh link tham chiếu trong nhật ký nếu số dòng đổi. [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6172368182)
+- **Rejected** — Các ví dụ checker giữ alias `han` từ PA3 cho đến khi setup đăng ký tài khoản PA4. Fixture `staff3` và cặp GS-1017/1018 cần seed PA4. Bảo lưu yêu cầu `details.retryAt` khi khoản còn hạn, kể cả khi lý do ưu tiên là việc chụp. Giờ này chỉ cho biết khi nào khóa thanh toán kết thúc.
+- **Checked**
+  - `node --test tools/tv3-booking-rules.test.mjs` đạt **35/35**, exit 0, trên nền mock PA3. So sánh tĩnh **107 block HTTP/JSON** trong ba contract sửa theo Hưng với `14bd5c9` cho thấy payload và response mẫu khớp. Đối chiếu `u-han`, `u-ha` và assignment GS-1021 từ seed.
+  - `git diff --check` qua. Nhánh `main` sau fetch chứa M0, `git diff --quiet f1167bd origin/main` exit 0.
+  - Chạy lại Gate 2 cục bộ với mock PA3 normal mới và `node tools/contract-check.mjs --base http://127.0.0.1:15436`. Kết quả **130/143, 13 FAIL, exit 1**. Mock PA3 chưa vô hiệu đề xuất khi nhận yêu cầu có cấu trúc. Checker còn chạy 03 → 05 theo một trạng thái thay vì reset và seed PA3 thiếu GS-1017/1018, kéo theo ca nhận ảnh 11. Các ví dụ availability chạy riêng từ lượt trước đạt **9/9**. Cần kiểm Gate 2 theo PA4 khi có server, fixture và checker chạy riêng từng file.
+- **Commits** — `088497d` (brief), `0fd0817` (03), `7fb12aa` (05), `b1e9a7d` (10), record mục 47 trong commit riêng cho `AI-LOG.md`.
