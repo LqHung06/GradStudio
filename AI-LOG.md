@@ -1246,7 +1246,7 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
 ### [TV3] 45. PA4 M0 — Đối chiếu G3–G6 và G10 (01/12/2026)
 
 - **Tool** — Codex, Git 2.50.1.windows.1, Node.js 22.16.0, Vite 7.3.7, Chrome headless/CDP.
-- **Request** — Lê Công Minh Nhựt (MSSV 24120211) thực hiện TV3 ở M0, ghi bằng chứng G3–G6/G10, các bàn giao M1–M2 và tách hai commit theo từng tệp. [brief.md, mục 45](brief.md#L3590)
+- **Request** — Lê Công Minh Nhựt (MSSV 24120211) thực hiện TV3 ở M0, ghi bằng chứng G3–G6/G10, các bàn giao M1–M2 và tách hai commit theo từng tệp. [brief.md, mục 45](brief.md#L7)
 - **Changed** — Thêm prompt nguyên văn vào `brief.md` trước khi chạy đối chiếu. Thêm mục 45 dưới `## PA#4` trong `AI-LOG.md`. Checkout ban đầu ở `final-pa3-po`, HEAD `b38f4c1871af90ed85d7d57de8e2890cc71ee6ac`, working tree sạch. Dùng worktree `GradStudio-pa4-m0-tv3` để giữ checkout và bản build PA3 gốc.
 - **Rejected** — Lượt HTTP bổ sung đầu tiên nhận 401 khi thử đăng nhập với alias `staff3` của kế hoạch PA4. Seed PA3 có `u-ha` với `password: null`. Lượt chạy lại dùng Tuấn làm người chỉnh và đạt các kiểm tra dưới đây. Tài khoản Staff thứ ba thuộc seed cần chốt ở M2. Ghi chú cũ trong `AGENTS.md` về đặt lại trong cùng hội thoại sau hủy đã được thay thế bởi PO B2.2 và contract 03/05/10.
 - **Checked**
@@ -1283,3 +1283,46 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
 - **Review theo kế hoạch, chờ phản hồi.** TV2 Kiệt review phần TV3. TV3 Nhựt review phần TV1 Hưng. Hưng duyệt phần giao nhau về khóa DB/jobs, Kiệt duyệt phần giao với payment.
 
 - **Commits** — `54024caf921ef731d2c5360578395188862946a7` (`docs(brief): record PA4 M0 TV3 prompt`, chỉ `brief.md`). Commit mục này dùng `docs(pa4): record TV3 kickoff findings`, chỉ `AI-LOG.md`. Hai commit trên nhánh cục bộ `docs/pa4-m0-tv3`.
+
+### [TV1] 46. Setup PA#4 — cấu trúc repo, quy ước, package, ENV và khung schema PostgreSQL 17 (03/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v22.23.4`, npm `10.8.2`, Git `2.43.0`.
+- **Request:** [brief.md, mục 46](brief.md) — đồng bộ `main` (đã có PR #44), tách nhánh `chore/pa4-setup`, cập nhật `.gitignore`, `AGENTS.md`, `brief.md`, dựng khung `BACKEND.md` và khung tối thiểu `server/` (`package.json`, `package-lock.json`, `.env.example`, `db/schema.sql`, `src/*.mjs`).
+- **Changed:**
+  - Đồng bộ `main` (`db09b5e`, merge PR #44) và tách nhánh `chore/pa4-setup`.
+  - `.gitignore`: bổ sung bỏ qua `server/node_modules/`, `.env`, `.env.*` (giữ `.env.example`), `server/.env`, `marking.env`, `uploads/`, `server/uploads/`, `server/.tmp-uploads/`, `server/test-uploads/`.
+  - `AGENTS.md`: viết lại cho PA#4 (Node 22, Express, PostgreSQL 17 qua `DATABASE_URL`, sở hữu module TV1/TV2/TV3, quy trình contract → test đỏ → code, kiểm `git diff -- server/test`, lệnh kiểm tra và danh sách `NEVER`).
+  - `brief.md`: thay các mục PA#3 (vẫn nằm trong lịch sử Git) bằng nội dung PA#4, giữ nguyên mục 45 của TV3 và ghi nguyên văn prompt mục 46.
+  - `BACKEND.md`: dựng khung đủ 10 mục bắt buộc theo rubric PA#4.
+  - `server/`: tạo `package.json` & `package-lock.json` (`express`, `pg`, `zod`, `jsonwebtoken`, `multer`, `nodemailer`), `.env.example` (17 biến kèm chú thích placeholder), `db/schema.sql` (23 bảng PostgreSQL 17 dự thảo cho phiên chốt M2), và khung tối thiểu `src/{config,app,start,seed}.mjs`, `src/db/index.mjs`.
+- **Rejected / lỗi phát hiện:**
+  - Trong bản viết đầu tiên của `server/src/start.mjs` và `server/src/seed.mjs`, kiểm tra `import.meta.url === \`file://\${process.argv[1]}\`` dễ lệch trên đường dẫn có dấu cách (`hc tap`); đã chuyển sang `pathToFileURL(process.argv[1]).href`.
+  - Không cài trước kiểm tra thiếu `JWT_SECRET` (S2) hay endpoint nghiệp vụ R1–R9 trong khung setup để giữ đúng kỷ luật test đỏ được viết và commit trước khi làm xanh.
+  - Chưa chạy `server/db/schema.sql` trên một instance PostgreSQL 17 sống trong lượt setup này (sẽ kiểm chứng cùng `npm run seed` sau khi chốt schema ở M2).
+- **Checked:**
+  - Kiểm tra `server/package-lock.json`: `0` package có `hasInstallScript`; chạy `rm -rf node_modules && npm ci --ignore-scripts --no-audit --no-fund` trong `server/` thành công (103 packages, exit 0) và import cả 5 module `.mjs` không lỗi.
+  - `node --check` 5/5 file `.mjs` trong `server/src/` → exit 0 (`app.mjs`, `config.mjs`, `seed.mjs`, `start.mjs`, `db/index.mjs`).
+  - `git diff -- client mock docs/api` trống; `git diff --check` sạch (exit 0).
+  - `cd client && npm run build` (Node `v22.23.4`) → 95 modules, built in `4.94s`, exit 0.
+  - `node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs` → **52/52 pass**, 0 fail, 0 skipped, exit 0.
+- **Commits:** Chờ TV1 review diff và commit thủ công trên nhánh `chore/pa4-setup` (tách commit `brief.md` trước phần setup).
+
+### [TV1] 47. Setup PA#4 (bổ sung) — tự nạp `.env`, đồng bộ `schema.sql`, `reminders/dispatch.mjs`, `server/test/` (03/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v22.23.4`, npm `10.8.2`, Docker `29.1.3` (`public.ecr.aws/supabase/postgres:17.12.0.002`), Git `2.43.0`.
+- **Request:** [brief.md, mục 47](brief.md#L85) — bổ sung nạp `.env` trong `server/src/config.mjs`, thêm các cột còn thiếu trong `server/db/schema.sql`, tạo khung `server/test/` và `server/src/reminders/dispatch.mjs`, cập nhật link mục 45 và kiểm thử DDL trên PostgreSQL 17.
+- **Changed:**
+  - `server/src/config.mjs`: gọi `process.loadEnvFile(path.resolve(process.cwd(), '.env'))` khi dùng `process.env` mặc định và file `.env` tồn tại (không ghi đè biến đã đặt trong shell, chưa kiểm tra thiếu `JWT_SECRET` để giữ ca S2 đỏ).
+  - `server/db/schema.sql` & `BACKEND.md` mục 4: bổ sung `bookings.selection_locked_at`, `payments.reservation_failure` (`JSONB`), và `reminders.claiming_at` (cùng `idx_reminders_due` trên `(email_status, send_at, claiming_at) WHERE cancelled_at IS NULL`).
+  - `server/test/README.md`: tạo thư mục `server/test/` và ghi quy ước đặt tên test `R1`–`R9`, `S1`–`S5` theo kỷ luật test đỏ trước code.
+  - `server/src/reminders/dispatch.mjs`: tạo file khung tối thiểu khớp script `"reminders"` trong `server/package.json`.
+  - `AI-LOG.md` & `brief.md`: sửa anchor link `[brief.md, mục 45]` sang `#L7`, ghi nguyên văn prompt mục 47 và bổ sung nhật ký mục 47.
+- **Rejected / lỗi phát hiện:**
+  - Lần chạy thử `schema.sql` đầu tiên trong container Supabase PG 17 dùng user `postgres` trên database `gradstudio` mặc định gặp `permission denied for schema public`; đã tạo database riêng `CREATE DATABASE gradstudio OWNER postgres` (giống DB trống của môi trường chấm) và chạy lại thành công 2 lần liên tiếp.
+- **Checked:**
+  - Kiểm tra `readConfig()` bằng Node `v22.23.4`: thư mục không có `.env` trả `{ port: 3001, jwtSecret: '' }` không lỗi; thư mục có `.env` (`PORT=3999`, `JWT_SECRET=from-dotenv`) với shell `PORT=4001` giữ nguyên `port: 4001` và nạp `jwtSecret: 'from-dotenv'`.
+  - `node --check` 6/6 file `.mjs` trong `server/src/` (`app.mjs`, `config.mjs`, `db/index.mjs`, `reminders/dispatch.mjs`, `seed.mjs`, `start.mjs`) → exit 0.
+  - Chạy `server/db/schema.sql` **2 lần liên tiếp** qua `psql -v ON_ERROR_STOP=1` trên container PostgreSQL 17 tạm → lần 1 tạo đủ **23 bảng**, lần 2 thoát 0 với thông báo `already exists, skipping`, và đã xóa sạch container tạm.
+  - `cd server && npm test` → exit 0 (`0` tests, `0` fail).
+  - `git diff -- client mock docs/api` trống; `git diff --check` sạch (exit 0).
+- **Commits:** Chờ TV1 review diff và commit thủ công trên nhánh `chore/pa4-setup`.
