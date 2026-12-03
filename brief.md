@@ -3672,3 +3672,17 @@ trên PR github
 ```text
 xong thì commit mỗi file 1 commit truocws
 ```
+
+
+## 47. [TV3 · 03/12/2026 · Codex] PA4 M2: Xử lý review của Hưng trên PR #44
+
+```text
+fix theo comment của Hưng trên PR 44 luôn
+```
+
+
+### Yêu cầu mở PR
+
+```text
+xong rồi thì push, tạo PR mô tả PR $humanizer:humanizer, yêu cầu thành viên liên quan review
+```
