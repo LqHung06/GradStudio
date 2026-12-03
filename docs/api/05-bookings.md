@@ -39,11 +39,11 @@ The following limits are review proposals, **not product-owner decisions**: IDs 
 
 The final package's `includesMakeup === true` or the effective `ex-makeup` requires a makeup slot with a qualified artist starting no later than the first shoot. Without that requirement, the booking has only shoot service on the schedule. Snapshot the resolved makeup requirement with the booking so later catalog edits cannot change what G10 must preserve. This is persisted data for G7/G8/G10. The shared Booking response still returns its full regular shape, including `requestedTime`, nullable rooms and `finalLink`. `requestedTime` records the latest structured preference when its date or start differs from the appointment's scheduled start. In that case use `{start, note}`. Use null when there is no structured preference or it matches. Earlier requests remain in the conversation history.
 
-For the M2 mapping under review, one booking has one shoot and, if needed, one makeup slot. A schedule with no shoot, a missing required makeup slot, an incompatible makeup slot or repeated kinds that cannot be mapped to jobs returns `409 CONFLICT` with instructions to send a new proposal and get agreement. This applies when Admin chooses a different package or adds an extra at G6 and the accepted schedule no longer covers it.
+One booking has one shoot and, if needed, one makeup slot. Hưng confirmed the job ID `J-<code>-<kind>` for this mapping. A schedule with no shoot, a missing required makeup slot, an incompatible makeup slot or repeated kinds that cannot be mapped to jobs returns `409 CONFLICT` with instructions to send a new proposal and get agreement. This applies when Admin chooses a different package or adds an extra at G6 and the accepted schedule no longer covers it. [PR #44 review](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6172368182)
 
 G6 yields `awaiting_deposit` and `unpaid`. It creates a price and schedule snapshot. A timely verified deposit triggers the resource recheck and reservation in [10](10-admin-bookings.md#reservation-transaction-and-handoffs) via [06](06-payments.md). Those operations reserve the staff and room and create jobs plus a reminder only after acquiring the slot.
 
-Hưng to confirm a stable internal ID per booking slot, the mapping from shoot/makeup slot to job ID and the data passed to [08](08-jobs.md). The accepted date, ordered slot kind/start/end/staff/room, selected editor and resolved makeup requirement form the handoff. No new schedule-item response fields are assumed by the examples.
+The accepted date, ordered slot kind/start/end/staff/room, selected editor and resolved makeup requirement form the handoff to [08](08-jobs.md). The internal slot ID and any future `schedule_item_id` mapping for repeated kinds still need a decision. The examples use the existing ScheduleItem response.
 
 ## POST /api/bookings
 
@@ -380,7 +380,7 @@ Content-Type: application/json
 {"booking":{"code":"GS-1024","customer":{"id":"u-linh","name":"Linh"},"conversationId":"c-linh","serviceName":"Tốt nghiệp","shootType":"Tốt nghiệp cá nhân","package":{"id":"pkg-tn-premium","name":"Gói Tốt nghiệp Premium","durationHours":2,"editedPhotos":30},"extras":[{"id":"ex-makeup","name":"Makeup"},{"id":"ex-costume","name":"Thuê áo cử nhân"}],"date":"2026-10-24","requestedTime":{"start":"09:00","note":"Mai bận 08:00–12:00"},"items":[{"kind":"makeup","start":"13:00","end":"14:00","staff":{"id":"u-mai","name":"Mai"},"room":null},{"kind":"shoot","start":"14:00","end":"16:00","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"price":1800000,"deposit":540000,"remaining":1260000,"status":"awaiting_deposit","paymentStatus":"unpaid","selection":{"limit":30,"selectedCount":0},"finalLink":null,"createdAt":"…"}}
 ```
 
-For the same existing booking, Hân's token receives `404` because Linh owns it. Hưng to confirm the `customer2` alias for Hân. The current example alias is `han`.
+For the same existing booking, Hân's token receives `404` because Linh owns it. Hưng confirmed the PA4 alias `customer2` for Hân (`u-han`). The HTTP block uses the PA3 checker's `han` alias.
 
 ```http
 GET /api/bookings/GS-1024
@@ -394,7 +394,11 @@ Content-Type: application/json
 {"error":{"code":"NOT_FOUND","message":"Không tìm thấy booking","fields":{},"details":null}}
 ```
 
+For PA4 S4, Hưng will seed `staff3` (Hà, `u-ha`, `ha@gradstudio.test`). After deposit confirmation generates the jobs for GS-1024, assign Mai and Tuấn as in the example and leave Hà unassigned. Hà receives `404 NOT_FOUND` for GS-1024. Use the shoot assignment on seeded GS-1021 as the positive control for Hà's booking read. Use Hân's GS-1023 as the positive ownership control for `customer2`. Both PA4 account fixtures are part of Hưng's setup. [PR #44 review](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6172368182)
+
 ## Changes
+
+- 2026-12-03 — PR #44 follow-up. Record the confirmed job ID per booking and kind, and identify the S4 demo accounts and their positive controls. The PA4 seed needs `customer2` on GS-1023 and `staff3` on GS-1021, with no assignment for `staff3` on GS-1024.
 
 - 2026-12-03 — PA4 M2 draft for PO 03/12, B4.5, B4.7, B4.11 and R2/R3. Define ownership, current agreement, price and service snapshots, editor and merged extras. From fresh seed use Linh's unbooked thread, CV and Premium, Mai/Tuấn/Phòng B and codes through GS-1023. Reject pending, stale and makeup-incompatible proposals before a valid GS-1024 create. Kiệt to confirm catalog and money handoff. Hưng to confirm seed IDs, slot/job mapping and shared fields with Kiệt.
 
