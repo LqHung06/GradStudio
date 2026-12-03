@@ -38,7 +38,9 @@ Message has exactly `id, from, author, type, text, request, proposal, at`. The A
 
 ### Seed and shared fields for review
 
-Keep the PA3 Linh and Thảo accounts, the `c-linh` thread with `m-1` and `m-2` in `consulting`, and Hân's `c-han` linked to `GS-1023`. Neither customer starts with a second open thread. Use the resources and hours in [04](04-availability.md) and the catalog IDs in [02](02-catalog.md). The first proposal IDs in this file are `p-1`, `p-2` and `p-3`. For manual use, take IDs from responses. Hưng to confirm deterministic proposal IDs for the checker and the `han` → `customer2` alias. Examples below keep the current `han` alias from FRONTEND.md for the same `u-han` account.
+Keep the Linh and Thảo accounts, the `c-linh` thread with `m-1` and `m-2` in `consulting`, and Hân's `c-han` linked to `GS-1023`. Neither customer starts with a second open thread. Use the resources and hours in [04](04-availability.md) and the catalog IDs in [02](02-catalog.md). The first proposal IDs in this file are `p-1`, `p-2` and `p-3`. Hưng still needs to confirm deterministic proposal IDs for the checker. For manual use, take IDs from responses.
+
+Hưng confirmed that the PA4 seed will use `customer2` for Hân's existing identity `u-han`. The HTTP blocks use the PA3 checker's registered `han` alias. Use `customer2` to run these requests manually on PA4 once the seed is available. [PR #44 review](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6172368182)
 
 For Admin `GET /api/conversations/:id`, the M2 proposal adds `conversation.createBookingBlockedReason: string | null`. It is null when the current agreement permits opening the G6 form. When a structured request invalidates it, return `Khách đã gửi yêu cầu đổi giờ` until a new proposal is issued. While that proposal is pending, report that the customer has yet to agree. An already linked thread reports that a new conversation is required. Customer detail and summary bodies keep their existing fields. Kiệt and Hưng to confirm the field name and register `superseded` in the shared README. `superseded` already exists in the PA3 conversation contract.
 
@@ -1255,6 +1257,8 @@ Content-Type: application/json
 From that same state, a service-page structured request also appends to the unbooked thread with `200` and its destination ID. When no open thread exists, service-page ordinary chat creates one with `201`. The `done`-thread and simultaneous creation cases are listed for M3 in AI-LOG.md.
 
 ## Changes
+
+- 2026-12-03 — PR #44 follow-up. Record the confirmed PA4 demo identity `customer2` for `u-han`. Keep the G5 room-only reproduction on `c-linh` from fresh seed and the agreement invalidation examples in M2. Hưng will supply the PA4 seed and confirm deterministic proposal IDs.
 
 - 2026-12-03 — PA4 M2 draft for PO B2.2, B4.5–6 and the 03/12 change-of-request decision. Specify the destination, one lifetime booking per thread, immediate supersession and the G6 lock. Address the PR #44 review by reproducing room-only `409` before the structured Makeup request and service validation `400` after it. From fresh seed retain `c-linh`, `c-han`, GS-1021, GS-1023, the opening hours and the catalog IDs. Kiệt and Hưng to confirm the Admin reason field, text-only comparison and deterministic IDs/alias in the shared contract.
 
