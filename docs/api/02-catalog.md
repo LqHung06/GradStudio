@@ -1,7 +1,7 @@
 # 02 — Catalog: services, packages, extras, portfolio, reviews (G1, G3, G6)
 
 > **Owner:** TV2 Đặng Hoàng Tuấn Kiệt. This file uses the conventions and the error shape defined in [`README.md`](README.md).
-> **Place in the example chain:** 2nd (after `01-auth.md`). All endpoints here are read-only and public.
+> **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). All endpoints here are read-only and public.
 
 | Method | Path | Roles |
 |---|---|---|
@@ -36,8 +36,8 @@ Content-Type: application/json
     {
       "id": "sv-ky-yeu",
       "name": "Kỷ yếu lớp",
-      "fromPrice": 350000,
-      "priceUnit": "người",
+      "fromPrice": 4200000,
+      "priceUnit": null,
       "description": "Chụp tập thể lớp tại trường và ngoại cảnh, hỗ trợ concept theo yêu cầu.",
       "image": "/art/graduation-group.png",
       "shootTypes": ["Kỷ yếu lớp", "Kỷ yếu nhóm"]
@@ -73,7 +73,7 @@ Returns packages, optionally filtered by `serviceId`. Each Package has a boolean
 - **Roles:** public.
 - **Query parameters:**
   - `serviceId` (string, optional): filter packages belonging to this service.
-- **200 OK:** `{"packages": [Package…]}`.
+- **200 OK:** `{"packages": [Package…]}`. Each package includes `includesMakeup` (`true` for `pkg-tn-premium`, `false` for `pkg-cv`) so TV3 booking/clash rules and TV1 job provisioning know whether makeup is included by default.
 - **Errors:**
 
 | Status | `error.code` | When | `error.fields` |
@@ -176,6 +176,38 @@ Content-Type: application/json
     "service": {
       "id": "sv-tot-nghiep",
       "name": "Tốt nghiệp"
+    }
+  }
+}
+```
+
+Package without built-in makeup (`includesMakeup: false`, contrast with `pkg-tn-premium`):
+
+```http
+GET /api/packages/pkg-cv
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "package": {
+    "id": "pkg-cv",
+    "serviceId": "sv-chan-dung",
+    "name": "Gói Chân dung / CV Studio",
+    "durationHours": 1.5,
+    "editedPhotos": 12,
+    "price": 690000,
+    "includesMakeup": false,
+    "includes": [
+      "1.5 giờ chụp tại phòng studio ánh sáng tự nhiên",
+      "12 ảnh chân dung chỉnh sửa chi tiết",
+      "Giao file độ phân giải cao dùng cho hồ sơ"
+    ],
+    "service": {
+      "id": "sv-chan-dung",
+      "name": "Chân dung/CV"
     }
   }
 }
@@ -320,6 +352,7 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-03: PA#4 M2 contract handoff: make file self-contained from fresh seed, align `sv-ky-yeu` `fromPrice` to fixed package price `4200000` (`priceUnit: null`, PO B2.4/B3.1), confirm `includesMakeup` boolean on packages with `pkg-tn-premium` (`true`) vs `pkg-cv` (`false`) examples, and free `ex-makeup`/`ex-costume` extras across all packages. (TV2)
 - 2026-11-30: PO resubmission §§1, 4. Add `includesMakeup` to catalog packages and clarify that both free extras are available for every package.
 
 - 2026-11-20: initial version: services, packages, package detail, extras, portfolio, reviews. (TV2)
