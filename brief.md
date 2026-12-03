@@ -3693,3 +3693,21 @@ xong rồi thì push, tạo PR mô tả PR $humanizer:humanizer, yêu cầu t
 ```text
 fix CI
 ```
+
+
+## 49. [TV3 · 03/12/2026 · Codex] Đối chiếu bàn giao M1/M2 thanh toán trên PR #45
+
+```text
+Hoàn tất phần M1 và M2 còn mở của TV3 trên contract/pa4-m2-tv3, PR #45. Bắt đầu bằng git status và đọc diff đang có ở workflow, checker và brief.md mục 48 để tiếp tục bản sửa CI hiện tại.
+
+Đọc AI-LOG.md và contract 06 trên origin/contract/pa4-tv2 tại 8a6aca6. Cập nhật contract TV3 theo kết quả spike TTL 15 phút của Kiệt và ghi rõ phạm vi đã kiểm. Đối chiếu với Kiệt điều kiện mở khoản 70% khi có makeup, cách đưa lateCapture vào chi tiết booking của Admin, và details.retryAt khi đồng thời có lý do khóa do việc chụp. Sửa phần thuộc 05/10. Điểm nào còn chờ Kiệt hoặc Hưng duyệt thì ghi đúng người và quyết định cần chốt.
+
+Rà bản sửa Gate 2 hiện có. Xác nhận kiểm tra tĩnh contract hiện tại và kiểm HTTP mock PA3 với bộ contract tại 2526dc5. Chạy lại hồi quy TV3 và git diff --check trên diff cuối. Ghi kết quả thực tế vào AI-LOG.md, đưa mình diff và nội dung cập nhật PR để review. Nếu xem được GitHub, báo tên check còn lỗi hoặc đang chạy. Seed PA4 do Hưng phụ trách, test đỏ bắt đầu ở M3 và nghiệm thu HTTP PA4 ở M4.
+```
+
+
+### Yêu cầu commit và cập nhật PR
+
+```text
+mỗi file 1 commit, push và mô tả thêm cho PR $humanizer:humanizer
+```
