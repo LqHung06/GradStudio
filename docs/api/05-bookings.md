@@ -1,7 +1,7 @@
 # 05 — Create, list and read bookings (G6, G7, G10)
 
 > **Owner:** TV3 Lê Công Minh Nhựt. Every booking response uses the complete Booking from [README.md](README.md#booking).
-> **Place in the example chain:** p-1 was declined and p-2 accepted in 03; availability in 04 made no changes. Only one successful create below produces GS-1024.
+> **PA#4 review draft, 03/12/2026.** Start this file on a fresh seed. Its example creates the proposals, responses and `GS-1024` in order.
 
 | Method | Path | Roles |
 |---|---|---|
@@ -21,19 +21,29 @@ All bodies and answers are JSON. All fields of shared objects, including nulls, 
 
 Every error is `{"error": {"code": string, "message": string, "fields": object, "details": object or null}}`. Messages are Vietnamese; `fields` has one message per invalid field (dot/index paths), otherwise `{}`. `details` is null except CLASH, where it is `{clashes: Clash[], suggestions: Suggestion[]}`. Errors never change data or consume IDs. Unknown records return 404 NOT_FOUND; customers asking for another customer's item also get 404.
 
-`normal` delays about 150 ms; `slow` delays 2 s; `error` returns the README 500 shape; `empty` makes every list, including nested lists, `[]`. Empty list reads return 200, not 404. No future-date validation applies.
+Empty list reads return 200 with `[]`. Past dates are valid. `MOCK_MODE` and its delays refer to the PA#3 mock.
 
 ### Validation proposals awaiting team confirmation
 
 The following limits are review proposals, **not product-owner decisions**: IDs are non-empty strings of at most 100 characters; shootType is 1–120 characters; note is optional, at most 1000 characters (omitted means an empty string); extraIds is a required array of 0–20 distinct existing extra IDs. Text is 1–1000 characters as in the TV3 plan. Confirm these limits with Hưng and Kiệt before implementing validation; do not add fields to shared objects.
 
-## Booking and reservation rules
+## Booking and price snapshot
 
-Booking is returned in full, including requestedTime, items[].room and finalLink when null. Prices are integer VND from the package, not caller-supplied prices; extras add no money. deposit = Math.round(price * 0.3), remaining = price - deposit. For pkg-tn-premium: price 1800000, deposit 540000 (30%, rounded to the nearest one VND), remaining 1260000. Remaining means price minus deposit, including after full payment; paymentStatus tells payment progress. Selection.limit comes from editedPhotos. requestedTime is null if the original time was retained, otherwise {start, note}.
+- The booking owner is the customer owning the conversation. The server copies that customer and `conversationId` from the conversation. Thảo creates the record as Admin. Only the customer owner can accept its proposal or use G7/G9 customer actions. Staff access to detail requires an assigned job.
+- Copy the date and ordered items from the conversation's current proposal accepted by its owner. With the conversation locked, recheck the linked booking, the proposal's status and `acceptedProposalId`, and validate the schedule against current opening hours. Create the booking and link the thread in one transaction. A second create conflicts even if the first booking was cancelled. A rejected create leaves the thread and its schedule intact.
+- Read the catalog on the server and snapshot package ID, name, duration, edited-photo limit and price at creation. Keep the same VND amounts through catalog updates, payments and G10 changes. `deposit = Math.round(price * 0.30)` and `remaining = price - deposit`. `remaining` is the original 70% amount. `paymentStatus` indicates progress. Premium snapshots 1,800,000 VND with 540,000 VND deposit, 1,260,000 VND remaining and a limit of 30 edited photos. The create body carries catalog IDs and assignment only.
+- Merge extras in the latest structured request with Admin's `extraIds`. Keep one entry per ID, with the customer's order followed by Admin's new IDs. Each entry uses the catalog ID/name. All extras are included in the package price. Thuê trang phục is recorded on the booking and has no timed resource.
+- Keep the selected photo-skilled `editorId` separately from the photographer. It is visible in Admin detail and supplies the edit job. Use an explicit assignment for newly created bookings. The PA3 fallback to the photographer is for legacy bookings without an editor reference.
 
-Creating awaiting_deposit does **not** reserve any staff or room. Only successful deposit payment with resources checked again in file 06 changes status to booked, holds time, and creates jobs/reminder. Failure keeps awaiting_deposit/unpaid. Do not create jobs here.
+### Schedule and deposit handoff
 
-Keep the extras in the latest structured customer request and add any extras selected by Admin, deduplicated by ID. The final package's `includesMakeup` or the effective `ex-makeup` option requires a makeup slot assigned to a makeup artist and starting no later than the first shoot. The accepted schedule must contain a shoot. A booking without makeup uses a shoot-only schedule, even when it has a costume option. An incompatible accepted schedule must be replaced by a new proposal the customer agrees to.
+The final package's `includesMakeup === true` or the effective `ex-makeup` requires a makeup slot with a qualified artist starting no later than the first shoot. Without that requirement, the booking has only shoot service on the schedule. Snapshot the resolved makeup requirement with the booking so later catalog edits cannot change what G10 must preserve. This is persisted data for G7/G8/G10. The shared Booking response still returns its full regular shape, including `requestedTime`, nullable rooms and `finalLink`. `requestedTime` records the latest structured preference when its date or start differs from the appointment's scheduled start. In that case use `{start, note}`. Use null when there is no structured preference or it matches. Earlier requests remain in the conversation history.
+
+One booking has one shoot and, if needed, one makeup slot. Hưng confirmed the job ID `J-<code>-<kind>` for this mapping. A schedule with no shoot, a missing required makeup slot, an incompatible makeup slot or repeated kinds that cannot be mapped to jobs returns `409 CONFLICT` with instructions to send a new proposal and get agreement. This applies when Admin chooses a different package or adds an extra at G6 and the accepted schedule no longer covers it. [PR #44 review](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6172368182)
+
+G6 yields `awaiting_deposit` and `unpaid`. It creates a price and schedule snapshot. A timely verified deposit triggers the resource recheck and reservation in [10](10-admin-bookings.md#reservation-transaction-and-handoffs) via [06](06-payments.md). Those operations reserve the staff and room and create jobs plus a reminder only after acquiring the slot.
+
+The accepted date, ordered slot kind/start/end/staff/room, selected editor and resolved makeup requirement form the handoff to [08](08-jobs.md). The internal slot ID and any future `schedule_item_id` mapping for repeated kinds still need a decision. The examples use the existing ScheduleItem response.
 
 ## POST /api/bookings
 
@@ -49,44 +59,77 @@ Keep the extras in the latest structured customer request and add any extras sel
 | `extraIds` | string[] | yes | Proposed 0–20 distinct existing IDs; [] allowed |
 | `editorId` | string | yes | Existing staff ID with photo skill from GET /api/resources |
 
-- **201 Created:** `{booking: Booking}`. The latest accepted proposal supplies date/items, after revalidating current opening hours. The server stores the selected editor separately from the shoot assignment and from the shared Booking shape. Sets conversation.bookingCode, awaiting_deposit and unpaid. The first success is GS-1024, with Tuấn selected as editor. One thread can create only one booking. Cancellation retains that link and history.
-- **Errors:** inherited 401/403/500; 400 VALIDATION for invalid input including `editorId`, or applicable `items.N.start/end` when configured hours no longer cover the accepted slots; 404 NOT_FOUND for missing conversation/proposal; 409 CONFLICT if the thread already has any booking, the proposal belongs to another thread, it is no longer the latest accepted proposal, or its schedule does not match the booking's services. The schedule conflict explains what to change and ask the customer to accept. Creating a booking does not reserve its time.
+- **201 Created** returns `{booking: Booking}`. The booking starts `awaiting_deposit` and `unpaid`. Save its code on the conversation and preserve the accepted proposal in the history.
+- **400 VALIDATION** for invalid body fields such as `editorId`, or `items.N.start/end` when opening hours no longer cover the accepted slots.
+- **404 NOT_FOUND** for a missing conversation or proposal.
+- **409 CONFLICT** for a linked or completed thread, a proposal belonging to a different thread, a pending/declined/superseded proposal, a non-current agreement, or a schedule incompatible with the effective services. If the customer invalidated the proposal with a structured change and no replacement has been issued, report the reason described in [03](03-conversations.md#when-a-customer-request-changes-an-agreement). An incompatible accepted schedule explains what is missing and asks for a new proposal. Inherited 401/403/500 also apply.
 
-Mock handoff for confirmation: `db.bookingEditors[booking.code]` holds the selected editor `{id, name}`. Confirmation and recovery use this reference for `J-<code>-edit`. Changing the shoot staff leaves this assignment intact. For new bookings, confirmation must not substitute the photographer when an editor is assigned. Older seeded bookings without an entry fall back to the photographer.
+### Example — from a fresh seed
 
-### Examples
+Use the accounts Linh and Thảo, open `c-linh` in `consulting` with no booking or proposal, and the catalog and hours in [02](02-catalog.md) and [04](04-availability.md). Hưng to keep legacy codes through GS-1023, with any new historical fixtures below that range. The first new booking is GS-1024. Manual runs use proposal IDs from their POST responses. The checker examples assume first IDs `p-1` and `p-2` from reset. Extra history for Linh may exist on other threads with bookings.
 
-Declined p-1 cannot create a booking; GS-1024 is not consumed.
+Linh first requests CV with Thuê trang phục. Thảo proposes a shoot-only schedule. The request to create from this pending proposal returns `409`.
+
+```http
+POST /api/conversations/c-linh/messages
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"text":"Mình muốn tư vấn gói CV và thuê áo cử nhân.","request":{"shootType":"Chân dung cá nhân","packageId":"pkg-cv","preferredDate":"2026-10-24","preferredTime":"09:00","extraIds":["ex-costume"]}}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"message":{"id":"…","from":"customer","author":{"id":"u-linh","name":"Linh"},"type":"request","text":"Mình muốn tư vấn gói CV và thuê áo cử nhân.","request":{"shootType":"Chân dung cá nhân","packageId":"pkg-cv","packageName":"Gói Chân dung / CV Studio","preferredDate":"2026-10-24","preferredTime":"09:00","extraIds":["ex-costume"],"extraNames":["Thuê áo cử nhân"]},"proposal":null,"at":"…"},"conversation":{"id":"c-linh","customer":{"id":"u-linh","name":"Linh"},"topic":"Gói Tốt nghiệp","status":"consulting","lastMessage":{"text":"Mình muốn tư vấn gói CV và thuê áo cử nhân.","at":"…"},"bookingCode":null,"updatedAt":"…"}}
+```
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date":"2026-10-24","items":[{"kind":"shoot","start":"14:00","end":"15:30","staffId":"u-tuan","roomId":"r-b"}],"note":"Chụp CV 14:00–15:30 với Tuấn tại Phòng B."}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"proposal":{"id":"p-1","status":"pending","date":"2026-10-24","items":[{"kind":"shoot","start":"14:00","end":"15:30","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"note":"Chụp CV 14:00–15:30 với Tuấn tại Phòng B."},"message":{"id":"…","from":"studio","author":{"id":"u-thao","name":"Thảo"},"type":"proposal","text":"Chụp CV 14:00–15:30 với Tuấn tại Phòng B.","request":null,"proposal":{"id":"p-1","status":"pending","date":"2026-10-24","items":[{"kind":"shoot","start":"14:00","end":"15:30","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"note":"Chụp CV 14:00–15:30 với Tuấn tại Phòng B."},"at":"…"}}
+```
 
 ```http
 POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{
-  "conversationId": "c-linh",
-  "proposalId": "p-1",
-  "editorId": "u-tuan",
-  "shootType": "Tốt nghiệp cá nhân",
-  "packageId": "pkg-tn-premium",
-  "extraIds": [
-    "ex-makeup"
-  ]
-}
+{"conversationId":"c-linh","proposalId":"p-1","editorId":"u-tuan","shootType":"Chân dung cá nhân","packageId":"pkg-cv","extraIds":[]}
 ```
 
 ```http
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{
-  "error": {
-    "code": "CONFLICT",
-    "message": "Khách chưa đồng ý giờ đề xuất này",
-    "fields": {},
-    "details": null
-  }
-}
+{"error":{"code":"CONFLICT","message":"Khách chưa đồng ý giờ đề xuất này","fields":{},"details":null}}
+```
+
+After Linh accepts the shoot-only schedule, using it for either Premium with no Makeup extra or CV with the Admin adding `ex-makeup` returns the same scope error. Neither attempt consumes a booking code.
+
+```http
+PATCH /api/conversations/c-linh/proposals/p-1
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision":"accepted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"proposal":{"id":"p-1","status":"accepted","date":"2026-10-24","items":[{"kind":"shoot","start":"14:00","end":"15:30","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"note":"Chụp CV 14:00–15:30 với Tuấn tại Phòng B."},"conversation":{"id":"c-linh","customer":{"id":"u-linh","name":"Linh"},"topic":"Gói Tốt nghiệp","status":"scheduled","lastMessage":{"text":"Chụp CV 14:00–15:30 với Tuấn tại Phòng B.","at":"…"},"bookingCode":null,"updatedAt":"…"}}
 ```
 
 ```http
@@ -94,16 +137,101 @@ POST /api/bookings
 Authorization: Bearer {{token:thao}}
 Content-Type: application/json
 
-{
-  "conversationId": "c-linh",
-  "proposalId": "p-2",
-  "editorId": "u-tuan",
-  "shootType": "Tốt nghiệp cá nhân",
-  "packageId": "pkg-tn-premium",
-  "extraIds": [
-    "ex-makeup"
-  ]
-}
+{"conversationId":"c-linh","proposalId":"p-1","editorId":"u-tuan","shootType":"Tốt nghiệp cá nhân","packageId":"pkg-tn-premium","extraIds":[]}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error":{"code":"CONFLICT","message":"Dịch vụ đã chọn cần có ca makeup và thợ makeup. Hãy gửi đề xuất mới để khách đồng ý.","fields":{},"details":null}}
+```
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId":"c-linh","proposalId":"p-1","editorId":"u-tuan","shootType":"Chân dung cá nhân","packageId":"pkg-cv","extraIds":["ex-makeup"]}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error":{"code":"CONFLICT","message":"Dịch vụ đã chọn cần có ca makeup và thợ makeup. Hãy gửi đề xuất mới để khách đồng ý.","fields":{},"details":null}}
+```
+
+Linh now sends a structured request for Premium at the same preferred date/time. The changed package invalidates `p-1` immediately. Thảo must use a proposal matching the new request.
+
+```http
+POST /api/conversations/c-linh/messages
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"text":"Mình đổi sang gói Tốt nghiệp Premium, có Makeup và thuê áo cử nhân.","request":{"shootType":"Tốt nghiệp cá nhân","packageId":"pkg-tn-premium","preferredDate":"2026-10-24","preferredTime":"09:00","extraIds":["ex-makeup","ex-costume"]}}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"message":{"id":"…","from":"customer","author":{"id":"u-linh","name":"Linh"},"type":"request","text":"Mình đổi sang gói Tốt nghiệp Premium, có Makeup và thuê áo cử nhân.","request":{"shootType":"Tốt nghiệp cá nhân","packageId":"pkg-tn-premium","packageName":"Gói Tốt nghiệp Premium","preferredDate":"2026-10-24","preferredTime":"09:00","extraIds":["ex-makeup","ex-costume"],"extraNames":["Makeup","Thuê áo cử nhân"]},"proposal":null,"at":"…"},"conversation":{"id":"c-linh","customer":{"id":"u-linh","name":"Linh"},"topic":"Gói Tốt nghiệp","status":"consulting","lastMessage":{"text":"Mình đổi sang gói Tốt nghiệp Premium, có Makeup và thuê áo cử nhân.","at":"…"},"bookingCode":null,"updatedAt":"…"}}
+```
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId":"c-linh","proposalId":"p-1","editorId":"u-tuan","shootType":"Tốt nghiệp cá nhân","packageId":"pkg-tn-premium","extraIds":["ex-makeup"]}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error":{"code":"CONFLICT","message":"Khách đã gửi yêu cầu đổi giờ","fields":{},"details":null}}
+```
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date":"2026-10-24","items":[{"kind":"makeup","start":"13:00","end":"14:00","staffId":"u-mai","roomId":null},{"kind":"shoot","start":"14:00","end":"16:00","staffId":"u-tuan","roomId":"r-b"}],"note":"Mai bận 08:00–12:00. Makeup 13:00–14:00 và chụp 14:00–16:00 tại Phòng B."}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"proposal":{"id":"p-2","status":"pending","date":"2026-10-24","items":[{"kind":"makeup","start":"13:00","end":"14:00","staff":{"id":"u-mai","name":"Mai"},"room":null},{"kind":"shoot","start":"14:00","end":"16:00","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"note":"Mai bận 08:00–12:00. Makeup 13:00–14:00 và chụp 14:00–16:00 tại Phòng B."},"message":{"id":"…","from":"studio","author":{"id":"u-thao","name":"Thảo"},"type":"proposal","text":"Mai bận 08:00–12:00. Makeup 13:00–14:00 và chụp 14:00–16:00 tại Phòng B.","request":null,"proposal":{"id":"p-2","status":"pending","date":"2026-10-24","items":[{"kind":"makeup","start":"13:00","end":"14:00","staff":{"id":"u-mai","name":"Mai"},"room":null},{"kind":"shoot","start":"14:00","end":"16:00","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"note":"Mai bận 08:00–12:00. Makeup 13:00–14:00 và chụp 14:00–16:00 tại Phòng B."},"at":"…"}}
+```
+
+```http
+PATCH /api/conversations/c-linh/proposals/p-2
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision":"accepted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"proposal":{"id":"p-2","status":"accepted","date":"2026-10-24","items":[{"kind":"makeup","start":"13:00","end":"14:00","staff":{"id":"u-mai","name":"Mai"},"room":null},{"kind":"shoot","start":"14:00","end":"16:00","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"note":"Mai bận 08:00–12:00. Makeup 13:00–14:00 và chụp 14:00–16:00 tại Phòng B."},"conversation":{"id":"c-linh","customer":{"id":"u-linh","name":"Linh"},"topic":"Gói Tốt nghiệp","status":"scheduled","lastMessage":{"text":"Mai bận 08:00–12:00. Makeup 13:00–14:00 và chụp 14:00–16:00 tại Phòng B.","at":"…"},"bookingCode":null,"updatedAt":"…"}}
+```
+
+Thảo sends one Makeup extra that Linh already selected, but omits the customer's costume extra from the Admin list. The booking contains exactly one of each. Tuấn is selected as editor here. The assignments and money are captured before any deposit attempt.
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId":"c-linh","proposalId":"p-2","editorId":"u-tuan","shootType":"Tốt nghiệp cá nhân","packageId":"pkg-tn-premium","extraIds":["ex-makeup"]}
 ```
 
 ```http
@@ -130,6 +258,10 @@ Content-Type: application/json
       {
         "id": "ex-makeup",
         "name": "Makeup"
+      },
+      {
+        "id": "ex-costume",
+        "name": "Thuê áo cử nhân"
       }
     ],
     "date": "2026-10-24",
@@ -172,9 +304,24 @@ Content-Type: application/json
       "selectedCount": 0
     },
     "finalLink": null,
-    "createdAt": "2026-10-20T17:40:00+07:00"
+    "createdAt": "…"
   }
 }
+```
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"conversationId":"c-linh","proposalId":"p-2","editorId":"u-tuan","shootType":"Tốt nghiệp cá nhân","packageId":"pkg-tn-premium","extraIds":["ex-makeup"]}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error":{"code":"CONFLICT","message":"Hội thoại này đã có booking hoặc đã hoàn thành. Cần yêu cầu đặt lịch mới.","fields":{},"details":null}}
 ```
 
 ## GET /api/bookings
@@ -186,8 +333,10 @@ Content-Type: application/json
 
 ### Examples
 
+Continue from the successful GS-1024 create in this file. The status filter keeps the example independent of Linh's historical bookings.
+
 ```http
-GET /api/bookings
+GET /api/bookings?status=awaiting_deposit
 Authorization: Bearer {{token:linh}}
 ```
 
@@ -195,73 +344,7 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{
-  "bookings": [
-    {
-      "code": "GS-1024",
-      "customer": {
-        "id": "u-linh",
-        "name": "Linh"
-      },
-      "conversationId": "c-linh",
-      "serviceName": "Tốt nghiệp",
-      "shootType": "Tốt nghiệp cá nhân",
-      "package": {
-        "id": "pkg-tn-premium",
-        "name": "Gói Tốt nghiệp Premium",
-        "durationHours": 2,
-        "editedPhotos": 30
-      },
-      "extras": [
-        {
-          "id": "ex-makeup",
-          "name": "Makeup"
-        }
-      ],
-      "date": "2026-10-24",
-      "requestedTime": {
-        "start": "09:00",
-        "note": "Mai bận 08:00–12:00"
-      },
-      "items": [
-        {
-          "kind": "makeup",
-          "start": "13:00",
-          "end": "14:00",
-          "staff": {
-            "id": "u-mai",
-            "name": "Mai"
-          },
-          "room": null
-        },
-        {
-          "kind": "shoot",
-          "start": "14:00",
-          "end": "16:00",
-          "staff": {
-            "id": "u-tuan",
-            "name": "Tuấn"
-          },
-          "room": {
-            "id": "r-b",
-            "name": "Phòng B"
-          }
-        }
-      ],
-      "price": 1800000,
-      "deposit": 540000,
-      "remaining": 1260000,
-      "status": "awaiting_deposit",
-      "paymentStatus": "unpaid",
-      "selection": {
-        "limit": 30,
-        "selectedCount": 0
-      },
-      "finalLink": null,
-      "createdAt": "2026-10-20T17:40:00+07:00"
-    }
-  ]
-}
+{"bookings":[{"code":"GS-1024","customer":{"id":"u-linh","name":"Linh"},"conversationId":"c-linh","serviceName":"Tốt nghiệp","shootType":"Tốt nghiệp cá nhân","package":{"id":"pkg-tn-premium","name":"Gói Tốt nghiệp Premium","durationHours":2,"editedPhotos":30},"extras":[{"id":"ex-makeup","name":"Makeup"},{"id":"ex-costume","name":"Thuê áo cử nhân"}],"date":"2026-10-24","requestedTime":{"start":"09:00","note":"Mai bận 08:00–12:00"},"items":[{"kind":"makeup","start":"13:00","end":"14:00","staff":{"id":"u-mai","name":"Mai"},"room":null},{"kind":"shoot","start":"14:00","end":"16:00","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"price":1800000,"deposit":540000,"remaining":1260000,"status":"awaiting_deposit","paymentStatus":"unpaid","selection":{"limit":30,"selectedCount":0},"finalLink":null,"createdAt":"…"}]}
 ```
 
 ```http
@@ -272,22 +355,21 @@ GET /api/bookings
 HTTP/1.1 401 Unauthorized
 Content-Type: application/json
 
-{
-  "error": {
-    "code": "UNAUTHENTICATED",
-    "message": "Vui lòng đăng nhập để tiếp tục",
-    "fields": {},
-    "details": null
-  }
-}
+{"error":{"code":"UNAUTHENTICATED","message":"Vui lòng đăng nhập để tiếp tục","fields":{},"details":null}}
 ```
 
 ## GET /api/bookings/:code
 
 - **Roles:** customer (own), admin (all), staff (assigned). Other roles receive 403.
 - **Path:** code, required booking code GS- followed by digits. **Query:** none. **Body:** none.
-- **200 OK:** `{booking: Booking}` for customer and assigned staff. Admin also receives `adminActions: {rescheduleBlockedReason: string|null, finalLinkBlockedReason: string|null, editor: {id, name}|null}`. A null reason allows the corresponding form subject to revalidation at write time. Editor is null when an older booking has no stored assignment.
+- **200 OK** returns `{booking: Booking}` to its customer and assigned staff. Admin also receives `adminActions` with `rescheduleBlockedReason`, `finalLinkBlockedReason` and `editor: {id, name} | null`. A null reason allows opening the corresponding form, subject to revalidation at write time.
 - **Errors:** inherited 401/403/500; 404 NOT_FOUND for unknown code or an existing booking outside the customer's ownership/staff assignment. An unrecognized path code is a missing resource, not a 400 field error. No 409 for a read.
+
+### Admin payment data for PA4 review
+
+- In Admin detail, `adminActions.rescheduleBlockedReason` gives priority to the booking or shoot restriction and otherwise reports the active payment lock. The proposed `adminActions.cancelBlockedReason` reports why cancellation is blocked. The proposed `adminActions.paymentRetryAt` reports the active attempt's `expiresAt` even when a booking or shoot restriction also applies. It is null when the payment lock ends. [G10 write response](10-admin-bookings.md#payment-lock-and-admin-read)
+- Add a top-level `lateCaptures` array next to `booking` and `adminActions` for Admin. Each entry has `paymentId`, `kind` and `expiresAt` from the attempt and its non-null `lateCapture` object from TV2. An entry preserves the payment object's `status`, `label`, `amount`, `gatewayTransactionNo`, `gatewayPayDate` and `receivedAt` inside `lateCapture`. Return `[]` when there is nothing to reconcile. Only Admin receives the array. The ordinary booking response to its customer and assigned staff is `{booking: Booking}`. The customer payment response keeps `payment.lateCapture: null`. [TV2 payment handoff at `8a6aca6`](https://github.com/LqHung06/GradStudio/blob/8a6aca606621ff6f54e0d8c79b7d68769bb82375/docs/api/06-payments.md#payment-object)
+- Kiệt to confirm the projection from payment reconciliation into booking detail and the deadline field when both locks apply. Hưng to confirm the shared README shape, including `adminActions` field names and the Admin-only projection. An older booking with no stored assignment may return `adminActions.editor: null`.
 
 ### Examples
 
@@ -300,93 +382,32 @@ Authorization: Bearer {{token:linh}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{
-  "booking": {
-    "code": "GS-1024",
-    "customer": {
-      "id": "u-linh",
-      "name": "Linh"
-    },
-    "conversationId": "c-linh",
-    "serviceName": "Tốt nghiệp",
-    "shootType": "Tốt nghiệp cá nhân",
-    "package": {
-      "id": "pkg-tn-premium",
-      "name": "Gói Tốt nghiệp Premium",
-      "durationHours": 2,
-      "editedPhotos": 30
-    },
-    "extras": [
-      {
-        "id": "ex-makeup",
-        "name": "Makeup"
-      }
-    ],
-    "date": "2026-10-24",
-    "requestedTime": {
-      "start": "09:00",
-      "note": "Mai bận 08:00–12:00"
-    },
-    "items": [
-      {
-        "kind": "makeup",
-        "start": "13:00",
-        "end": "14:00",
-        "staff": {
-          "id": "u-mai",
-          "name": "Mai"
-        },
-        "room": null
-      },
-      {
-        "kind": "shoot",
-        "start": "14:00",
-        "end": "16:00",
-        "staff": {
-          "id": "u-tuan",
-          "name": "Tuấn"
-        },
-        "room": {
-          "id": "r-b",
-          "name": "Phòng B"
-        }
-      }
-    ],
-    "price": 1800000,
-    "deposit": 540000,
-    "remaining": 1260000,
-    "status": "awaiting_deposit",
-    "paymentStatus": "unpaid",
-    "selection": {
-      "limit": 30,
-      "selectedCount": 0
-    },
-    "finalLink": null,
-    "createdAt": "2026-10-20T17:40:00+07:00"
-  }
-}
+{"booking":{"code":"GS-1024","customer":{"id":"u-linh","name":"Linh"},"conversationId":"c-linh","serviceName":"Tốt nghiệp","shootType":"Tốt nghiệp cá nhân","package":{"id":"pkg-tn-premium","name":"Gói Tốt nghiệp Premium","durationHours":2,"editedPhotos":30},"extras":[{"id":"ex-makeup","name":"Makeup"},{"id":"ex-costume","name":"Thuê áo cử nhân"}],"date":"2026-10-24","requestedTime":{"start":"09:00","note":"Mai bận 08:00–12:00"},"items":[{"kind":"makeup","start":"13:00","end":"14:00","staff":{"id":"u-mai","name":"Mai"},"room":null},{"kind":"shoot","start":"14:00","end":"16:00","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"price":1800000,"deposit":540000,"remaining":1260000,"status":"awaiting_deposit","paymentStatus":"unpaid","selection":{"limit":30,"selectedCount":0},"finalLink":null,"createdAt":"…"}}
 ```
 
+For the same existing booking, Hân's token receives `404` because Linh owns it. Hưng confirmed the PA4 alias `customer2` for Hân (`u-han`). The HTTP block uses the PA3 checker's `han` alias.
+
 ```http
-GET /api/bookings/GS-1022
-Authorization: Bearer {{token:linh}}
+GET /api/bookings/GS-1024
+Authorization: Bearer {{token:han}}
 ```
 
 ```http
 HTTP/1.1 404 Not Found
 Content-Type: application/json
 
-{
-  "error": {
-    "code": "NOT_FOUND",
-    "message": "Không tìm thấy booking",
-    "fields": {},
-    "details": null
-  }
-}
+{"error":{"code":"NOT_FOUND","message":"Không tìm thấy booking","fields":{},"details":null}}
 ```
 
+For PA4 S4, Hưng will seed `staff3` (Hà, `u-ha`, `ha@gradstudio.test`). After deposit confirmation generates the jobs for GS-1024, assign Mai and Tuấn as in the example and leave Hà unassigned. Hà receives `404 NOT_FOUND` for GS-1024. Use the shoot assignment on seeded GS-1021 as the positive control for Hà's booking read. Use Hân's GS-1023 as the positive ownership control for `customer2`. Both PA4 account fixtures are part of Hưng's setup. [PR #44 review](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6172368182)
+
 ## Changes
+
+- 2026-12-03 — M2 payment handoff review. Propose projecting TV2's `Payment.lateCapture` into Admin booking detail with the parent attempt's ID, kind and deadline. Compare Admin, customer owner and assigned staff reads for the same booking after a verified late result. Kiệt to confirm the projection and Hưng to confirm the shared response and role visibility.
+
+- 2026-12-03 — PR #44 follow-up. Record the confirmed job ID per booking and kind, and identify the S4 demo accounts and their positive controls. The PA4 seed needs `customer2` on GS-1023 and `staff3` on GS-1021, with no assignment for `staff3` on GS-1024.
+
+- 2026-12-03 — PA4 M2 draft for PO 03/12, B4.5, B4.7, B4.11 and R2/R3. Define ownership, current agreement, price and service snapshots, editor and merged extras. From fresh seed use Linh's unbooked thread, CV and Premium, Mai/Tuấn/Phòng B and codes through GS-1023. Reject pending, stale and makeup-incompatible proposals before a valid GS-1024 create. Kiệt to confirm catalog and money handoff. Hưng to confirm seed IDs, slot/job mapping and shared fields with Kiệt.
 
 - 2026-11-30: PO resubmission §§1, 2, 4. Preserve selected customer extras and reject an accepted schedule that does not match the package and extras. Keep the accepted schedule and package-only pricing.
 

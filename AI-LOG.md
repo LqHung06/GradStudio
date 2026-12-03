@@ -1265,7 +1265,7 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
 | G3–G4 · Yêu cầu và lịch sử hai vai | Chọn được Makeup và Thuê trang phục ở mọi gói, giữ nội dung tư vấn cho khách mở lại (PO §§2, 4). | **Chạy build** `tv3-admin-build-check.mjs` chọn và bỏ cả hai checkbox trên cả ba gói, thấy tin ban đầu của Linh và trạng thái đồng ý khi đổi vai. **Chạy HTTP bổ sung** gửi `POST /api/conversations/c-linh/messages` với hai extra rồi GET cùng thread bằng Linh và Thảo. | Đạt trên mock. Hai GET 200 trả cùng lịch sử và tên Makeup / Thuê áo cử nhân. |
 | G3–G4 · Chọn hội thoại | Ưu tiên hội thoại chưa có booking theo tin mới nhất, cho nhắn đúng hội thoại đã chọn, đặt lại sau hủy bằng yêu cầu ở hội thoại khác (B2.2, B2.5, B3.2, B4.6). | **Chạy test** TV3 B2.2/B4.6, TV2 QA9 HTTP và harness build QA10. **Đọc mã** `destination()` trong `mock/routes/conversations.mjs`. | Đạt với dữ liệu kiểm. Khi gửi yêu cầu từ thread đã gắn booking, mock chuyển sang thread chưa có booking nếu có hoặc tạo thread khác. Chốt cách mô tả đích trả về với TV2 ở M2. |
 | G5 · Trùng người và gợi ý | Admin thấy lý do bằng chữ và giờ thay thế. Chỉ kiểm người/phòng, dùng khoảng nửa mở và giờ mở cửa theo ngày (PO §§2, 4, B4.4). | **Chạy build** `tv3-admin-build-check.mjs`, ca 09:00 ngày 24/10. **Chạy test** TV3 HTTP B4.4 cho liền giờ, ngoài giờ và kiểm lại khi tạo booking. | Admin thấy Mai bận 08:00–12:00, đề xuất trùng trả 409. Nút Dùng giờ này điền makeup 13:00–14:00 với Mai, chụp 14:00–16:00 với Tuấn tại Phòng B. Ca liền giờ và ngày quá khứ mẫu hợp lệ. |
-| G5 · Trùng riêng phòng | Đụng phòng dù người chụp rảnh vẫn phải có lý do và giờ thay thế (PO §§2, 4). | **Chạy HTTP bổ sung** ca Tuấn/Phòng A ngày 24/10, 09:00–10:00. **Đọc mã** `ProposalForm.jsx` render từng `clash.reason` và gợi ý chung cho cả hai loại tài nguyên. | Check trả 200, `available: false`, chỉ trùng `r-a`, lý do Phòng A bận 08:00–12:00. Gửi đề xuất trả 409 `CLASH`. Gửi lại dữ liệu gợi ý chụp 13:00–14:00 với Tuấn/Phòng A trả `available: true`. UI riêng ca phòng được đối chiếu qua mã. |
+| G5 · Trùng riêng phòng | Đụng phòng dù người chụp rảnh vẫn phải có lý do và giờ thay thế (PO §§2, 4). | **Chạy HTTP bổ sung** ca Tuấn/Phòng A ngày 24/10, 09:00–10:00. **Đọc mã** `ProposalForm.jsx` render từng `clash.reason` và gợi ý chung cho cả hai loại tài nguyên. | Check trả 200, `available: false`, chỉ trùng `r-a`, lý do Phòng A bận 08:00–12:00. Gửi đề xuất trả 409 `CLASH`. Gửi lại dữ liệu gợi ý chụp 13:00–14:00 với Tuấn/Phòng A trả `available: true`. UI riêng ca phòng được đối chiếu qua mã. Để tái hiện `409 CLASH`, chọn `c-linh` từ seed mới hoặc hội thoại chỉ chụp. Nếu đã gửi yêu cầu có cấu trúc cần Makeup, POST proposal chỉ chụp trả `400 VALIDATION` ở `fields.items` trước khi kiểm trùng. Đã chạy đối chứng lại ngày 03/12, xem mục 46. |
 | G5–G6 · Đề xuất hiện hành | Từ chối giữ Đang tư vấn. Đề xuất mới thay đề xuất chờ/đã đồng ý trước khi tạo. Chỉ tạo theo đề xuất mới nhất đã được khách đồng ý, mỗi hội thoại một booking (B2.2–3, B3.3, B4.5). | **Chạy** ví dụ 03 từ chối p-1 và đồng ý p-2, TV3 B3.3/B4.5, harness build qua vai Khách/Admin và HTTP bổ sung trước/sau accept. | Tab cũ trả 409, Admin khóa Tạo booking trong lúc chờ. HTTP trực tiếp trả 409 khi pending, 201 cho GS-1024 sau accept và 409 khi tạo lặp cùng thread. Đọc handler G6 thấy còn yêu cầu editor hợp lệ và kiểm lại giờ mở cửa. |
 | G6 · Giá và extras | Hợp nhất extras của khách/Admin, giá và hai khoản lấy từ gói, Thuê trang phục chỉ ghi nhận (PO §4, B2.4). | **Chạy** test TV3 R3 và HTTP PO §§1–4, HTTP bổ sung thêm trùng `ex-costume`, harness build trên danh sách và chi tiết Lịch của tôi. **Đọc mã** `mock/routes/bookings.mjs` và `mock/lib/clash.mjs`. | Giữ hai extra và loại trùng theo ID. GS-1024 có gói Premium 1.800.000đ, cọc 540.000đ, còn lại 1.260.000đ, lịch hai ca và Chờ cọc 30%. Kiểm tài nguyên chỉ dùng người/phòng. Theo mã tính lịch bận, chỉ booking `booked` giữ chỗ. |
 | G5–G6 · Thiếu makeup và chỉ chụp | Gói có makeup hoặc có `ex-makeup` cần ca và thợ makeup. Gói chỉ chụp dùng ca chụp, kể cả khi thuê đồ (PO §§1, 4). | **Chạy test** TV3 HTTP PO §§1–4 với 5 cấu hình và **chạy build** đổi sang Premium trên lịch chỉ chụp. | G5 trả 400 khi yêu cầu đã biết cần makeup nhưng thiếu ca hoặc khi gán sai kỹ năng. G6 trả 409 cho lịch chỉ chụp đã đồng ý mà chọn Premium, UI hướng dẫn xin đồng ý đề xuất mới. CV chỉ chụp hoặc thêm `ex-costume` vẫn tạo được với giá 690.000đ. |
@@ -1284,15 +1284,121 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
 
 - **Commits** — `54024caf921ef731d2c5360578395188862946a7` (`docs(brief): record PA4 M0 TV3 prompt`, chỉ `brief.md`). Commit mục này dùng `docs(pa4): record TV3 kickoff findings`, chỉ `AI-LOG.md`. Hai commit trên nhánh cục bộ `docs/pa4-m0-tv3`.
 
-### [TV1] 46. Setup PA#4 — cấu trúc repo, quy ước, package, ENV và khung schema PostgreSQL 17 (03/12/2026)
+### [TV3] 46. PA4 M1–M2 — Điều kiện thanh toán và contract Admin (03/12/2026)
+
+- **Tool** — Codex, Git, PowerShell, Node.js 22.16.0 và GitHub REST.
+- **Request** — Lê Công Minh Nhựt (24120211) làm bù M1, chuẩn bị bốn contract M2, xử lý review Kiệt và bàn giao mốc 20:00/21:00 giờ Việt Nam. Yêu cầu bổ sung chuyển PA4 về thư mục GradStudio chính và commit mỗi file riêng. [brief.md, mục 46](brief.md#L39)
+- **Changed**
+  - `brief.md` giữ prompt ban đầu nguyên văn trước khi sửa contract và lưu các yêu cầu bổ sung. Nhánh `contract/pa4-m2-tv3` được tạo tại `f1167bd` sau khi kiểm status/lịch sử trong worktree M0. Sau yêu cầu cập nhật trực tiếp, chuyển nhánh và mục brief sang checkout GradStudio chính. Đối chiếu hash xác nhận bản brief đã chuyển nguyên vẹn.
+  - `docs/api/03-conversations.md` quy định hội thoại đích, một booking cho mỗi hội thoại kể cả sau hủy, và lý do khóa G6. Chuỗi riêng dựng đề xuất chụp 14:00, giữ thỏa thuận qua chat và thêm trang phục, vô hiệu đề xuất khi Linh gửi yêu cầu đổi sang 16:00, rồi đồng ý đề xuất mới và tạo booking. Bổ sung đối chứng đổi ngày, gói và thêm Makeup cần lịch mới.
+  - `docs/api/04-availability.md` dùng giờ mở cửa theo ngày và khoảng nửa mở, tách trùng người với trùng phòng. Góp ý Kiệt trên PR #44 được xử lý ở 03/04 và ghi rõ trong dòng M0. Đề xuất chỉ chụp trên `c-linh` seed mới đi tới kiểm trùng phòng. Sau khi Linh gửi yêu cầu có Makeup, cùng body bị từ chối ở kiểm tra dịch vụ trước.
+  - `docs/api/05-bookings.md` lấy lịch từ đề xuất hiện hành được chủ hội thoại đồng ý, chốt người chỉnh, giá gói và phạm vi makeup. G6 hợp nhất extras khách/Admin theo ID. Chuỗi tự dựng ca chỉ chụp, ca thiếu makeup do gói hoặc extra, ca đề xuất cũ hết hiệu lực và ca tạo `GS-1024`.
+  - `docs/api/10-admin-bookings.md` mô tả hai khóa tiền, hạn `retryAt`, phần thực thu quá hạn Admin đối soát, giao dịch giữ chỗ/khôi phục cùng mã, đồng bộ jobs và nhắc lịch, cùng điều kiện giao link. Đã phác thảo fixture riêng cho ca trả đủ và edit done theo kế hoạch của Hưng.
+- **Rejected**
+  - Ca proposal chỉ chụp nối ngay sau yêu cầu Makeup của Linh cho `400 VALIDATION` ở `fields.items`. Vì vậy ca tái hiện `409 CLASH` chạy trước yêu cầu có cấu trúc hoặc trong hội thoại chỉ chụp. Standalone availability vẫn kiểm riêng phòng.
+  - Giữ ưu tiên lý do khóa theo trạng thái hoặc việc chụp như Kiệt duyệt. Với cả hai khóa cùng tồn tại, bản PA4 đề xuất giữ lý do ưu tiên và thêm `details.retryAt` để đáp ứng yêu cầu báo hạn. Hạn đó chỉ kết thúc khóa thanh toán.
+  - Quy tắc 03/12 dùng mốc nhận của server. Ví dụ thu lúc 14:14, hạn 14:15, server nhận kết quả hợp lệ 14:17 thì attempt Thất bại. Thực thu chỉ dùng đối soát, kể cả booking đã hủy. Quy tắc này thay cách mock PA3 ghi khoản thu sau hủy vào `paymentStatus`. Số phút sandbox thực tế vẫn chờ trace.
+- **Checked**
+  - `git status --short --branch`, `git log`, `git worktree list` và `git merge-base` xác nhận hai commit M0 `54024ca` và `f1167bd` nằm trên nhánh PA4. SHA PR #43, `origin/main` cục bộ và SHA nhóm xác nhận trong lộ trình 03/12 cùng là `2526dc5c8893594005294b56ff9b0cdccad6d678`.
+  - Đọc GitHub PR #43 và REST của PR #44. PR #44 còn mở ở `docs/pa4-m0-tv3`, head `f1167bd`. Kiệt approve M0 và xác nhận chính sách TTL M1. Nội dung review gồm lưu ý tái hiện ca chỉ trùng phòng và ưu tiên lý do khóa trạng thái/việc chụp. [Review của Kiệt trên PR #44](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6168081584)
+  - Chạy HTTP đích danh cho góp ý G5 trên mock PA3 normal mới ở cổng 15434. `POST /api/auth/login` cho Thảo/Linh 200. `POST /api/availability/check` báo đúng một phòng trùng và gợi ý gửi lại cho kết quả trống. `POST /api/conversations/c-linh/proposals` trả `409 CLASH` từ seed. Sau `POST /api/conversations/c-linh/messages` kèm `ex-makeup`, proposal cùng body trả `400 VALIDATION`, availability vẫn 200 và chỉ trùng phòng. Thử đề xuất đầy đủ ở giờ trống được `201 p-1`, xác nhận hai lượt bị từ chối không dùng mất ID. Exit 0.
+  - Chạy mock PA3 normal mới và `node tools/contract-check.mjs --base http://127.0.0.1:15435 --only 04-availability.md`. **9/9 ví dụ, 0 FAIL, exit 0.** Checker gọi login, `GET /api/resources`, `GET /api/schedule` và `POST /api/availability/check`.
+  - Rà tĩnh bằng Node **60 cặp HTTP trên 15 endpoint trong bảng README** (03: 28, 04: 9, 05: 16, 10: 7). Parse request/response, kiểm quyền token, status/error, tiền cọc/còn lại, đối chiếu lịch G6 với đề xuất được Linh đồng ý và kiểm dữ liệu seed/biên giờ trên các ca mẫu. Exit 0. Dùng lại bằng chứng M0 tại mục 45 về 35/35 test TV3, 17/17 test TV1/TV2, 112/112 ví dụ PA3 và harness build. Các số M0 thuộc commit `f1167bd`.
+  - `git diff --check` và `git diff --cached --check` qua trước khi commit từng file. Checkout hiện chưa có server Express PA4. Chưa có trace sandbox đã xác minh, fixture lịch sử PA4, kiểm tranh chỗ PostgreSQL hay gửi SMTP. Các phần PA4 mới được rà trên tài liệu, gồm vô hiệu đề xuất sau yêu cầu có cấu trúc, schema đối soát và khóa việc khi còn hạn 70%.
+
+#### Bàn giao 20:00 ngày 03/12
+
+| Người duyệt | Phần cần xác nhận |
+|---|---|
+| **Kiệt · M1** | Kiệt đã đồng ý dùng 15 phút cho cả cọc 30% và khoản 70% nếu cổng hỗ trợ, hoặc cùng ngưỡng ngắn nhất sandbox chấp nhận nếu cao hơn. Cần trace đã che bí mật của tham số hạn gửi cổng, `expiresAt` lưu ở server và hạn cổng áp thật. Đối chiếu thời điểm cổng thu với thời điểm server nhận kết quả vượt qua xác minh. Cần xác nhận dạng dữ liệu amount/kind/payment ID/mã giao dịch/hạn/giờ nhận cho đối soát, điều kiện retry và cách xử lý kết quả lặp. |
+| **Kiệt · M2** | Review 03/05 về đích hội thoại, một booking mỗi thread, đối chiếu ngày/giờ/gói và lý do Admin thấy khi khóa G6. Xác nhận snapshot gói/giá và owner, extras theo ID, dữ liệu catalog `includesMakeup` và hai extras miễn phí. Đồng bộ 06 về tiền gửi cổng, giữ `redirectUrl`, giữ cọc đã thu đúng hạn khi trùng và `lateCaptures` Admin riêng cho nhận sau hạn. Chốt `retryAt` khi PATCH có cả lý do việc chụp và giao dịch. |
+| **Hưng · M1** | Cùng Kiệt kiểm đường về `localhost:4173`, proxy và cách server xác minh kể cả khi máy chấm không có IPN. Xác nhận đồng hồ nhận, chữ ký, merchant/mã giao dịch và amount với trace đã che bí mật. Nếu cổng hiện tại vướng, lộ trình ghi phương án dự phòng trước 12:00 ngày 04/12. |
+| **Hưng · M2** | Duyệt lịch đã chốt gồm `bookingCode`, owner, ngày UTC+7 và ID ca nội bộ bền vững qua đổi lịch, loại/giờ/người/phòng của từng ca, `editorId` và cờ yêu cầu makeup đã chốt. Đề xuất mỗi booking có một ca shoot và tối đa một ca makeup. Giữ ID job hiện hành `J-<code>-<kind>` cho cấu hình đó. Xác nhận thứ tự khóa booking/giao dịch và các khóa người/phòng theo ngày, kể cả slot chưa có row đặt lịch. Khóa cả tài nguyên cũ và mới khi dời. Chốt alias `han`/`customer2`, quyền `staff3`, ID đề xuất từ reset, seed GS-1017/1018, editor GS-1023, field lý do G6/G10 và trường Admin-only. Hưng tổng hợp README/checker chạy từng file từ seed mới. |
+| **Kiệt và Hưng · giao 06/07/08** | Cọc đúng hạn và giữ được chỗ commit `booked / deposit_paid` cùng **shoot + edit**, thêm đúng **một makeup** nếu gói hoặc extra yêu cầu, và **một nhắc**. Trùng thì tiền vẫn `succeeded`, booking `awaiting_deposit / deposit_paid` kèm `reservationFailure`, chưa sinh jobs/nhắc. Khôi phục G10 cùng mã, tiền và phạm vi. 07 lấy mốc makeup nếu có, nếu chỉ chụp lấy giờ shoot. Lead 24 giờ cho 24/10 lúc 13:00 makeup hoặc 14:00 shoot cho lịch nhắc tương ứng ngày 23/10, UTC+7. Chốt khóa phiên lịch nhắc, lưu lịch sử/dừng nhắc chờ và chống gửi lặp. |
+| **Kiệt và Hưng · khóa 70%** | 06 hiện mở 70% khi booked, deposit_paid, đã lưu ảnh và tất cả shoot done. Khi khoản 70% còn hạn, 08 chặn shoot/makeup rời trạng thái done bằng `409` có lý do và `details.retryAt`. Hết hạn/thất bại thì gỡ khóa này và khóa lại lần thanh toán mới nếu shoot chưa done. Khi 70% đúng hạn được áp, khóa shoot/makeup và bộ ảnh lưu mới nhất, mở việc edit. Cần xác nhận điều kiện mở 70% khi makeup chưa done, field khóa Staff và cách chia sẻ thời hạn. G10 chỉ giao link sau trả đủ và edit done. |
+
+#### Ca kiểm dự kiến cho M3 ngày 05/12
+
+Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các ca về cổng/đồng hồ dùng fixture hoặc adapter trong runner rồi kiểm lại qua sandbox ở mốc tích hợp.
+
+| Mã | Đối chứng cần chạy |
+|---|---|
+| **R1** | GS-1021 chặn Mai lúc 09:00 và Phòng A khi Tuấn rảnh. Kiểm lại khung 13:00/14:00 trả trống. Ca áp sát 12:00 hợp lệ, ca đúng giờ đóng hợp lệ, ngoài khung ngày trả 400. Tách hai ca chỉ phòng ở G5 theo tiền đề trong 03. |
+| **R2** | Kiểm đích từ trang dịch vụ và khi chọn hội thoại có booking, kể cả sau hủy. Check hai yêu cầu đồng thời vẫn một thread mở. Dựng p-1/p-2 theo từng file và thử tạo sớm 409. Linh đổi có cấu trúc 14:00 → 16:00, đổi ngày hoặc gói đều thu hồi ngay. Thử chat thường, chỉ thêm costume và thêm Makeup cần người/giờ. Dùng tab đề xuất cũ trả 409. Khách đồng ý đề xuất mới, kể cả Admin đề xuất lại 14:00, mới tạo 201. |
+| **R3** | Giá và tiền từ gói, snapshot `GS-1024` 1.800.000 / 540.000 / 1.260.000. Thử tiền caller tự gửi theo điểm giao 06, đổi giá catalog sau tạo, và extras khách/Admin có phần trùng lẫn phần mới. CV giữ giá khi chỉ thuê đồ. |
+| **R4** | Hai booking chờ cọc có thể cùng chọn một slot. Hai kết quả đúng hạn cạnh tranh chỉ một giữ. Kiểm bên giữ có hai hoặc ba jobs và một nhắc, bên trùng có cọc và lý do, không có jobs/nhắc. Thử lần gửi lặp, lần cọc thất bại và hồi phục G10 cùng mã. |
+| **R6** | 70% đang chờ khóa shoot/makeup từ done về todo/in_progress, hết hạn/thất bại cho phép theo điều kiện thường. Thử chặn 70% nếu shoot chưa done và khóa bộ ảnh lưu cuối khi thu thành công. Gắn link trước trả đủ hoặc trước edit done trả 409, sau đó cho Admin gắn đúng, khách nhận ảnh ở 11. |
+| **R7** | Hai loại giao dịch đang chờ chặn PATCH/cancel và trả cùng hạn. Với 70% và shoot done, giữ lý do việc chụp. Đến hạn chỉ gỡ khóa giao dịch. Kiểm G10 đổi giờ hợp lệ, trùng phòng 409, bỏ ca makeup bắt buộc 409, hủy giải phóng slot nhưng giữ lịch sử. Khôi phục cọc trùng với dữ liệu đủ bước trong 10. |
+| **R8** | Đối chứng nhận trước hạn, đúng hạn và sau hạn cho hai khoản. Mô phỏng 14:14/14:15/14:17, cả trước và sau hủy. GET attempt vẫn failed, Admin thấy đúng một khoản đối soát sau lặp, applied totals không đổi. Thử xác minh thất bại và tạo khoản mới khi còn điều kiện. |
+| **R9** | Nhắc theo mốc makeup/shoot. Dời tính lại nhắc chờ, giữ đã gửi/gửi lỗi, hủy dừng nhắc chờ và chạy dispatch lặp không trùng. Lượt SMTP/Mailpit theo mốc tích hợp. |
+| **S4** | Linh đọc đúng mình, Hân đọc mã/hội thoại của Linh trả 404. Admin là vai duy nhất cho tạo/đổi/hủy/gắn link. Staff chỉ đọc/sửa việc được gán và bị khóa sau hủy. Trường đối soát chỉ trả cho Admin. |
+
+- **Commits** — `18d0340` (`brief.md`), `cd552af` (03), `7a8ae9f` (04), `04ec129` (05), `d6ee8df` (10). Mỗi commit chứa đúng một file. Mục 46 cùng ghi chú tái hiện M0 nằm trong commit `docs(pa4): record TV3 M1 and M2 review handoff` của `AI-LOG.md`.
+
+
+### [TV3] 47. PA4 M2 — Xử lý review của Hưng trên PR #44 (03/12/2026)
+
+- **Tool** — Codex, Git, PowerShell, Node.js và GitHub REST. Dùng skill humanizer cho mô tả PR M2.
+- **Request** — Áp dụng review của Hưng, push nhánh M2, mở PR và mời thành viên liên quan review. [brief.md, mục 47](brief.md#L93)
+- **Changed**
+  - `03-conversations.md` và `05-bookings.md` ghi xác nhận `customer2` là Hân (`u-han`) trên PA4. S4 dùng `staff3` (Hà, `u-ha`, `ha@gradstudio.test`) để đọc GS-1021 có việc được gán và kiểm `404` trên GS-1024. Đọc GS-1023 là đối chứng hợp lệ cho Hân. Hưng sẽ bật các tài khoản trong seed PA4.
+  - `05-bookings.md` và `10-admin-bookings.md` ghi thứ tự `rescheduleBlockedReason` trước `activePaymentLock` trên PATCH và ID `J-<code>-<kind>` cho booking có một ca mỗi loại. Khi dời giữ ID/tiến độ. Khi khôi phục dùng cùng định danh để tạo việc một lần. Việc sau hủy chỉ đọc. Còn chờ Hưng và Kiệt duyệt khóa ca nếu hỗ trợ ca lặp, ranh giới giao dịch và điểm giao khóa 70%.
+  - `03-conversations.md`, `04-availability.md` và mục 46 đã có đối chứng G5 cho góp ý chung của Kiệt và Hưng. Ba quy tắc PO 03/12 đã có trong 03/05/10 và danh sách ca M3 ở mục 46.
+  - Hưng xác nhận `2526dc5` là nền làm việc. `main` đã tiến lên `db09b5e` khi merge #44 và có cùng cây Git với `f1167bd`. PR M2 lấy `main` làm nhánh đích. Khi chuyển `brief.md` sang PA4 ở nhánh setup, Hưng sẽ giữ mục 45 ngay đầu và chỉnh link tham chiếu trong nhật ký nếu số dòng đổi. [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6172368182)
+- **Rejected** — Các ví dụ checker giữ alias `han` từ PA3 cho đến khi setup đăng ký tài khoản PA4. Fixture `staff3` và cặp GS-1017/1018 cần seed PA4. Bảo lưu yêu cầu `details.retryAt` khi khoản còn hạn, kể cả khi lý do ưu tiên là việc chụp. Giờ này chỉ cho biết khi nào khóa thanh toán kết thúc.
+- **Checked**
+  - `node --test tools/tv3-booking-rules.test.mjs` đạt **35/35**, exit 0, trên nền mock PA3. So sánh tĩnh **107 block HTTP/JSON** trong ba contract sửa theo Hưng với `14bd5c9` cho thấy payload và response mẫu khớp. Đối chiếu `u-han`, `u-ha` và assignment GS-1021 từ seed.
+  - `git diff --check` qua. Nhánh `main` sau fetch chứa M0, `git diff --quiet f1167bd origin/main` exit 0.
+  - Chạy lại Gate 2 cục bộ với mock PA3 normal mới và `node tools/contract-check.mjs --base http://127.0.0.1:15436`. Kết quả **130/143, 13 FAIL, exit 1**. Mock PA3 chưa vô hiệu đề xuất khi nhận yêu cầu có cấu trúc. Checker còn chạy 03 → 05 theo một trạng thái thay vì reset và seed PA3 thiếu GS-1017/1018, kéo theo ca nhận ảnh 11. Các ví dụ availability chạy riêng từ lượt trước đạt **9/9**. Cần kiểm Gate 2 theo PA4 khi có server, fixture và checker chạy riêng từng file.
+- **Commits** — `088497d` (brief), `0fd0817` (03), `7fb12aa` (05), `b1e9a7d` (10), record mục 47 trong commit riêng cho `AI-LOG.md`.
+
+
+### [TV3] 48. Sửa Gate 2 trong CI của PR #45 (03/12/2026)
+
+- **Tool** — Codex, Git, Node.js 22.16.0, PowerShell và GitHub Actions REST.
+- **Request** — Sửa CI trên PR #45. [brief.md, mục 48](brief.md#L107)
+- **Changed**
+  - `.github/workflows/ci.yml` chạy hai lượt ở Gate 2. Lượt đầu kiểm tĩnh contract PA4 của checkout hiện tại. Lượt sau trích `docs/api/` và `FRONTEND.md` từ SHA PA3 đã nộp `2526dc5c8893594005294b56ff9b0cdccad6d678` rồi chạy đầy đủ ví dụ qua HTTP trên mock hiện tại. Cả hai bước phải pass để tới Gate 3.
+  - `tools/contract-check.mjs` thêm `--validate-only`, dùng parser và bảng endpoint của cùng checker. Lượt tĩnh kiểm cặp request/response, JSON, alias demo, mã HTTP và độ phủ bảng endpoint. Lượt có HTTP vẫn so status và cấu trúc phản hồi.
+  - `HARNESS.md` và `tools/contract-check-README.md` cập nhật lệnh tái lập Gate 2 và cách kiểm từng file trên Express khi PA4 có server và seed.
+- **Rejected** — Chạy ví dụ PA4 nối chuỗi trên mock PA3 gây 13 lỗi. Các ca PA4 cần bộ seed độc lập và kiểm HTTP khi server sẵn sàng. Tách lượt tĩnh để giữ yêu cầu PA4 và tiếp tục bắt hồi quy HTTP bằng toàn bộ contract PA3.
+- **Checked**
+  - GitHub Actions ở `61c3a3a` báo Gate 2 thất bại. Gate 3–5 chưa chạy. [Lượt CI trước sửa](https://github.com/LqHung06/GradStudio/actions/runs/47135936771/job/144357916448)
+  - `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` qua **143/143 ví dụ, 40/40 endpoint, exit 0**. Harness tạm kiểm sáu case lỗi, gồm JSON request/response hỏng, endpoint ngoài bảng, alias lạ, block thiếu cặp và dòng mở đầu HTTP sai. Sáu ca đều trả exit 1.
+  - Trích tài liệu PA3 từ SHA đã pin và chạy `node tools/contract-check.mjs --base http://127.0.0.1:15438 --repo <thư-mục-PA3>` trên mock normal mới. **112/112 ví dụ, 40/40 endpoint, 0 FAIL**, exit 0.
+  - `node --check tools/contract-check.mjs` và `git diff --check` qua. Theo dõi workflow mới trên cùng PR sau khi push. Các ca PA4 cần Express vẫn thuộc mốc tích hợp.
+
+
+### [TV3] 49. PA4 — Đối chiếu bàn giao thanh toán M1/M2 của TV2 (03/12/2026)
+
+- **Tool** — Codex, Git, PowerShell, Node.js 22.16.0 và GitHub REST.
+- **Request** — Đọc bàn giao TV2 ở `origin/contract/pa4-tv2` tại `8a6aca6`, chốt phần thuộc contract 05/10 và rà Gate 2 trên diff cuối của PR #45. [brief.md, mục 49](brief.md#L114)
+- **Changed**
+  - `10-admin-bookings.md` ghi VNPAY sandbox dùng TTL 15 phút cho cả cọc và 70%. `Payment.expiresAt` và `vnp_ExpireDate` cùng một thời điểm. Log spike của Kiệt dùng cấu hình đó và return `http://localhost:4173/thanh-toan/ket-qua`. Ca cọc 540.000đ có response/transaction status `00`, xác minh merchant và chữ ký đúng. Ca khách hủy trả `24`.
+  - Đồng bộ điều kiện mở 70% với 06 PA4. Booking `booked / deposit_paid` có ảnh đã lưu, shoot `done` và makeup `done` nếu booking yêu cầu. GS-1017 reset với `selectedCount: 0`. Ví dụ 10 lưu ảnh qua API trước khi thử thanh toán và có ca đối chứng makeup đang làm. Khi lý do việc chụp và khóa thanh toán đang cùng hiệu lực, ví dụ PATCH trả `409` với lý do việc chụp và `details.retryAt` của khoản đang chờ.
+  - `05-bookings.md` và 10 đề xuất Admin booking detail trả `lateCaptures[]` gồm `paymentId`, `kind`, `expiresAt` và đối tượng `Payment.lateCapture` từ 06. Staff và khách đọc booking theo shape hiện hành. Khách đọc payment có `lateCapture: null`. Tiền nhận sau hạn chỉ đi vào đối soát, kể cả kết quả về sau khi booking bị hủy. Kết quả lặp giữ lịch sử đã ghi.
+- **Rejected** — Phạm vi bằng chứng M1 bám log spike tại `8a6aca6`. Thanh toán 70% thực, biên hết hạn, xử lý lặp và đối soát sau hạn chưa có kết quả chạy trong log đó. Chưa nghiệm thu HTTP Express PA4. Gate 2 giữ lượt kiểm tĩnh contract PA4 và lượt HTTP dùng contract PA3 đã nộp để chạy với mock hiện tại.
+- **Checked**
+  - `git status` lúc bắt đầu sạch ở `42a479d`. Đã đọc diff workflow/checker từ `61c3a3a` và brief mục 48. Đã fetch nhánh TV2 và đọc `AI-LOG.md`, 06 và fixture gallery 09 tại `8a6aca6`. [Log spike M1 của Kiệt](https://github.com/LqHung06/GradStudio/blob/8a6aca606621ff6f54e0d8c79b7d68769bb82375/AI-LOG.md#L1304)
+  - Rà tĩnh kiểu dữ liệu. Các key trong đối tượng `lateCapture` của Admin khớp 06 TV2. Hai ví dụ khóa 409 có cùng `retryAt` và lý do riêng. GS-1017 dùng ảnh mẫu `ph-1017-01` và bắt đầu ở `selectedCount: 0`.
+  - Gate 2 tĩnh `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` đạt **143/143, 40/40 endpoint, 0 FAIL**, exit 0. Lượt HTTP trích contract/FRONTEND tại `2526dc5` sang thư mục tạm và chạy checker `--repo` trên mock normal mới ở cổng 15440, đạt **112/112, 40/40 endpoint, 0 FAIL**, exit 0.
+  - `node --test tools/tv3-booking-rules.test.mjs` đạt **35/35**, exit 0. `git diff --check` qua trên diff cuối. Tool GitHub cho thấy `verify` hoàn thành `success` trên HEAD đã push `42a479d` của PR #45. Kết quả của diff mới là lượt kiểm cục bộ. [GitHub Actions](https://github.com/LqHung06/GradStudio/actions/runs/47138000914/job/144365326556)
+- **Review còn mở**
+  - **Kiệt** duyệt cách chiếu `Payment.lateCapture` sang `lateCaptures[]` và xác nhận `details.retryAt` vẫn có khi PATCH ưu tiên lý do việc chụp trong 06.
+  - **Hưng** duyệt shape Admin trong README và quyền đọc, khóa Staff 08 dùng cùng `expiresAt`, fixture GS-1017/1018 và đường về sandbox qua proxy/Express PA4. Hưng phụ trách seed PA4.
+  - M3 bắt đầu test đỏ. M4 nghiệm thu HTTP với Express và seed PA4.
+- **Git** — Tách bốn file 05/10, brief và nhật ký thành từng commit trên `contract/pa4-m2-tv3` theo yêu cầu lúc review. Bổ sung bàn giao thanh toán vào mô tả PR #45.
+
+
+### [TV1] 50. Setup PA#4 — cấu trúc repo, quy ước, package, ENV và khung schema PostgreSQL 17 (03/12/2026)
 
 - **Tool:** Antigravity Assistant, Node.js `v22.23.4`, npm `10.8.2`, Git `2.43.0`.
-- **Request:** [brief.md, mục 46](brief.md) — đồng bộ `main` (đã có PR #44), tách nhánh `chore/pa4-setup`, cập nhật `.gitignore`, `AGENTS.md`, `brief.md`, dựng khung `BACKEND.md` và khung tối thiểu `server/` (`package.json`, `package-lock.json`, `.env.example`, `db/schema.sql`, `src/*.mjs`).
+- **Request:** [brief.md, mục 50](brief.md#L132) — đồng bộ `main` (đã có PR #44), tách nhánh `chore/pa4-setup`, cập nhật `.gitignore`, `AGENTS.md`, `brief.md`, dựng khung `BACKEND.md` và khung tối thiểu `server/` (`package.json`, `package-lock.json`, `.env.example`, `db/schema.sql`, `src/*.mjs`).
 - **Changed:**
   - Đồng bộ `main` (`db09b5e`, merge PR #44) và tách nhánh `chore/pa4-setup`.
   - `.gitignore`: bổ sung bỏ qua `server/node_modules/`, `.env`, `.env.*` (giữ `.env.example`), `server/.env`, `marking.env`, `uploads/`, `server/uploads/`, `server/.tmp-uploads/`, `server/test-uploads/`.
   - `AGENTS.md`: viết lại cho PA#4 (Node 22, Express, PostgreSQL 17 qua `DATABASE_URL`, sở hữu module TV1/TV2/TV3, quy trình contract → test đỏ → code, kiểm `git diff -- server/test`, lệnh kiểm tra và danh sách `NEVER`).
-  - `brief.md`: thay các mục PA#3 (vẫn nằm trong lịch sử Git) bằng nội dung PA#4, giữ nguyên mục 45 của TV3 và ghi nguyên văn prompt mục 46.
+  - `brief.md`: thay các mục PA#3 (vẫn nằm trong lịch sử Git) bằng nội dung PA#4, giữ nguyên mục 45 của TV3 và ghi nguyên văn prompt mục 50.
   - `BACKEND.md`: dựng khung đủ 10 mục bắt buộc theo rubric PA#4.
   - `server/`: tạo `package.json` & `package-lock.json` (`express`, `pg`, `zod`, `jsonwebtoken`, `multer`, `nodemailer`), `.env.example` (17 biến kèm chú thích placeholder), `db/schema.sql` (23 bảng PostgreSQL 17 dự thảo cho phiên chốt M2), và khung tối thiểu `src/{config,app,start,seed}.mjs`, `src/db/index.mjs`.
 - **Rejected / lỗi phát hiện:**
@@ -1305,18 +1411,18 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
   - `git diff -- client mock docs/api` trống; `git diff --check` sạch (exit 0).
   - `cd client && npm run build` (Node `v22.23.4`) → 95 modules, built in `4.94s`, exit 0.
   - `node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs` → **52/52 pass**, 0 fail, 0 skipped, exit 0.
-- **Commits:** Chờ TV1 review diff và commit thủ công trên nhánh `chore/pa4-setup` (tách commit `brief.md` trước phần setup).
+- **Commits:** `6a4ebed` (`brief.md`), `c7cc6ea` (setup `AGENTS.md`, `BACKEND.md`, `.gitignore`, `server/`), `ffe2737` (`AI-LOG.md`); đánh số lại từ `46` → `50` sau khi merge PR #45 (`origin/main` `670060f`).
 
-### [TV1] 47. Setup PA#4 (bổ sung) — tự nạp `.env`, đồng bộ `schema.sql`, `reminders/dispatch.mjs`, `server/test/` (03/12/2026)
+### [TV1] 51. Setup PA#4 (bổ sung) — tự nạp `.env`, đồng bộ `schema.sql`, `reminders/dispatch.mjs`, `server/test/` (03/12/2026)
 
 - **Tool:** Antigravity Assistant, Node.js `v22.23.4`, npm `10.8.2`, Docker `29.1.3` (`public.ecr.aws/supabase/postgres:17.12.0.002`), Git `2.43.0`.
-- **Request:** [brief.md, mục 47](brief.md#L85) — bổ sung nạp `.env` trong `server/src/config.mjs`, thêm các cột còn thiếu trong `server/db/schema.sql`, tạo khung `server/test/` và `server/src/reminders/dispatch.mjs`, cập nhật link mục 45 và kiểm thử DDL trên PostgreSQL 17.
+- **Request:** [brief.md, mục 51](brief.md#L178) — bổ sung nạp `.env` trong `server/src/config.mjs`, thêm các cột còn thiếu trong `server/db/schema.sql`, tạo khung `server/test/` và `server/src/reminders/dispatch.mjs`, cập nhật link mục 45 và kiểm thử DDL trên PostgreSQL 17.
 - **Changed:**
   - `server/src/config.mjs`: gọi `process.loadEnvFile(path.resolve(process.cwd(), '.env'))` khi dùng `process.env` mặc định và file `.env` tồn tại (không ghi đè biến đã đặt trong shell, chưa kiểm tra thiếu `JWT_SECRET` để giữ ca S2 đỏ).
   - `server/db/schema.sql` & `BACKEND.md` mục 4: bổ sung `bookings.selection_locked_at`, `payments.reservation_failure` (`JSONB`), và `reminders.claiming_at` (cùng `idx_reminders_due` trên `(email_status, send_at, claiming_at) WHERE cancelled_at IS NULL`).
   - `server/test/README.md`: tạo thư mục `server/test/` và ghi quy ước đặt tên test `R1`–`R9`, `S1`–`S5` theo kỷ luật test đỏ trước code.
   - `server/src/reminders/dispatch.mjs`: tạo file khung tối thiểu khớp script `"reminders"` trong `server/package.json`.
-  - `AI-LOG.md` & `brief.md`: sửa anchor link `[brief.md, mục 45]` sang `#L7`, ghi nguyên văn prompt mục 47 và bổ sung nhật ký mục 47.
+  - `AI-LOG.md` & `brief.md`: sửa anchor link `[brief.md, mục 45]` sang `#L7`, ghi nguyên văn prompt mục 51 và bổ sung nhật ký mục 51; sau khi merge `origin/main` (`670060f`, PR #45), cập nhật lại số thứ tự TV1 thành `50`–`51` và các anchor link `brief.md#L...` của mục 46–49.
 - **Rejected / lỗi phát hiện:**
   - Lần chạy thử `schema.sql` đầu tiên trong container Supabase PG 17 dùng user `postgres` trên database `gradstudio` mặc định gặp `permission denied for schema public`; đã tạo database riêng `CREATE DATABASE gradstudio OWNER postgres` (giống DB trống của môi trường chấm) và chạy lại thành công 2 lần liên tiếp.
 - **Checked:**
@@ -1325,4 +1431,4 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
   - Chạy `server/db/schema.sql` **2 lần liên tiếp** qua `psql -v ON_ERROR_STOP=1` trên container PostgreSQL 17 tạm → lần 1 tạo đủ **23 bảng**, lần 2 thoát 0 với thông báo `already exists, skipping`, và đã xóa sạch container tạm.
   - `cd server && npm test` → exit 0 (`0` tests, `0` fail).
   - `git diff -- client mock docs/api` trống; `git diff --check` sạch (exit 0).
-- **Commits:** Chờ TV1 review diff và commit thủ công trên nhánh `chore/pa4-setup`.
+- **Commits:** `6a4ebed`, `c7cc6ea`, `ffe2737`, và commit merge `origin/main` (`670060f`) trên nhánh `chore/pa4-setup`.

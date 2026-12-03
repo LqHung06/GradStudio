@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
@@ -33,8 +35,17 @@ jobs:
             console.log(`Parsed ${files.length} seed JSON file(s) successfully.`);
           '
 
-      - name: Gate 2 - API contract check on fresh mock server
+      - name: Gate 2 - Validate current contract examples
+        run: node tools/contract-check.mjs --validate-only
+
+      - name: Gate 2 - PA3 API compatibility on fresh mock server
+        env:
+          PA3_CONTRACT_REF: 2526dc5c8893594005294b56ff9b0cdccad6d678
         run: |
+          set -o pipefail
+          # Keep exercising the current mock against the submitted PA3 contract during PA4 contract-first work.
+          PA3_CONTRACT_DIR=$(mktemp -d)
+          git archive "$PA3_CONTRACT_REF" docs/api FRONTEND.md | tar -x -C "$PA3_CONTRACT_DIR"
           PORT=3001 MOCK_MODE=normal node mock/server.mjs > /tmp/ci-mock.log 2>&1 &
           MOCK_PID=$!
           trap 'kill "$MOCK_PID" 2>/dev/null || true' EXIT
@@ -44,7 +55,7 @@ jobs:
             fi
             sleep 0.2
           done
-          node tools/contract-check.mjs --base http://127.0.0.1:3001
+          node tools/contract-check.mjs --base http://127.0.0.1:3001 --repo "$PA3_CONTRACT_DIR"
 
       - name: Gate 3 - Business rules regression tests (node:test)
         run: node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs
