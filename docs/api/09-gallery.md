@@ -4,7 +4,7 @@
 > **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). Uses Linh's seeded historical fixtures:
 > - `GS-1017` (`booked`, `deposit_paid`, `shoot` `done`, 36 seeded preview photos `ph-1017-01` … `ph-1017-36`, selection limit `30`) for reading and updating selection.
 > - `GS-1018` (`booked`, `paid_in_full`, selection locked) for verifying the `409` post-payment lock without invoking any mock payment endpoint.
-> - `GS-1022` (Khoa's booking) for verifying `404` ownership isolation (`S4`).
+> - `GS-1022` (Khoa's booking) for verifying `404` ownership isolation (`S4`). Note: examples use alias `han` (`u-han`) matching `FRONTEND.md` until PA#4 setup adds `customer2`.
 
 | Method | Path | Roles |
 |---|---|---|
@@ -218,11 +218,11 @@ Content-Type: application/json
 }
 ```
 
-7. Error — `customer2` (Hân) tries to read Linh's booking photos (`GS-1017`):
+7. Error — `han` (Hân) tries to read Linh's booking photos (`GS-1017`):
 
 ```http
 GET /api/bookings/GS-1017/photos
-Authorization: Bearer {{token:customer2}}
+Authorization: Bearer {{token:han}}
 ```
 
 ```http

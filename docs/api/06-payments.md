@@ -143,7 +143,7 @@ Verifies the VNPAY Sandbox browser-return parameters on the server and applies t
 
 ```http
 POST /api/bookings/GS-1023/payments
-Authorization: Bearer {{token:customer2}}
+Authorization: Bearer {{token:han}}
 Content-Type: application/json
 
 {"kind": "deposit"}
@@ -177,7 +177,7 @@ Content-Type: application/json
 
 ```http
 GET /api/payments/PAY-1
-Authorization: Bearer {{token:customer2}}
+Authorization: Bearer {{token:han}}
 ```
 
 ```http
@@ -212,7 +212,7 @@ Content-Type: application/json
 
 ```http
 POST /api/payments/confirm
-Authorization: Bearer {{token:customer2}}
+Authorization: Bearer {{token:han}}
 Content-Type: application/json
 
 {
@@ -247,7 +247,7 @@ Content-Type: application/json
 
 ```http
 POST /api/bookings/GS-1023/payments
-Authorization: Bearer {{token:customer2}}
+Authorization: Bearer {{token:han}}
 Content-Type: application/json
 
 {"kind": "full"}

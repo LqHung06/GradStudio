@@ -28,12 +28,25 @@ Options:
 |---|---|---|
 | `--base <url>` | `http://localhost:3001` | where the API is |
 | `--repo <folder>` | `.` | the repository root (holds `docs/api/` and `FRONTEND.md`) |
-| `--only <file.md>` | | send the examples of one file only (the state still depends on what ran before) |
+| `--only <file.md>` | | check the examples in one file. In HTTP mode, start from the seed the file expects |
+| `--validate-only` | off | check example pairs, JSON, demo-account aliases and endpoint coverage without HTTP |
 | `--strict-values` | off | also fail on values that differ (see below) |
 | `--json <file>` | | write the results as JSON too |
 
 The exit code is `0` when nothing failed, `1` when something did, `2` when the
 tool could not run (no `docs/api/`, for example).
+
+### Gate 2 during PA#4 contract drafting
+
+CI validates the current `docs/api/` with `node tools/contract-check.mjs --validate-only`.
+It also runs the complete PA#3 example chain against the current mock. The
+workflow extracts the submitted PA#3 `docs/api/` and `FRONTEND.md` from
+`2526dc5` into a temporary directory and passes that directory to `--repo`.
+Both checks must pass. [Run Gate 2 locally](../HARNESS.md#gate-2-trong-lúc-soạn-contract-pa4)
+
+For PA#4 HTTP verification, reset the PA#4 seed and run the checker with
+`--only <file.md>` for each independent file against Express. Static validation
+checks the examples and endpoint table while that server and seed are in development.
 
 ## What it reads
 
