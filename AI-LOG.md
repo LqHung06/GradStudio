@@ -1246,7 +1246,7 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
 ### [TV3] 45. PA4 M0 — Đối chiếu G3–G6 và G10 (01/12/2026)
 
 - **Tool** — Codex, Git 2.50.1.windows.1, Node.js 22.16.0, Vite 7.3.7, Chrome headless/CDP.
-- **Request** — Lê Công Minh Nhựt (MSSV 24120211) thực hiện TV3 ở M0, ghi bằng chứng G3–G6/G10, các bàn giao M1–M2 và tách hai commit theo từng tệp. [brief.md, mục 45](brief.md#L3590)
+- **Request** — Lê Công Minh Nhựt (MSSV 24120211) thực hiện TV3 ở M0, ghi bằng chứng G3–G6/G10, các bàn giao M1–M2 và tách hai commit theo từng tệp. [brief.md, mục 45](brief.md#L7)
 - **Changed** — Thêm prompt nguyên văn vào `brief.md` trước khi chạy đối chiếu. Thêm mục 45 dưới `## PA#4` trong `AI-LOG.md`. Checkout ban đầu ở `final-pa3-po`, HEAD `b38f4c1871af90ed85d7d57de8e2890cc71ee6ac`, working tree sạch. Dùng worktree `GradStudio-pa4-m0-tv3` để giữ checkout và bản build PA3 gốc.
 - **Rejected** — Lượt HTTP bổ sung đầu tiên nhận 401 khi thử đăng nhập với alias `staff3` của kế hoạch PA4. Seed PA3 có `u-ha` với `password: null`. Lượt chạy lại dùng Tuấn làm người chỉnh và đạt các kiểm tra dưới đây. Tài khoản Staff thứ ba thuộc seed cần chốt ở M2. Ghi chú cũ trong `AGENTS.md` về đặt lại trong cùng hội thoại sau hủy đã được thay thế bởi PO B2.2 và contract 03/05/10.
 - **Checked**
@@ -1287,7 +1287,7 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
 ### [TV3] 46. PA4 M1–M2 — Điều kiện thanh toán và contract Admin (03/12/2026)
 
 - **Tool** — Codex, Git, PowerShell, Node.js 22.16.0 và GitHub REST.
-- **Request** — Lê Công Minh Nhựt (24120211) làm bù M1, chuẩn bị bốn contract M2, xử lý review Kiệt và bàn giao mốc 20:00/21:00 giờ Việt Nam. Yêu cầu bổ sung chuyển PA4 về thư mục GradStudio chính và commit mỗi file riêng. [brief.md, mục 46](brief.md#L3623)
+- **Request** — Lê Công Minh Nhựt (24120211) làm bù M1, chuẩn bị bốn contract M2, xử lý review Kiệt và bàn giao mốc 20:00/21:00 giờ Việt Nam. Yêu cầu bổ sung chuyển PA4 về thư mục GradStudio chính và commit mỗi file riêng. [brief.md, mục 46](brief.md#L39)
 - **Changed**
   - `brief.md` giữ prompt ban đầu nguyên văn trước khi sửa contract và lưu các yêu cầu bổ sung. Nhánh `contract/pa4-m2-tv3` được tạo tại `f1167bd` sau khi kiểm status/lịch sử trong worktree M0. Sau yêu cầu cập nhật trực tiếp, chuyển nhánh và mục brief sang checkout GradStudio chính. Đối chiếu hash xác nhận bản brief đã chuyển nguyên vẹn.
   - `docs/api/03-conversations.md` quy định hội thoại đích, một booking cho mỗi hội thoại kể cả sau hủy, và lý do khóa G6. Chuỗi riêng dựng đề xuất chụp 14:00, giữ thỏa thuận qua chat và thêm trang phục, vô hiệu đề xuất khi Linh gửi yêu cầu đổi sang 16:00, rồi đồng ý đề xuất mới và tạo booking. Bổ sung đối chứng đổi ngày, gói và thêm Makeup cần lịch mới.
@@ -1339,7 +1339,7 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 ### [TV3] 47. PA4 M2 — Xử lý review của Hưng trên PR #44 (03/12/2026)
 
 - **Tool** — Codex, Git, PowerShell, Node.js và GitHub REST. Dùng skill humanizer cho mô tả PR M2.
-- **Request** — Áp dụng review của Hưng, push nhánh M2, mở PR và mời thành viên liên quan review. [brief.md, mục 47](brief.md#L3677)
+- **Request** — Áp dụng review của Hưng, push nhánh M2, mở PR và mời thành viên liên quan review. [brief.md, mục 47](brief.md#L93)
 - **Changed**
   - `03-conversations.md` và `05-bookings.md` ghi xác nhận `customer2` là Hân (`u-han`) trên PA4. S4 dùng `staff3` (Hà, `u-ha`, `ha@gradstudio.test`) để đọc GS-1021 có việc được gán và kiểm `404` trên GS-1024. Đọc GS-1023 là đối chứng hợp lệ cho Hân. Hưng sẽ bật các tài khoản trong seed PA4.
   - `05-bookings.md` và `10-admin-bookings.md` ghi thứ tự `rescheduleBlockedReason` trước `activePaymentLock` trên PATCH và ID `J-<code>-<kind>` cho booking có một ca mỗi loại. Khi dời giữ ID/tiến độ. Khi khôi phục dùng cùng định danh để tạo việc một lần. Việc sau hủy chỉ đọc. Còn chờ Hưng và Kiệt duyệt khóa ca nếu hỗ trợ ca lặp, ranh giới giao dịch và điểm giao khóa 70%.
@@ -1356,7 +1356,7 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 ### [TV3] 48. Sửa Gate 2 trong CI của PR #45 (03/12/2026)
 
 - **Tool** — Codex, Git, Node.js 22.16.0, PowerShell và GitHub Actions REST.
-- **Request** — Sửa CI trên PR #45. [brief.md, mục 48](brief.md#L3691)
+- **Request** — Sửa CI trên PR #45. [brief.md, mục 48](brief.md#L107)
 - **Changed**
   - `.github/workflows/ci.yml` chạy hai lượt ở Gate 2. Lượt đầu kiểm tĩnh contract PA4 của checkout hiện tại. Lượt sau trích `docs/api/` và `FRONTEND.md` từ SHA PA3 đã nộp `2526dc5c8893594005294b56ff9b0cdccad6d678` rồi chạy đầy đủ ví dụ qua HTTP trên mock hiện tại. Cả hai bước phải pass để tới Gate 3.
   - `tools/contract-check.mjs` thêm `--validate-only`, dùng parser và bảng endpoint của cùng checker. Lượt tĩnh kiểm cặp request/response, JSON, alias demo, mã HTTP và độ phủ bảng endpoint. Lượt có HTTP vẫn so status và cấu trúc phản hồi.
@@ -1372,7 +1372,7 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 ### [TV3] 49. PA4 — Đối chiếu bàn giao thanh toán M1/M2 của TV2 (03/12/2026)
 
 - **Tool** — Codex, Git, PowerShell, Node.js 22.16.0 và GitHub REST.
-- **Request** — Đọc bàn giao TV2 ở `origin/contract/pa4-tv2` tại `8a6aca6`, chốt phần thuộc contract 05/10 và rà Gate 2 trên diff cuối của PR #45. [brief.md, mục 49](brief.md#L3698)
+- **Request** — Đọc bàn giao TV2 ở `origin/contract/pa4-tv2` tại `8a6aca6`, chốt phần thuộc contract 05/10 và rà Gate 2 trên diff cuối của PR #45. [brief.md, mục 49](brief.md#L114)
 - **Changed**
   - `10-admin-bookings.md` ghi VNPAY sandbox dùng TTL 15 phút cho cả cọc và 70%. `Payment.expiresAt` và `vnp_ExpireDate` cùng một thời điểm. Log spike của Kiệt dùng cấu hình đó và return `http://localhost:4173/thanh-toan/ket-qua`. Ca cọc 540.000đ có response/transaction status `00`, xác minh merchant và chữ ký đúng. Ca khách hủy trả `24`.
   - Đồng bộ điều kiện mở 70% với 06 PA4. Booking `booked / deposit_paid` có ảnh đã lưu, shoot `done` và makeup `done` nếu booking yêu cầu. GS-1017 reset với `selectedCount: 0`. Ví dụ 10 lưu ảnh qua API trước khi thử thanh toán và có ca đối chứng makeup đang làm. Khi lý do việc chụp và khóa thanh toán đang cùng hiệu lực, ví dụ PATCH trả `409` với lý do việc chụp và `details.retryAt` của khoản đang chờ.
@@ -1388,3 +1388,47 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - **Hưng** duyệt shape Admin trong README và quyền đọc, khóa Staff 08 dùng cùng `expiresAt`, fixture GS-1017/1018 và đường về sandbox qua proxy/Express PA4. Hưng phụ trách seed PA4.
   - M3 bắt đầu test đỏ. M4 nghiệm thu HTTP với Express và seed PA4.
 - **Git** — Tách bốn file 05/10, brief và nhật ký thành từng commit trên `contract/pa4-m2-tv3` theo yêu cầu lúc review. Bổ sung bàn giao thanh toán vào mô tả PR #45.
+
+
+### [TV1] 50. Setup PA#4 — cấu trúc repo, quy ước, package, ENV và khung schema PostgreSQL 17 (03/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v22.23.4`, npm `10.8.2`, Git `2.43.0`.
+- **Request:** [brief.md, mục 50](brief.md#L132) — đồng bộ `main` (đã có PR #44), tách nhánh `chore/pa4-setup`, cập nhật `.gitignore`, `AGENTS.md`, `brief.md`, dựng khung `BACKEND.md` và khung tối thiểu `server/` (`package.json`, `package-lock.json`, `.env.example`, `db/schema.sql`, `src/*.mjs`).
+- **Changed:**
+  - Đồng bộ `main` (`db09b5e`, merge PR #44) và tách nhánh `chore/pa4-setup`.
+  - `.gitignore`: bổ sung bỏ qua `server/node_modules/`, `.env`, `.env.*` (giữ `.env.example`), `server/.env`, `marking.env`, `uploads/`, `server/uploads/`, `server/.tmp-uploads/`, `server/test-uploads/`.
+  - `AGENTS.md`: viết lại cho PA#4 (Node 22, Express, PostgreSQL 17 qua `DATABASE_URL`, sở hữu module TV1/TV2/TV3, quy trình contract → test đỏ → code, kiểm `git diff -- server/test`, lệnh kiểm tra và danh sách `NEVER`).
+  - `brief.md`: thay các mục PA#3 (vẫn nằm trong lịch sử Git) bằng nội dung PA#4, giữ nguyên mục 45 của TV3 và ghi nguyên văn prompt mục 50.
+  - `BACKEND.md`: dựng khung đủ 10 mục bắt buộc theo rubric PA#4.
+  - `server/`: tạo `package.json` & `package-lock.json` (`express`, `pg`, `zod`, `jsonwebtoken`, `multer`, `nodemailer`), `.env.example` (17 biến kèm chú thích placeholder), `db/schema.sql` (23 bảng PostgreSQL 17 dự thảo cho phiên chốt M2), và khung tối thiểu `src/{config,app,start,seed}.mjs`, `src/db/index.mjs`.
+- **Rejected / lỗi phát hiện:**
+  - Trong bản viết đầu tiên của `server/src/start.mjs` và `server/src/seed.mjs`, kiểm tra `import.meta.url === \`file://\${process.argv[1]}\`` dễ lệch trên đường dẫn có dấu cách (`hc tap`); đã chuyển sang `pathToFileURL(process.argv[1]).href`.
+  - Không cài trước kiểm tra thiếu `JWT_SECRET` (S2) hay endpoint nghiệp vụ R1–R9 trong khung setup để giữ đúng kỷ luật test đỏ được viết và commit trước khi làm xanh.
+  - Chưa chạy `server/db/schema.sql` trên một instance PostgreSQL 17 sống trong lượt setup này (sẽ kiểm chứng cùng `npm run seed` sau khi chốt schema ở M2).
+- **Checked:**
+  - Kiểm tra `server/package-lock.json`: `0` package có `hasInstallScript`; chạy `rm -rf node_modules && npm ci --ignore-scripts --no-audit --no-fund` trong `server/` thành công (103 packages, exit 0) và import cả 5 module `.mjs` không lỗi.
+  - `node --check` 5/5 file `.mjs` trong `server/src/` → exit 0 (`app.mjs`, `config.mjs`, `seed.mjs`, `start.mjs`, `db/index.mjs`).
+  - `git diff -- client mock docs/api` trống; `git diff --check` sạch (exit 0).
+  - `cd client && npm run build` (Node `v22.23.4`) → 95 modules, built in `4.94s`, exit 0.
+  - `node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs` → **52/52 pass**, 0 fail, 0 skipped, exit 0.
+- **Commits:** `6a4ebed` (`brief.md`), `c7cc6ea` (setup `AGENTS.md`, `BACKEND.md`, `.gitignore`, `server/`), `ffe2737` (`AI-LOG.md`); đánh số lại từ `46` → `50` sau khi merge PR #45 (`origin/main` `670060f`).
+
+### [TV1] 51. Setup PA#4 (bổ sung) — tự nạp `.env`, đồng bộ `schema.sql`, `reminders/dispatch.mjs`, `server/test/` (03/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v22.23.4`, npm `10.8.2`, Docker `29.1.3` (`public.ecr.aws/supabase/postgres:17.12.0.002`), Git `2.43.0`.
+- **Request:** [brief.md, mục 51](brief.md#L178) — bổ sung nạp `.env` trong `server/src/config.mjs`, thêm các cột còn thiếu trong `server/db/schema.sql`, tạo khung `server/test/` và `server/src/reminders/dispatch.mjs`, cập nhật link mục 45 và kiểm thử DDL trên PostgreSQL 17.
+- **Changed:**
+  - `server/src/config.mjs`: gọi `process.loadEnvFile(path.resolve(process.cwd(), '.env'))` khi dùng `process.env` mặc định và file `.env` tồn tại (không ghi đè biến đã đặt trong shell, chưa kiểm tra thiếu `JWT_SECRET` để giữ ca S2 đỏ).
+  - `server/db/schema.sql` & `BACKEND.md` mục 4: bổ sung `bookings.selection_locked_at`, `payments.reservation_failure` (`JSONB`), và `reminders.claiming_at` (cùng `idx_reminders_due` trên `(email_status, send_at, claiming_at) WHERE cancelled_at IS NULL`).
+  - `server/test/README.md`: tạo thư mục `server/test/` và ghi quy ước đặt tên test `R1`–`R9`, `S1`–`S5` theo kỷ luật test đỏ trước code.
+  - `server/src/reminders/dispatch.mjs`: tạo file khung tối thiểu khớp script `"reminders"` trong `server/package.json`.
+  - `AI-LOG.md` & `brief.md`: sửa anchor link `[brief.md, mục 45]` sang `#L7`, ghi nguyên văn prompt mục 51 và bổ sung nhật ký mục 51; sau khi merge `origin/main` (`670060f`, PR #45), cập nhật lại số thứ tự TV1 thành `50`–`51` và các anchor link `brief.md#L...` của mục 46–49; cập nhật `VNP_PAY_URL` trong `server/.env.example` và `BACKEND.md` thành `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` theo review của TV3 trên PR #47.
+- **Rejected / lỗi phát hiện:**
+  - Lần chạy thử `schema.sql` đầu tiên trong container Supabase PG 17 dùng user `postgres` trên database `gradstudio` mặc định gặp `permission denied for schema public`; đã tạo database riêng `CREATE DATABASE gradstudio OWNER postgres` (giống DB trống của môi trường chấm) và chạy lại thành công 2 lần liên tiếp.
+- **Checked:**
+  - Kiểm tra `readConfig()` bằng Node `v22.23.4`: thư mục không có `.env` trả `{ port: 3001, jwtSecret: '' }` không lỗi; thư mục có `.env` (`PORT=3999`, `JWT_SECRET=from-dotenv`) với shell `PORT=4001` giữ nguyên `port: 4001` và nạp `jwtSecret: 'from-dotenv'`.
+  - `node --check` 6/6 file `.mjs` trong `server/src/` (`app.mjs`, `config.mjs`, `db/index.mjs`, `reminders/dispatch.mjs`, `seed.mjs`, `start.mjs`) → exit 0.
+  - Chạy `server/db/schema.sql` **2 lần liên tiếp** qua `psql -v ON_ERROR_STOP=1` trên container PostgreSQL 17 tạm → lần 1 tạo đủ **23 bảng**, lần 2 thoát 0 với thông báo `already exists, skipping`, và đã xóa sạch container tạm.
+  - `cd server && npm test` → exit 0 (`0` tests, `0` fail).
+  - `git diff -- client mock docs/api` trống; `git diff --check` sạch (exit 0).
+- **Commits:** `6a4ebed`, `c7cc6ea`, `ffe2737`, và commit merge `origin/main` (`670060f`) trên nhánh `chore/pa4-setup`.

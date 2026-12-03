@@ -1,6 +1,22 @@
 node_modules/
+server/node_modules/
 .DS_Store
 *.log
+
+# Environment secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+marking.env
+
+# Runtime and test upload storage
+uploads/
+server/uploads/
+server/.tmp-uploads/
+server/test-uploads/
 
 # Build output: built right before the zip is made, never committed
 dist/
