@@ -1367,3 +1367,24 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` qua **143/143 ví dụ, 40/40 endpoint, exit 0**. Harness tạm kiểm sáu case lỗi, gồm JSON request/response hỏng, endpoint ngoài bảng, alias lạ, block thiếu cặp và dòng mở đầu HTTP sai. Sáu ca đều trả exit 1.
   - Trích tài liệu PA3 từ SHA đã pin và chạy `node tools/contract-check.mjs --base http://127.0.0.1:15438 --repo <thư-mục-PA3>` trên mock normal mới. **112/112 ví dụ, 40/40 endpoint, 0 FAIL**, exit 0.
   - `node --check tools/contract-check.mjs` và `git diff --check` qua. Theo dõi workflow mới trên cùng PR sau khi push. Các ca PA4 cần Express vẫn thuộc mốc tích hợp.
+
+
+### [TV3] 49. PA4 — Đối chiếu bàn giao thanh toán M1/M2 của TV2 (03/12/2026)
+
+- **Tool** — Codex, Git, PowerShell, Node.js 22.16.0 và GitHub REST.
+- **Request** — Đọc bàn giao TV2 ở `origin/contract/pa4-tv2` tại `8a6aca6`, chốt phần thuộc contract 05/10 và rà Gate 2 trên diff cuối của PR #45. [brief.md, mục 49](brief.md#L3698)
+- **Changed**
+  - `10-admin-bookings.md` ghi VNPAY sandbox dùng TTL 15 phút cho cả cọc và 70%. `Payment.expiresAt` và `vnp_ExpireDate` cùng một thời điểm. Log spike của Kiệt dùng cấu hình đó và return `http://localhost:4173/thanh-toan/ket-qua`. Ca cọc 540.000đ có response/transaction status `00`, xác minh merchant và chữ ký đúng. Ca khách hủy trả `24`.
+  - Đồng bộ điều kiện mở 70% với 06 PA4. Booking `booked / deposit_paid` có ảnh đã lưu, shoot `done` và makeup `done` nếu booking yêu cầu. GS-1017 reset với `selectedCount: 0`. Ví dụ 10 lưu ảnh qua API trước khi thử thanh toán và có ca đối chứng makeup đang làm. Khi lý do việc chụp và khóa thanh toán đang cùng hiệu lực, ví dụ PATCH trả `409` với lý do việc chụp và `details.retryAt` của khoản đang chờ.
+  - `05-bookings.md` và 10 đề xuất Admin booking detail trả `lateCaptures[]` gồm `paymentId`, `kind`, `expiresAt` và đối tượng `Payment.lateCapture` từ 06. Staff và khách đọc booking theo shape hiện hành. Khách đọc payment có `lateCapture: null`. Tiền nhận sau hạn chỉ đi vào đối soát, kể cả kết quả về sau khi booking bị hủy. Kết quả lặp giữ lịch sử đã ghi.
+- **Rejected** — Phạm vi bằng chứng M1 bám log spike tại `8a6aca6`. Thanh toán 70% thực, biên hết hạn, xử lý lặp và đối soát sau hạn chưa có kết quả chạy trong log đó. Chưa nghiệm thu HTTP Express PA4. Gate 2 giữ lượt kiểm tĩnh contract PA4 và lượt HTTP dùng contract PA3 đã nộp để chạy với mock hiện tại.
+- **Checked**
+  - `git status` lúc bắt đầu sạch ở `42a479d`. Đã đọc diff workflow/checker từ `61c3a3a` và brief mục 48. Đã fetch nhánh TV2 và đọc `AI-LOG.md`, 06 và fixture gallery 09 tại `8a6aca6`. [Log spike M1 của Kiệt](https://github.com/LqHung06/GradStudio/blob/8a6aca606621ff6f54e0d8c79b7d68769bb82375/AI-LOG.md#L1304)
+  - Rà tĩnh kiểu dữ liệu. Các key trong đối tượng `lateCapture` của Admin khớp 06 TV2. Hai ví dụ khóa 409 có cùng `retryAt` và lý do riêng. GS-1017 dùng ảnh mẫu `ph-1017-01` và bắt đầu ở `selectedCount: 0`.
+  - Gate 2 tĩnh `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` đạt **143/143, 40/40 endpoint, 0 FAIL**, exit 0. Lượt HTTP trích contract/FRONTEND tại `2526dc5` sang thư mục tạm và chạy checker `--repo` trên mock normal mới ở cổng 15440, đạt **112/112, 40/40 endpoint, 0 FAIL**, exit 0.
+  - `node --test tools/tv3-booking-rules.test.mjs` đạt **35/35**, exit 0. `git diff --check` qua trên diff cuối. Tool GitHub cho thấy `verify` hoàn thành `success` trên HEAD đã push `42a479d` của PR #45. Kết quả của diff mới là lượt kiểm cục bộ. [GitHub Actions](https://github.com/LqHung06/GradStudio/actions/runs/47138000914/job/144365326556)
+- **Review còn mở**
+  - **Kiệt** duyệt cách chiếu `Payment.lateCapture` sang `lateCaptures[]` và xác nhận `details.retryAt` vẫn có khi PATCH ưu tiên lý do việc chụp trong 06.
+  - **Hưng** duyệt shape Admin trong README và quyền đọc, khóa Staff 08 dùng cùng `expiresAt`, fixture GS-1017/1018 và đường về sandbox qua proxy/Express PA4. Hưng phụ trách seed PA4.
+  - M3 bắt đầu test đỏ. M4 nghiệm thu HTTP với Express và seed PA4.
+- **Git** — Tách bốn file 05/10, brief và nhật ký thành từng commit trên `contract/pa4-m2-tv3` theo yêu cầu lúc review. Bổ sung bàn giao thanh toán vào mô tả PR #45.
