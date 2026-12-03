@@ -1283,3 +1283,28 @@ Mỗi task giao cho assistant có một mục: **Tool**, **Request** (trỏ tớ
 - **Review theo kế hoạch, chờ phản hồi.** TV2 Kiệt review phần TV3. TV3 Nhựt review phần TV1 Hưng. Hưng duyệt phần giao nhau về khóa DB/jobs, Kiệt duyệt phần giao với payment.
 
 - **Commits** — `54024caf921ef731d2c5360578395188862946a7` (`docs(brief): record PA4 M0 TV3 prompt`, chỉ `brief.md`). Commit mục này dùng `docs(pa4): record TV3 kickoff findings`, chỉ `AI-LOG.md`. Hai commit trên nhánh cục bộ `docs/pa4-m0-tv3`.
+
+
+### [TV2] 46. PA#4 M0–M2 — Xác minh VNPAY Sandbox (M0–M1) và chốt 5 file contract phía khách (M2) (03/12/2026)
+
+- **Tool:** Antigravity (Google Deepmind), Node.js 22 (spike script ngoài repo).
+- **Request:** [brief.md, mục 46](brief.md#L3623). Hoàn thiện M0–M1 (xác minh merchant VNPAY Sandbox, return `http://localhost:4173/thanh-toan/ket-qua`, TTL 15 phút, cả ca thành công `00` và hủy `24`) và chốt 5 file contract của TV2 ở M2 (`docs/api/02-catalog.md`, `06-payments.md`, `07-reminders.md`, `09-gallery.md`, `11-receive.md`) trên nhánh `contract/pa4-tv2` (đã fast-forward lên `origin/main` `db09b5e` sau PR #44), bám sát kế hoạch TV2, lộ trình PA#4 và 3 quyết định PO ngày 03/12/2026.
+- **Changed:**
+  - `docs/api/02-catalog.md`: tự chạy từ seed mới; đồng bộ giá gói Kỷ yếu cố định `4200000` (`priceUnit: null`, PO B2.4/B3.1); bổ sung ví dụ `GET /api/packages/pkg-cv` (`includesMakeup: false`) đối chứng trực tiếp với `pkg-tn-premium` (`includesMakeup: true`); giữ 2 extras miễn phí (`ex-makeup`, `ex-costume`) cho mọi gói; cập nhật `## Changes`.
+  - `docs/api/06-payments.md`: bỏ `POST /api/test-gateway/:paymentId` của PA#3 (`404` ở PA#4), thay bằng `POST /api/payments/confirm` (xác minh HMAC-SHA512 phía server trên `sandbox.vnpaytest.vn`, return `http://localhost:4173/thanh-toan/ket-qua`, TTL 15 phút, idempotency); bổ sung `provider`, `gatewayRef`, `receivedAt`, `lateCapture`; phân tách hiển thị `lateCapture` (`null` cho `customer`, đối soát `"Nhận sau hạn"` cho `admin`, PO 03/12 câu 2); chốt điều kiện mở 70% (tất cả job `shoot` và `makeup` nếu có đều `done`, đã lưu ít nhất 1 ảnh) + khóa job `shoot`/`makeup` khi 70% còn hạn với `details.retryAt` (PO 03/12 câu 1); quy ước ID payment lịch sử (`PAY-1017-1`, `PAY-1018-1`…) để payment runtime đầu tiên từ seed mới luôn là `PAY-1`; bổ sung ví dụ `409` trên `GS-1017` khi trả 70% lúc chưa lưu ảnh chọn; cập nhật `## Changes`.
+  - `docs/api/07-reminders.md`: tự chạy từ seed mới bằng fixture `GS-1017` của Linh; tách `GET /api/reminders` chỉ đọc với lệnh `npm run reminders` gửi SMTP (Mailpit, `APP_NOW`, địa điểm trong email theo R9, trạng thái nhận việc nội bộ nguyên tử chống gửi trùng khi chạy lặp hoặc tiến trình dừng giữa chừng); làm rõ 2 mốc `13:00` makeup vs `14:00` chỉ chụp và quy tắc đổi lịch sau khi đã `sent` tạo nhắc `queued` mới mà giữ nguyên lịch sử; cập nhật `## Changes`.
+  - `docs/api/09-gallery.md`: tự chạy từ seed mới (`GS-1017`, `GS-1018`, `GS-1022`); chuyển `Photo.url` sang `/api/bookings/:code/previews/:photoId` (S4/S5, Blob + Bearer); bỏ ví dụ `POST /api/test-gateway/PAY-3`; làm rõ lỗi `400` (rỗng/trùng/vượt 30/ảnh booking khác), `409` khóa sau 70% và `404` ownership với `customer2`; cập nhật `## Changes`.
+  - `docs/api/11-receive.md`: tự chạy từ seed mới (`GS-1018` thiếu link → `409`, `GS-1019` đủ điều kiện → `200` và lặp → `409`, `GS-1022` → `404`); đối chiếu đủ 18 trường `Booking` theo `README.md` và giao dịch nguyên tử cập nhật đồng thời `booking.status = "completed"` và `conversation.status = "done"`; cập nhật `## Changes`.
+  - `brief.md`, `AI-LOG.md`: ghi nguyên văn prompt mục 46 và nhật ký M0–M2 nối tiếp mục 45 dưới `## PA#4` (không xung đột với PR #44).
+- **Rejected:**
+  - **Lỗi thật bắt được khi spike VNPAY Sandbox (M1):** lần chạy thử đầu tiên gửi `vnp_OrderInfo` chứa dấu ngoặc tròn `(...)` khiến hàm xác minh chữ ký return báo `hashValid: false` (do `encodeURIComponent` của Node giữ nguyên `(` / `)` trong khi VNPAY mã hóa khác). Đã loại bỏ dấu ngoặc khỏi `vnp_OrderInfo` (chỉ dùng ASCII thuần `Coc 30% booking GS-1024 <txnRef>`), kiểm lại thành công `hashValid: true`, và ghi thẳng quy ước này vào `docs/api/06-payments.md` để tránh lặp lại ở M4.
+  - Không dùng `sandbox.vnpayment.vn` cũ mà dùng đúng host thực tế từ email cấp tài khoản merchant (`sandbox.vnpaytest.vn/paymentv2/vpcpay.html`).
+  - Không để `VNP_TMN_CODE`, `VNP_HASH_SECRET` hay script spike tạm vào Git; không sửa `docs/api/README.md`, `mock/`, `client/`, hoặc file thuộc TV1/TV3.
+- **Checked:**
+  - Spike VNPAY Sandbox thật (script tạm ngoài Git, `http://localhost:4173/thanh-toan/ket-qua`, TTL 15 phút):
+    - Thanh toán thử `540.000đ` bằng thẻ test NCB `9704198526191432198` → `responseCode: "00"`, `txnStatus: "00"`, `amountVnd: 540000`, `tmnValid: true`, `hashValid: true`.
+    - Luồng khách hủy giao dịch → `responseCode: "24"`.
+  - Fast-forward nhánh `contract/pa4-tv2` lên `origin/main` (`db09b5e`, sau merge PR #44); `git diff --check` exit code `0`, 0 lỗi whitespace/conflict.
+  - `git diff --stat`: chỉ thay đổi đúng 5 file contract của TV2 + `brief.md` + `AI-LOG.md` (không chạm `docs/api/README.md`, `mock/`, `client/`, hay file của TV1/TV3).
+  - Rà soát secret trên toàn bộ diff (`VNP_TMN_CODE`, `VNP_HASH_SECRET`, chuỗi bí mật thật): 0 kết quả khớp.
+- **Commits:** Chờ TV2 rà diff và tự commit trên nhánh `contract/pa4-tv2`, mở PR cho TV1/TV3 review trước khi sang M3.
