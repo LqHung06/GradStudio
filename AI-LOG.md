@@ -1351,3 +1351,19 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - `git diff --check` qua. Nhánh `main` sau fetch chứa M0, `git diff --quiet f1167bd origin/main` exit 0.
   - Chạy lại Gate 2 cục bộ với mock PA3 normal mới và `node tools/contract-check.mjs --base http://127.0.0.1:15436`. Kết quả **130/143, 13 FAIL, exit 1**. Mock PA3 chưa vô hiệu đề xuất khi nhận yêu cầu có cấu trúc. Checker còn chạy 03 → 05 theo một trạng thái thay vì reset và seed PA3 thiếu GS-1017/1018, kéo theo ca nhận ảnh 11. Các ví dụ availability chạy riêng từ lượt trước đạt **9/9**. Cần kiểm Gate 2 theo PA4 khi có server, fixture và checker chạy riêng từng file.
 - **Commits** — `088497d` (brief), `0fd0817` (03), `7fb12aa` (05), `b1e9a7d` (10), record mục 47 trong commit riêng cho `AI-LOG.md`.
+
+
+### [TV3] 48. Sửa Gate 2 trong CI của PR #45 (03/12/2026)
+
+- **Tool** — Codex, Git, Node.js 22.16.0, PowerShell và GitHub Actions REST.
+- **Request** — Sửa CI trên PR #45. [brief.md, mục 48](brief.md#L3691)
+- **Changed**
+  - `.github/workflows/ci.yml` chạy hai lượt ở Gate 2. Lượt đầu kiểm tĩnh contract PA4 của checkout hiện tại. Lượt sau trích `docs/api/` và `FRONTEND.md` từ SHA PA3 đã nộp `2526dc5c8893594005294b56ff9b0cdccad6d678` rồi chạy đầy đủ ví dụ qua HTTP trên mock hiện tại. Cả hai bước phải pass để tới Gate 3.
+  - `tools/contract-check.mjs` thêm `--validate-only`, dùng parser và bảng endpoint của cùng checker. Lượt tĩnh kiểm cặp request/response, JSON, alias demo, mã HTTP và độ phủ bảng endpoint. Lượt có HTTP vẫn so status và cấu trúc phản hồi.
+  - `HARNESS.md` và `tools/contract-check-README.md` cập nhật lệnh tái lập Gate 2 và cách kiểm từng file trên Express khi PA4 có server và seed.
+- **Rejected** — Chạy ví dụ PA4 nối chuỗi trên mock PA3 gây 13 lỗi. Các ca PA4 cần bộ seed độc lập và kiểm HTTP khi server sẵn sàng. Tách lượt tĩnh để giữ yêu cầu PA4 và tiếp tục bắt hồi quy HTTP bằng toàn bộ contract PA3.
+- **Checked**
+  - GitHub Actions ở `61c3a3a` báo Gate 2 thất bại. Gate 3–5 chưa chạy. [Lượt CI trước sửa](https://github.com/LqHung06/GradStudio/actions/runs/47135936771/job/144357916448)
+  - `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` qua **143/143 ví dụ, 40/40 endpoint, exit 0**. Harness tạm kiểm sáu case lỗi, gồm JSON request/response hỏng, endpoint ngoài bảng, alias lạ, block thiếu cặp và dòng mở đầu HTTP sai. Sáu ca đều trả exit 1.
+  - Trích tài liệu PA3 từ SHA đã pin và chạy `node tools/contract-check.mjs --base http://127.0.0.1:15438 --repo <thư-mục-PA3>` trên mock normal mới. **112/112 ví dụ, 40/40 endpoint, 0 FAIL**, exit 0.
+  - `node --check tools/contract-check.mjs` và `git diff --check` qua. Theo dõi workflow mới trên cùng PR sau khi push. Các ca PA4 cần Express vẫn thuộc mốc tích hợp.
