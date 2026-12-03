@@ -1,7 +1,7 @@
 # 06 — Payments and VNPAY Sandbox confirmation (G7, G9)
 
 > **Owner:** TV2 Đặng Hoàng Tuấn Kiệt. This file uses the conventions and the error shape defined in [`README.md`](README.md).
-> **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). Uses seeded `GS-1023` (`u-han` / `customer2`, `awaiting_deposit`) and `GS-1017` (`u-linh`, `booked`, `selectedCount: 0`) for offline contract checks. Historical payments seeded for fixtures `GS-1017`/`GS-1018`/`GS-1019` must use historical IDs (e.g. `PAY-1017-1`, `PAY-1018-1`, `PAY-1018-2`, `PAY-1019-1`, `PAY-1019-2`) so the first runtime payment created from a fresh seed is always `PAY-1`. Live 30% (`540.000đ`) and 70% (`1.260.000đ`) gateway captures are verified via VNPAY Sandbox (`sandbox.vnpaytest.vn`, return URL `http://localhost:4173/thanh-toan/ket-qua`, verified in M1).
+> **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). Uses seeded `GS-1023` (`u-han` / `han`, `awaiting_deposit`) and `GS-1017` (`u-linh`, `booked`, `selectedCount: 0`) for offline contract checks. Historical payments seeded for fixtures `GS-1017`/`GS-1018`/`GS-1019` must use historical IDs (e.g. `PAY-1017-1`, `PAY-1018-1`, `PAY-1018-2`, `PAY-1019-1`, `PAY-1019-2`) so the first runtime payment created from a fresh seed is always `PAY-1`. **M1 spike verified:** 30% deposit (`540.000đ`, `responseCode: "00"`, `hashValid: true`), customer cancel (`24`), return URL `http://localhost:4173/thanh-toan/ket-qua`, and 15-minute TTL on `sandbox.vnpaytest.vn`. **Pending integration verification (M3–M5):** 70% (`1.260.000đ`), replay idempotency, superseded two-ID capture, and late capture reconciliation.
 > **PA#4 change:** `POST /api/test-gateway/:paymentId` from PA#3 is **removed** (returns `404 NOT_FOUND` in PA#4) and replaced by `POST /api/payments/confirm` with server-side HMAC-SHA512 verification.
 
 | Method | Path | Roles |
@@ -54,7 +54,7 @@ Every endpoint that returns a payment returns all fields below:
 
 ## Cross-member locks (TV1 & TV3 handoff)
 
-- **Admin reschedule / cancel lock (TV3, `B4.2`, `B4.3`):** while any payment (`deposit` or `remaining`) for a booking is `pending` and `serverNow < Date.parse(expiresAt)`, `PATCH /api/bookings/:code` and `POST /api/bookings/:code/cancel` return `409 CONFLICT` with `details: {"retryAt": payment.expiresAt}` (booking status / shoot-in-progress guards are evaluated first).
+- **Admin reschedule / cancel lock (TV3, `B4.2`, `B4.3`):** while any payment (`deposit` or `remaining`) for a booking is `pending` and `serverNow < Date.parse(expiresAt)`, `PATCH /api/bookings/:code` and `POST /api/bookings/:code/cancel` return `409 CONFLICT` with `details: {"retryAt": payment.expiresAt}`. Booking status / shoot-in-progress guards remain the primary `409` reason when applicable, and per `10-admin-bookings.md` G10 still includes `details: {"retryAt": payment.expiresAt}` whenever an unexpired pending payment is also active (indicating when the payment lock lifts).
 - **Staff job lock during 70% payment (TV1, PO 03/12/2026 rule #1, `R6`):** while a `remaining` (70%) payment is `pending` and `serverNow < Date.parse(expiresAt)`, `PATCH /api/jobs/:id` refuses moving `shoot` or `makeup` jobs out of `done` with `409 CONFLICT` and `details: {"retryAt": payment.expiresAt}`. Once the 70% payment expires or fails, the lock releases; if `shoot` is moved back out of `done`, starting a new 70% payment is blocked with `409 CONFLICT`.
 
 ---
@@ -110,19 +110,24 @@ Verifies the VNPAY Sandbox browser-return parameters on the server and applies t
 | `params` | object | yes | Raw VNPAY query parameters returned to `VNP_RETURN_URL` (`vnp_TmnCode`, `vnp_TxnRef`, `vnp_Amount`, `vnp_ResponseCode`, `vnp_TransactionStatus`, `vnp_SecureHash`, etc.). Duplicate or non-string parameter values are rejected. |
 
 - **Verification & transaction rules (`R4`, `R6`, `R8`):**
-  1. **Schema & signature:** validates required VNPAY fields and verifies `vnp_SecureHash` (HMAC-SHA512 with `VNP_HASH_SECRET` using timing-safe comparison), `vnp_TmnCode === VNP_TMN_CODE`, and `Number(vnp_Amount) === payment.amount * 100`. Invalid/missing signature, wrong merchant, or mismatched amount returns `400 VALIDATION` and mutates nothing.
-  2. **Ownership:** locates the payment by `vnp_TxnRef`. If missing or owned by another customer, returns `404 NOT_FOUND`.
-  3. **Idempotency (replay):** locks the payment row (`FOR UPDATE`). If this payment was already confirmed with the same gateway outcome (including an already-applied on-time success replayed after `expiresAt`, or an already-recorded late capture), returns `200 OK` with the persisted `{"payment", "booking"}` without re-applying side effects or creating duplicate jobs, reminders, or reconciliation rows.
-  4. **Gateway decline / cancel:** if `vnp_ResponseCode !== "00"` or `vnp_TransactionStatus !== "00"` (e.g. `24` customer cancelled), marks `payment.status = "failed"`, sets `failureReason`, leaves booking unchanged, and returns `200 OK` with `{"payment", "booking"}`.
-  5. **Late verified capture (PO 03/12/2026 rule #2):** if `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"`, **and** either `serverReceivedAt >= Date.parse(payment.expiresAt)` (e.g. paid at 14:14, expired 14:15, received 14:17) or `booking.status === "cancelled"`:
-     - Keeps `payment.status = "failed"` (with `failureReason`), records `lateCapture` (`status: "received_after_expiry"`, `label: "Nhận sau hạn"`, amount, gateway transaction no, payDate, receivedAt) once in the reconciliation store.
+  1. **Schema, merchant & signature:** validates required VNPAY fields, checks `vnp_TmnCode === VNP_TMN_CODE`, and verifies `vnp_SecureHash` (HMAC-SHA512 with `VNP_HASH_SECRET` using timing-safe comparison). Invalid/missing fields, wrong merchant, or invalid signature returns `400 VALIDATION` and mutates nothing.
+  2. **Ownership lookup:** locates the payment by `vnp_TxnRef`. If missing or owned by another customer, returns `404 NOT_FOUND`.
+  3. **Amount check:** verifies `Number(vnp_Amount) === payment.amount * 100`. Mismatch returns `400 VALIDATION` and mutates nothing.
+  4. **Transaction lock & same-ID idempotency (replay):** inside a DB transaction, locks both the booking row and the payment row (`FOR UPDATE`, consistent lock order: booking → payment). If this exact payment ID was already confirmed with the same gateway outcome (including an already-applied on-time success replayed after `expiresAt`, or an already-recorded reconciliation capture), returns `200 OK` with the persisted `{"payment", "booking"}` without re-applying side effects or creating duplicate jobs, reminders, or reconciliation rows.
+  5. **Gateway decline / cancel:** if `vnp_ResponseCode !== "00"` or `vnp_TransactionStatus !== "00"` (e.g. `24` customer cancelled), marks `payment.status = "failed"` (if still `pending`), sets `failureReason`, leaves booking unchanged, and returns `200 OK` with `{"payment", "booking"}`.
+  6. **Superseded / already-settled two-ID capture (under booking lock):** if `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"`, re-checks under the booking lock whether this payment attempt is still `pending` **and** whether this `(bookingCode, kind)` has not already been applied by another attempt (e.g. attempt `A` was superseded by `B`, `B` already settled the booking, and then the gateway reports capture for `A` even before `A`'s `expiresAt`). If `A` is no longer `pending` (superseded/failed) or that `kind` is already applied on the booking:
+     - Keeps `A` as `failed` and records a separate reconciliation entry in `late_payment_receipts` (`lateCapture` visible to `admin`, `null` for `customer`, unique by `gatewayTransactionNo`) so Admin can refund out-of-band.
+     - Keeps `booking`, `jobs`, `reminders`, and `selection` completely unchanged.
+     - Returns `200 OK` with `{"payment", "booking"}`.
+  7. **Late verified capture (PO 03/12/2026 rule #2):** if `vnp_ResponseCode === "00"` and `vnp_TransactionStatus === "00"`, **and** either `serverReceivedAt >= Date.parse(payment.expiresAt)` (e.g. paid at 14:14, expired 14:15, received 14:17) or `booking.status === "cancelled"`:
+     - Keeps `payment.status = "failed"` (with `failureReason`), records `lateCapture` (`status: "received_after_expiry"`, `label: "Nhận sau hạn"`, amount, gateway transaction no, payDate, receivedAt) once in `late_payment_receipts` (unique by `gatewayTransactionNo`).
      - Does **not** change `booking.status`, `booking.paymentStatus`, `jobs`, `reminders`, or `selection`. Customer may start a new payment attempt if the booking is still eligible; studio refunds out-of-band.
      - Returns `200 OK` with `{"payment", "booking"}`.
-  6. **On-time verified success (`serverReceivedAt < Date.parse(payment.expiresAt)`):**
-     - `kind: "deposit"`: calls TV3's atomic reservation transaction (`confirmBookingReservation`) locking booking + resources (`staff`, `room`).
+  8. **On-time verified success (`serverReceivedAt < Date.parse(payment.expiresAt)` on active `pending` attempt & unsettled kind):**
+     - `kind: "deposit"`: calls TV3's atomic reservation transaction (`confirmBookingReservation`) locking resources (`staff`, `room`) under the booking lock.
        - No clash → `booking.status = "booked"`, `booking.paymentStatus = "deposit_paid"`, creates `shoot` + `edit` jobs (plus 1 `makeup` job only if the agreed booking requires makeup), creates 1 queued reminder `reminderHoursBefore` before earliest milestone, sets `payment.status = "succeeded"`.
        - Clash (concurrent booking took the slot) → `payment.status = "succeeded"`, `booking.paymentStatus = "deposit_paid"`, `booking.status = "awaiting_deposit"`, sets `reservationFailure`, creates **0** jobs and **0** reminders. Admin resolves via G10 reschedule (`B4.1`) or cancel.
-     - `kind: "remaining"`: sets `payment.status = "succeeded"`, `booking.paymentStatus = "paid_in_full"`, locks the latest saved photo selection, locks `shoot`/`makeup` jobs in `done`, and unlocks `edit` job for Staff.
+     - `kind: "remaining"`: sets `payment.status = "succeeded"`, `booking.paymentStatus = "paid_in_full"`, locks the latest saved photo selection (`selection_locked_at`), locks `shoot`/`makeup` jobs in `done`, and unlocks `edit` job for Staff.
      - Returns `200 OK` with `{"payment", "booking"}`.
 
 - **Errors:**
@@ -317,10 +322,13 @@ Content-Type: application/json
 }
 ```
 
-> **Live Sandbox verification (M1, M5, M6):** Successful 30% (`540.000đ`) and 70% (`1.260.000đ`) confirmations, customer cancel (`vnp_ResponseCode = "24"`), replay idempotency, and `14:14 -> 14:15 -> 14:17` late-capture reconciliation are verified via VNPAY Sandbox and HTTP unit/integration tests (`server/test/gateway.test.mjs`).
+> **Sandbox verification scope:**
+> - **Verified in M1 spike (`sandbox.vnpaytest.vn`):** 30% deposit (`540.000đ`, `responseCode: "00"`, `hashValid: true`), customer cancel (`24`), return URL `http://localhost:4173/thanh-toan/ket-qua`, and 15-minute TTL.
+> - **Pending verification in M3–M5 integration:** 70% (`1.260.000đ`) sandbox capture, replay idempotency, superseded two-ID capture (`A` replaced by `B`, `B` settled, then `A` captured), and `14:14 -> 14:15 -> 14:17` late-capture reconciliation (planned for `server/test/gateway.test.mjs`, to be added in M3).
 
 ## Changes
 
+- 2026-12-03 (review fix): clarify verification order (`schema/merchant/signature` 400 → `vnp_TxnRef` ownership 404 → `vnp_Amount` 400), document two-ID superseded capture handling under booking lock (`late_payment_receipts` without mutating booking/jobs/reminders), align G10 `details.retryAt` when shoot progress is primary 409 reason, and narrow M1 sandbox verification scope vs pending M3–M5 cases. (TV2, per TV1 & TV3 PR #46 review)
 - 2026-12-03: PA#4 M2 — remove PA#3 `POST /api/test-gateway/:paymentId`, add `POST /api/payments/confirm` with VNPAY Sandbox HMAC-SHA512 verification (`sandbox.vnpaytest.vn`, return `http://localhost:4173/thanh-toan/ket-qua`, 15-minute TTL verified in M1), add `provider`/`gatewayRef`/`receivedAt`/`lateCapture` (`null` for `customer`, populated for `admin` reconciliation), document PO 03/12/2026 rules (70% requires `shoot` + required `makeup` jobs `done` and saved selection, pending 70% locks `shoot`/`makeup` jobs with `details.retryAt`, server-receive-time expiry with separate `"Nhận sau hạn"` record without mutating booking), reserve historical fixture payment IDs (`PAY-1017-*`…) so first runtime payment is `PAY-1`, and make examples self-contained from fresh seed (`GS-1023`, `GS-1017`). (TV2)
 - 2026-11-30: PO resubmission §§1, 4. Document shoot/edit jobs for a booking without makeup, and one additional makeup job for a booking with makeup, on deposit or recovery.
 - 2026-11-20: initial version: deposit and remaining payments, PA#3 test gateway, failure and success examples. (TV2)

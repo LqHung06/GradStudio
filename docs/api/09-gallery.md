@@ -13,7 +13,7 @@
 
 ## Protected preview URLs (PA#4 · S4, S5)
 
-- Every `Photo.url` points to the authenticated download endpoint `/api/bookings/:code/previews/:photoId` (implemented by TV1 in `08-jobs.md`).
+- Every `Photo.url` points to the authenticated download endpoint `GET /api/bookings/:code/previews/:photoId` (owned by TV1; **pending registration in `08-jobs.md` and `docs/api/README.md`** during TV1's M2/M3 update).
 - The React UI fetches preview bytes with `Authorization: Bearer <token>` and renders them via `URL.createObjectURL(blob)` (revoking object URLs on unmount). Public static preview URLs under `/samples/` are no longer used for booking previews.
 
 ---
@@ -241,6 +241,7 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-03 (review fix): mark `GET /api/bookings/:code/previews/:photoId` as pending registration in `08-jobs.md` and `docs/api/README.md` (TV1). (TV2, per TV3 PR #46 review)
 - 2026-12-03: PA#4 M2 — make file self-contained from fresh seed using Linh's historical fixtures (`GS-1017` for selection, `GS-1018` for `paid_in_full` lock), switch `Photo.url` to authenticated `/api/bookings/:code/previews/:photoId` (`S4`/`S5`), reject duplicate/empty/foreign photo IDs (`400`), and remove PA#3 `POST /api/test-gateway/PAY-3` example. (TV2)
 - 2026-11-20: initial version: booking photos, 30-photo selection limit, remaining 70% payment chain. (TV2)
 - 2026-11-23: aligned `PAY-3` with `reservationFailure` field, added unknown photo ID (`400`) and post-70%-payment selection lock (`409`) examples (PO #9). (TV2)
