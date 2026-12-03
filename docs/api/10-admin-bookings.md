@@ -23,12 +23,11 @@ Every error is `{"error":{"code":string,"message":string,"fields":object,"detail
 
 ## Payment lock and Admin read
 
-- Apply the same TTL to `deposit` and `remaining` from attempt creation. Use 15 minutes if the sandbox supports it, or the shortest permitted TTL for both if the gateway minimum is longer (PO BS.1). Persist `expiresAt` as the exact ISO 8601 deadline sent to the gateway. Kiệt confirmed this policy in his [PR #44 review](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6168081584). **Actual sandbox TTL awaits Kiệt's trace and Hưng's confirmation of the verified return.**
-- A pending attempt is active while server time is strictly before `expiresAt`. For `PATCH /api/bookings/:code`, check `rescheduleBlockedReason` before `activePaymentLock`. If the booking state or shoot job already blocks the reschedule, use that reason for the `409` message. Otherwise use the active-payment reason when it applies. The PA4 contract includes `details.retryAt` whenever the payment lock is active, even if the message describes the booking or shoot. It is the same instant as the active attempt's `expiresAt`. If several active legacy attempts remain, report the last deadline. At expiry or earlier settlement/failure, the payment lock ends. A booking or shoot restriction can still block the request. Kiệt and Hưng to ensure PA4 pending records have deadlines, including any imported pending fixture. [PR #44 review](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6172368182)
-- Draft shared shape for review in [05](05-bookings.md#get-apibookingscode). Admin reads `GET /api/bookings/:code` for the reason and time. `adminActions.rescheduleBlockedReason` and proposed `cancelBlockedReason` explain the primary restriction for each action with the same ordering as the write. Proposed `adminActions.paymentRetryAt` is the active deadline, or null when no payment locks G10. Once it is null, a permanent restriction can still have a reason. Existing `adminActions.editor` and `finalLinkBlockedReason` also remain. The write recomputes every guard on the server.
-- Compare `expiresAt` to the server receipt time of a result which passes gateway verification in [06](06-payments.md). The provider's capture timestamp and the browser return time do not set the cutoff. From `expiresAt` onward the attempt is `failed`. For example, gateway capture at 14:14 with expiry at 14:15 and verified-result receipt at 14:17 produces a failed attempt and a separate reconciliation record if the capture is verified.
-- In that case record the verified captured amount once against the gateway transaction and payment ID. Admin sees it in the booking detail with label **Nhận sau hạn**, the payment kind, amount, server receipt time, deadline and reconciliation reference. Proposed top-level `lateCaptures: LateCapture[]` is Admin-only, empty when there is nothing to reconcile. Keep the attempt `failed` and keep the old booking/payment status and applied totals, including after cancellation. No slot, job, reminder, photo lock or edit eligibility is granted by this receipt. Customer can create a new attempt if the booking still permits payment. The studio handles reimbursement outside the app. The 03/12 PO decision supersedes the PA3 behavior in 06 that applied a captured amount after cancellation.
-- Kiệt and Hưng to confirm the Admin fields and the authority for the reconciliation data. The candidate `LateCapture` object has `paymentId`, `kind`, `amount` (actual integer VND), `receivedAt`, `expiresAt` and `gatewayTransactionId`. This is an entry for the booking in the URL, separate from `Booking` and the payment's booking totals. The Admin can also look up the normal attempt by its ID via `GET /api/payments/:id`.
+- Use the VNPAY sandbox configuration in TV2's PA4 contract 06 at `8a6aca6`. Both `deposit` and `remaining` attempts use 15 minutes from creation. `Payment.expiresAt` and `vnp_ExpireDate` sent to the gateway represent the same instant in Asia/Ho_Chi_Minh. Kiệt's standalone M1 script exercised that configuration on `sandbox.vnpaytest.vn` with return URL `http://localhost:4173/thanh-toan/ket-qua`. It recorded a 540,000 VND deposit success with response and transaction status `00`, matching merchant and valid signature, and a customer cancellation with response `24`. HTTP integration with Express, an actual 70% capture, the expiry boundary, repeated results and late reconciliation remain to verify. Hưng still needs to confirm the preview/proxy return with the PA4 server. [Kiệt's spike log at `8a6aca6`](https://github.com/LqHung06/GradStudio/blob/8a6aca606621ff6f54e0d8c79b7d68769bb82375/AI-LOG.md#L1304)
+- A pending attempt is active while server time is strictly before `expiresAt`. For `PATCH /api/bookings/:code`, use `rescheduleBlockedReason` as the primary `409` message when booking state or shoot progress already blocks the write. Otherwise the active-payment lock supplies the reason. Include `details.retryAt` whenever a payment lock is also active, even if the message describes the booking or shoot. It is the same instant as `Payment.expiresAt`. If several active legacy attempts remain, report the last deadline. At expiry or earlier settlement/failure only the payment lock ends. If shoot progress still blocks the move, PATCH uses the same reason and returns `details: null`. Kiệt to confirm this combined response in 06. Hưng to confirm the `details` shape in the shared README and how [08](08-jobs.md) reads that deadline. [TV2 lock handoff](https://github.com/LqHung06/GradStudio/blob/8a6aca606621ff6f54e0d8c79b7d68769bb82375/docs/api/06-payments.md#cross-member-locks-tv1--tv3-handoff)
+- The draft Admin detail in [05](05-bookings.md#admin-payment-data-for-pa4-review) exposes the primary reasons and the current payment deadline. G10 write handlers evaluate both guards at request time.
+- Use the server receipt time of a result that passes verification. A newly verified capture for an unapplied attempt goes to reconciliation if the result arrives at or after `expiresAt` or the booking has already been cancelled. For example, capture at 14:14 with expiry at 14:15 and verified receipt at 14:17 leaves the payment `failed`. An on-time result already applied stays settled if replayed after expiry. A repeated late result reuses the saved capture. [TV2 payment confirmation contract](https://github.com/LqHung06/GradStudio/blob/8a6aca606621ff6f54e0d8c79b7d68769bb82375/docs/api/06-payments.md#post-apipaymentsconfirm)
+- Record actual verified money once and leave booking state and applied totals intact, including after cancellation. The late capture creates no reservation, jobs or reminders and does not lock photo selection or open editing. The customer can start another attempt if still eligible. Studio reimbursement happens outside the app. Admin reads **Nhận sau hạn** from the proposed `lateCaptures` array in booking detail. The array projects the same `Payment.lateCapture` that Admin can inspect via `GET /api/payments/:id`. The receipt time and the gateway's payment time are distinct fields.
 
 ## Reservation transaction and handoffs
 
@@ -40,9 +39,9 @@ Every error is `{"error":{"code":string,"message":string,"fields":object,"detail
 
 ### Remaining-payment interface with Staff and gallery
 
-[06](06-payments.md) uses a saved nonempty selection and all shoot jobs `done` to open the remaining payment on a booked, deposit-paid booking. A pending 70% attempt before `expiresAt` blocks moving a shoot or makeup job from `done` to another status. [08](08-jobs.md) will return `409 CONFLICT` with a reason and `details.retryAt` for that transition. When the attempt fails or expires, backward transitions are again available subject to the existing job guards. Moving a shoot job back below `done` blocks another 70% initiation.
+TV2 contract 06 opens the remaining payment for a `booked / deposit_paid` booking with a saved nonempty selection and all shoot jobs `done`. When the booking's snapshotted service requires makeup, all makeup jobs must also be `done`. A shoot-only booking requires only its shoot jobs to be `done`. Starting an attempt before these conditions hold returns `409 CONFLICT`. [TV2 remaining-payment eligibility](https://github.com/LqHung06/GradStudio/blob/8a6aca606621ff6f54e0d8c79b7d68769bb82375/docs/api/06-payments.md#post-apibookingscodepayments)
 
-A timely success locks shoot/makeup updates and the photo selection saved most recently at settlement. Staff can start the edit then. Kiệt and Hưng to confirm eligibility when makeup is still unfinished, exact Staff lock data in 08 and how 06 and 08 share the pending deadline. Late verified receipts do not count as settlement for these rules.
+A pending 70% attempt before `expiresAt` blocks moving a shoot or makeup job out of `done`. [08](08-jobs.md) returns `409 CONFLICT` and `details.retryAt` for that transition. After failure or expiry, backward transitions are again available subject to the existing Staff guards. A new attempt is blocked if a required job goes back below `done`. Timely settlement locks those jobs and the most recent saved selection and opens editing. Hưng to align the Staff guard and post-expiry transitions in 08 with the eligibility in 06.
 
 ## PATCH /api/bookings/:code
 
@@ -100,7 +99,7 @@ A reschedule replaces any queued reminder with one based on the new appointment 
 |---|---|
 | `GS-1021` | Existing booked 24/10 fixture from [04](04-availability.md). For the paid-recovery scenario, its shoot job is `todo` and it has no active payment. |
 | `GS-1023` | Hân's Premium booking on 25/10, makeup 13:00–14:00 with Mai and shoot 14:00–16:00 with Tuấn/Phòng B. Starts `awaiting_deposit / unpaid`, no jobs, no pending payment. |
-| `GS-1017` | Planned PA4 fixture for Linh on a separate date (proposed 17/10). Use Premium with makeup. Seed `booked / deposit_paid`, a nonempty saved selection from valid previews, Mai's makeup and Tuấn's shoot `done`, and Tuấn's edit `todo`. Final link is null. |
+| `GS-1017` | Planned PA4 fixture for Linh on a separate date (proposed 17/10). Use Premium with makeup, `booked / deposit_paid`, seeded previews and `selectedCount: 0` at reset as in 06/09. For the 70% lock case use Mai's makeup and Tuấn's shoot in `done`, and Tuấn's edit in `todo`. Final link is null. |
 | `GS-1018` | Planned PA4 fixture for Linh on a separate date (proposed 16/10). Premium with `ex-makeup`, `booked / paid_in_full`, 30 selected photos, all three jobs `done` and final link null. Use Mai 13:00–14:00 and Tuấn/Phòng B 14:00–16:00. |
 
 Hưng to confirm GS-1017/1018, their distinct booked threads, assignments and consistent payment/selection histories. These two fixtures are in the PA4 plan and absent from the PA3 seed. Keep their codes below GS-1024 and dates away from the story's slot. Run the GS-1023 examples on their own from existing data until the delivery fixtures are available. A paid-but-unedited delivery case requires a separate runner fixture or a verified 70% payment starting from GS-1017.
@@ -543,22 +542,45 @@ Use these scenarios with the PA4 payment adapter in the test runner or the verif
 | Case | Setup, requests and expected result |
 |---|---|
 | 30% lock and expiry | As Hân, `POST /api/bookings/GS-1023/payments` with `{"kind":"deposit"}`. Capture the returned payment ID and deadline. Before expiry, repeat the valid 25/10 PATCH above and send `POST /api/bookings/GS-1023/cancel` with `{"reason":"Khách xin hủy vì đổi kế hoạch."}`. Both return `409 CONFLICT` with the same `details.retryAt`. At the deadline, the PATCH is eligible under the ordinary rules. Cancel then succeeds on the unpaid booking. An early gateway failure also removes the payment lock. |
-| 70% lock and expiry | As Linh, `POST /api/bookings/GS-1017/payments` with `{"kind":"remaining"}`. As Thảo, send the valid 25/10 PATCH body above to GS-1017 and use the same cancellation body. Both return `409` with `details.retryAt`. PATCH explains that the shoot job is done and cancellation explains the active payment. As Tuấn or Mai, `PATCH /api/jobs/:id` with `{"status":"in_progress"}` on the assigned done shoot or makeup job of GS-1017 also returns `409` with that deadline. At expiry/failure, with the shoot still done, G10 PATCH returns `409` for that reason with null details. The cancellation can succeed if the booking remains eligible. In a separate run, reverse the shoot job after expiry/failure to verify another 70% attempt is blocked until the shoot is done again. |
+| 70% eligibility with makeup | As Linh, save `{"photoIds":["ph-1017-01"]}` via `PUT /api/bookings/GS-1017/selection`. As Mai, `PATCH /api/jobs/:id` on her assigned makeup job with `{"status":"in_progress"}` while the shoot stays `done`. Linh sends `POST /api/bookings/GS-1017/payments` with `{"kind":"remaining"}` and receives `409 CONFLICT`. Mai sets the makeup job back to `done`. Linh retries and receives `201`. Use a shoot-only booking with a saved selection and done shoot as a separate positive control. |
+| 70% lock and expiry | As Linh, first save `{"photoIds":["ph-1017-01"]}` via `PUT /api/bookings/GS-1017/selection`, then `POST /api/bookings/GS-1017/payments` with `{"kind":"remaining"}`. As Thảo, send the valid 25/10 PATCH body above to GS-1017 and use the same cancellation body. Both return `409` with `details.retryAt`. PATCH explains that the shoot job is done and cancellation explains the active payment. As Tuấn or Mai, `PATCH /api/jobs/:id` with `{"status":"in_progress"}` on the assigned done shoot or makeup job of GS-1017 also returns `409` with that deadline. At expiry/failure, with the shoot still done, G10 PATCH returns `409` for that reason with null details. The cancellation can succeed if the booking remains eligible. In separate runs, reverse either required job after expiry/failure and check that another 70% attempt returns `409` until that job is done again. |
 | Late capture of either kind | Start the applicable attempt above. In a controlled 15-minute example, create at 14:00, use a verified gateway capture at 14:14, then receive the result at 14:17 for `expiresAt` 14:15. Also run with receipt at exactly 14:15. Read `GET /api/payments/:id` for `failed` and Admin booking detail for an entry labeled **Nhận sau hạn**. Replay the result and check that only one reconciliation item exists. Repeat after cancellation at expiry. The booking stays cancelled and keeps its prior applied totals. |
 | Recovery after a timely verified deposit with a clash | Start Hân's GS-1023 deposit. Before confirming it, as Thảo `PATCH /api/bookings/GS-1021` using contender body A below. The other booking is awaiting deposit, so the move can occupy Mai. Confirm Hân's deposit within its deadline. Read the payment by its returned ID for `succeeded` and `reservationFailure`, and read GS-1023 for `awaiting_deposit / deposit_paid`. Send body B to GS-1023 for `409 CLASH`, then body C for `200` and `booked / deposit_paid` on GS-1023 with the same amount, package, extras and editor. Check three jobs and one reminder on GS-1023 after C and no new rows after repeating C. Use Tuấn as the stored GS-1023 editor in the seeded history. Hưng to confirm this assignment for the recovery fixture. |
 
-For the 70% fixture, use its seeded job IDs discovered through the assignees' [job lists](08-jobs.md#get-apijobs). For both attempts, the payment create route and result read already exist in [06](06-payments.md). Kiệt owns the sandbox verification request shape. The server's actual response to any verified result and exact trace still await that contract. An isolated HTTP runner may use a controlled clock. These sequences require no PA3 simulation route.
+For the 70% fixture, use its seeded job IDs discovered through the assignees' [job lists](08-jobs.md#get-apijobs). TV2's PA4 contract 06 at `8a6aca6` defines the create, result read and server confirmation requests for both payment kinds. An isolated HTTP runner may use a controlled clock. Verify these sequences with the PA4 server and seed once integrated. [TV2 payment handoff](https://github.com/LqHung06/GradStudio/blob/8a6aca606621ff6f54e0d8c79b7d68769bb82375/docs/api/06-payments.md)
 
-Example response for a cancellation blocked by an open payment through the controlled 14:15 deadline. For a reschedule that is also blocked by a done shoot, the response keeps the same deadline and `409` while its message explains `Việc chụp ảnh đã bắt đầu hoặc đã hoàn thành.`
+Example `409` for a cancellation blocked by an open payment through the controlled 14:15 deadline.
 
 ```json
 {"error":{"code":"CONFLICT","message":"Khách đang thanh toán. Vui lòng thử lại sau khi giao dịch hết hạn.","fields":{},"details":{"retryAt":"2026-12-03T14:15:00+07:00"}}}
 ```
 
-Illustrative entry in the proposed Admin-only `lateCaptures` array after the late 30% result.
+Example `409` for a reschedule blocked by both a done shoot and the same open payment. When the attempt expires and the shoot still blocks the move, the message stays the same and `details` is null.
 
 ```json
-{"paymentId":"PAY-1","gatewayTransactionId":"txn-DEMO-001","kind":"deposit","amount":540000,"expiresAt":"2026-12-03T14:15:00+07:00","receivedAt":"2026-12-03T14:17:00+07:00"}
+{"error":{"code":"CONFLICT","message":"Việc chụp ảnh đã bắt đầu hoặc đã hoàn thành.","fields":{},"details":{"retryAt":"2026-12-03T14:15:00+07:00"}}}
+```
+
+Proposed Admin booking-detail field after the late 30% result. The entry uses the authenticated Admin payment view's `lateCapture` object.
+
+```json
+{
+  "lateCaptures": [
+    {
+      "paymentId": "PAY-1",
+      "kind": "deposit",
+      "expiresAt": "2026-12-03T14:15:00+07:00",
+      "lateCapture": {
+        "status": "received_after_expiry",
+        "label": "Nhận sau hạn",
+        "amount": 540000,
+        "gatewayTransactionNo": "12345678",
+        "gatewayPayDate": "20261203141400",
+        "receivedAt": "2026-12-03T14:17:00+07:00"
+      }
+    }
+  ]
+}
 ```
 
 Recovery body A for `PATCH /api/bookings/GS-1021`.
@@ -578,6 +600,8 @@ Recovery bodies B and C, in that order, for `PATCH /api/bookings/GS-1023`.
 ```
 
 ## Changes
+
+- 2026-12-03 — Match the TV2 handoff at `8a6aca6`. Use 15 minutes for both payment kinds and cite the scope of the M1 sandbox spike. Check makeup completion before 70% when the booking calls for it, preserve the primary shoot reason plus the active payment deadline, and project TV2's late-capture record for Admin. Prepare GS-1017 with a saved selection through the API before the payment scenario. Kiệt to confirm the combined lock and Admin projection. Hưng to confirm the shared response, Staff guard and PA4 seed.
 
 - 2026-12-03 — PR #44 follow-up. Record the confirmed order of the two PATCH guards and reuse `J-<code>-<kind>` through reschedule and paid recovery. Keep cancelled jobs readable. Review the shared transaction and 70% job-lock contract with Hưng and Kiệt before implementation. Use a paid-but-clashed fixture for recovery and an active 70% attempt with a done shoot to verify both reasons.
 
