@@ -1,7 +1,10 @@
 # 11 — Receive: customer confirms receiving final photos (G9)
 
 > **Owner:** TV2 Đặng Hoàng Tuấn Kiệt. This file uses the conventions, the error shape and the **Booking** object defined in [`README.md`](README.md).
-> **Place in the example chain:** 11th (after `10-admin-bookings.md` sets `finalLink` on `GS-1024`).
+> **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). Uses Linh's seeded historical fixtures:
+> - `GS-1018` (`booked`, `paid_in_full`, `finalLink: null`) for verifying `409` before link delivery.
+> - `GS-1019` (`booked`, `paid_in_full`, `finalLink` already set) for verifying `200 OK` completion and repeat `409`.
+> - `GS-1022` (Khoa's booking) for verifying `404` ownership isolation (`S4`).
 
 | Method | Path | Roles |
 |---|---|---|
@@ -11,10 +14,10 @@
 
 ## POST /api/bookings/:code/receive
 
-Marks the booking as `completed` once the customer has paid in full and the Admin has added `finalLink`. Also sets the linked conversation (`c-linh`) to `done`.
+Marks the booking as `completed` once the customer has paid in full (`paymentStatus: "paid_in_full"`) and the Admin has added `finalLink`. Atomically updates both the booking (`status: "completed"`) and its linked conversation (`status: "done"`) inside a database transaction (`R6`).
 
 - **Roles:** `customer` (only for their own booking).
-- **Path parameters:** `code` (booking code, e.g. `GS-1024`).
+- **Path parameters:** `code` (booking code, e.g. `GS-1019`, `GS-1024`).
 - **Body:** none.
 - **200 OK:** `{"booking": Booking}` with `status: "completed"`.
 - **Errors:**
@@ -26,12 +29,33 @@ Marks the booking as `completed` once the customer has paid in full and the Admi
 | 404 | `NOT_FOUND` | Booking does not exist or belongs to another customer | `{}` |
 | 409 | `CONFLICT` | Remaining 70% is not paid yet, `finalLink` is not set yet, or booking is already `completed` / `cancelled` | `{}` |
 
-### Examples
+### Examples (self-contained from fresh seed)
 
-1. Linh clicks *Nhận ảnh* on `GS-1024` (after `paid_in_full` and `finalLink` is set):
+1. Error — Linh tries to receive `GS-1018` before Admin attaches `finalLink`:
 
 ```http
-POST /api/bookings/GS-1024/receive
+POST /api/bookings/GS-1018/receive
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "Studio chưa gửi link ảnh hoàn chỉnh cho booking này",
+    "fields": {},
+    "details": null
+  }
+}
+```
+
+2. Linh clicks *Nhận ảnh* on `GS-1019` (`paid_in_full` and `finalLink` is set):
+
+```http
+POST /api/bookings/GS-1019/receive
 Authorization: Bearer {{token:linh}}
 ```
 
@@ -41,9 +65,9 @@ Content-Type: application/json
 
 {
   "booking": {
-    "code": "GS-1024",
+    "code": "GS-1019",
     "customer": {"id": "u-linh", "name": "Linh"},
-    "conversationId": "c-linh",
+    "conversationId": "…",
     "serviceName": "Tốt nghiệp",
     "shootType": "Tốt nghiệp cá nhân",
     "package": {
@@ -53,8 +77,8 @@ Content-Type: application/json
       "editedPhotos": 30
     },
     "extras": [{"id": "ex-makeup", "name": "Makeup"}],
-    "date": "2026-10-24",
-    "requestedTime": {"start": "09:00", "note": "Mai bận 08:00–12:00"},
+    "date": "…",
+    "requestedTime": {"start": "…", "note": "…"},
     "items": [
       {
         "kind": "makeup",
@@ -77,16 +101,16 @@ Content-Type: application/json
     "status": "completed",
     "paymentStatus": "paid_in_full",
     "selection": {"limit": 30, "selectedCount": 30},
-    "finalLink": "https://drive.example.com/gs-1024",
+    "finalLink": "…",
     "createdAt": "…"
   }
 }
 ```
 
-2. Error — Linh clicks *Nhận ảnh* again on an already completed booking:
+3. Error — Linh clicks *Nhận ảnh* again on already completed `GS-1019`:
 
 ```http
-POST /api/bookings/GS-1024/receive
+POST /api/bookings/GS-1019/receive
 Authorization: Bearer {{token:linh}}
 ```
 
@@ -104,7 +128,7 @@ Content-Type: application/json
 }
 ```
 
-3. Error — Linh tries to receive Khoa's booking (`GS-1022`):
+4. Error — Linh tries to receive Khoa's booking (`GS-1022`):
 
 ```http
 POST /api/bookings/GS-1022/receive
@@ -127,4 +151,5 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-03: PA#4 M2 — make file self-contained from fresh seed using Linh's seeded historical fixtures (`GS-1018` missing `finalLink` → `409`, `GS-1019` ready → `200` + repeat `409`), and clarify atomic transaction updating both booking (`completed`) and conversation (`done`). (TV2)
 - 2026-11-20: initial version: receive final photos and complete booking + conversation. (TV2)
