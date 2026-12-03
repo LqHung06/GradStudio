@@ -3585,3 +3585,36 @@ Trước khi sửa, đối chiếu từng dòng checklist PO với mã nguồn v
 
 Cuối lượt, trả bảng đối chiếu từng mục PO với file đã sửa, test hoặc bước demo chứng minh và kết quả. Kèm đường dẫn zip nếu đã tạo và ghi rõ các mục còn chờ nhóm xử lý.
 ```
+
+
+## 45. [TV3 · 01/12/2026 · Codex] PA4 M0: Đối chiếu G3–G6 và G10
+
+```text
+Hãy thực hiện phần TV3 của mốc M0 PA#4 GradStudio cho tôi, Lê Công Minh Nhựt, MSSV 24120211. Đầu ra là bằng chứng đối chiếu G3–G6 và G10, các điểm cần chốt ở M1–M2, và hai commit tài liệu cục bộ.
+
+1. Xác định bản đối chiếu và lưu prompt
+
+Đọc `GradStudio/AGENTS.md`, kế hoạch `ke-hoach-PA4/TV3-chat-booking-admin.md`, mục M0 trong `lo-trinh-PA4.html`, tài liệu PO và contract `03`, `04`, `05`, `10` trong `GradStudio/docs/api/`. Kiểm tra Git status, lấy trạng thái mới nhất của `origin/main`, xác minh PR #43 và ghi SHA thực tế dùng để đối chiếu. SHA này là bản tham chiếu cho M0. Việc chốt nền PA4 thuộc M1.
+
+Tạo nhánh `docs/pa4-m0-tv3` từ bản tham chiếu sau khi kiểm tra. Nếu checkout có thay đổi đang làm, dùng worktree riêng để bảo toàn chúng.
+
+Thêm prompt thực nhận nguyên văn vào cuối `brief.md` trong khối `text`, theo mẫu `## <số tiếp theo>. [TV3 · <ngày thực hiện> · Codex] PA4 M0: Đối chiếu G3–G6 và G10`. Giữ nguyên các mục PA3. Commit riêng phần prompt trước khi làm lượt đối chiếu.
+
+2. Đối chiếu phần TV3
+
+- G3–G4: kiểm yêu cầu của khách, Makeup/Thuê trang phục và lịch sử hội thoại mà khách và Admin nhìn thấy.
+- G5–G6: kiểm lý do trùng người/phòng, giờ thay thế, đề xuất đã được khách đồng ý, điều kiện tạo booking và việc giữ extras theo giá gói. Kiểm ca thiếu makeup bắt buộc và ca chỉ chụp.
+- G10: kiểm đổi hoặc hủy trực tiếp, giữ phạm vi dịch vụ khi đổi lịch, bảo toàn lịch sử khi hủy, và khôi phục booking đã thu cọc nhưng chưa giữ được chỗ. Đối chiếu ảnh hưởng lên jobs và nhắc lịch với TV1/TV2.
+
+Chạy `node --test tools/tv3-booking-rules.test.mjs` và dùng kiểm tra hiện có để bổ sung những luồng còn thiếu bằng chứng. Ghi từng mục theo dạng `Luồng | Yêu cầu PO | Bằng chứng | Kết quả hoặc điểm còn mở`. Phân biệt kết quả chạy thực tế, kết quả đọc mã và việc chưa kiểm được. Giữ thay đổi Git trong `brief.md` và `AI-LOG.md`.
+
+Chốt danh sách bàn giao: M1 cần xác nhận với Kiệt về thời hạn dùng chung cho hai khoản và quy tắc đổi/hủy khi giao dịch đang chờ. M2 cần thống nhất dữ liệu lịch/makeup và cách phối hợp giữa giữ chỗ, jobs và nhắc lịch. Ghi vòng review theo kế hoạch: Kiệt review phần TV3, TV3 review phần Hưng. Đánh dấu xác nhận còn chờ nếu chưa có phản hồi thực tế.
+
+3. Ghi log và commit
+
+Thêm mục vào cuối `AI-LOG.md` dưới `## PA#4`, theo mẫu `### [TV3] <số cùng mục brief>. PA4 M0 — Đối chiếu G3–G6 và G10 (<ngày thực hiện>)`. Giữ nguyên lịch sử và dùng đủ các trường `Tool`, `Request`, `Changed`, `Rejected`, `Checked`, `Commits`. Dẫn mục brief, ghi bảng đối chiếu, lệnh và kết quả thực tế, SHA nguồn, SHA commit prompt và các điểm còn mở.
+
+Dùng `git -c user.name="Lê Công Minh Nhựt" -c user.email="lecongminhnhut6533@gmail.com" commit ...` cho cả hai commit. Message lần lượt là `docs(brief): record PA4 M0 TV3 prompt` và `docs(pa4): record TV3 kickoff findings`. Stage đúng file của từng commit. Chạy `git diff --check`, xác minh author, committer và working tree sau commit. Giữ hai commit trên nhánh cục bộ.
+
+Cuối lượt, trả tên nhánh, hai SHA, kết quả đối chiếu ngắn theo luồng và các điểm cần TV1/TV2 xác nhận.
+```
