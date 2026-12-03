@@ -5,7 +5,9 @@
 // CSC13008 PA#3/PA#4. Node 18 or newer, built-in modules only: no npm install.
 //
 //   node contract-check.mjs [--base http://localhost:3001] [--repo .]
-//                           [--strict-values] [--only <file.md>] [--json <out.json>]
+//                           [--validate-only] [--strict-values]
+//                           [--only <file.md>] [--json <out.json>]
+//   --validate-only checks the contract examples without sending requests.
 //
 // What it reads
 //   docs/api/README.md first, then the other docs/api/*.md in alphabetical
@@ -55,6 +57,7 @@ const REPO = path.resolve(opt('--repo', '.'));
 const DOCS = path.join(REPO, 'docs', 'api');
 const ONLY = opt('--only', null);
 const JSON_OUT = opt('--json', null);
+const VALIDATE_ONLY = argv.includes('--validate-only');
 const STRICT = argv.includes('--strict-values');
 const TIMEOUT_MS = Number(opt('--timeout', '10000'));
 const ANY = Symbol('any');            // a value written …
@@ -104,6 +107,7 @@ function examplesOf(file) {
     if (b.lang === 'http') {
       if (/^HTTP\/\d(\.\d)?\s+\d{3}/.test(first.trim())) items.push({ kind: 'answer', ...b });
       else if (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\S+/.test(first.trim())) items.push({ kind: 'request', form: 'http', ...b });
+      else items.push({ kind: 'invalid', ...b });
     } else if (['sh', 'bash', 'shell', 'console'].includes(b.lang) && /(^|\s)curl\s/.test(b.lines.join(' '))) {
       items.push({ kind: 'request', form: 'curl', ...b });
     }
@@ -112,6 +116,10 @@ function examplesOf(file) {
   for (let k = 0; k < items.length; k++) {
     const it = items[k];
     const where = `${name}:${it.line}`;
+    if (it.kind === 'invalid') {
+      examples.push({ where, error: 'an http block must start with a request or an HTTP status line' });
+      continue;
+    }
     if (it.kind === 'answer') {
       examples.push({ where, error: 'an answer block with no request block before it' });
       continue;
@@ -423,13 +431,17 @@ function findToken(v) {
   return null;
 }
 
-const tokens = {};
+function accountForToken(name, accounts, loginExample) {
+  if (!accounts) throw new Error(`{{token:${name}}}: no demo accounts to sign in with`);
+  if (!Object.hasOwn(accounts, name)) throw new Error(`{{token:${name}}}: "${name}" is not in the Demo accounts table of FRONTEND.md or BACKEND.md`);
+  if (!loginExample) throw new Error('no sign-in example (a POST to …/login, …/signin, …/sessions or …/tokens) to sign in with');
+  return accounts[name];
+}
+
+const tokens = Object.create(null);
 async function tokenFor(name, accounts, loginExample) {
   if (tokens[name]) return tokens[name];
-  if (!accounts) throw new Error(`{{token:${name}}}: no demo accounts to sign in with`);
-  const acc = accounts[name];
-  if (!acc) throw new Error(`{{token:${name}}}: "${name}" is not in the Demo accounts table of FRONTEND.md or BACKEND.md`);
-  if (!loginExample) throw new Error('no sign-in example (a POST to …/login, …/signin, …/sessions or …/tokens) to sign in with');
+  const acc = accountForToken(name, accounts, loginExample);
   let body;
   try {
     body = JSON.parse(loginExample.body);
@@ -450,11 +462,11 @@ async function tokenFor(name, accounts, loginExample) {
   return t;
 }
 
-async function fillTokens(str, accounts, loginExample) {
+async function fillTokens(str, resolveToken) {
   if (str == null) return str;
   const names = [...new Set([...str.matchAll(/\{\{token:([^}]+)\}\}/g)].map((m) => m[1].trim()))];
   let s = str;
-  for (const n of names) s = s.split(new RegExp(`\\{\\{token:\\s*${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\}\\}`)).join(await tokenFor(n, accounts, loginExample));
+  for (const n of names) s = s.split(new RegExp(`\\{\\{token:\\s*${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\}\\}`)).join(await resolveToken(n));
   return s;
 }
 
@@ -497,7 +509,7 @@ async function main() {
   files = [...files.filter((f) => f.toLowerCase() === 'readme.md'), ...files.filter((f) => f.toLowerCase() !== 'readme.md')];
   const all = files.flatMap((f) => examplesOf(path.join(DOCS, f)));
   const acc = demoAccounts();
-  if (acc.error) out('INFO', 'FRONTEND.md', `${acc.error}: examples with {{token:…}} cannot be sent`);
+  if (acc.error) out('INFO', 'FRONTEND.md', `${acc.error}: examples with {{token:…}} need a demo account`);
 
   // the sign-in example, found before anything is sent
   let loginExample = null;
@@ -510,7 +522,14 @@ async function main() {
     }
   }
 
-  console.log(`contract-check — ${all.length} example(s) in ${files.length} file(s) of ${(DOCS.startsWith(process.cwd() + path.sep) ? path.relative(process.cwd(), DOCS) : DOCS)}, sent to ${BASE}`);
+  const resolveToken = VALIDATE_ONLY
+    ? (name) => {
+        accountForToken(name, acc.accounts, loginExample);
+        return 'example-token';
+      }
+    : (name) => tokenFor(name, acc.accounts, loginExample);
+  const mode = VALIDATE_ONLY ? 'static validation (no HTTP requests)' : `sent to ${BASE}`;
+  console.log(`contract-check — ${all.length} example(s) in ${files.length} file(s) of ${(DOCS.startsWith(process.cwd() + path.sep) ? path.relative(process.cwd(), DOCS) : DOCS)}, ${mode}`);
   console.log(`sign-in example: ${loginExample ? `${loginExample.method} ${loginExample.target} (${loginExample.where})` : 'none found'}\n`);
 
   const table = endpointTable();
@@ -532,15 +551,24 @@ async function main() {
     const ans = parseAnswer(ex.answer.lines);
     const problems = [];
     const notes = [...(req.notes || [])];
+    let expectedBody;
+    if (ans.status < 100 || ans.status > 599) problems.push(`invalid HTTP status in the answer block: ${ans.status}`);
+    if (ans.body) {
+      try { expectedBody = parseLoose(ans.body); } catch (e) { problems.push(`the answer block's body is not JSON (… allowed): ${e.message}`); }
+    }
     if (req.body && /(^|[^"\w])(…|\.\.\.)([^"\w]|$)/.test(req.body.replace(/"(?:[^"\\]|\\.)*"/g, '""'))) {
       problems.push('the request body has … in it: write a value we can send');
     }
     try {
-      for (const k of Object.keys(req.headers)) req.headers[k] = await fillTokens(req.headers[k], acc.accounts, loginExample);
-      req.target = await fillTokens(req.target, acc.accounts, loginExample);
-      req.body = await fillTokens(req.body, acc.accounts, loginExample);
+      for (const k of Object.keys(req.headers)) req.headers[k] = await fillTokens(req.headers[k], resolveToken);
+      req.target = await fillTokens(req.target, resolveToken);
+      req.body = await fillTokens(req.body, resolveToken);
     } catch (e) {
       problems.push(e.message);
+    }
+    const contentType = Object.entries(req.headers).find(([k]) => /^content-type$/i.test(k))?.[1] ?? '';
+    if (req.body && /(?:\/|\+)json(?:\s*;|\s*$)/i.test(contentType)) {
+      try { JSON.parse(req.body); } catch (e) { problems.push(`the request body is not JSON: ${e.message}`); }
     }
     if (table) {
       const p = pathOf(req.target.replace(/^https?:\/\/[^/]+/, '')).path;
@@ -549,23 +577,22 @@ async function main() {
       else problems.push(`${req.method} ${p} is not in the endpoint table of docs/api/README.md`);
     }
     let got = null;
-    if (!problems.some((p) => /sign|token|…/.test(p))) {
+    if (!VALIDATE_ONLY && problems.length === 0) {
       got = await send(req);
       if (got.error) problems.push(`no answer: ${got.error}`);
       else {
         if (got.status !== ans.status) problems.push(`status: the example shows ${ans.status}, the answer is ${got.status}`);
-        if (ans.body) {
-          let exp;
+        if (expectedBody !== undefined) {
           let act;
-          try { exp = parseLoose(ans.body); } catch (e) { problems.push(`the answer block's body is not JSON (… allowed): ${e.message}`); }
           try { act = JSON.parse(got.text); } catch { problems.push(`the answer is not JSON: ${got.text.slice(0, 80)}`); }
-          if (exp !== undefined && act !== undefined) compare(exp, act, '$', problems, notes);
+          if (act !== undefined) compare(expectedBody, act, '$', problems, notes);
         } else if (got.text.trim()) notes.push(`the example shows no body, the answer has ${got.text.trim().replace(/\s+/g, ' ').slice(0, 60)}`);
       }
     }
     const valueFails = STRICT ? notes.filter((n) => !/stand-in/.test(n)) : [];
     const ok = problems.length === 0 && valueFails.length === 0;
-    out(ok ? 'PASS' : 'FAIL', ex.where, `${label} → ${got && !got.error ? got.status : '—'}${got && got.ms != null ? ` (${got.ms} ms)` : ''}`,
+    const result = VALIDATE_ONLY ? `${ans.status} (example)` : `${got && !got.error ? got.status : '—'}${got?.ms != null ? ` (${got.ms} ms)` : ''}`;
+    out(ok ? 'PASS' : 'FAIL', ex.where, `${label} → ${result}`,
       [...problems, ...notes.map((n) => `${STRICT && !/stand-in/.test(n) ? 'value' : 'note '}: ${n}`)]);
     results.push({ where: ex.where, request: label, expected: ans.status, status: got?.status ?? null, ok, problems, notes });
   }
@@ -580,9 +607,10 @@ async function main() {
   }
   const n = results.length;
   const passed = results.filter((r) => r.ok).length;
-  console.log(`\n${passed}/${n} examples answered as written; ${fails} FAIL line(s)`);
+  const summary = VALIDATE_ONLY ? 'examples valid without HTTP' : 'examples answered as written';
+  console.log(`\n${passed}/${n} ${summary}; ${fails} FAIL line(s)`);
   if (JSON_OUT) {
-    fs.writeFileSync(JSON_OUT, JSON.stringify({ base: BASE, examples: results, endpoints: table?.map((t) => `${t.method} ${t.path}`) ?? [],
+    fs.writeFileSync(JSON_OUT, JSON.stringify({ base: VALIDATE_ONLY ? null : BASE, examples: results, endpoints: table?.map((t) => `${t.method} ${t.path}`) ?? [],
       covered: [...covered], fails }, null, 1));
   }
   process.exit(fails ? 1 : 0);

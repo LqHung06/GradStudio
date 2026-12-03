@@ -1,7 +1,7 @@
 # 04 — Resources, day schedule and availability (G5, G10)
 
 > **Owner:** TV3 Lê Công Minh Nhựt. Uses ScheduleItemInput, Clash and Suggestion from [README.md](README.md).
-> **Place in the example chain:** after p-2 is accepted, before GS-1024 is created. These reads and checks do not change state or allocate IDs.
+> **PA#4 review draft, 03/12/2026.** Run the examples from a fresh seed. The requests are read-only and need no conversation or proposal setup.
 
 | Method | Path | Roles |
 |---|---|---|
@@ -21,7 +21,11 @@ All bodies and answers are JSON. All fields of shared objects, including nulls, 
 
 Every error is `{"error": {"code": string, "message": string, "fields": object, "details": object or null}}`. Messages are Vietnamese; `fields` has one message per invalid field (dot/index paths), otherwise `{}`. `details` is null except CLASH, where it is `{clashes: Clash[], suggestions: Suggestion[]}`. Errors never change data or consume IDs. Unknown records return 404 NOT_FOUND; customers asking for another customer's item also get 404.
 
-`normal` delays about 150 ms; `slow` delays 2 s; `error` returns the README 500 shape; `empty` makes every list, including nested lists, `[]`. Empty list reads return 200, not 404. No future-date validation applies.
+Empty list reads return 200 with `[]`. `MOCK_MODE` and its delays refer to the PA#3 mock.
+
+### Seed needed for these examples
+
+Seed `GS-1021` as `booked` on Saturday 24/10/2026 with Mai (`u-mai`), Hà (`u-ha`) and Phòng A (`r-a`) busy from 08:00 to 12:00. Keep Tuấn (`u-tuan`) and Phòng B (`r-b`) free for the examples. These are the PA3 baseline resources and busy intervals. The baseline settings are 08:00–20:00 on weekdays and weekends. Hưng to carry the intervals and settings into the PA4 seed. The reference checks use Thảo's Admin account.
 
 ## GET /api/resources
 
@@ -85,7 +89,7 @@ Content-Type: application/json
 - **Path:** none. **Query:** required date, a real calendar date YYYY-MM-DD; past dates allowed. **Body:** none.
 - **200 OK:** `{date: string, rows: [{resource: {id, name, type}, busy: [{start, end, label, bookingCode}]}]}`. type is staff or room; times are HH:mm; label explains the busy interval in Vietnamese; bookingCode identifies its booking. Free resources have busy: []. Schedule rows cover staff and rooms; costumes have no time allocation in the current spec.
 - **Errors:** inherited 401/403/500; 400 VALIDATION with fields.date if missing/invalid. No 404 for an empty day; no 409.
-- Awaiting-deposit bookings and accepted proposals do not occupy time. The full resource-row fixture below needs confirmation when mock data are added; README guarantees Mai's 08:00–12:00 block.
+- Busy intervals come from `booked` bookings on the selected date. Proposals and `awaiting_deposit`, `completed` or `cancelled` bookings contribute no busy time. This includes an `awaiting_deposit` booking with a collected deposit whose reservation failed. Return one interval for the same resource, booking and identical time range when reading historical data such as GS-1021.
 
 ### Example
 
@@ -168,7 +172,9 @@ Content-Type: application/json
 
 ## POST /api/availability/check
 
-Admin scheduling uses Superadmin's configured opening hours for weekdays (Monday–Friday) and weekends (Saturday–Sunday). Each item must start at or after opening and end at or before closing. Return 400 VALIDATION on the relevant `items.N.start` or `items.N.end` with the applicable hours in the message. Apply the same rule when sending a proposal, creating a booking or rescheduling. Suggest only times within the applicable hours for the suggested date. A preferred customer time and the deposit resource recheck are outside this rule. Past dates and contiguous half-open intervals are valid. The shared settings helper still accepts a single configured interval for legacy data.
+Use the studio date and local HH:mm values in Asia/Ho_Chi_Minh (UTC+7). Select Superadmin's configured weekday interval for Monday–Friday and weekend interval for Saturday–Sunday. Every item must start at or after opening and end at or before closing, with start earlier than end on the same date. Past dates and same-day bookings are valid. Report `400 VALIDATION` on `items.N.start` or `items.N.end` with the hours for that date. Check opening hours at availability check, proposal, booking creation and reschedule. A customer's preferred time is a consultation input.
+
+Opening-hours updates apply to subsequent schedule writes and suggestions. Existing bookings keep their schedule. The timely deposit recheck uses only people and rooms at the schedule being paid for, even if studio hours changed since creation.
 
 - **Roles:** admin. **Path/query:** none.
 - **Body:**
@@ -183,12 +189,14 @@ Admin scheduling uses Superadmin's configured opening hours for weekdays (Monday
 | `items[].staffId` | string | yes | Existing staff ID; proposed maximum 100 characters |
 | `items[].roomId` | string or null | yes | Existing room for shoot; null allowed for makeup; proposed maximum 100 characters |
 
-- **200 OK:** `{available: boolean, clashes: Clash[], suggestions: Suggestion[]}`. Even a clash is 200 here: it is a check result, not a failed write. A free schedule returns true and two empty arrays. Clash.reason and Suggestion.label are readable Vietnamese explanations; suggestions contain sendable ScheduleItemInput values.
-- Checks staff and room intervals on the same date. For each makeup slot, `staffId` must identify a makeup artist. A shoot-only check uses only the submitted people and rooms. Half-open intervals overlap when a.start < b.end and b.start < a.end; touching endpoints are allowed. Only booked slots block time in this PA#3 check; awaiting_deposit does not. Suggestions are alternatives, never reservations.
+- **200 OK** returns `{available: boolean, clashes: Clash[], suggestions: Suggestion[]}`. A clash returns `available: false`. A free schedule returns `true` and two empty arrays. Each clash has a readable Vietnamese `reason`. Each suggestion has its own date, label and complete `ScheduleItemInput[]` that can be sent back for another check or proposed. Alternatives preserve duration, sequence, gaps and assignments, and must pass both availability and hours for their own date. The exact list may vary with the seed and settings.
+- Check each requested staff and non-null room by ID, against booked intervals on the same date and against other submitted items. Either a shared person or a shared room can cause a clash. Intervals are half open `[start, end)` and overlap exactly when `a.start < b.end && b.start < a.end`. Adjacent items can use the same resources without a buffer. Makeup uses a qualified makeup artist and may have a null room. A shoot-only check uses its assigned people and rooms. Thuê trang phục is an extra recorded at G6 and has no time or inventory allocation.
 - **Errors:** inherited 401/403/500; 400 VALIDATION on date/items/items.N.* for invalid values or unknown staff/room IDs. No 404 for an unknown body resource (field error); no 409 for an availability result.
-- There is no ignoreBooking request field in the spec: do not add it. The linked-conversation proposal and PATCH booking checks infer the excluded booking internally. Proposed ID length limit: 100 characters, pending team confirmation.
+- The standalone check takes only `date` and `items`. G10 and deposit rechecks exclude the same booking internally. The proposed ID length limit of 100 characters remains for team review.
 
 ### Examples
+
+Mai's 08:00–12:00 booking conflicts with the 09:00 makeup request. Rechecking the suggested 13:00 makeup and 14:00 shoot returns `available: true`.
 
 ```http
 POST /api/availability/check
@@ -337,9 +345,150 @@ Content-Type: application/json
 }
 ```
 
-The exact same clashes/suggestions objects are placed inside error.details for 409 CLASH in files 03, 05 (if rechecked) and 10. A check never creates proposals, bookings or jobs.
+### Room-only conflict and adjoining intervals
+
+Tuấn is free at 09:00. Phòng A alone causes the clash. The first suggested alternative keeps Tuấn and Phòng A. The standalone check is independent of consultation. To reproduce `409 CLASH` for the same shoot-only **proposal**, follow [03's fresh-seed reproduction](03-conversations.md#g5-room-only-reproduction-from-fresh-seed). A thread with a structured Makeup requirement rejects that proposal for missing makeup with `400` before checking resources.
+
+```http
+POST /api/availability/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date":"2026-10-24","items":[{"kind":"shoot","start":"09:00","end":"10:00","staffId":"u-tuan","roomId":"r-a"}]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "available": false,
+  "clashes": [
+    {
+      "itemIndex": 0,
+      "resource": {
+        "id": "r-a",
+        "name": "Phòng A",
+        "type": "room"
+      },
+      "busyFrom": "08:00",
+      "busyTo": "12:00",
+      "reason": "Phòng A bận 08:00–12:00 nên chụp 09:00–10:00 bị trùng"
+    }
+  ],
+  "suggestions": [
+    {
+      "date": "2026-10-24",
+      "label": "Chụp 13:00–14:00 với Tuấn · Phòng A",
+      "items": [
+        {
+          "kind": "shoot",
+          "start": "13:00",
+          "end": "14:00",
+          "staffId": "u-tuan",
+          "roomId": "r-a"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-24",
+      "label": "Chụp 14:00–15:00 với Tuấn · Phòng A",
+      "items": [
+        {
+          "kind": "shoot",
+          "start": "14:00",
+          "end": "15:00",
+          "staffId": "u-tuan",
+          "roomId": "r-a"
+        }
+      ]
+    },
+    {
+      "date": "2026-10-25",
+      "label": "25/10 · Chụp 09:00–10:00 với Tuấn · Phòng A",
+      "items": [
+        {
+          "kind": "shoot",
+          "start": "09:00",
+          "end": "10:00",
+          "staffId": "u-tuan",
+          "roomId": "r-a"
+        }
+      ]
+    }
+  ]
+}
+```
+
+```http
+POST /api/availability/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date":"2026-10-24","items":[{"kind":"shoot","start":"13:00","end":"14:00","staffId":"u-tuan","roomId":"r-a"}]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"available":true,"clashes":[],"suggestions":[]}
+```
+
+At 12:00 on the same date, Hà and Phòng A are free at the exact end of GS-1021. At 19:00, a one-hour appointment ending exactly at closing is valid.
+
+```http
+POST /api/availability/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date":"2026-10-24","items":[{"kind":"shoot","start":"12:00","end":"13:00","staffId":"u-ha","roomId":"r-a"}]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"available":true,"clashes":[],"suggestions":[]}
+```
+
+```http
+POST /api/availability/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date":"2026-10-24","items":[{"kind":"shoot","start":"19:00","end":"20:00","staffId":"u-tuan","roomId":"r-b"}]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"available":true,"clashes":[],"suggestions":[]}
+```
+
+07:59 is outside the seeded Saturday interval. The `fields` message shows the applicable hours.
+
+```http
+POST /api/availability/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"date":"2026-10-24","items":[{"kind":"shoot","start":"07:59","end":"09:00","staffId":"u-tuan","roomId":"r-b"}]}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error":{"code":"VALIDATION","message":"Dữ liệu chưa hợp lệ","fields":{"items.0.start":"Thứ Bảy studio mở 08:00–20:00."},"details":null}}
+```
+
+Proposal and G10 writes that encounter a clash return `409 CLASH` with the same clash and suggestion shapes in `error.details`. A free check is a point-in-time result. It allocates no reservation, proposal, booking or job.
 
 ## Changes
+
+- 2026-12-03 — PA4 M2 draft for PO B4.4 and R1. Define staff/room overlap, exact boundaries, hours by studio date and the resource-only deposit recheck. Seed GS-1021 and the weekday/weekend settings above. Check Mai's clash, the isolated room clash, the end-to-start and closing boundaries and the free suggestions without any writes. Hưng to confirm the PA4 seed and settings shape.
 
 - 2026-11-30: PO resubmission §§1, 2, 4. Validate the staff skill on makeup slots and keep clash checks scoped to people and rooms in the proposed schedule.
 

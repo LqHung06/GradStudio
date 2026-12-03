@@ -3618,3 +3618,96 @@ Dùng `git -c user.name="Lê Công Minh Nhựt" -c user.email="lecongminhnhut653
 
 Cuối lượt, trả tên nhánh, hai SHA, kết quả đối chiếu ngắn theo luồng và các điểm cần TV1/TV2 xác nhận.
 ```
+
+
+## 46. [TV3 · 03/12/2026 · Codex] PA4 M1–M2: Điều kiện thanh toán và bốn contract Admin
+
+```text
+Mình là Lê Công Minh Nhựt, MSSV 24120211, TV3 của GradStudio. Làm tiếp phần PA4 của mình đến hết 03/12/2026, giờ Việt Nam. Hôm nay cần xử lý phần M1 còn thiếu, chuẩn bị bốn contract để nhóm duyệt lúc 20:00 và soạn tin check-in lúc 21:00.
+
+1. Mở đúng nhánh
+
+Làm trong worktree GradStudio-pa4-m0-tv3. Kiểm tra git status và lịch sử trước khi chuyển nhánh. Nếu chưa có contract/pa4-m2-tv3, tạo nhánh đó từ docs/pa4-m0-tv3 tại f1167bd để giữ hai commit M0. Nếu nhánh đã có, kiểm tra nó chứa f1167bd rồi tiếp tục từ đầu nhánh. Đối chiếu nền đề xuất 2526dc5 của PR #43 với SHA nhóm xác nhận. Nếu nhóm chọn SHA khác, ghi rõ chênh lệch để mình xử lý trước khi tích hợp.
+
+Đọc AGENTS.md, AI-LOG.md mục 45, lộ trình lo-trinh-PA4.html phần M1 và M2, kế hoạch ke-hoach-PA4/TV3-chat-booking-admin.md mục 3.3, 4.1 và 7 đến 9. Dùng GradStudio_PO_QA.md phần B4, BS.1 và ba phản hồi PO ngày 03/12 để đối chiếu nghiệp vụ. Mục 45 đã có kết quả kiểm M0 trên mock PA3, dùng lại bằng chứng đó.
+
+2. Làm bù phần M1 của TV3
+
+Soạn phần cần Kiệt xác nhận về TTL của cọc 30% và khoản 70%. PO cho phép dùng 15 phút cho cả hai nếu sandbox hỗ trợ. Nếu cổng có giới hạn tối thiểu dài hơn, dùng ngưỡng ngắn nhất cổng cho phép cho cả hai. Ghi rõ expiresAt phải đồng nhất với cổng. Khi khoản còn hạn, G10 chặn đổi hoặc hủy bằng 409 và trả details.retryAt. Đến hạn, khóa do giao dịch được gỡ và các điều kiện khác của G10 vẫn áp dụng.
+
+Dùng giờ server nhận kết quả đã xác minh để xét hạn. Ví dụ cổng thu lúc 14:14, hạn là 14:15 và server nhận lúc 14:17 thì lần thanh toán vẫn Thất bại. Khoản thực thu đã xác minh được ghi riêng để Admin đối soát “Nhận sau hạn”, không cộng vào tiền booking. Nếu chưa có trace sandbox, ghi phần cần Kiệt và Hưng xác nhận. Tiếp tục các phần contract đủ căn cứ, đánh dấu TTL thực tế của cổng là đang chờ.
+
+3. Sửa bốn contract của TV3
+
+- docs/api/03-conversations.md. Chốt cách chọn hội thoại đích và quy tắc một booking mỗi hội thoại. Viết ví dụ Linh đã đồng ý 14:00, sau đó gửi yêu cầu đặt lịch có cấu trúc đổi sang 16:00. Hội thoại chưa có booking phải về Đang tư vấn ngay. Admin thấy lý do khóa tạo và yêu cầu tạo theo đề xuất cũ trả 409. Thêm bước khách đồng ý đề xuất mới rồi tạo được. Đối chiếu các trường hợp đổi ngày hoặc gói, chat thường, chỉ thêm Thuê trang phục, và thêm Makeup cần thêm người hoặc giờ.
+- docs/api/04-availability.md. Mô tả kiểm trùng người và phòng theo khoảng nửa mở, trong giờ mở cửa của từng ngày. Dùng seed GS-1021 cho ca Mai bận lúc 09:00, ca chỉ trùng phòng, ca liền giờ và ca có gợi ý giờ trống. Thuê trang phục chỉ được ghi nhận vào booking.
+- docs/api/05-bookings.md. Lấy lịch từ đề xuất hiện hành đã được khách sở hữu hội thoại đồng ý. Mô tả booking owner, người chỉnh, giá gói chốt lúc tạo và cách hợp nhất extras khách/Admin theo ID. Nếu includesMakeup hoặc có ex-makeup nhưng lịch đã đồng ý thiếu ca makeup bắt buộc, trả 409 và hướng dẫn gửi đề xuất mới. Đưa đủ request để thử cả ca bị chặn lẫn ca tạo được GS-1024 từ seed mới.
+- docs/api/10-admin-bookings.md. Mô tả đổi lịch, hủy, lý do khóa và giờ mở khóa nếu đang có giao dịch còn hạn. Ghi cách Admin xem khoản thực thu sau hạn và cách khôi phục booking đã thu cọc nhưng trùng lịch bằng cách dời sang giờ trống, giữ cùng mã, gói và phạm vi dịch vụ. Nêu điều kiện giao link khi đã trả đủ và việc chỉnh ảnh đã hoàn thành.
+
+Mỗi file thêm một mục dưới ## Changes, ghi ngày, lý do, quy tắc và dữ liệu cần chuẩn bị. Ví dụ của từng file phải chạy được từ seed mới, với đủ bước tạo tiền đề hoặc fixture đã thống nhất. Nếu còn chờ fixture hoặc field chung, ghi rõ quyết định cần người phụ trách xác nhận.
+
+4. Bàn giao và chốt ngày
+
+Soạn phần cho Kiệt review hợp đồng hội thoại, booking, snapshot giá và dữ liệu thanh toán. Soạn phần cho Hưng duyệt ID ca, lịch đã chốt, người chỉnh, yêu cầu makeup và cách giữ chỗ trong transaction. Ghi rõ đầu ra khi giữ được hoặc trùng chỗ, khi nào sinh hai hay ba jobs và mốc nhắc lấy theo giờ bắt đầu makeup hoặc chụp. Đối chiếu các điểm giao với contract 06, 07 và 08, gồm cả khóa đổi trạng thái shoot/makeup khi khoản 70% còn hạn.
+
+Ghi prompt thực tế nguyên văn vào brief.md trước khi sửa contract. Chạy git diff --check, rà lại request, response, mã lỗi, quyền và fixture. Ghi Changed, Rejected và Checked trong AI-LOG.md theo kết quả thực tế. Phạm vi hôm nay gồm bốn contract, brief.md, AI-LOG.md và danh sách ca kiểm dự kiến. Để mình review và commit contract. Test đỏ thuộc M3 ngày 05/12.
+
+Cuối lượt, đưa mình đoạn tin có thể dán vào nhóm lúc 21:00. Ghi tên nhánh, file hoặc SHA nếu đã có, việc đã xong, phần đã được duyệt và từng việc đang chờ ai. Nếu chưa có server PA4 hoặc trace sandbox để kiểm, ghi rõ phần nào mới được rà trên tài liệu.
+```
+
+### Yêu cầu bổ sung trong cùng lượt
+
+```text
+Tại sao lại có folder GradStudio-pa4-m)-tv3 riêng, phải cập nhật vô repo luôn chứ
+
+tôi muốn cập nhật trực tiếp mà, tự dưng chia ra
+
+fix cái Kiệt (tv2) review trước đi
+
+trên PR github
+```
+
+### Yêu cầu commit
+
+```text
+xong thì commit mỗi file 1 commit truocws
+```
+
+
+## 47. [TV3 · 03/12/2026 · Codex] PA4 M2: Xử lý review của Hưng trên PR #44
+
+```text
+fix theo comment của Hưng trên PR 44 luôn
+```
+
+
+### Yêu cầu mở PR
+
+```text
+xong rồi thì push, tạo PR mô tả PR $humanizer:humanizer, yêu cầu thành viên liên quan review
+```
+
+
+## 48. [TV3 · 03/12/2026 · Codex] Sửa CI cho PR #45
+
+```text
+fix CI
+```
+
+
+## 49. [TV3 · 03/12/2026 · Codex] Đối chiếu bàn giao M1/M2 thanh toán trên PR #45
+
+```text
+Hoàn tất phần M1 và M2 còn mở của TV3 trên contract/pa4-m2-tv3, PR #45. Bắt đầu bằng git status và đọc diff đang có ở workflow, checker và brief.md mục 48 để tiếp tục bản sửa CI hiện tại.
+
+Đọc AI-LOG.md và contract 06 trên origin/contract/pa4-tv2 tại 8a6aca6. Cập nhật contract TV3 theo kết quả spike TTL 15 phút của Kiệt và ghi rõ phạm vi đã kiểm. Đối chiếu với Kiệt điều kiện mở khoản 70% khi có makeup, cách đưa lateCapture vào chi tiết booking của Admin, và details.retryAt khi đồng thời có lý do khóa do việc chụp. Sửa phần thuộc 05/10. Điểm nào còn chờ Kiệt hoặc Hưng duyệt thì ghi đúng người và quyết định cần chốt.
+
+Rà bản sửa Gate 2 hiện có. Xác nhận kiểm tra tĩnh contract hiện tại và kiểm HTTP mock PA3 với bộ contract tại 2526dc5. Chạy lại hồi quy TV3 và git diff --check trên diff cuối. Ghi kết quả thực tế vào AI-LOG.md, đưa mình diff và nội dung cập nhật PR để review. Nếu xem được GitHub, báo tên check còn lỗi hoặc đang chạy. Seed PA4 do Hưng phụ trách, test đỏ bắt đầu ở M3 và nghiệm thu HTTP PA4 ở M4.
+```
+
+
+### Yêu cầu commit và cập nhật PR
+
+```text
+mỗi file 1 commit, push và mô tả thêm cho PR $humanizer:humanizer
+```
