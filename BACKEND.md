@@ -43,7 +43,7 @@ Biến môi trường trong `server/.env.example`:
 | `PAYMENT_TTL_MINUTES` | Thời hạn giao dịch thanh toán tính bằng phút (cọc 30% và 70%) | `15` |
 | `VNP_TMN_CODE` | Mã terminal sandbox cổng thanh toán (nộp thật trong `marking.env`) | `replace-with-tmn-code` |
 | `VNP_HASH_SECRET` | Khóa bí mật ký sandbox cổng thanh toán (nộp thật trong `marking.env`) | `replace-with-hash-secret` |
-| `VNP_PAY_URL` | URL trang thanh toán sandbox | `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html` |
+| `VNP_PAY_URL` | URL trang thanh toán sandbox | `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` |
 | `VNP_RETURN_URL` | URL trình duyệt quay về trên static server chấm | `http://localhost:4173/thanh-toan/ket-qua` |
 
 ## 3. Demo accounts

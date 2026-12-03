@@ -1422,7 +1422,7 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - `server/db/schema.sql` & `BACKEND.md` mục 4: bổ sung `bookings.selection_locked_at`, `payments.reservation_failure` (`JSONB`), và `reminders.claiming_at` (cùng `idx_reminders_due` trên `(email_status, send_at, claiming_at) WHERE cancelled_at IS NULL`).
   - `server/test/README.md`: tạo thư mục `server/test/` và ghi quy ước đặt tên test `R1`–`R9`, `S1`–`S5` theo kỷ luật test đỏ trước code.
   - `server/src/reminders/dispatch.mjs`: tạo file khung tối thiểu khớp script `"reminders"` trong `server/package.json`.
-  - `AI-LOG.md` & `brief.md`: sửa anchor link `[brief.md, mục 45]` sang `#L7`, ghi nguyên văn prompt mục 51 và bổ sung nhật ký mục 51; sau khi merge `origin/main` (`670060f`, PR #45), cập nhật lại số thứ tự TV1 thành `50`–`51` và các anchor link `brief.md#L...` của mục 46–49.
+  - `AI-LOG.md` & `brief.md`: sửa anchor link `[brief.md, mục 45]` sang `#L7`, ghi nguyên văn prompt mục 51 và bổ sung nhật ký mục 51; sau khi merge `origin/main` (`670060f`, PR #45), cập nhật lại số thứ tự TV1 thành `50`–`51` và các anchor link `brief.md#L...` của mục 46–49; cập nhật `VNP_PAY_URL` trong `server/.env.example` và `BACKEND.md` thành `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` theo review của TV3 trên PR #47.
 - **Rejected / lỗi phát hiện:**
   - Lần chạy thử `schema.sql` đầu tiên trong container Supabase PG 17 dùng user `postgres` trên database `gradstudio` mặc định gặp `permission denied for schema public`; đã tạo database riêng `CREATE DATABASE gradstudio OWNER postgres` (giống DB trống của môi trường chấm) và chạy lại thành công 2 lần liên tiếp.
 - **Checked:**
