@@ -42,10 +42,31 @@ Toàn bộ 5 gate dưới đây chạy tự động trong `.github/workflows/ci.
 | Gate | Mục tiêu | Lệnh chạy local (= CI) | Điều kiện FAIL |
 | :--- | :--- | :--- | :--- |
 | **Gate 1 — Syntax & Seed JSON** | Chặn lỗi cú pháp ES module mock/tools và file JSON seed hỏng | `for f in mock/server.mjs mock/lib/*.mjs mock/routes/*.mjs tools/*.mjs; do node --check "$f"; done` + `JSON.parse` mọi `mock/data/*.json` | Bất kỳ file `.mjs` lỗi cú pháp hoặc `.json` không parse được. |
-| **Gate 2 — API Contract Check** | Đảm bảo 100% endpoint/ví dụ trong `docs/api/` khớp câu trả lời thật của mock | Khởi động `node mock/server.mjs` mới + `node tools/contract-check.mjs --base http://127.0.0.1:3001` | Có ví dụ lệch status / thiếu field, hoặc bảng endpoint `README.md` chưa đủ ví dụ. |
+| **Gate 2 — API Contract Check** | Kiểm cấu trúc contract hiện tại và khả năng tương thích của mock với bản PA3 đã nộp | Lệnh ở phần Gate 2 bên dưới | Contract hiện tại sai cú pháp ví dụ, JSON, alias hoặc độ phủ endpoint. Mock trả khác status hay cấu trúc phản hồi PA3. |
 | **Gate 3 — Business Rules Tests** | Kiểm tra các quy tắc nghiệp vụ trọng yếu bằng `node:test` | `node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs` | Bất kỳ assertion nghiệp vụ nào thất bại (`FAIL`). *(Ca `TODO` ghi rõ bàn giao còn chờ được giữ tách biệt, không ngụy tạo thành pass.)* |
 | **Gate 4 — Client Production Build** | Đảm bảo ứng dụng React/Vite đóng gói sạch từ `package-lock.json` | `cd client && npm ci && npm run build` | Lỗi import, cú pháp JSX hoặc đóng gói Vite thất bại. |
 | **Gate 5 — Repo Hygiene** | Chặn sót conflict markers sau khi merge chéo giữa các thành viên | `git grep -n -E '^(<<<<<<<|=======$|>>>>>>>)' -- client docs mock tools '*.md' '*.yml'` | Xuất hiện marker xung đột Git chưa xử lý ở bất kỳ file nào. |
+
+### Gate 2 trong lúc soạn contract PA4
+
+Chạy từ gốc repo trong Bash. Giữ terminal này mở để mock lắng nghe cổng 3001.
+
+```sh
+MOCK_MODE=normal PORT=3001 node mock/server.mjs
+```
+
+Mở terminal thứ hai tại gốc repo rồi chạy cả hai lượt kiểm.
+
+```sh
+node tools/contract-check.mjs --validate-only
+PA3_CONTRACT_DIR=$(mktemp -d)
+git archive 2526dc5c8893594005294b56ff9b0cdccad6d678 docs/api FRONTEND.md | tar -x -C "$PA3_CONTRACT_DIR"
+node tools/contract-check.mjs --base http://127.0.0.1:3001 --repo "$PA3_CONTRACT_DIR"
+```
+
+Lượt đầu kiểm tĩnh ví dụ và độ phủ bảng endpoint PA4 đang soạn. Lượt sau gửi
+đầy đủ ví dụ PA3 tới mock ở checkout hiện tại. Khi có Express và seed PA4,
+reset seed trước từng file độc lập rồi kiểm HTTP bằng `--only <file.md>`.
 
 **Kiểm tra giao diện thủ công / bán tự động theo từng màn hình (không thay bằng CI):**
 - `npx vite preview --port 4173` kèm 4 chế độ `MOCK_MODE` (`normal`, `slow`, `error`, `empty`), mở trực tiếp URL và F5.
@@ -60,4 +81,4 @@ Toàn bộ 5 gate dưới đây chạy tự động trong `.github/workflows/ci.
    - **Mốc bật tiếp theo:** Ngay sau khi hoàn tất tích hợp M5/M6 của PA#3 (hoặc ở commit thiết lập đầu PA#4), TV1 cùng TV2/TV3 thống nhất cấu hình ESLint + Prettier, ghi vào `FRONTEND.md` mục *Libraries*, và bổ sung **Gate Lint / Format** vào `.github/workflows/ci.yml`.
 2. **Chuyển tiếp sang PA#4 (Express Back-end):**
    - Áp dụng quy trình **test đỏ commit trước code làm test xanh** cho các quy tắc nghiệp vụ `R1`–`R9` và bảo mật `S1`–`S5` (upload magic bytes, xác thực sandbox thanh toán, dữ liệu bền vững, SMTP).
-   - Giữ nguyên bộ `contract-check` và CI từ PA#3, thay đầu cuối kiểm thử từ `mock/server.mjs` sang máy chủ Express thật để bảo toàn lịch sử tiến hóa qua nhiều mốc cho hồ sơ **PA#5**.
+   - Giữ lượt hồi quy HTTP cho mock PA3 trong thời gian viết contract. Khi có Express và seed PA4, dùng cùng `contract-check` cho các ví dụ PA4 và lưu kết quả theo mốc cho hồ sơ **PA#5**.
