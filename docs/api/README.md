@@ -358,7 +358,7 @@ Every request the app makes is in this table, and every row has at least one exa
 | GET | `/api/bookings/:code` | customer (own), admin, staff (assigned) | `05-bookings.md` | G7, G9, G10 |
 | POST | `/api/bookings/:code/payments` | customer (own) | `06-payments.md` | G7, G9 |
 | GET | `/api/payments/:id` | customer (own), admin | `06-payments.md` | G7, G9 |
-| POST | `/api/test-gateway/:paymentId` | customer (own) | `06-payments.md` | G7, G9 |
+| POST | `/api/payments/confirm` | customer (own) | `06-payments.md` | G7, G9 |
 | GET | `/api/reminders` | customer | `07-reminders.md` | G7 |
 | GET | `/api/jobs` | staff | `08-jobs.md` | G8 |
 | GET | `/api/jobs/:id` | staff (assigned) | `08-jobs.md` | G8 |
@@ -376,7 +376,7 @@ Every request the app makes is in this table, and every row has at least one exa
 | GET | `/api/settings` | superadmin | `13-settings.md` | G11 |
 | PUT | `/api/settings` | superadmin | `13-settings.md` | G11 |
 
-`POST /api/test-gateway/:paymentId` exists **only in PA#3**: it stands in for the payment gateway. In PA#4 the real gateway (sandbox) replaces it. The front end keeps the same redirect and result handling: it follows `redirectUrl`, and reads the result from `GET /api/payments/:id`.
+In PA#4, `POST /api/payments/confirm` replaces the PA#3 `POST /api/test-gateway/:paymentId` simulator to verify the VNPAY Sandbox return signature server-side (`GET /api/payments/:id` still reads the persisted result).
 
 ## Example chain
 
@@ -463,6 +463,7 @@ The mock does not invent other rules.
 
 ## Changes
 
+- 2026-12-03: PA#4 M2 — replace PA#3 `POST /api/test-gateway/:paymentId` with `POST /api/payments/confirm` in the endpoint table (`06-payments.md`). (TV2, approved for CI Gate 2 sync)
 - 2026-11-30: PO resubmission §§1, 4. Clarify the staff skill for makeup schedule items. The scheduling request/response fields are unchanged.
 
 - 2026-11-23: TV3 sync only: direct G10 date/items (PO); replacement after cancellation and one-VND deposit rounding (group choices, plan 2.7). File 03 appends a new c-1 after the canonical proposal chain.

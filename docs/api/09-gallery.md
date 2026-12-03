@@ -1,17 +1,20 @@
 # 09 — Gallery: booking photos and selection (G8, G9)
 
 > **Owner:** TV2 Đặng Hoàng Tuấn Kiệt. This file uses the conventions, the error shape and the **Photo** object defined in [`README.md`](README.md).
-> **Place in the example chain:** 9th (after `08-jobs.md` uploads the first preview to `GS-1024`, giving `ph-01` … `ph-36`). The remaining 70% payment example (`PAY-3`) is placed here after saving the selection so the chain runs in order.
+> **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). Uses Linh's seeded historical fixtures:
+> - `GS-1017` (`booked`, `deposit_paid`, `shoot` `done`, 36 seeded preview photos `ph-1017-01` … `ph-1017-36`, selection limit `30`) for reading and updating selection.
+> - `GS-1018` (`booked`, `paid_in_full`, selection locked) for verifying the `409` post-payment lock without invoking any mock payment endpoint.
+> - `GS-1022` (Khoa's booking) for verifying `404` ownership isolation (`S4`). Note: examples use alias `han` (`u-han`) matching `FRONTEND.md` until PA#4 setup adds `customer2`.
 
 | Method | Path | Roles |
 |---|---|---|
 | GET | `/api/bookings/:code/photos` | customer (own), admin, staff (assigned) |
 | PUT | `/api/bookings/:code/selection` | customer (own) |
 
-## Starting data (`mock/data/photos.json`)
+## Protected preview URLs (PA#4 · S4, S5)
 
-- Contains 36 seeded preview photos for `GS-1022` with IDs `ph-101` … `ph-136` so `GS-1022` can be opened directly.
-- `GS-1024` receives its 36 preview photos (`ph-01` … `ph-36`) in `08-jobs.md`.
+- Every `Photo.url` points to the authenticated download endpoint `GET /api/bookings/:code/previews/:photoId` (owned by TV1; **pending registration in `08-jobs.md` and `docs/api/README.md`** during TV1's M2/M3 update).
+- The React UI fetches preview bytes with `Authorization: Bearer <token>` and renders them via `URL.createObjectURL(blob)` (revoking object URLs on unmount). Public static preview URLs under `/samples/` are no longer used for booking previews.
 
 ---
 
@@ -21,14 +24,14 @@ Returns the preview photos and current selection for a booking.
 
 - **Roles:** `customer` (own booking), `admin`, or `staff` (assigned to a job on this booking).
 - **Path parameters:** `code` (booking code).
-- **200 OK:** `{"bookingCode": string, "limit": number, "selectedIds": [string…], "photos": [Photo…]}`.
+- **200 OK:** `{"bookingCode": string, "limit": number, "selectedIds": [string…], "photos": [Photo…]}` (in PA#4, `Photo.url` points to authenticated `/api/bookings/:code/previews/:photoId` fetched with `Authorization: Bearer`).
 - **Errors:** `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
 ---
 
 ## PUT /api/bookings/:code/selection
 
-Saves the customer's chosen photo IDs for editing, up to `booking.selection.limit`. Updates `booking.selection.selectedCount` on the booking.
+Saves the customer's chosen photo IDs for editing, up to `booking.selection.limit`. Updates `booking.selection.selectedCount` on the booking inside a transaction (`R5`). Selection can be updated freely until the remaining 70% payment is confirmed (`paid_in_full`), at which point the latest saved selection is locked (`B4.10`).
 
 - **Roles:** `customer` (own booking).
 - **Path parameters:** `code` (booking code).
@@ -36,14 +39,14 @@ Saves the customer's chosen photo IDs for editing, up to `booking.selection.limi
 
 | Field | Type | Required | Limits |
 |---|---|---|---|
-| `photoIds` | array of strings | yes | 1 to `booking.selection.limit` (30 for `GS-1024`) unique photo IDs belonging to this booking |
+| `photoIds` | array of strings | yes | `1` to `booking.selection.limit` (30 for Premium) **unique** photo IDs belonging to this booking. Empty array, duplicate IDs, exceeding `limit`, or IDs from another booking all return `400 VALIDATION` without modifying the saved selection. |
 
 - **200 OK:** `{"bookingCode": string, "limit": number, "selectedIds": [string…]}`.
 - **Errors:**
 
 | Status | `error.code` | When | `error.fields` |
 |---|---|---|---|
-| 400 | `VALIDATION` | `photoIds` is empty, exceeds `limit`, or contains an ID not belonging to this booking | `fields.photoIds` |
+| 400 | `VALIDATION` | `photoIds` is empty, contains duplicate IDs, exceeds `limit`, or contains an ID not belonging to this booking | `fields.photoIds` |
 | 401 | `UNAUTHENTICATED` | Missing or invalid token | `{}` |
 | 403 | `FORBIDDEN` | Caller is not a `customer` | `{}` |
 | 404 | `NOT_FOUND` | Booking does not exist or belongs to another customer | `{}` |
@@ -51,12 +54,12 @@ Saves the customer's chosen photo IDs for editing, up to `booking.selection.limi
 
 ---
 
-### Examples
+### Examples (self-contained from fresh seed)
 
-1. Linh reads the preview photos of `GS-1024`:
+1. Linh reads the preview photos of `GS-1017`:
 
 ```http
-GET /api/bookings/GS-1024/photos
+GET /api/bookings/GS-1017/photos
 Authorization: Bearer {{token:linh}}
 ```
 
@@ -65,15 +68,15 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {
-  "bookingCode": "GS-1024",
+  "bookingCode": "GS-1017",
   "limit": 30,
   "selectedIds": [],
   "photos": [
     {
-      "id": "ph-01",
-      "bookingCode": "GS-1024",
-      "url": "/samples/preview-01.svg",
-      "alt": "Ảnh xem trước số 1 (minh họa)",
+      "id": "ph-1017-01",
+      "bookingCode": "GS-1017",
+      "url": "/api/bookings/GS-1017/previews/ph-1017-01",
+      "alt": "Ảnh xem trước số 1",
       "uploadedBy": {"id": "u-tuan", "name": "Tuấn"},
       "uploadedAt": "…"
     },
@@ -82,22 +85,22 @@ Content-Type: application/json
 }
 ```
 
-2. Linh tries to select 31 photos (exceeds the package limit of 30):
+2. Error — Linh tries to select 31 photos (exceeds the package limit of 30):
 
 ```http
-PUT /api/bookings/GS-1024/selection
+PUT /api/bookings/GS-1017/selection
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
 {
   "photoIds": [
-    "ph-01", "ph-02", "ph-03", "ph-04", "ph-05",
-    "ph-06", "ph-07", "ph-08", "ph-09", "ph-10",
-    "ph-11", "ph-12", "ph-13", "ph-14", "ph-15",
-    "ph-16", "ph-17", "ph-18", "ph-19", "ph-20",
-    "ph-21", "ph-22", "ph-23", "ph-24", "ph-25",
-    "ph-26", "ph-27", "ph-28", "ph-29", "ph-30",
-    "ph-31"
+    "ph-1017-01", "ph-1017-02", "ph-1017-03", "ph-1017-04", "ph-1017-05",
+    "ph-1017-06", "ph-1017-07", "ph-1017-08", "ph-1017-09", "ph-1017-10",
+    "ph-1017-11", "ph-1017-12", "ph-1017-13", "ph-1017-14", "ph-1017-15",
+    "ph-1017-16", "ph-1017-17", "ph-1017-18", "ph-1017-19", "ph-1017-20",
+    "ph-1017-21", "ph-1017-22", "ph-1017-23", "ph-1017-24", "ph-1017-25",
+    "ph-1017-26", "ph-1017-27", "ph-1017-28", "ph-1017-29", "ph-1017-30",
+    "ph-1017-31"
   ]
 }
 ```
@@ -118,14 +121,14 @@ Content-Type: application/json
 }
 ```
 
-3. Error — Linh tries to send a photo ID that does not belong to `GS-1024` (while booking is `deposit_paid`):
+3. Error — Linh tries to send a photo ID belonging to another booking (`ph-101` from `GS-1022`):
 
 ```http
-PUT /api/bookings/GS-1024/selection
+PUT /api/bookings/GS-1017/selection
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"photoIds": ["ph-999"]}
+{"photoIds": ["ph-101"]}
 ```
 
 ```http
@@ -137,155 +140,68 @@ Content-Type: application/json
     "code": "VALIDATION",
     "message": "Dữ liệu chưa hợp lệ",
     "fields": {
-      "photoIds": "Ảnh ph-999 không thuộc booking GS-1024"
+      "photoIds": "Ảnh ph-101 không thuộc booking GS-1017"
     },
     "details": null
   }
 }
 ```
 
-4. Linh saves an initial selection before paying the remaining 70%:
+4. Error — Linh sends an empty selection (`B4.9`):
 
 ```http
-PUT /api/bookings/GS-1024/selection
+PUT /api/bookings/GS-1017/selection
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"photoIds": ["ph-01", "ph-02"]}
+{"photoIds": []}
 ```
 
 ```http
-HTTP/1.1 200 OK
+HTTP/1.1 400 Bad Request
 Content-Type: application/json
 
 {
-  "bookingCode": "GS-1024",
-  "limit": 30,
-  "selectedIds": ["ph-01", "ph-02"]
-}
-```
-
-5. Linh updates her selection to 30 photos before paying the remaining 70% (PO #9 allows editing until `paid_in_full`):
-
-```http
-PUT /api/bookings/GS-1024/selection
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{
-  "photoIds": [
-    "ph-01", "ph-02", "ph-03", "ph-04", "ph-05",
-    "ph-06", "ph-07", "ph-08", "ph-09", "ph-10",
-    "ph-11", "ph-12", "ph-13", "ph-14", "ph-15",
-    "ph-16", "ph-17", "ph-18", "ph-19", "ph-20",
-    "ph-21", "ph-22", "ph-23", "ph-24", "ph-25",
-    "ph-26", "ph-27", "ph-28", "ph-29", "ph-30"
-  ]
-}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-  "bookingCode": "GS-1024",
-  "limit": 30,
-  "selectedIds": [
-    "ph-01", "ph-02", "ph-03", "ph-04", "ph-05",
-    "ph-06", "ph-07", "ph-08", "ph-09", "ph-10",
-    "ph-11", "ph-12", "ph-13", "ph-14", "ph-15",
-    "ph-16", "ph-17", "ph-18", "ph-19", "ph-20",
-    "ph-21", "ph-22", "ph-23", "ph-24", "ph-25",
-    "ph-26", "ph-27", "ph-28", "ph-29", "ph-30"
-  ]
-}
-```
-
-6. Linh pays the remaining 70% (`PAY-3`, endpoints defined in `06-payments.md`):
-
-```http
-POST /api/bookings/GS-1024/payments
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"kind": "remaining"}
-```
-
-```http
-HTTP/1.1 201 Created
-Content-Type: application/json
-
-{
-  "payment": {
-    "id": "PAY-3",
-    "bookingCode": "GS-1024",
-    "kind": "remaining",
-    "amount": 1260000,
-    "status": "pending",
-    "failureReason": null,
-    "reservationFailure": null,
-    "createdAt": "…",
-    "expiresAt": "…"
-  },
-  "redirectUrl": "/test-gateway/PAY-3"
-}
-```
-
-```http
-POST /api/test-gateway/PAY-3
-Authorization: Bearer {{token:linh}}
-Content-Type: application/json
-
-{"result": "success"}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-  "redirectUrl": "/payments/PAY-3/result"
-}
-```
-
-```http
-GET /api/payments/PAY-3
-Authorization: Bearer {{token:linh}}
-```
-
-```http
-HTTP/1.1 200 OK
-Content-Type: application/json
-
-{
-  "payment": {
-    "id": "PAY-3",
-    "bookingCode": "GS-1024",
-    "kind": "remaining",
-    "amount": 1260000,
-    "status": "succeeded",
-    "failureReason": null,
-    "reservationFailure": null,
-    "createdAt": "…",
-    "expiresAt": "…"
-  },
-  "booking": {
-    "code": "GS-1024",
-    "status": "booked",
-    "paymentStatus": "paid_in_full"
+  "error": {
+    "code": "VALIDATION",
+    "message": "Dữ liệu chưa hợp lệ",
+    "fields": {
+      "photoIds": "Vui lòng chọn ít nhất 1 ảnh"
+    },
+    "details": null
   }
 }
 ```
 
-7. Error — Linh tries to change her selection after paying the remaining 70% (`paid_in_full` locks selection):
+5. Linh saves a valid selection (2 photos) on `GS-1017` before paying 70%:
 
 ```http
-PUT /api/bookings/GS-1024/selection
+PUT /api/bookings/GS-1017/selection
 Authorization: Bearer {{token:linh}}
 Content-Type: application/json
 
-{"photoIds": ["ph-01", "ph-02"]}
+{"photoIds": ["ph-1017-01", "ph-1017-02"]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "bookingCode": "GS-1017",
+  "limit": 30,
+  "selectedIds": ["ph-1017-01", "ph-1017-02"]
+}
+```
+
+6. Error — Linh tries to change selection on `GS-1018`, which is already `paid_in_full` (`B4.10`):
+
+```http
+PUT /api/bookings/GS-1018/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"photoIds": ["ph-1018-01"]}
 ```
 
 ```http
@@ -302,11 +218,11 @@ Content-Type: application/json
 }
 ```
 
-8. Error — Linh tries to read Khoa's booking photos (`GS-1022`):
+7. Error — `han` (Hân) tries to read Linh's booking photos (`GS-1017`):
 
 ```http
-GET /api/bookings/GS-1022/photos
-Authorization: Bearer {{token:linh}}
+GET /api/bookings/GS-1017/photos
+Authorization: Bearer {{token:han}}
 ```
 
 ```http
@@ -325,6 +241,8 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-03 (review fix): mark `GET /api/bookings/:code/previews/:photoId` as pending registration in `08-jobs.md` and `docs/api/README.md` (TV1). (TV2, per TV3 PR #46 review)
+- 2026-12-03: PA#4 M2 — make file self-contained from fresh seed using Linh's historical fixtures (`GS-1017` for selection, `GS-1018` for `paid_in_full` lock), switch `Photo.url` to authenticated `/api/bookings/:code/previews/:photoId` (`S4`/`S5`), reject duplicate/empty/foreign photo IDs (`400`), and remove PA#3 `POST /api/test-gateway/PAY-3` example. (TV2)
 - 2026-11-20: initial version: booking photos, 30-photo selection limit, remaining 70% payment chain. (TV2)
 - 2026-11-23: aligned `PAY-3` with `reservationFailure` field, added unknown photo ID (`400`) and post-70%-payment selection lock (`409`) examples (PO #9). (TV2)
 - 2026-11-27: QA9 added `expiresAt` to `PAY-3` Payment examples (`B4.2`) and clarified `1..selectionLimit` empty selection (`400`) and locked selection rules (`B4.9`, `B4.10`). (TV2)

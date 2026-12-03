@@ -204,3 +204,43 @@ Khắc phục các điểm còn thiếu của khung PA#4 trên nhánh hiện t�
    - Nếu Docker có sẵn image PostgreSQL 17 trên máy, chạy thử `server/db/schema.sql` **2 lần liên tiếp** trên một container PostgreSQL 17 tạm để xác nhận cú pháp DDL hợp lệ và idempotent, rồi xóa sạch container tạm.
    - Chạy `cd server && npm test` (vẫn 0 fail), kiểm tra `git diff -- client mock docs/api` trống, `git diff --check` sạch và `git status` không sót file tạm.
 ```
+
+
+## 52. [TV2 · 03/12/2026 · Antigravity] PA#4 M0–M2 — Xác minh VNPAY Sandbox và chốt 5 file contract phía khách (`02`, `06`, `07`, `09`, `11`)
+
+```text
+Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354), đang hoàn thiện mốc M2 (Chốt contract phía khách) của PA#4 trên nhánh contract/pa4-tv2 (nền origin/main 2526dc5).
+
+Hãy bám sát các tài liệu gốc:
+- ke-hoach-PA4/TV2-khach-hang-thanh-toan-nhac-lich.md (các mục 2, 2.1, 3.1-3.3, 4.1, 5.1-5.3, 7, 8, 9, 10)
+- lo-trinh-PA4.html (mốc M2-2, bảng Bàn giao, mục Ba quyết định PO bổ sung ngày 03/12/2026)
+- AGENTS.md, docs/api/README.md và tools/contract-check-README.md
+
+Phạm vi và ràng buộc bắt buộc:
+1. CHỈ sửa đúng 5 file contract của TV2 (docs/api/02-catalog.md, 06-payments.md, 07-reminders.md, 09-gallery.md, 11-receive.md), brief.md và AI-LOG.md.
+2. Tuyệt đối KHÔNG sửa docs/api/README.md, file của TV1/TV3, mock/, client/, hay tạo server/ lúc này.
+3. Tuyệt đối KHÔNG đưa VNP_TMN_CODE, VNP_HASH_SECRET, .env hay bất kỳ bí mật nào vào repo.
+4. Tuyệt đối KHÔNG chạy git add, git commit hay git push; sau khi xong chỉ báo diff và lệnh kiểm tra để tôi tự commit và mở PR.
+5. Mọi ví dụ HTTP phải tự chạy được từ seed mới (npm run seed), đúng cú pháp contract-check (không dùng dấu … trong request body, JSON shape ổn định, khớp các đối tượng dùng chung trong README.md), và mỗi file phải có mục ## Changes ghi ngày 2026-12-03.
+
+Yêu cầu chi tiết cần hoàn thiện cho M2:
+- docs/api/02-catalog.md:
+  - Giữ giá gói cố định cho Kỷ yếu (4200000, priceUnit: null), rõ includesMakeup và 2 extras miễn phí (ex-makeup, ex-costume) cho mọi gói.
+  - Bổ sung ví dụ GET /api/packages/pkg-cv (200 OK, includesMakeup: false) để đối chứng trực tiếp với pkg-tn-premium (includesMakeup: true) theo bảng bàn giao mục 7 cho TV3 và TV1.
+- docs/api/06-payments.md:
+  - Ghi rõ yêu cầu seed cho TV1: các payment lịch sử của fixture GS-1017/GS-1018/GS-1019 dùng ID riêng (ví dụ PAY-1017-1, PAY-1018-1…) để payment runtime đầu tiên từ seed mới luôn là PAY-1, tránh lệch contract-check.
+  - Phân tách rõ quyền hiển thị lateCapture theo quyết định PO 03/12/2026 câu 2: với role customer luôn trả lateCapture: null (khách chỉ thấy status "failed" và failureReason), còn role admin mới nhận object lateCapture ("Nhận sau hạn") để đối soát; không áp vào booking/slot/jobs/nhắc/selection.
+  - Chốt dứt khoát điều kiện mở thanh toán 70% (PO câu 1 / R6): yêu cầu tất cả job shoot và makeup (nếu booking có makeup) phải ở trạng thái done, và đã lưu ít nhất 1 ảnh chọn; bổ sung ví dụ 409 CONFLICT trên GS-1017 khi gọi trả 70% lúc chưa lưu ảnh chọn.
+  - Giữ rõ khóa G10 (TV3) và khóa job shoot/makeup khi 70% còn hạn (TV1) cùng details.retryAt, TTL 15 phút (vnp_ExpireDate), host sandbox.vnpaytest.vn và return URL http://localhost:4173/thanh-toan/ket-qua đã xác minh ở M1.
+- docs/api/07-reminders.md:
+  - Bổ sung rõ 2 quy tắc theo mục 5.3: (1) đổi lịch sau khi nhắc cũ đã sent thì giữ nguyên lịch sử sent/failed và tạo nhắc queued mới cho lịch mới; (2) npm run reminders dùng trạng thái nhận việc nội bộ nguyên tử trong DB để chống gửi trùng khi chạy song song/lặp hoặc khi tiến trình dừng giữa chừng (API công khai vẫn chỉ trả queued | sent | failed).
+- docs/api/09-gallery.md:
+  - Sửa câu mô tả ví dụ 5 cho khớp với request thực tế (lưu 2 ảnh trên GS-1017) và kiểm tra lại toàn bộ ví dụ (31 ảnh, ảnh booking khác, mảng rỗng, khóa sau 70% trên GS-1018, 404 ownership với customer2).
+- docs/api/11-receive.md:
+  - Đối chiếu lại toàn bộ trường của Booking với docs/api/README.md và điều kiện giao dịch nguyên tử (completed + done).
+- brief.md và AI-LOG.md:
+  - Thêm mục PA#4 vào cuối brief.md (ghi nguyên văn prompt M0-M2 của TV2).
+  - Mở mục ## PA#4 ở cuối AI-LOG.md cho TV2 (M0-M2), ghi đủ Changed, Rejected (kèm lỗi thật vnp_OrderInfo có dấu ngoặc gây hashValid: false khi spike VNPAY và cách xử lý), Checked (lệnh thật đã chạy và kết quả).
+
+Sau khi sửa xong, hãy chạy git diff --check, git diff --stat và rà lại toàn bộ checklist M2-2 + bảng bàn giao TV2 cho TV1/TV3, rồi đưa lệnh git add/commit/push cụ thể (chỉ add đúng các file đã sửa, không dùng git add .).
+```
