@@ -1509,4 +1509,20 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - `node --check` qua cả `5` file helper/test mới (`tv1.mjs`, `security.test.mjs`, `auth-admins-settings.test.mjs`, `uploads.test.mjs`, `jobs.test.mjs`).
   - Chạy bộ test đỏ của TV1 trên PostgreSQL `17.12` trống (`node --test test/security.test.mjs test/auth-admins-settings.test.mjs test/uploads.test.mjs test/jobs.test.mjs`): **14 tests, 0 pass, 14 fail, 0 cancelled, 0 skipped, 0 todo**, exit `1`. Toàn bộ đều fail đúng lý do chưa có implementation M4 (`S2` server không tự thoát trước khi listen khi thiếu/rỗng `JWT_SECRET`, 13 ca còn lại dừng ở `404` Express từ `/api/auth/login`, `/api/auth/me`, `/api/admins`, `/api/settings`, `/api/jobs`, `/api/jobs/:id`, `/api/bookings/:code/payments`, `/api/bookings/:code/previews`).
   - `git diff -- server/src docs/api client mock` trống, `git diff --check` sạch, container Docker tạm `gradstudio-pg17-tv1-test` đã được xóa sạch.
-- **Commits:** Trên nhánh `test/pa4-tv1-m3`: `ce6678f` (`brief.md`), `ca2641f` (`tv1.mjs`), `2055ad9` (`security.test.mjs`), `7820bca` (`auth-admins-settings.test.mjs`), `dae390a` (`uploads.test.mjs`), `21f43c0` (`jobs.test.mjs`), nhật ký mục 55 ở commit cuối.
+- **Commits:** Trên nhánh `test/pa4-tv1-m3`: `ce6678f` (`brief.md`), `ca2641f` (`tv1.mjs`), `2055ad9` (`security.test.mjs`), `7820bca` (`auth-admins-settings.test.mjs`), `dae390a` (`uploads.test.mjs`), `21f43c0` (`jobs.test.mjs`), `ce84a89` (`AI-LOG.md` mục 55).
+
+### [TV1] 56. PA#4 M3 — Xử lý 5 điểm review của TV3 trên PR #50 (04/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v20.20.2`, Python 3 `Pillow` (`PIL.Image.verify()`/`load()`), PostgreSQL `17.12` (container tạm `public.ecr.aws/supabase/postgres:17.12.0.002`, đã xóa sau khi chạy).
+- **Request:** [brief.md, mục 56](brief.md#L312) — sửa 5 điểm review `CHANGES_REQUESTED` của TV3 (`lecongminhnhut`) trên PR #50 và push lại nhánh `test/pa4-tv1-m3`.
+- **Changed:**
+  - `server/test/uploads.test.mjs`: đọc số ảnh ban đầu của `GS-1022` từ DB (`initialPhotos = 1`) và kiểm `totalPhotos` sau 2 lần upload tăng lên `2` rồi `3` thay vì `3`/`4`.
+  - `server/test/security.test.mjs`: tách ca `S1` ở `POST /api/auth/login` theo đúng `docs/api/01-auth.md`: chuỗi email sai định dạng `"linh@gradstudio.test' OR '1'='1"` kỳ vọng `400 VALIDATION` (`fields.email`); thêm đối chứng payload SQLi ở mật khẩu (`' OR '1'='1`) và email hợp lệ chưa đăng ký (`nobody+probe@gradstudio.test`) trả cùng `401 INVALID_CREDENTIALS`.
+  - `server/test/jobs.test.mjs`: bổ sung assert ngay sau `PUT /api/bookings/GS-1017/selection` (khi chưa `paid_in_full`), `PATCH /api/jobs/J-GS-1017-edit` sang `in_progress` bị `409 CONFLICT` và `GET` giữ `status = 'todo'` (`R6`); bổ sung ca `GS-1033` dùng `pkg-tn-premium` với `extraIds: []` để kiểm nhánh makeup chỉ đến từ gói (`R4`).
+  - `server/test/support/tv1.mjs`: nâng cấp `validPng` (chuẩn `IHDR`/`IDAT`/`tEXt` + CRC32/`IEND` qua `node:zlib`) và `validJpeg` (JFIF `SOI`/`APP0`/`DQT`/`SOF0`/`DHT`/`SOS`/`EOI` chèn segment `COM` `0xFFFE` theo đúng dung lượng yêu cầu) để ảnh upload/tải về đều mở giải mã được thật.
+- **Rejected / lưu ý kỹ thuật:** Hai điểm lỗi kỳ vọng `totalPhotos` và `400 VALIDATION` email sai định dạng do TV3 phát hiện đều khớp đúng fixture `GS-1022` và `01-auth.md`; không chạm `server/src/`, `docs/api/`, `client/` hay `mock/`.
+- **Checked:**
+  - `node --check` qua 5 file `.mjs`; kiểm giải mã ảnh bằng Python `Pillow` (`Image.verify()` + `Image.load()`) với `validPng` (`256`, `512`, `5 242 880`, `5 242 881` bytes) và `validJpeg` (`400`, `1 024`, `5 242 880` bytes) → `PNG/JPEG_DECODE_OK`.
+  - Chạy lại đủ 4 file test TV1 trên PostgreSQL `17.12` trống (`node --test test/security.test.mjs test/auth-admins-settings.test.mjs test/uploads.test.mjs test/jobs.test.mjs`): **14 tests, 0 pass, 14 fail, 0 cancelled, 0 skipped, 0 todo**, exit `1` (đều fail đúng do chưa có route/guard M4).
+  - `git diff --check` sạch; container Docker tạm đã xóa.
+- **Commits:** Trên `test/pa4-tv1-m3`: `eb794f8` (`brief.md`), `1614a3b` (sửa 4 file test/helper), nhật ký mục 56 ở commit cuối.
