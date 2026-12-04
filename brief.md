@@ -308,3 +308,9 @@ Prompt: Tách nhánh `test/pa4-tv1-m3` từ `contract/pa4-tv1` (hoặc `main` n�
 4. Ghi nguyên văn prompt này thành mục tiếp theo trong `brief.md` và ghi nhật ký mới dưới `## PA#4` trong `AI-LOG.md` (nêu rõ số ca đỏ thực tế trên PostgreSQL 17).
 5. Chạy thử toàn bộ 4 file test mới của TV1 trên một PostgreSQL 17 DB trống (dùng `DATABASE_URL` hoặc container PostgreSQL 17 tạm nếu máy chưa bật service sẵn, nhớ xóa container tạm nếu tự dựng), xác nhận toàn bộ các ca mới đều fail đúng lý do chưa có implementation (không bị lỗi syntax/harness), kiểm tra `git diff -- server/src docs/api client mock` trống và `git diff --check` sạch để mình review và commit đỏ.
 ```
+
+## 56. [TV1 · 04/12/2026 · Antigravity] PA#4 M3 — Xử lý review PR #50 của TV3 (`CHANGES_REQUESTED`)
+
+```text
+Sửa 5 điểm review PR #50 và push lại nhé
+```
