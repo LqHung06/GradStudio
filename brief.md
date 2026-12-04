@@ -244,3 +244,19 @@ Yêu cầu chi tiết cần hoàn thiện cho M2:
 
 Sau khi sửa xong, hãy chạy git diff --check, git diff --stat và rà lại toàn bộ checklist M2-2 + bảng bàn giao TV2 cho TV1/TV3, rồi đưa lệnh git add/commit/push cụ thể (chỉ add đúng các file đã sửa, không dùng git add .).
 ```
+
+## 53. [TV3 · 04/12/2026 · Codex] PA#4 M3 — Test đỏ cho đặt lịch, giữ chỗ và quyền đọc
+
+```text
+Mình là Nhựt, TV3 GradStudio. Làm phần PA4 ngày 04/12/2026 để kịp mốc test đỏ M3 lúc 20:00 ngày 05/12.
+
+Kiểm tra git status và origin/main. Tạo hoặc tiếp tục nhánh test/pa4-tv3-m3 từ main đã có PR #45, #46 và #47. Mốc local đã thấy là 3a5b87d. Đọc AGENTS.md, server/test/README.md, AI-LOG.md mục 49–52 và các contract 03/04/05/10 trước khi viết test.
+
+Rà một điểm giao vừa thay đổi. Contract 06 sau PR #46 đã phân biệt kết quả nhận sau hạn, thực thu sau khi hủy và thực thu của lượt bị thay thế. Kiểm tra cách 05/10 hiển thị các trường hợp này trong lateCaptures[] của Admin. Nếu cần sửa contract TV3, ghi dưới ## Changes và đưa mình duyệt, commit riêng trước test. Phần xác minh và thứ tự xử lý kết quả cổng do Kiệt phụ trách.
+
+Ưu tiên viết test theo thứ tự sau.
+
+1. R1 và R2/R3 trong availability.test.mjs và bookings.test.mjs. Kiểm Mai bận lúc 09:00, trùng riêng phòng, ca liền giờ và gợi ý giờ trống. Dựng luồng Linh đồng ý 14:00 rồi gửi yêu cầu có cấu trúc đổi sang 16:00. Admin tạo theo đề xuất cũ phải bị chặn. Khách đồng ý đề xuất mới thì tạo được GS-1024 với giá 1.800.000đ, cọc 540.000đ và còn lại 1.260.000đ. Thêm đối chứng cho chat thường, chỉ thêm trang phục và thiếu ca makeup bắt buộc.
+2. R4 và R7 trong reservation.test.mjs và admin-bookings.test.mjs. Kiểm hai cọc đúng hạn tranh cùng slot chỉ một booking giữ được. Booking còn lại giữ tiền đã thu, chưa có jobs hay nhắc, và khôi phục trên cùng mã khi dời sang giờ trống. Kiểm PATCH/cancel khi giao dịch còn hạn, gồm ca PATCH ưu tiên lý do việc chụp nhưng vẫn trả details.retryAt. Đối chiếu ID và tiến độ job khi dời lịch.
+3. Thêm ca S4 thuộc hội thoại và booking theo fixture Hưng bàn giao. Dùng tài khoản có quyền làm đối chứng cho các ca customer2 hoặc staff3 đọc ngoài phạm vi.
+```
