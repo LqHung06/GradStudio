@@ -138,14 +138,32 @@ test('S1 SQL injection payloads in query filters, sort, and IDs never return 500
   );
   assert.ok(injectedJobId.message);
 
-  const injectedLogin = expectError(
-    await request(null, 'POST', '/api/auth/login', 401, {
+  const malformedEmailLogin = expectError(
+    await request(null, 'POST', '/api/auth/login', 400, {
       email: "linh@gradstudio.test' OR '1'='1",
+      password: 'wrong-password',
+    }),
+    'VALIDATION',
+  );
+  assert.ok(malformedEmailLogin.fields.email);
+
+  const injectedPasswordLogin = expectError(
+    await request(null, 'POST', '/api/auth/login', 401, {
+      email: 'linh@gradstudio.test',
+      password: "' OR '1'='1",
+    }),
+    'INVALID_CREDENTIALS',
+  );
+  assert.ok(injectedPasswordLogin.message);
+
+  const unknownEmailLogin = expectError(
+    await request(null, 'POST', '/api/auth/login', 401, {
+      email: 'nobody+probe@gradstudio.test',
       password: 'wrong-password',
     }),
     'INVALID_CREDENTIALS',
   );
-  assert.ok(injectedLogin.message);
+  assert.ok(unknownEmailLogin.message);
 
   const sortProbe = await rawRequest('GET', '/api/jobs?sort=id;%20DROP%20TABLE%20jobs;--', { as: 'tuan' });
   assert.ok([200, 400].includes(sortProbe.status), `Unexpected status ${sortProbe.status} on sort probe`);

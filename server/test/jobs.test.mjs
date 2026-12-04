@@ -63,6 +63,13 @@ test('R6 active 70% payment locks shoot/makeup from leaving done with retryAt, r
   await request('linh', 'PUT', '/api/bookings/GS-1017/selection', 200, {
     photoIds: ['ph-1017-01'],
   });
+  expectError(
+    await request('tuan', 'PATCH', '/api/jobs/J-GS-1017-edit', 409, { status: 'in_progress' }),
+    'CONFLICT',
+  );
+  const { job: editAfterSelection } = await request('tuan', 'GET', '/api/jobs/J-GS-1017-edit', 200);
+  assert.equal(editAfterSelection.status, 'todo');
+
   const created70 = await request('linh', 'POST', '/api/bookings/GS-1017/payments', 201, {
     kind: 'remaining',
   });
@@ -176,13 +183,25 @@ test('R4 verified 30% deposit creates 2 jobs for shoot-only and exactly 3 jobs w
       code: 'GS-1033',
       date: '2026-10-29',
       packageId: 'pkg-tn-premium',
-      extraIds: ['ex-makeup'],
+      extraIds: [],
       items: [
         { kind: 'makeup', start: '13:00', end: '14:00', staffId: 'u-mai', roomId: null },
         { kind: 'shoot', start: '14:00', end: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
       ],
       expectedKinds: ['edit', 'makeup', 'shoot'],
       txNo: '82000203',
+    },
+    {
+      code: 'GS-1034',
+      date: '2026-10-30',
+      packageId: 'pkg-tn-premium',
+      extraIds: ['ex-makeup'],
+      items: [
+        { kind: 'makeup', start: '13:00', end: '14:00', staffId: 'u-mai', roomId: null },
+        { kind: 'shoot', start: '14:00', end: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+      ],
+      expectedKinds: ['edit', 'makeup', 'shoot'],
+      txNo: '82000204',
     },
   ];
 

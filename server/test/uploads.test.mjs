@@ -14,6 +14,12 @@ async function uploadPreview(rawRequest, as, code, bytes, { filename, type }) {
 test('S5 upload accepts exact 5 MiB PNG and JPEG with random server paths and rejects 5 MiB + 1 byte', async (t) => {
   const { db, uploadDir, rawRequest } = await startTv1Test(t);
 
+  const { rows: [{ count: initialPhotos }] } = await db.query(
+    'SELECT COUNT(*)::int AS count FROM photos WHERE booking_code = $1',
+    ['GS-1022'],
+  );
+  assert.equal(initialPhotos, 1);
+
   const exactLimit = 5 * 1024 * 1024;
   const pngRes = await uploadPreview(rawRequest, 'tuan', 'GS-1022', validPng(exactLimit), {
     filename: 'preview-37.png',
@@ -21,7 +27,7 @@ test('S5 upload accepts exact 5 MiB PNG and JPEG with random server paths and re
   });
   assert.equal(pngRes.status, 201);
   const pngBody = await pngRes.json();
-  assert.equal(pngBody.totalPhotos, 3);
+  assert.equal(pngBody.totalPhotos, initialPhotos + 1);
   assert.equal(pngBody.photo.url, `/api/bookings/GS-1022/previews/${pngBody.photo.id}`);
 
   const jpegBytes = validJpeg(1024);
@@ -31,7 +37,7 @@ test('S5 upload accepts exact 5 MiB PNG and JPEG with random server paths and re
   });
   assert.equal(jpgRes.status, 201);
   const jpgBody = await jpgRes.json();
-  assert.equal(jpgBody.totalPhotos, 4);
+  assert.equal(jpgBody.totalPhotos, initialPhotos + 2);
 
   const { rows: storedRows } = await db.query(
     'SELECT id, storage_key, mime_type, size_bytes FROM photos WHERE id = ANY($1::text[])',

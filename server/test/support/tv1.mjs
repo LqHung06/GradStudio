@@ -6,6 +6,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deflateSync } from 'node:zlib';
 import jwt from 'jsonwebtoken';
 
 import { readConfig } from '../../src/config.mjs';
@@ -48,20 +49,75 @@ export function hashScrypt(password) {
   return `scrypt:${salt.toString('hex')}:${derived.toString('hex')}`;
 }
 
-export function validPng(totalBytes = 256) {
-  const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  const buf = Buffer.alloc(Math.max(totalBytes, sig.length), 0x41);
-  sig.copy(buf, 0);
-  return buf;
+const crcTable = new Uint32Array(256);
+for (let n = 0; n < 256; n += 1) {
+  let c = n;
+  for (let k = 0; k < 8; k += 1) {
+    c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+  }
+  crcTable[n] = c >>> 0;
 }
 
-export function validJpeg(totalBytes = 256) {
-  const sig = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00]);
-  const buf = Buffer.alloc(Math.max(totalBytes, sig.length + 2), 0x20);
-  sig.copy(buf, 0);
-  buf[buf.length - 2] = 0xff;
-  buf[buf.length - 1] = 0xd9;
-  return buf;
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i += 1) {
+    c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+  const chunk = Buffer.alloc(12 + data.length);
+  chunk.writeUInt32BE(data.length, 0);
+  chunk.write(type, 4, 4, 'ascii');
+  data.copy(chunk, 8);
+  chunk.writeUInt32BE(crc32(chunk.subarray(4, 8 + data.length)), 8 + data.length);
+  return chunk;
+}
+
+const pngSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const pngIhdr = pngChunk('IHDR', Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]));
+const pngIdat = pngChunk('IDAT', deflateSync(Buffer.from([0, 37, 99, 235])));
+const pngIend = pngChunk('IEND', Buffer.alloc(0));
+
+export function validPng(totalBytes = 256) {
+  const base = Buffer.concat([pngSig, pngIhdr, pngIdat, pngIend]);
+  const textPrefix = Buffer.from('Comment\0', 'ascii');
+  const minWithText = base.length + 12 + textPrefix.length;
+  if (totalBytes <= base.length) return base;
+  if (totalBytes < minWithText) {
+    const pad = Buffer.alloc(totalBytes - base.length, 0);
+    return Buffer.concat([base, pad]);
+  }
+  const textPayload = Buffer.alloc(totalBytes - base.length - 12, 0x41);
+  textPrefix.copy(textPayload, 0);
+  const textChunk = pngChunk('tEXt', textPayload);
+  return Buffer.concat([pngSig, pngIhdr, pngIdat, textChunk, pngIend]);
+}
+
+const baseJpeg = Buffer.from(
+  '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/wAALCAABAAEBAREA/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/9oACAEBAAA/ACv/2Q==',
+  'base64',
+);
+
+export function validJpeg(totalBytes = 512) {
+  if (totalBytes < baseJpeg.length + 4) return Buffer.from(baseJpeg);
+  const segments = [baseJpeg.subarray(0, 20)];
+  let left = totalBytes - baseJpeg.length;
+  while (left > 0) {
+    let payloadLen = Math.min(left - 4, 65533);
+    if (left - (payloadLen + 4) > 0 && left - (payloadLen + 4) < 4) {
+      payloadLen -= 4;
+    }
+    const seg = Buffer.alloc(payloadLen + 4, 0x41);
+    seg[0] = 0xff;
+    seg[1] = 0xfe;
+    seg.writeUInt16BE(payloadLen + 2, 2);
+    segments.push(seg);
+    left -= payloadLen + 4;
+  }
+  segments.push(baseJpeg.subarray(20));
+  return Buffer.concat(segments);
 }
 
 export function signedVnpayParams(attempt, merchant, secret, overrides = {}) {
