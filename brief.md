@@ -260,3 +260,17 @@ Rà một điểm giao vừa thay đổi. Contract 06 sau PR #46 đã phân bi�
 2. R4 và R7 trong reservation.test.mjs và admin-bookings.test.mjs. Kiểm hai cọc đúng hạn tranh cùng slot chỉ một booking giữ được. Booking còn lại giữ tiền đã thu, chưa có jobs hay nhắc, và khôi phục trên cùng mã khi dời sang giờ trống. Kiểm PATCH/cancel khi giao dịch còn hạn, gồm ca PATCH ưu tiên lý do việc chụp nhưng vẫn trả details.retryAt. Đối chiếu ID và tiến độ job khi dời lịch.
 3. Thêm ca S4 thuộc hội thoại và booking theo fixture Hưng bàn giao. Dùng tài khoản có quyền làm đối chứng cho các ca customer2 hoặc staff3 đọc ngoài phạm vi.
 ```
+
+## 54. [TV1 · 04/12/2026 · Antigravity] PA#4 M2 — Chốt 5 file contract của TV1 (README, 01, 08, 12, 13)
+
+```text
+Tách nhánh `contract/pa4-tv1` từ `main` (`7a658f3`) và hoàn thiện 5 file contract PA#4 của TV1 (không sửa `server/src/`, `server/test/`, `client/`, `mock/`, không tự ý `git add`/`commit`/`push`):
+
+1. Đối chiếu `AGENTS.md`, `BACKEND.md`, `docs/api/{03,05,06,09,10}` và cập nhật kèm `## Changes` ngày 2026-12-04:
+   - `docs/api/README.md`: đăng ký `GET /api/bookings/:code/previews/:photoId` (41 endpoints); thêm `superseded` vào `Proposal.status`; đổi `Photo.url` sang `/api/bookings/:code/previews/:photoId`; cập nhật mô tả field Admin-only (`createBookingBlockedReason`, `adminActions.cancelBlockedReason`, `adminActions.paymentRetryAt`, `lateCaptures[]`); cập nhật bảng Demo accounts có `customer2` (`u-han`) và `staff3` (`u-ha`); thay hướng dẫn chạy chuỗi bằng tự chạy từ fresh seed (`npm run seed`) kèm danh sách fixture (`GS-1017`, `GS-1018`, `GS-1019`, `GS-1021`, `GS-1022`, `GS-1023`).
+   - `docs/api/08-jobs.md`: đặc tả `GET /api/bookings/:code/previews/:photoId` (quyền `customer (own)`/`admin`/`staff (assigned)`, `Content-Type` ảnh, `Cache-Control: private, no-store`, `401`/`403`/`404`); quy tắc upload `S5` (magic bytes JPEG/PNG, tối đa `5 242 880` bytes, tên ngẫu nhiên ngoài `server/src/`); quy tắc PO 03/12 khóa `shoot` và `makeup` khỏi `done` khi khoản 70% đang `pending` còn hạn (`409` kèm `details.retryAt`), mở lại khi hết hạn/thất bại, khóa cả hai sau `paid_in_full` và mở `edit`; cập nhật ví dụ tự chạy từ fresh seed (gồm ví dụ `GET` preview và `409` kèm `retryAt`).
+   - `docs/api/01-auth.md`, `12-admins.md`, `13-settings.md`: cập nhật để mỗi file tự chạy từ fresh seed; `01-auth.md` bổ sung `customer2`/`staff3`, JWT `exp <= 24h`, kiểm tra `jti` trong `sessions` khi logout/khóa tài khoản, và giữ lỗi `401` đồng nhất giữa sai mật khẩu và email lạ.
+
+2. Ghi nguyên văn prompt này vào `brief.md` và ghi nhật ký mới dưới `## PA#4` trong `AI-LOG.md`.
+3. Chạy `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1`, kiểm tra `git diff --check`, rồi báo cáo kết quả và diff để mình review và commit trước khi viết test đỏ.
+```

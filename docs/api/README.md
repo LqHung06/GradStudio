@@ -1,11 +1,11 @@
-# GradStudio API — contract (PA#3)
+# GradStudio API — contract (PA#3 / PA#4)
 
 This folder is the contract between the React front end (`client/`) and the API. It is written **before** any code that uses it:
 
-- In PA#3, `mock/server.mjs` answers it exactly as written.
-- In PA#4, the Express server replaces the mock on the same port. The front end does not change.
+- In PA#3, `mock/server.mjs` answered it as a reference baseline (pinned at `2526dc5` for CI compatibility checks).
+- In PA#4, the Express + PostgreSQL 17 server in `server/` replaces the mock on the same port (`3001`). The React front end still calls relative `/api/...` paths and fetches booking previews through the authenticated preview route.
 
-`tools/contract-check.mjs` reads this folder in a fixed order: this `README.md` first, then the other files alphabetically (`01-…` to `13-…`). Each file is read top to bottom, and every example is sent to **one freshly started mock**. An example may therefore rely on what an earlier example created. The order of examples follows the main flow G1–G11 (see [Example chain](#example-chain)).
+`tools/contract-check.mjs` reads this folder in a fixed order: this `README.md` first, then the other files alphabetically (`01-…` to `13-…`). In PA#4, **every file (`01-…` to `13-…`) is self-contained from a fresh seed (`cd server && npm run seed`)** and is verified independently with `--only <file.md>` after resetting the database, rather than relying on state created by earlier files.
 
 This README holds no `http` examples. Code blocks here are `json` or `text` and are not sent.
 
@@ -73,15 +73,16 @@ Every endpoint has at least one example: a `http` request block followed by a `h
 | Valid token, but the role is not allowed | **403** `FORBIDDEN` |
 | A customer or staff member asks for an item that exists but is not theirs | **404** `NOT_FOUND` (the item is not revealed) |
 
-- **Demo accounts** (e-mail, password, the *name in examples* used in `{{token:<name>}}`) are listed in `FRONTEND.md`, section *Demo accounts*:
+- **Demo accounts** (e-mail, password, the *name in examples* used in `{{token:<name>}}`) are listed in `FRONTEND.md`, section *Demo accounts*, and extended for PA#4 in `BACKEND.md`, section *3. Demo accounts*:
 
 | Name in examples | Role | User id |
 |---|---|---|
 | `linh` | customer | `u-linh` |
-| `han` | customer | `u-han` |
+| `han` / `customer2` | customer | `u-han` (`han` kept in legacy examples; `customer2` is the PA#4 alias in `BACKEND.md`) |
 | `thao` | admin | `u-thao` |
 | `mai` | staff | `u-mai` |
 | `tuan` | staff | `u-tuan` |
+| `staff3` | staff | `u-ha` (PA#4 seed enables login for S4 staff scope tests) |
 | `superadmin` | superadmin | `u-superadmin` |
 
 ## Error shape
@@ -97,7 +98,7 @@ Every error answer of every endpoint has this one shape:
 | `error.code` | string | yes | One of the codes below. The front end decides what to do from this field. |
 | `error.message` | string | yes | Vietnamese text that can be shown to the user as it is. |
 | `error.fields` | object | yes | One Vietnamese message per invalid field. It is `{}` when the error is not about fields. Keys are field paths as written in the request body, using dots and indexes: `email`, `request.preferredDate`, `items.1.roomId`. |
-| `error.details` | object or `null` | yes | `null`, except for `CLASH`, where it is `{"clashes": [Clash…], "suggestions": [Suggestion…]}` (see [Shared objects](#shared-objects)). |
+| `error.details` | object or `null` | yes | `null`, except for `409 CLASH` (`{"clashes": [Clash…], "suggestions": [Suggestion…]}`) and active-payment `409 CONFLICT` (`{"retryAt": "<ISO 8601 +07:00>"}` per `06-payments.md`, `08-jobs.md`, `10-admin-bookings.md`). |
 
 | HTTP | `error.code` | When |
 |---|---|---|
@@ -152,7 +153,7 @@ The `500` answer of the mock in `error` mode:
 | Booking | `paymentStatus` | `unpaid` → Chưa cọc · `deposit_paid` → Đã cọc 30% · `paid_in_full` → Đã thanh toán đủ |
 | Payment | `status` | `pending` → Đang chờ thanh toán · `succeeded` → Thành công · `failed` → Thất bại |
 | Payment | `kind` | `deposit` → Cọc 30% · `remaining` → 70% còn lại |
-| Proposal | `status` | `pending` → Chờ khách trả lời · `accepted` → Khách đã đồng ý · `declined` → Khách đã từ chối |
+| Proposal | `status` | `pending` → Chờ khách trả lời · `accepted` → Khách đã đồng ý · `declined` → Khách đã từ chối · `superseded` → Đã bị thay thế |
 | Job | `status` | `todo` → Chưa bắt đầu · `in_progress` → Đang làm · `done` → Hoàn thành |
 | Job, schedule item | `kind` | `makeup` → Makeup · `shoot` → Chụp ảnh · `edit` → Chỉnh ảnh (`edit` is used by jobs only) |
 | Reminder | `emailStatus` | `queued` → Chờ gửi · `sent` → Đã gửi · `failed` → Gửi lỗi |
@@ -303,9 +304,18 @@ Proposal:
  "note": "09:00 bị trùng vì Mai bận 08:00–12:00"}
 ```
 
+### Admin-only read extensions (PA#4)
+
+Customer and assigned-staff reads keep only the documented base shapes (`{conversation}` or `{booking}`). When an `admin` caller reads detail endpoints, PA#4 adds:
+
+- `GET /api/conversations/:id` (`03-conversations.md`): `conversation.createBookingBlockedReason` (`string | null`), reporting why G6 booking creation is currently blocked (for example `"Khách đã gửi yêu cầu đổi giờ"` after a structured change request).
+- `GET /api/bookings/:code` (`05-bookings.md`, `10-admin-bookings.md`):
+  - `adminActions`: `{rescheduleBlockedReason, cancelBlockedReason, finalLinkBlockedReason, paymentRetryAt, editor}`.
+  - `lateCaptures`: `[]` or entries `{"paymentId", "kind", "expiresAt", "lateCapture": {"status", "label", "amount", "gatewayTransactionNo", "gatewayPayDate", "receivedAt"}}` projecting verified unapplied gateway captures (`"Nhận sau hạn"`, `"Nhận sau khi hủy"`, `"Thực thu lượt cũ đã bị thay thế"` from `06-payments.md`).
+
 ### Job
 
-Owned by `08-jobs.md`. When a deposit succeeds, the mock creates the jobs of that booking (`06-payments.md`):
+Owned by `08-jobs.md`. When a deposit succeeds (or G10 recovers a paid clash onto a free slot), the server creates `shoot` and `edit` jobs, plus at most one `makeup` job when the snapshotted package (`includesMakeup`) or extras (`ex-makeup`) require makeup:
 
 ```json
 {"id": "J-GS-1024-shoot", "bookingCode": "GS-1024", "kind": "shoot", "date": "2026-10-24", "start": "14:00", "end": "16:00",
@@ -320,14 +330,14 @@ Owned by `08-jobs.md`. When a deposit succeeds, the mock creates the jobs of tha
 
 ### Photo
 
-Created by `POST /api/bookings/:code/previews` (`08-jobs.md`), listed by `GET /api/bookings/:code/photos` (`09-gallery.md`):
+Created by `POST /api/bookings/:code/previews` (`08-jobs.md`), downloaded by `GET /api/bookings/:code/previews/:photoId` (`08-jobs.md`), listed by `GET /api/bookings/:code/photos` (`09-gallery.md`):
 
 ```json
-{"id": "ph-01", "bookingCode": "GS-1024", "url": "/samples/preview-01.svg", "alt": "Ảnh xem trước số 1 (minh họa)",
+{"id": "ph-01", "bookingCode": "GS-1024", "url": "/api/bookings/GS-1024/previews/ph-01", "alt": "Ảnh xem trước số 1 (minh họa)",
  "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "2026-10-24T17:00:00+07:00"}
 ```
 
-`url` is a path served by the front end (`client/public/`), not by the API. Images are illustrations; there are no photos of real people.
+In PA#4, `url` points to the authenticated preview download endpoint (`GET /api/bookings/:code/previews/:photoId`, fetched with `Authorization: Bearer <token>`, S4/S5). In PA#3 (`mock/`), `url` was a static path `/samples/preview-01.svg`. Images are illustrations; there are no photos of real people.
 
 ## Endpoints
 
@@ -364,6 +374,7 @@ Every request the app makes is in this table, and every row has at least one exa
 | GET | `/api/jobs/:id` | staff (assigned) | `08-jobs.md` | G8 |
 | PATCH | `/api/jobs/:id` | staff (assigned) | `08-jobs.md` | G8 |
 | POST | `/api/bookings/:code/previews` | staff (assigned) | `08-jobs.md` | G8 |
+| GET | `/api/bookings/:code/previews/:photoId` | customer (own), admin, staff (assigned) | `08-jobs.md` | G8, G9 |
 | GET | `/api/bookings/:code/photos` | customer (own), admin, staff (assigned) | `09-gallery.md` | G8, G9 |
 | PUT | `/api/bookings/:code/selection` | customer (own) | `09-gallery.md` | G9 |
 | PATCH | `/api/bookings/:code` | admin | `10-admin-bookings.md` | G10 |
@@ -380,55 +391,34 @@ In PA#4, `POST /api/payments/confirm` replaces the PA#3 `POST /api/test-gateway/
 
 ## Example chain
 
-The examples of all files run in this order on one freshly started mock. Every file writes its examples so that they work at its place in the chain:
+In **PA#3**, the examples ran sequentially on one fresh mock in the order `01` → `13`. In **PA#4**, every contract file (`01-auth.md` through `13-settings.md`) is written to run **independently from a fresh seed (`cd server && npm run seed`)** via `node tools/contract-check.mjs --only <file.md>`, using historical fixtures (`GS-1017`..`GS-1023`) while leaving `GS-1024` and `PAY-1` unallocated until created at runtime:
 
-1. **`01-auth`:** sign in (a successful sign-in is the **first** `POST …/login` example, because `contract-check` uses it to get tokens).
-2. **`02-catalog`:** read the catalogue (no state change).
-3. **`03-conversations`:**
-   1. Linh sends a booking request in `c-linh`; Thảo replies.
-   2. Thảo proposes 09:00 and gets **409 `CLASH`**.
-   3. Thảo proposes `p-1` (make-up 14:00–15:00, shoot 15:00–17:00); Linh **declines** it.
-   4. Thảo proposes `p-2` (make-up 13:00–14:00, shoot 14:00–16:00); Linh **accepts** it. `c-linh` becomes `scheduled`.
-4. **`04-availability`:**
-   - Check 09:00: `available: false`, with the reason and suggestions.
-   - Check 13:00/14:00: `available: true`.
-5. **`05-bookings`:**
-   - Create from `p-1`: **409 `CONFLICT`**.
-   - Create from `p-2`: **201**, booking **`GS-1024`**, `awaiting_deposit`.
-6. **`06-payments`:**
-   - `PAY-1` deposit, gateway `failed`: GS-1024 stays `awaiting_deposit`.
-   - `PAY-2` deposit, gateway `success`: GS-1024 becomes `booked`. The jobs `J-GS-1024-makeup`, `-shoot`, `-edit` and reminder `rm-1` are created.
-7. **`07-reminders`:** Linh reads `rm-1`.
-8. **`08-jobs`:**
-   - Tuấn lists his jobs and updates `J-GS-1024-shoot` to `done`.
-   - Tuấn uploads previews to GS-1024: an exact 5 MiB (`5 242 880` bytes) PNG (201), a 5 MiB + 1 byte (`5 242 881` bytes) PNG (400), and a PDF (400).
-9. **`09-gallery`:**
-   - Linh reads the photos of GS-1024.
-   - Selecting 31 photos gives **400**; selecting 30 gives **200**.
-   - Linh pays the remaining 70% (`PAY-3`, gateway `success`): `paid_in_full`.
-10. **`10-admin-bookings`:**
-    - Thảo PATCHes GS-1023 with date/items for 24/10 09:00 → **409 CLASH**, no mutation.
-    - Thảo PATCHes date/items for 25/10 09:00 → **200**, no customer re-acceptance (G10, PO).
-    - Thảo cancels GS-1023 and sets the final link of GS-1024.
-    - Supplemental examples: repeat cancel → 409; propose a fresh p-3 after cancellation, Hân accepts (G6), create replacement GS-1025 in c-han. This does not change GS-1024.
-    - Payment.reservationFailure remains a TV2 handoff (R08).
+| File | Fresh-seed fixture(s) used |
+|---|---|
+| `01-auth` | All 7 seeded demo accounts (`linh`, `customer2`, `thao`, `mai`, `tuan`, `staff3`, `superadmin`) plus un-activated customer `khoa` (`401`). |
+| `02-catalog` | Seeded services (`sv-ky-yeu` fixed `4200000`), packages (`pkg-tn-premium` `includesMakeup: true`, `pkg-cv` `false`), free extras (`ex-makeup`, `ex-costume`). |
+| `03-conversations`, `04-availability`, `05-bookings` | `c-linh` (unbooked `consulting`, `m-1`/`m-2`), `c-han` (`GS-1023`), `GS-1021` (24/10 `08:00–12:00` Mai, `staff3`/Hà, Phòng A); G6 creates `GS-1024`. |
+| `06-payments` | `GS-1023` (`awaiting_deposit`) creates `PAY-1`; `GS-1017` (`booked`, `selectedCount: 0`, historical `PAY-1017-1`); VNPAY Sandbox return verified in M1. |
+| `07-reminders` | `GS-1017` (`rm-1017` `sent`); `GET /api/reminders` is read-only and `npm run reminders` dispatches due emails via SMTP. |
+| `08-jobs` | `GS-1021`, `GS-1022` (`tuấn` shoot `done`, `edit` `todo`, `ph-101`..`ph-136`), `GS-1017` (`ph-1017-01`..`ph-1017-36`, 70% lock example), `GS-1018` (`paid_in_full`). |
+| `09-gallery` | `GS-1017` (36 seeded previews `ph-1017-01`..`ph-1017-36`), `GS-1018` (`paid_in_full` selection lock), `GS-1022` (`404` isolation). |
+| `10-admin-bookings` | `GS-1021`, `GS-1023` (`awaiting_deposit`, `editor_id: u-tuan`), `GS-1017`, `GS-1018` (all jobs `done`, `finalLink: null`). |
+| `11-receive` | `GS-1018` (missing `finalLink` → `409`), `GS-1019` (`paid_in_full` + `finalLink` set → `200`, `completed` + `done`), `GS-1022` (`404`). |
+| `12-admins`, `13-settings` | Seeded `u-thao` + `u-superadmin` and baseline settings (`08:00–20:00` weekday/weekend, `reminderHoursBefore: 24`). |
 
-11. **`11-receive`:** Linh receives the photos of GS-1024; the booking becomes `completed`.
-12. **`12-admins`, `13-settings`:** the Superadmin lists, creates, locks/unlocks Admins (verifying locked sign-in refusal `403`, locked token refusal `401`, and unlocked sign-in `200`), then reads and saves the settings.
+### Historical PA#3 seed summary (`mock/data/`)
 
-### Data the mock starts with
-
-Ids from `mock/data/`, so that every route has data when opened directly:
+Ids used by the reference PA#3 mock data (`mock/data/*.json`) and carried into PA#4 baseline fixtures:
 
 | Kind | Starting data |
 |---|---|
-| Users | Can sign in: `u-linh` (Linh), `u-han` (Lê Ngọc Hân), `u-thao` (Thảo), `u-mai` (Mai, make-up), `u-tuan` (Tuấn, photographer), `u-superadmin`.<br>Cannot sign in (people of the story): `u-ha` (Hà, photographer), and the customers of the seeded bookings `u-khoa` (Trần Minh Khoa), `u-bao` (Hồ Gia Bảo), `u-anh` (Phạm Hoàng Anh). Full list in `01-auth.md`. |
+| Users | Can sign in in PA#4 (`7` demo accounts): `u-linh` (`linh`), `u-han` (`customer2`/`han`), `u-thao` (`thao`), `u-mai` (`mai`), `u-tuan` (`tuan`), `u-ha` (`staff3`), `u-superadmin` (`superadmin`).<br>Story-only customers without demo login: `u-khoa` (Trần Minh Khoa), `u-bao` (Hồ Gia Bảo), `u-anh` (Phạm Hoàng Anh). Full list in `01-auth.md`. |
 | Rooms | `r-a` (Phòng A), `r-b` (Phòng B) |
-| Services | `sv-ky-yeu` (Kỷ yếu lớp, from 350 000 per person), `sv-tot-nghiep` (Tốt nghiệp, from 1 800 000), `sv-chan-dung` (Chân dung/CV, from 690 000) |
-| Package | `pkg-tn-premium` (Gói Tốt nghiệp Premium, 2 hours, 30 edited photos, 1 800 000) |
-| Extras | `ex-makeup`, `ex-costume` |
-| Conversations | `c-linh` (`consulting`, already holds Linh's 09:00 question and the studio's reply), `c-khoa` (`unanswered`), `c-han` (`scheduled`, linked to `GS-1023`), `c-bao` (`scheduled`), `c-anh` (`done`) |
-| Bookings | `GS-1020` (Phạm Hoàng Anh, `completed`)<br>`GS-1021` (Hồ Gia Bảo · Lớp 12A3, `booked`, 24/10 08:00–12:00 with Mai and Hà in Phòng A; this is why Mai is busy)<br>`GS-1022` (Trần Minh Khoa, `booked`, 36 previews `ph-101` … `ph-136`, jobs for Tuấn)<br>`GS-1023` (Lê Ngọc Hân, `awaiting_deposit`, conversationId: `"c-han"`) |
+| Services | `sv-ky-yeu` (Kỷ yếu lớp, fixed `4 200 000`, `priceUnit: null` in PA#4; PA#3 legacy showed `350 000`), `sv-tot-nghiep` (`1 800 000`), `sv-chan-dung` (`690 000`) |
+| Package | `pkg-tn-premium` (Gói Tốt nghiệp Premium, 2 hours, 30 edited photos, `1 800 000`, `includesMakeup: true`), `pkg-ky-yeu` (`4 200 000`, `false`), `pkg-cv` (`690 000`, `false`) |
+| Extras | `ex-makeup`, `ex-costume` (both free, available on every package) |
+| Conversations | `c-linh` (`consulting`, holds `m-1`/`m-2`), `c-khoa` (`unanswered`), `c-han` (`scheduled`, linked to `GS-1023`), `c-bao` (`scheduled`), `c-anh` (`done`) |
+| Bookings | `GS-1017`..`GS-1019` (PA#4 historical fixtures for Linh: `deposit_paid`/`paid_in_full`)<br>`GS-1020` (Phạm Hoàng Anh, `completed`)<br>`GS-1021` (Hồ Gia Bảo · Lớp 12A3, `booked`, 24/10 08:00–12:00 with Mai and Hà/`staff3` in Phòng A)<br>`GS-1022` (Trần Minh Khoa, `booked`, 20/10, 36 previews `ph-101`..`ph-136`, jobs for Tuấn)<br>`GS-1023` (Lê Ngọc Hân / `customer2`, `awaiting_deposit`, `c-han`, `editor_id: u-tuan` in PA#4) |
 
 ## Mock behaviour
 
@@ -463,6 +453,7 @@ The mock does not invent other rules.
 
 ## Changes
 
+- 2026-12-04: PA#4 M2 — register `GET /api/bookings/:code/previews/:photoId` (41 endpoints, `08-jobs.md`) and update `Photo.url` (`S4`/`S5`); add `superseded` to `Proposal.status`, document `error.details.retryAt` and Admin-only detail extensions (`createBookingBlockedReason`, `adminActions.*`, `lateCaptures[]`), list PA#4 demo aliases (`customer2`, `staff3`), and update the example runner notes to self-contained fresh-seed execution (`GS-1017`..`GS-1023`). (TV1)
 - 2026-12-03: PA#4 M2 — replace PA#3 `POST /api/test-gateway/:paymentId` with `POST /api/payments/confirm` in the endpoint table (`06-payments.md`). (TV2, approved for CI Gate 2 sync)
 - 2026-11-30: PO resubmission §§1, 4. Clarify the staff skill for makeup schedule items. The scheduling request/response fields are unchanged.
 
