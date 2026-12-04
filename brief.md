@@ -274,3 +274,37 @@ Tách nhánh `contract/pa4-tv1` từ `main` (`7a658f3`) và hoàn thiện 5 file
 2. Ghi nguyên văn prompt này vào `brief.md` và ghi nhật ký mới dưới `## PA#4` trong `AI-LOG.md`.
 3. Chạy `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1`, kiểm tra `git diff --check`, rồi báo cáo kết quả và diff để mình review và commit trước khi viết test đỏ.
 ```
+
+## 55. [TV1 · 04/12/2026 · Antigravity] PA#4 M3 — Test đỏ cho bảo mật S1–S5, Auth/Admins/Settings, Uploads và Jobs
+
+```text
+Hiện đã merge và bạn hãy triển khai cv2 nhé, nhớ để ý review của Kiệt:
+Prompt: Tách nhánh `test/pa4-tv1-m3` từ `contract/pa4-tv1` (hoặc `main` nếu PR #49 đã merge), viết bộ test HTTP đỏ M3 cho phần của TV1 trong `server/test/` (không sửa `server/src/`, `docs/api/`, `client/`, `mock/`, không sửa các file test của TV3, không tự ý `git add`/`commit`/`push`):
+
+1. Đọc `AGENTS.md`, `server/test/README.md`, `server/db/schema.sql`, `BACKEND.md`, `docs/api/{README,01-auth,06-payments,08-jobs,09-gallery,12-admins,13-settings}.md` và `AI-LOG.md` mục 53–54.
+
+2. Tạo helper riêng `server/test/support/tv1.mjs` (và fixture nếu cần):
+   - Cô lập từng ca test vào schema PostgreSQL 17 riêng (`CREATE SCHEMA` / `search_path` / `DROP SCHEMA ... CASCADE`) dựa trên `DATABASE_URL` (dùng `readConfig()`), khởi tạo trực tiếp `server/db/schema.sql`, và spawn server Express thật bằng `createApp().listen(0, ...)` (dọn `UPLOAD_DIR` bằng `rm(..., { recursive: true, force: true })`).
+   - Đặt tên mọi `test(...)` bắt đầu bằng mã `R4`, `R6`, `S1`–`S5`, tuyệt đối không dùng `.skip`/`.only`/`.todo`, và trong mọi ca từ chối đều kèm request hợp lệ đối chứng.
+
+3. Viết đủ 4 file test đỏ của TV1:
+   - `server/test/security.test.mjs` (`S1`, `S2`, `S3`):
+     - `S2`: spawn `server/src/start.mjs` khi thiếu `JWT_SECRET` (hoặc rỗng) phải thoát khác `0` trước khi listen và in thông báo lỗi; khi có `JWT_SECRET` ngẫu nhiên thì server lắng nghe và phản hồi HTTP hợp lệ.
+     - `S3`: với `CORS_ORIGIN` rỗng, gửi request kèm `Origin: https://evil.example` (kể cả preflight `OPTIONS`) không được trả `Access-Control-Allow-Origin: *` hay phản chiếu origin lạ.
+     - `S1`: gửi chuỗi nghi SQL injection qua query/sort/filter/ID -> trả `400`/`404` đúng shape `error`, không lỗi SQL `500`.
+   - `server/test/auth-admins-settings.test.mjs` (`S4`, `S1`, `R1`, `R9`):
+     - `POST /api/auth/login`: kiểm 7 tài khoản demo (`customer2`, `staff3` bật được `200`, tài khoản không kích hoạt `khoa` / sai mật khẩu / email lạ trả cùng `401 INVALID_CREDENTIALS`), mật khẩu DB lưu dạng hash `scrypt`.
+     - `GET /api/auth/me` & `POST /api/auth/logout`: kiểm JWT `exp <= 24h`, chữ ký sai/`alg: none`/payload sửa/`role` giả trong body, và dùng lại token sau `logout` (`jti` đã thu hồi) trả `401`.
+     - `GET/POST/PATCH /api/admins`: chỉ `superadmin` được phép (`admin` Thảo bị `403`), email trùng khác hoa/thường `409 EMAIL_TAKEN`, khóa Admin (`active: false`) làm login trả `403` và token JWT cũ đã cấp trước đó trả `401`, mở khóa lại trả `200`.
+     - `GET/PUT /api/settings`: tách `weekday`/`weekend` và `reminderHoursBefore` (biên `0`/`169` → `400`, `1`/`168` → `200`), chặn `admin`/`staff` bằng `403`.
+   - `server/test/uploads.test.mjs` (`S4`, `S5`):
+     - `POST /api/bookings/:code/previews`: JPEG/PNG magic bytes thật chấp nhận ở `5 242 880` bytes (`201`, tên lưu ngẫu nhiên ngoài `server/src/`), từ chối ở `5 242 881` bytes (`400`), từ chối file giả MIME (HTML/SVG/PDF khai `image/jpeg` hoặc tên `../../evil.png` đổi đuôi) không để sót file trên `UPLOAD_DIR` hay DB, khóa `mai` (make-up `403`) và `staff3` (`404`).
+     - `GET /api/bookings/:code/previews/:photoId`: thiếu token `401`, `customer2`/`staff3`/ghép nhầm `photoId` booking khác `404`, còn `linh`/`mai`/`tuan`/`thao` tải được `200` đúng raw bytes, đúng `Content-Type` ảnh và `Cache-Control: private, no-store`.
+   - `server/test/jobs.test.mjs` (`R4`, `R6`, `S4`):
+     - Đọc/lọc/cập nhật job (`staff3` đọc `GS-1021` `200`, `GS-1024` `404`), khóa `PATCH`/`POST previews` sau hủy (`409`, vẫn đọc được `GET`), chặn `edit` trước khi chọn ảnh và `paid_in_full`.
+     - Quy tắc PO `03/12/2026` (`R6`): khi khoản `remaining` 70% đang `pending` trước `expiresAt`, kéo `shoot` hoặc `makeup` khỏi `done` trả `409` kèm `details.retryAt`; khi hết hạn hoặc `failed` thì mở lại; khi `paid_in_full` thì khóa cả `shoot` và `makeup` (`details: null`) và mở `edit` tới khi có `finalLink`/`completed`.
+     - Kiểm `R4` số lượng job sinh ra sau `POST /api/payments/confirm` cọc 30% thành công (`2` job cho `pkg-cv` không makeup; `3` job cho `pkg-tn-premium` hoặc `pkg-cv` + `ex-makeup` hoặc cả hai).
+
+4. Ghi nguyên văn prompt này thành mục tiếp theo trong `brief.md` và ghi nhật ký mới dưới `## PA#4` trong `AI-LOG.md` (nêu rõ số ca đỏ thực tế trên PostgreSQL 17).
+5. Chạy thử toàn bộ 4 file test mới của TV1 trên một PostgreSQL 17 DB trống (dùng `DATABASE_URL` hoặc container PostgreSQL 17 tạm nếu máy chưa bật service sẵn, nhớ xóa container tạm nếu tự dựng), xác nhận toàn bộ các ca mới đều fail đúng lý do chưa có implementation (không bị lỗi syntax/harness), kiểm tra `git diff -- server/src docs/api client mock` trống và `git diff --check` sạch để mình review và commit đỏ.
+```
