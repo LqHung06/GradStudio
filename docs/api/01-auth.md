@@ -1,7 +1,7 @@
-# 01 — Auth: sign in, current user, sign out (G2)
+# 01 — Auth: sign in, current user, sign out (G2, S2, S4)
 
 > **Owner:** TV1 Lê Quốc Hưng. This file uses the conventions, the error shape and the **User** object defined in [`README.md`](README.md).
-> **Place in the example chain:** first. The **first** example below is a successful sign-in. `tools/contract-check.mjs` reuses that example to get every `{{token:<name>}}`, so it must stay first and must stay valid.
+> **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). The **first** example below must stay a valid sign-in because `tools/contract-check.mjs` reuses it to obtain `{{token:<name>}}`.
 
 | Method | Path | Roles |
 |---|---|---|
@@ -9,24 +9,24 @@
 | GET | `/api/auth/me` | signed-in |
 | POST | `/api/auth/logout` | signed-in |
 
-## Starting data (`mock/data/users.json`)
+## Fresh-seed user fixtures (`npm run seed`)
 
-| id | name | role | e-mail | Can sign in |
+| id | name | role | e-mail | Can sign in (PA#4 demo) |
 |---|---|---|---|---|
-| `u-linh` | Linh | customer | `linh@gradstudio.test` | yes, `linh-demo` |
-| `u-thao` | Thảo | admin | `thao@gradstudio.test` | yes, `thao-demo` |
-| `u-mai` | Mai | staff (make-up) | `mai@gradstudio.test` | yes, `mai-demo` |
-| `u-tuan` | Tuấn | staff (photographer) | `tuan@gradstudio.test` | yes, `tuan-demo` |
-| `u-ha` | Hà | staff (photographer) | `ha@gradstudio.test` | no |
-| `u-superadmin` | Superadmin | superadmin | `superadmin@gradstudio.test` | yes, `superadmin-demo` |
-| `u-khoa` | Trần Minh Khoa | customer | `khoa@gradstudio.test` | no |
-| `u-bao` | Hồ Gia Bảo | customer | `bao@gradstudio.test` | no |
-| `u-han` | Lê Ngọc Hân | customer | `han@gradstudio.test` | yes, `han-demo` |
-| `u-anh` | Phạm Hoàng Anh | customer | `anh@gradstudio.test` | no |
+| `u-linh` | Linh | customer | `linh@gradstudio.test` | yes, `linh-demo` (`linh`) |
+| `u-han` | Lê Ngọc Hân | customer | `han@gradstudio.test` | yes, `han-demo` (`customer2`, PA#3 alias `han`) |
+| `u-thao` | Thảo | admin | `thao@gradstudio.test` | yes, `thao-demo` (`thao`) |
+| `u-mai` | Mai | staff (make-up) | `mai@gradstudio.test` | yes, `mai-demo` (`mai`) |
+| `u-tuan` | Tuấn | staff (photographer/editor) | `tuan@gradstudio.test` | yes, `tuan-demo` (`tuan`) |
+| `u-ha` | Hà | staff (photographer/editor) | `ha@gradstudio.test` | yes, `staff3-demo` (`staff3`; PA#4 S4 scope fixture) |
+| `u-superadmin` | Superadmin | superadmin | `superadmin@gradstudio.test` | yes, `superadmin-demo` (`superadmin`) |
+| `u-khoa` | Trần Minh Khoa | customer | `khoa@gradstudio.test` | no (seeded booking owner only) |
+| `u-bao` | Hồ Gia Bảo | customer | `bao@gradstudio.test` | no (seeded booking owner only) |
+| `u-anh` | Phạm Hoàng Anh | customer | `anh@gradstudio.test` | no (seeded booking owner only) |
 
-- Users marked "no" exist only as people in the story (customers of the seeded bookings, the second photographer). They have no password, and signing in as them answers `401 INVALID_CREDENTIALS`.
-- The accounts that can sign in are the *Demo accounts* of `FRONTEND.md`.
-- Admin accounts created through `POST /api/admins` (`12-admins.md`) can sign in too.
+- Passwords in PA#4 PostgreSQL are stored salted-hashed (`crypto.scrypt` in `users.password_hash`), never plaintext.
+- Users marked "no" exist only as seeded booking owners; signing in as them, using an unknown e-mail, or sending a wrong password all return the exact same `401 INVALID_CREDENTIALS` answer (`"Email hoặc mật khẩu không đúng"`) so login does not enumerate valid accounts.
+- Admin accounts created through `POST /api/admins` (`12-admins.md`) can sign in too while `active` is `true`.
 
 ---
 
@@ -42,13 +42,14 @@ Signs a user in and returns a token.
 | `email` | string | yes | A valid e-mail address, at most 120 characters. Compared without case. Spaces around it are ignored. |
 | `password` | string | yes | 1 to 100 characters |
 
-- **200 OK:** `{"token": string, "user": User}`. The front end sends the token as `Authorization: Bearer <token>` on every later request. In the mock the token is `token-<userId>`; the front end must not rely on that format.
+- **200 OK:** `{"token": string, "user": User}`.
+  - In **PA#4**, `token` is a signed JWT (`HS256` with `JWT_SECRET` from environment, **`exp <= 24h`**, carrying `sub`, `jti`, `role`) backed by a persistent row in `sessions (jti, user_id, expires_at)`. Any caller-supplied `role` or `id` field in the request body is ignored; authorization on protected routes always reads `role` and `sub` from the verified JWT (`S2`, `S4`). Missing `JWT_SECRET` refuses server startup before listening (`S2`).
 - **Errors:**
 
 | Status | `error.code` | When | `error.fields` |
 |---|---|---|---|
 | 400 | `VALIDATION` | `email` or `password` is missing, empty, too long, or `email` is not an e-mail address | One message per invalid field |
-| 401 | `INVALID_CREDENTIALS` | No account with this e-mail and password, or the account cannot sign in | `{}` |
+| 401 | `INVALID_CREDENTIALS` | Wrong password, unknown e-mail, or an un-activated story account (uniform response) | `{}` |
 | 403 | `FORBIDDEN` | The account is locked (`active: false`). Message: `"Tài khoản đã bị khóa"`. Executable lock → refused sign-in → unlock sequence is in `12-admins.md`. | `{}` |
 
 - This endpoint keeps working when the mock runs in `MOCK_MODE=error`, so the error screens can be reached after signing in.
@@ -163,7 +164,7 @@ Returns the user the token belongs to. The front end calls it when the app opens
 
 | Status | `error.code` | When |
 |---|---|---|
-| 401 | `UNAUTHENTICATED` | No `Authorization` header, a token that matches no user, or a token belonging to a locked account (`active: false`) |
+| 401 | `UNAUTHENTICATED` | Missing header, invalid/expired/tampered/`alg:none` JWT, revoked `sessions.jti` (after logout), unknown user, or locked account (`active: false`) |
 
 ### Examples
 
@@ -181,6 +182,18 @@ Content-Type: application/json
 
 ```http
 GET /api/auth/me
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"user": {"id": "u-han", "name": "Lê Ngọc Hân", "role": "customer"}}
+```
+
+```http
+GET /api/auth/me
 Authorization: Bearer {{token:tuan}}
 ```
 
@@ -189,6 +202,18 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"user": {"id": "u-tuan", "name": "Tuấn", "role": "staff"}}
+```
+
+```http
+GET /api/auth/me
+Authorization: Bearer {{token:staff3}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"user": {"id": "u-ha", "name": "Hà", "role": "staff"}}
 ```
 
 No token:
@@ -233,9 +258,9 @@ Ends the session.
 |---|---|---|
 | 401 | `UNAUTHENTICATED` | No token, a token that matches no user, or a token belonging to a locked account (`active: false`) |
 
-- **Mock:** mock tokens (`token-<userId>`) are not stored, so signing out does not invalidate them. The same token works again after sign-out. Later examples in the chain depend on that, because `contract-check` keeps using the token it got first. In PA#4 the real server invalidates the token; the front end behaves the same either way.
+- **PA#4 session revocation:** Express verifies the JWT signature and sets `sessions.revoked_at = NOW()` for that token's `jti` inside PostgreSQL. Any subsequent request presenting that same JWT receives `401 UNAUTHENTICATED` (`S4`). *(In legacy PA#3 mock, tokens were stateless strings.)*
 
-### Examples
+### Examples (placed last so earlier `{{token:linh}}` examples stay valid)
 
 ```http
 POST /api/auth/logout
@@ -260,6 +285,8 @@ Content-Type: application/json
 ## Changes
 
 Every change to this file, once front-end code uses it, gets a line here: the date, what changed and why.
+
+- 2026-12-04: PA#4 M2 — make file self-contained from fresh seed (`npm run seed`), document all 7 PA#4 demo accounts (`customer2`/`u-han`, `staff3`/`u-ha` enabled for S4 checks), specify salted `scrypt` password storage, signed `HS256` JWT (`exp <= 24h`, `sub`/`jti`/`role`) backed by PostgreSQL `sessions` revocation on `POST /api/auth/logout`, and uniform `401 INVALID_CREDENTIALS` responses. (TV1)
 
 - 2026-11-19: first version. (TV1)
 - 2026-11-20: `u-han` can now sign in (`han-demo`) to accept rescheduling proposal `p-3` for `GS-1023`. (TV1)

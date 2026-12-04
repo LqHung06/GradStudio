@@ -1,7 +1,7 @@
-# 12 — Admin accounts (G11)
+# 12 — Admin accounts (G11, S4)
 
-> **Owner:** TV1 Lê Quốc Hưng. This file uses the conventions and the error shape defined in [`README.md`](README.md).
-> **Place in the example chain:** after `11-receive`. Nothing later depends on it except `13-settings`.
+> **Owner:** TV1 Lê Quốc Hưng. This file uses the conventions, the error shape and the **User** object defined in [`README.md`](README.md).
+> **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). Starts with seeded Admin Thảo (`u-thao`) and Superadmin (`u-superadmin`), creates a new Admin inline, and tests lock/unlock/auth guards directly.
 
 | Method | Path | Roles |
 |---|---|---|
@@ -17,7 +17,7 @@
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | The user id. New Admins get `u-admin-1`, `u-admin-2`, … in the mock. |
+| `id` | string | The user id. Seeded Thảo is `u-thao`; newly created Admins get deterministic or server-assigned IDs (e.g. `u-admin-1`, `u-admin-2`, …). |
 | `name` | string | Display name |
 | `email` | string | Sign-in e-mail, stored in lower case |
 | `active` | boolean | Whether the Admin account is active (`true`) or locked (`false`). A locked Admin cannot sign in (`403 FORBIDDEN`) or use an existing token (`401 UNAUTHENTICATED`). |
@@ -257,7 +257,7 @@ Content-Type: application/json
 {"error": {"code": "FORBIDDEN", "message": "Tài khoản đã bị khóa", "fields": {}, "details": null}}
 ```
 
-The locked Admin's previously issued token is also refused on protected endpoints:
+The locked Admin's previously issued token is also refused on protected endpoints (`401 UNAUTHENTICATED`). In the PA#4 server suite (`server/test/`), the test sends the exact JWT captured from `POST /api/auth/login` above; the static block below keeps the PA#3 stand-in token so `contract-check` stays stateless:
 
 ```http
 GET /api/auth/me
@@ -358,6 +358,8 @@ Content-Type: application/json
 ## Changes
 
 Every change to this file, once front-end code uses it, gets a line here: the date, what changed and why.
+
+- 2026-12-04: PA#4 M2 — mark examples self-contained from fresh seed (`npm run seed`), clarify `u-thao` / `u-superadmin` fixtures, and document PA#4 JWT session check (`401 UNAUTHENTICATED`) when an Admin account is locked (`active: false`). (TV1)
 
 - 2026-11-19: first version. (TV1)
 - 2026-11-23: add `PATCH /api/admins/:id` to lock/unlock Admin accounts (R01, team decision on PO #1); `active` reflects real account status; add sequential examples for lock → login refused (`403`) → old token refused (`401`) → unlock → login succeeded (`200`). (TV1)

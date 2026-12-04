@@ -1,7 +1,7 @@
-# 13 — System settings (G11)
+# 13 — System settings (G11, R1, R9, S4)
 
 > **Owner:** TV1 Lê Quốc Hưng. This file uses the conventions and the error shape defined in [`README.md`](README.md).
-> **Place in the example chain:** last.
+> **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). Reads and updates the singleton PostgreSQL `settings` row (`id = 1`) directly.
 
 | Method | Path | Roles |
 |---|---|---|
@@ -27,7 +27,7 @@
 **How changes apply (PO B4.4, B4.13):**
 - Changing opening hours keeps existing bookings intact; deposit confirmation checks only staff and room availability; new proposals, booking creation and reschedules use the current weekday/weekend opening hours.
 - Changing `reminderHoursBefore` applies only to reminders created afterwards or recalculated on reschedule; existing reminders keep their scheduled time.
-- Only the Superadmin reads or updates this object through the API. The mock uses `db.settings` internally (via `mock/lib/opening-hours.mjs`) for availability suggestions, scheduling checks and reminders.
+- Only the Superadmin reads or updates this object through the API (`admin`, `staff`, `customer` receive `403 FORBIDDEN`). The PA#4 PostgreSQL `settings` singleton (`id = 1`) is read directly by TV3 scheduling/availability checks (`03`, `04`, `05`, `10`) and TV2 reminder lead calculations (`06`, `07`).
 
 ---
 
@@ -150,6 +150,8 @@ Content-Type: application/json
 ## Changes
 
 Every change to this file, once front-end code uses it, gets a line here: the date, what changed and why.
+
+- 2026-12-04: PA#4 M2 — make file self-contained from fresh seed (`npm run seed`), document PostgreSQL `settings` (`id = 1`) integration with TV3 scheduling (`R1`) and TV2 reminders (`R9`), and clarify Superadmin-only role enforcement (`S4`). (TV1)
 
 - 2026-11-19: first version. (TV1)
 - 2026-11-27: align with PO B4.4 and B4.13 (QA8): split `openingHours` into `weekday` (Mon–Fri) and `weekend` (Sat–Sun) with separate `open`/`close` validation and examples; keep Saturday `2026-10-24` covering `09:00`–`16:00`. (TV1)

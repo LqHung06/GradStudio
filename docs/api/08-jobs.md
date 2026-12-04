@@ -1,38 +1,40 @@
-# 08 — Staff jobs and preview uploads (G8)
+# 08 — Staff jobs and protected previews (G8, R4, R6, S4, S5)
 
 > **Owner:** TV1 Lê Quốc Hưng. This file uses the conventions, the error shape and the **Job** and **Photo** objects defined in [`README.md`](README.md).
-> **Place in the example chain:** after `07-reminders`. By then, `06-payments` has made GS-1024 `booked`, and that created the jobs `J-GS-1024-makeup` (Mai), `J-GS-1024-shoot` and `J-GS-1024-edit` (Tuấn).
+> **Seed requirement (PA#4):** Self-contained from a fresh seed (`npm run seed`). Uses seeded historical bookings `GS-1017`, `GS-1018`, `GS-1021`, and `GS-1022` so examples run independently without waiting for `05-bookings.md` or `06-payments.md`.
 
 | Method | Path | Roles |
 |---|---|---|
 | GET | `/api/jobs` | staff |
 | GET | `/api/jobs/:id` | staff (assigned) |
 | PATCH | `/api/jobs/:id` | staff (assigned) |
-| POST | `/api/bookings/:code/previews` | staff (assigned) |
+| POST | `/api/bookings/:code/previews` | staff (assigned: `shoot` or `edit`) |
+| GET | `/api/bookings/:code/previews/:photoId` | customer (own), admin, staff (assigned) |
 
 ## What a job is
 
-A job is one piece of work for one staff member on one booking: `makeup`, `shoot` or `edit`. When a deposit succeeds (or an Admin recovers a clashed deposit onto a free slot), a booking gets one job per `ScheduleItem` (make-up, shoot), plus one `edit` job for the editor assigned by Admin when creating the booking (B4.11; defaults to the shoot staff if not explicitly specified in older fixtures).
+A job is one piece of work for one staff member on one booking: `makeup`, `shoot` or `edit`. When a 30% deposit is verified on time without a slot clash (or an Admin recovers a clashed deposit onto a free slot), a booking atomically gets `shoot` + `edit` jobs, plus at most one `makeup` job when the snapshotted package (`includesMakeup`) or extras (`ex-makeup`) require makeup (`R4`). The `edit` job uses the explicit `editorId` recorded at booking creation (legacy fixtures without `editorId` fall back to the shoot staff).
 
 - `id` is always `J-<booking code>-<kind>`.
-- An `edit` job has no time or room (`date`, `start`, `end`, `room` are `null`). It may only be updated after the customer has saved a photo selection (`selectedCount > 0`) and paid the remaining 70% (`paid_in_full`), and is locked once the Admin attaches `finalLink` (B4.8, B4.11).
+- An `edit` job has no time or room (`date`, `start`, `end`, `room` are `null`). It may only be updated after the customer has saved a photo selection (`selectedCount > 0`) and paid the remaining 70% (`paid_in_full`), and is locked once the Admin attaches `finalLink` (R6, B4.8, B4.11).
 - `previewCount` is the number of photos the booking has (see `GET /api/bookings/:code/photos`). It is the same on every job of a booking.
-- A staff member sees only their own jobs.
-- Updating a job never changes the booking or conversation status. Marking all `shoot` jobs of a booking `done` is the milestone used by payments (`06-payments.md`, B2.1) to allow the remaining 70% payment; stepping a `shoot` job backward before payment locks the 70% payment again.
-- While unlocked, a staff member may change their job status in any order, including stepping backward (e.g. `done` → `in_progress` or `todo`).
-- Locking rules (`409 CONFLICT` on `PATCH /api/jobs/:id` without mutating data; `GET` history always stays readable):
-  - Booking is `cancelled`: all jobs are read-only history; `PATCH /api/jobs/:id` and `POST /api/bookings/:code/previews` return `409 CONFLICT`.
-  - `makeup` / `shoot` jobs: locked once the booking is `paid_in_full` or `completed` (B4.8).
-  - `edit` jobs: locked until the customer has saved at least 1 selected photo (`booking.selection.selectedCount > 0`) **and** `booking.paymentStatus === "paid_in_full"`; locked again once `booking.finalLink` is set or the booking is `completed` (B4.8, B4.11).
+- A staff member sees only their own jobs (`S4`).
+- Updating a job never changes the booking or conversation status. Completing all `shoot` jobs and any required `makeup` jobs (`done`), together with a saved nonempty photo selection, is checked by `06-payments.md` before starting the remaining 70% payment (`R6`, PO `03/12/2026` rule #1).
+- While unlocked, a staff member may change their job status in any order, including stepping backward (`done` → `in_progress` or `todo`).
+- **Locking rules (`409 CONFLICT` on `PATCH /api/jobs/:id` without mutating status or note; `GET` history always stays readable):**
+  - **Cancelled booking:** all jobs are read-only history; `PATCH /api/jobs/:id` and `POST /api/bookings/:code/previews` return `409 CONFLICT`.
+  - **Active pending 70% payment (`R6`, PO `03/12/2026` rule #1):** while a `remaining` (70%) payment on this booking is `pending` and `serverNow < Date.parse(expiresAt)`, `PATCH /api/jobs/:id` refuses moving `shoot` or `makeup` jobs out of `done` with `409 CONFLICT` and `details: {"retryAt": payment.expiresAt}`. Once the attempt expires (`serverNow >= Date.parse(expiresAt)`) or fails, backward transitions unlock again (subject to the remaining guards); moving a required job back below `done` then blocks starting a new 70% attempt in `06-payments.md`.
+  - **Paid in full / completed (`R6`, B4.8):** once `booking.paymentStatus === "paid_in_full"` or `booking.status === "completed"`, `makeup` and `shoot` jobs are locked at `done` (`details: null`).
+  - **Edit job (`R6`, B4.8, B4.11):** locked until `booking.selection.selectedCount > 0` **and** `booking.paymentStatus === "paid_in_full"`; locked again once `booking.finalLink` is set or `booking.status === "completed"`.
 
-## Starting data (`mock/data/jobs.json`)
+## Fresh-seed fixtures used in this file
 
-| id | Staff | Booking | When, where | status | note | previewCount |
-|---|---|---|---|---|---|---|
-| `J-GS-1021-makeup` | Mai | GS-1021, Hồ Gia Bảo, Gói Kỷ yếu lớp | 2026-10-24 08:00–12:00, Phòng A | `todo` | Makeup cho 12 bạn lớp 12A3 | 0 |
-| `J-GS-1021-shoot` | Hà | GS-1021 | 2026-10-24 08:00–12:00, Phòng A | `todo` | | 0 |
-| `J-GS-1022-shoot` | Tuấn | GS-1022, Trần Minh Khoa, Gói Chân dung CV | 2026-10-20 09:00–10:30, Phòng B | `done` | | 36 |
-| `J-GS-1022-edit` | Tuấn | GS-1022 | no time | `todo` | Chờ khách chọn ảnh | 36 |
+| Booking | Status / Payment | Seeded jobs & previews |
+|---|---|---|
+| `GS-1017` | `booked` / `deposit_paid`, `selectedCount: 0`, `finalLink: null` | `J-GS-1017-makeup` (Mai, `done`), `J-GS-1017-shoot` (Tuấn, `done`), `J-GS-1017-edit` (Tuấn, `todo`); 36 previews (`ph-1017-01` … `ph-1017-36`). |
+| `GS-1018` | `booked` / `paid_in_full`, `selectedCount: 30`, `finalLink: null` | `J-GS-1018-makeup` (Mai, `done`), `J-GS-1018-shoot` (Tuấn, `done`), `J-GS-1018-edit` (Tuấn, `done`); 36 previews (`ph-1018-01` … `ph-1018-36`). |
+| `GS-1021` | `booked` / `deposit_paid` (24/10 `08:00–12:00`, Phòng A) | `J-GS-1021-makeup` (Mai, `todo`), `J-GS-1021-shoot` (`staff3` Hà, `todo`), `J-GS-1021-edit` (`staff3` Hà, `todo`), 0 previews. |
+| `GS-1022` | `booked` / `deposit_paid` (20/10 `09:00–10:30`, Phòng B) | `J-GS-1022-shoot` (Tuấn, `done`), `J-GS-1022-edit` (Tuấn, `todo`); 36 previews (`ph-101` … `ph-136`). |
 
 **Ordering:** jobs are sorted by `date`, then `start`. Jobs with no date (`edit`) come last, ordered by booking code.
 
@@ -58,9 +60,9 @@ The signed-in staff member's jobs.
 | 401 | `UNAUTHENTICATED` | No token |
 | 403 | `FORBIDDEN` | The caller is not staff |
 
-### Examples
+### Examples (self-contained from fresh seed)
 
-Tuấn's jobs: two shoots and two edits.
+Tuấn's seeded jobs (filtered/ordered by date, then `edit` jobs last):
 
 ```http
 GET /api/jobs
@@ -72,26 +74,15 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"jobs": [
-  {"id": "J-GS-1022-shoot", "bookingCode": "GS-1022", "kind": "shoot", "date": "2026-10-20", "start": "09:00", "end": "10:30",
+  {"id": "…", "bookingCode": "…", "kind": "…", "date": "…", "start": "…", "end": "…",
    "room": {"id": "r-b", "name": "Phòng B"}, "staff": {"id": "u-tuan", "name": "Tuấn"},
-   "customer": {"id": "u-khoa", "name": "Trần Minh Khoa"}, "packageName": "Gói Chân dung CV",
-   "status": "done", "note": "", "previewCount": 36},
-  {"id": "J-GS-1024-shoot", "bookingCode": "GS-1024", "kind": "shoot", "date": "2026-10-24", "start": "14:00", "end": "16:00",
-   "room": {"id": "r-b", "name": "Phòng B"}, "staff": {"id": "u-tuan", "name": "Tuấn"},
-   "customer": {"id": "u-linh", "name": "Linh"}, "packageName": "Gói Tốt nghiệp Premium",
-   "status": "todo", "note": "", "previewCount": 0},
-  {"id": "J-GS-1022-edit", "bookingCode": "GS-1022", "kind": "edit", "date": null, "start": null, "end": null,
-   "room": null, "staff": {"id": "u-tuan", "name": "Tuấn"},
-   "customer": {"id": "u-khoa", "name": "Trần Minh Khoa"}, "packageName": "Gói Chân dung CV",
-   "status": "todo", "note": "Chờ khách chọn ảnh", "previewCount": 36},
-  {"id": "J-GS-1024-edit", "bookingCode": "GS-1024", "kind": "edit", "date": null, "start": null, "end": null,
-   "room": null, "staff": {"id": "u-tuan", "name": "Tuấn"},
-   "customer": {"id": "u-linh", "name": "Linh"}, "packageName": "Gói Tốt nghiệp Premium",
-   "status": "todo", "note": "", "previewCount": 0}
+   "customer": {"id": "…", "name": "…"}, "packageName": "…",
+   "status": "done", "note": "…", "previewCount": 36},
+  …
 ]}
 ```
 
-Mai's jobs: the make-up before GS-1021 that makes her busy 08:00–12:00, and Linh's make-up.
+Mai's seeded make-up jobs (including GS-1021 08:00–12:00):
 
 ```http
 GET /api/jobs
@@ -103,14 +94,11 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"jobs": [
-  {"id": "J-GS-1021-makeup", "bookingCode": "GS-1021", "kind": "makeup", "date": "2026-10-24", "start": "08:00", "end": "12:00",
-   "room": {"id": "r-a", "name": "Phòng A"}, "staff": {"id": "u-mai", "name": "Mai"},
-   "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "packageName": "Gói Kỷ yếu lớp",
-   "status": "todo", "note": "Makeup cho 12 bạn lớp 12A3", "previewCount": 0},
-  {"id": "J-GS-1024-makeup", "bookingCode": "GS-1024", "kind": "makeup", "date": "2026-10-24", "start": "13:00", "end": "14:00",
-   "room": null, "staff": {"id": "u-mai", "name": "Mai"},
-   "customer": {"id": "u-linh", "name": "Linh"}, "packageName": "Gói Tốt nghiệp Premium",
-   "status": "todo", "note": "", "previewCount": 0}
+  {"id": "…", "bookingCode": "…", "kind": "makeup", "date": "…", "start": "…", "end": "…",
+   "room": "…", "staff": {"id": "u-mai", "name": "Mai"},
+   "customer": {"id": "…", "name": "…"}, "packageName": "…",
+   "status": "…", "note": "…", "previewCount": 0},
+  …
 ]}
 ```
 
@@ -126,10 +114,11 @@ HTTP/1.1 200 OK
 Content-Type: application/json
 
 {"jobs": [
-  {"id": "J-GS-1022-shoot", "bookingCode": "GS-1022", "kind": "shoot", "date": "2026-10-20", "start": "09:00", "end": "10:30",
+  {"id": "…", "bookingCode": "…", "kind": "…", "date": "…", "start": "…", "end": "…",
    "room": {"id": "r-b", "name": "Phòng B"}, "staff": {"id": "u-tuan", "name": "Tuấn"},
-   "customer": {"id": "u-khoa", "name": "Trần Minh Khoa"}, "packageName": "Gói Chân dung CV",
-   "status": "done", "note": "", "previewCount": 36}
+   "customer": {"id": "…", "name": "…"}, "packageName": "…",
+   "status": "done", "note": "…", "previewCount": 36},
+  …
 ]}
 ```
 
@@ -178,10 +167,10 @@ One job of the signed-in staff member.
 | 403 | `FORBIDDEN` | The caller is not staff |
 | 404 | `NOT_FOUND` | No such job, or it belongs to another staff member |
 
-### Examples
+### Examples (self-contained from fresh seed)
 
 ```http
-GET /api/jobs/J-GS-1024-shoot
+GET /api/jobs/J-GS-1022-shoot
 Authorization: Bearer {{token:tuan}}
 ```
 
@@ -189,9 +178,26 @@ Authorization: Bearer {{token:tuan}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"job": {"id": "J-GS-1024-shoot", "bookingCode": "GS-1024", "kind": "shoot", "date": "2026-10-24", "start": "14:00", "end": "16:00",
+{"job": {"id": "J-GS-1022-shoot", "bookingCode": "GS-1022", "kind": "shoot", "date": "2026-10-20", "start": "09:00", "end": "10:30",
   "room": {"id": "r-b", "name": "Phòng B"}, "staff": {"id": "u-tuan", "name": "Tuấn"},
-  "customer": {"id": "u-linh", "name": "Linh"}, "packageName": "Gói Tốt nghiệp Premium",
+  "customer": {"id": "u-khoa", "name": "Trần Minh Khoa"}, "packageName": "Gói Chân dung CV",
+  "status": "done", "note": "", "previewCount": 36}}
+```
+
+`staff3` (Hà) reads her assigned `GS-1021` shoot job:
+
+```http
+GET /api/jobs/J-GS-1021-shoot
+Authorization: Bearer {{token:staff3}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"job": {"id": "J-GS-1021-shoot", "bookingCode": "GS-1021", "kind": "shoot", "date": "2026-10-24", "start": "08:00", "end": "12:00",
+  "room": {"id": "r-a", "name": "Phòng A"}, "staff": {"id": "u-ha", "name": "Hà"},
+  "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "packageName": "Gói Kỷ yếu lớp",
   "status": "todo", "note": "", "previewCount": 0}}
 ```
 
@@ -233,36 +239,36 @@ Updates the status of one's own job, and optionally its note.
 | 401 | `UNAUTHENTICATED` | No token |
 | 403 | `FORBIDDEN` | The caller is not staff |
 | 404 | `NOT_FOUND` | No such job, or it belongs to another staff member |
-| 409 | `CONFLICT` | Job is locked by booking state (job status and note remain unchanged): booking is `cancelled` (`"Booking đã hủy, không thể cập nhật công việc"`); `makeup`/`shoot` after `paid_in_full` or `completed` (`"Khách đã thanh toán đủ 70%, không thể cập nhật việc makeup/chụp ảnh"`); `edit` before photo selection is saved and `paid_in_full` (`"Chỉ được cập nhật việc chỉnh ảnh sau khi khách đã lưu danh sách ảnh và thanh toán đủ 70%"`); or `edit` after `finalLink` is attached / `completed` (`"Booking đã gắn link ảnh hoàn chỉnh, không thể cập nhật việc chỉnh ảnh"`). |
+| 409 | `CONFLICT` | Job is locked by booking/payment state (status and note remain unchanged): booking is `cancelled` (`"Booking đã hủy, không thể cập nhật công việc"`); a `remaining` (70%) payment is `pending` and `serverNow < Date.parse(expiresAt)` blocking backward transitions of `shoot`/`makeup` out of `done` (`details: {"retryAt": payment.expiresAt}`); `makeup`/`shoot` after `paid_in_full` or `completed` (`"Khách đã thanh toán đủ 70%, không thể cập nhật việc makeup/chụp ảnh"`, `details: null`); `edit` before photo selection is saved and `paid_in_full` (`"Chỉ được cập nhật việc chỉnh ảnh sau khi khách đã lưu danh sách ảnh và thanh toán đủ 70%"`, `details: null`); or `edit` after `finalLink` is attached / `completed` (`"Booking đã gắn link ảnh hoàn chỉnh, không thể cập nhật việc chỉnh ảnh"`, `details: null`). |
 
-While unlocked, any status may follow any other (including stepping backward); the mock checks only the values.
+While unlocked, any status may follow any other (including stepping backward).
 
-### Examples
+### Examples (self-contained from fresh seed)
 
-Tuấn marks Linh's shoot as done:
+`staff3` (Hà) starts and completes `J-GS-1021-shoot`:
 
 ```http
-PATCH /api/jobs/J-GS-1024-shoot
-Authorization: Bearer {{token:tuan}}
+PATCH /api/jobs/J-GS-1021-shoot
+Authorization: Bearer {{token:staff3}}
 Content-Type: application/json
 
-{"status": "done", "note": "Đã chụp xong, đang đăng ảnh xem trước"}
+{"status": "done", "note": "Đã chụp xong lớp 12A3, chuẩn bị đăng ảnh xem trước"}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"job": {"id": "J-GS-1024-shoot", "bookingCode": "GS-1024", "kind": "shoot", "date": "2026-10-24", "start": "14:00", "end": "16:00",
-  "room": {"id": "r-b", "name": "Phòng B"}, "staff": {"id": "u-tuan", "name": "Tuấn"},
-  "customer": {"id": "u-linh", "name": "Linh"}, "packageName": "Gói Tốt nghiệp Premium",
-  "status": "done", "note": "Đã chụp xong, đang đăng ảnh xem trước", "previewCount": 0}}
+{"job": {"id": "J-GS-1021-shoot", "bookingCode": "GS-1021", "kind": "shoot", "date": "2026-10-24", "start": "08:00", "end": "12:00",
+  "room": {"id": "r-a", "name": "Phòng A"}, "staff": {"id": "u-ha", "name": "Hà"},
+  "customer": {"id": "u-bao", "name": "Hồ Gia Bảo"}, "packageName": "Gói Kỷ yếu lớp",
+  "status": "done", "note": "Đã chụp xong lớp 12A3, chuẩn bị đăng ảnh xem trước", "previewCount": 0}}
 ```
 
 An unknown status:
 
 ```http
-PATCH /api/jobs/J-GS-1024-shoot
+PATCH /api/jobs/J-GS-1022-shoot
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -279,7 +285,7 @@ Content-Type: application/json
 Mai cannot change Tuấn's job:
 
 ```http
-PATCH /api/jobs/J-GS-1024-shoot
+PATCH /api/jobs/J-GS-1022-shoot
 Authorization: Bearer {{token:mai}}
 Content-Type: application/json
 
@@ -293,10 +299,10 @@ Content-Type: application/json
 {"error": {"code": "NOT_FOUND", "message": "Không tìm thấy việc này", "fields": {}, "details": null}}
 ```
 
-Tuấn tries to start `J-GS-1024-edit` before Linh saves a photo selection and pays the remaining 70% (B4.11):
+Tuấn tries to start `J-GS-1022-edit` before Khoa saves a photo selection and pays the remaining 70% (B4.11):
 
 ```http
-PATCH /api/jobs/J-GS-1024-edit
+PATCH /api/jobs/J-GS-1022-edit
 Authorization: Bearer {{token:tuan}}
 Content-Type: application/json
 
@@ -310,57 +316,162 @@ Content-Type: application/json
 {"error": {"code": "CONFLICT", "message": "Chỉ được cập nhật việc chỉnh ảnh sau khi khách đã lưu danh sách ảnh và thanh toán đủ 70%", "fields": {}, "details": null}}
 ```
 
----
+Tuấn cannot move `J-GS-1018-shoot` back once `GS-1018` is already `paid_in_full`:
 
-## POST /api/bookings/:code/previews
+```http
+PATCH /api/jobs/J-GS-1018-shoot
+Authorization: Bearer {{token:tuan}}
+Content-Type: application/json
 
-Adds one low-resolution preview photo to a booking's gallery.
+{"status": "in_progress"}
+```
 
-- **Roles:** staff (assigned): the photographer of the booking, that is, a staff member with a `shoot` or `edit` job on it. The make-up artist cannot upload.
-- **Path:** `code`, a booking code such as `GS-1024`.
-- **Body:** `multipart/form-data` with one field:
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
 
-| Field | Type | Required | Limits |
-|---|---|---|---|
-| `file` | file | yes | JPEG or PNG (`image/jpeg`, `image/png`), at most **5 MiB (`5 242 880` bytes of file content)**. One file per request. |
+{"error": {"code": "CONFLICT", "message": "Khách đã thanh toán đủ 70%, không thể cập nhật việc makeup/chụp ảnh", "fields": {}, "details": null}}
+```
 
-  The front end checks the type and `file.size <= 5242880` **before** sending, with these same limits, and shows the message next to the file input. To add several photos it sends one request per photo.
-- **201 Created:** `{"photo": Photo, "totalPhotos": number}`. `totalPhotos` is the number of photos the booking has after this upload. Every job of the booking now shows that number as `previewCount`.
-- **Errors:**
+PO `03/12/2026` rule #1 — when Linh saves a selection and starts an unexpired pending 70% payment on `GS-1017`, moving either `shoot` or `makeup` out of `done` returns `409 CONFLICT` with `details.retryAt`:
 
-| Status | `error.code` | When | `error.fields` |
-|---|---|---|---|
-| 400 | `VALIDATION` | No `file` field | `{"file": "Vui lòng chọn ảnh"}` |
-| 400 | `VALIDATION` | Wrong type | `{"file": "Chỉ nhận ảnh JPEG hoặc PNG"}` |
-| 400 | `VALIDATION` | File content larger than 5 MiB (`5 242 880` bytes) | `{"file": "Ảnh tối đa 5 MiB"}` |
-| 401 | `UNAUTHENTICATED` | No token | `{}` |
-| 403 | `FORBIDDEN` | The caller is not staff, or is staff on this booking without a `shoot` or `edit` job | `{}` |
-| 404 | `NOT_FOUND` | No such booking, or the caller has no job on it | `{}` |
-| 409 | `CONFLICT` | The booking is `cancelled` (history is read-only; message: `"Booking đã hủy, không thể đăng ảnh xem trước"`). No photo is added. | `{}` |
+```http
+PUT /api/bookings/GS-1017/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
 
-### Examples
+{"photoIds": ["ph-1017-01"]}
+```
 
-Tuấn uploads the first preview of GS-1024 at the exact 5 MiB (`5 242 880` bytes) boundary. In the mock, the first upload to a booking with no photos also adds the rest of the shoot (see [Mock behaviour](#mock-behaviour)), so the booking has 36 photos afterwards.
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
 
-```sh
-curl -i http://localhost:3001/api/bookings/GS-1024/previews \
-  -H "Authorization: Bearer {{token:tuan}}" \
-  -F "file=@{{file:preview-01.png:5242880B}};type=image/png"
+{"bookingCode": "GS-1017", "limit": 30, "selectedIds": ["ph-1017-01"]}
+```
+
+```http
+POST /api/bookings/GS-1017/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "remaining"}
 ```
 
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"photo": {"id": "ph-01", "bookingCode": "GS-1024", "url": "/samples/preview-01.svg", "alt": "Ảnh xem trước số 1 (minh họa)",
+{
+  "payment": {
+    "id": "PAY-1",
+    "bookingCode": "GS-1017",
+    "kind": "remaining",
+    "amount": 1260000,
+    "status": "pending",
+    "provider": "vnpay",
+    "gatewayRef": "…",
+    "failureReason": null,
+    "reservationFailure": null,
+    "lateCapture": null,
+    "createdAt": "…",
+    "expiresAt": "…",
+    "receivedAt": null
+  },
+  "redirectUrl": "…"
+}
+```
+
+```http
+PATCH /api/jobs/J-GS-1017-shoot
+Authorization: Bearer {{token:tuan}}
+Content-Type: application/json
+
+{"status": "in_progress"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Khách đang thanh toán 70% còn lại, tạm khóa chuyển trạng thái việc chụp ảnh.", "fields": {}, "details": {"retryAt": "…"}}}
+```
+
+```http
+PATCH /api/jobs/J-GS-1017-makeup
+Authorization: Bearer {{token:mai}}
+Content-Type: application/json
+
+{"status": "in_progress"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Khách đang thanh toán 70% còn lại, tạm khóa chuyển trạng thái việc makeup.", "fields": {}, "details": {"retryAt": "…"}}}
+```
+
+---
+
+## POST /api/bookings/:code/previews
+
+Adds one low-resolution preview photo to a booking's gallery.
+
+- **Roles:** staff (assigned): the photographer or editor of the booking (`shoot` or `edit` job on it). The make-up artist cannot upload (`403 FORBIDDEN`).
+- **Path:** `code`, a booking code such as `GS-1022`.
+- **Body:** `multipart/form-data` with one field:
+
+| Field | Type | Required | Limits |
+|---|---|---|---|
+| `file` | file | yes | Real JPEG (`FF D8 FF`) or PNG (`89 50 4E 47 0D 0A 1A 0A`) verified by file magic bytes (`image/jpeg`, `image/png`), at most **5 MiB (`5 242 880` bytes)**. One file per request (`S5`). |
+
+  The front end checks `file.type` and `file.size <= 5242880` before sending and shows the message next to the file input. On the server (`S5`), client filenames (such as `../../evil.png`) and declared MIME headers alone are never trusted: the server inspects the uploaded magic bytes, rejects spoofed files (`HTML`/`SVG`/`PDF` renamed to `.jpg`/`.png`) with `400 VALIDATION`, stores accepted files under `UPLOAD_DIR` (outside `server/src/`) using a server-generated random filename with extension derived from the verified bytes, and removes any temporary/stored file if validation or DB insertion fails.
+- **201 Created:** `{"photo": Photo, "totalPhotos": number}`. `totalPhotos` is the number of photos the booking has after this upload, and `photo.url` is `/api/bookings/<code>/previews/<photoId>`.
+- **Errors:**
+
+| Status | `error.code` | When | `error.fields` |
+|---|---|---|---|
+| 400 | `VALIDATION` | No `file` field | `{"file": "Vui lòng chọn ảnh"}` |
+| 400 | `VALIDATION` | Invalid magic bytes or unsupported file type | `{"file": "Chỉ nhận ảnh JPEG hoặc PNG"}` |
+| 400 | `VALIDATION` | File content larger than 5 MiB (`5 242 880` bytes) | `{"file": "Ảnh tối đa 5 MiB"}` |
+| 401 | `UNAUTHENTICATED` | No token | `{}` |
+| 403 | `FORBIDDEN` | The caller is not staff, or is staff on this booking without a `shoot` or `edit` job | `{}` |
+| 404 | `NOT_FOUND` | No such booking, or the caller has no job on it | `{}` |
+| 409 | `CONFLICT` | The booking is `cancelled` (history is read-only; message: `"Booking đã hủy, không thể đăng ảnh xem trước"`). No photo is added. | `{}` |
+
+**Order of checks (nothing stored on disk or DB if refused):**
+1. token (`401`);
+2. role (`403` if not staff);
+3. booking & job ownership (`404` if not assigned, `403` if assigned only as make-up artist);
+4. booking status (`409` if `cancelled`);
+5. multipart `file` present (`400`);
+6. file size `<= 5 242 880` bytes (`400`);
+7. magic bytes JPEG/PNG (`400`).
+
+### Examples (self-contained from fresh seed)
+
+Tuấn uploads a preview to seeded `GS-1022` (36 seeded photos) at the exact 5 MiB (`5 242 880` bytes) PNG boundary:
+
+```sh
+curl -i http://localhost:3001/api/bookings/GS-1022/previews \
+  -H "Authorization: Bearer {{token:tuan}}" \
+  -F "file=@{{file:preview-37.png:5242880B}};type=image/png"
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"photo": {"id": "…", "bookingCode": "GS-1022", "url": "…", "alt": "…",
   "uploadedBy": {"id": "u-tuan", "name": "Tuấn"}, "uploadedAt": "…"},
- "totalPhotos": 36}
+ "totalPhotos": 37}
 ```
 
 A file exceeding 5 MiB by 1 byte (`5 242 881` bytes):
 
 ```sh
-curl -i http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i http://localhost:3001/api/bookings/GS-1022/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file=@{{file:over-limit.png:5242881B}};type=image/png"
 ```
@@ -372,10 +483,10 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ", "fields": {"file": "Ảnh tối đa 5 MiB"}, "details": null}}
 ```
 
-A PDF instead of a photo:
+A PDF instead of a photo (magic bytes `%PDF-` rejected):
 
 ```sh
-curl -i http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i http://localhost:3001/api/bookings/GS-1022/previews \
   -H "Authorization: Bearer {{token:tuan}}" \
   -F "file=@{{file:cv.pdf:200KB}};type=application/pdf"
 ```
@@ -387,10 +498,10 @@ Content-Type: application/json
 {"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ", "fields": {"file": "Chỉ nhận ảnh JPEG hoặc PNG"}, "details": null}}
 ```
 
-The make-up artist of the same booking:
+The make-up artist of `GS-1017` cannot upload previews:
 
 ```sh
-curl -i http://localhost:3001/api/bookings/GS-1024/previews \
+curl -i http://localhost:3001/api/bookings/GS-1017/previews \
   -H "Authorization: Bearer {{token:mai}}" \
   -F "file=@{{file:preview-02.png:300KB}};type=image/png"
 ```
@@ -417,30 +528,109 @@ Content-Type: application/json
 {"error": {"code": "NOT_FOUND", "message": "Không tìm thấy booking này", "fields": {}, "details": null}}
 ```
 
-## Mock behaviour
+---
 
-**The mock does not store uploaded files.** For each accepted upload, it adds one Photo whose `url` is an illustration: `/samples/preview-NN.svg`, where `NN` is the photo's number in the booking, written with two digits.
+## GET /api/bookings/:code/previews/:photoId
 
-**The first upload to a booking with no photos adds the rest of the shoot.** The uploaded file becomes `ph-01`, and the mock adds `ph-02` … `ph-36` "from the shoot", 36 photos in total. This lets G9 try the 30-photo limit. Later uploads add one photo each: `ph-37`, and so on.
+Streams the stored preview image bytes for a single photo after enforcing authentication and booking-level scope (`S4`, `S5`). Replaces PA#3's unauthenticated `/samples/*.svg` paths.
 
-**Photo ids are unique in the whole mock.** The seeded photos of GS-1022 are `ph-101` … `ph-136`, so the GS-1024 ids `ph-01` … `ph-36` that `09-gallery.md` uses do not collide.
+- **Roles:** `customer` (own booking), `admin` (all), or `staff` (assigned to any job on that booking, including make-up artist).
+- **Path:** `code` (`GS-...`), `photoId` (photo belonging to `bookingCode === code`).
+- **200 OK:** Raw binary image payload matching the stored verified `mime_type` (`image/jpeg` or `image/png`), with `Content-Type: image/jpeg` or `image/png` and `Cache-Control: private, no-store`.
+- **Errors:**
 
-**Size check.** The mock parses the `file` part inside the `multipart/form-data` body (excluding multipart headers and boundaries) and measures the exact byte length of the file payload: more than 5 MiB (`5 242 880` bytes) is refused with `400` (`fields.file = "Ảnh tối đa 5 MiB"`). It does not use the total request `Content-Length` as the file size.
+| Status | `error.code` | When |
+|---|---|---|
+| 401 | `UNAUTHENTICATED` | Missing, invalid, expired, or revoked token |
+| 403 | `FORBIDDEN` | Caller's role is outside `customer` / `admin` / `staff` |
+| 404 | `NOT_FOUND` | Unknown booking/photo, `photoId` belongs to another booking, or caller lacks ownership/assignment on `code` |
 
-**Type check.** The mock reads the `Content-Type:` line in the headers of the `file` part. Anything other than `image/jpeg` or `image/png` is the wrong type. (PA#4 will also verify file magic bytes / signatures per S5.)
+### Examples (self-contained from fresh seed)
 
-**Order of checks.** A refused upload adds no photo. The checks run in this order:
-1. token (401);
-2. role (403 if not staff);
-3. booking and job ownership (404 if not assigned, or 403 for the make-up artist);
-4. booking status (409 if the booking is `cancelled`);
-5. `file` present;
-6. type;
-7. file content size (`<= 5 242 880` bytes).
+Linh (owner) and Mai (assigned make-up artist on `GS-1017`) download `ph-1017-01`; responses stream raw image bytes with the headers shown below (body omitted from the static HTTP block):
+
+```http
+GET /api/bookings/GS-1017/previews/ph-1017-01
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: image/png
+Cache-Control: private, no-store
+```
+
+```http
+GET /api/bookings/GS-1017/previews/ph-1017-01
+Authorization: Bearer {{token:mai}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: image/png
+Cache-Control: private, no-store
+```
+
+Unauthenticated request:
+
+```http
+GET /api/bookings/GS-1017/previews/ph-1017-01
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{"error": {"code": "UNAUTHENTICATED", "message": "Vui lòng đăng nhập để tiếp tục", "fields": {}, "details": null}}
+```
+
+Another customer (`customer2`), an unassigned staff member (`staff3`), or a `photoId` belonging to another booking (`ph-101` belongs to `GS-1022`) all receive `404 NOT_FOUND`:
+
+```http
+GET /api/bookings/GS-1017/previews/ph-1017-01
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy ảnh này", "fields": {}, "details": null}}
+```
+
+```http
+GET /api/bookings/GS-1017/previews/ph-1017-01
+Authorization: Bearer {{token:staff3}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy ảnh này", "fields": {}, "details": null}}
+```
+
+```http
+GET /api/bookings/GS-1017/previews/ph-101
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy ảnh này", "fields": {}, "details": null}}
+```
+
+## Historical PA#3 mock reference (`mock/`)
+
+- **Legacy PA#3 mock:** `mock/server.mjs` did not write uploaded files to disk and returned `/samples/preview-NN.svg` (expanding the first upload on a booking to 36 synthetic entries). Those behaviors applied only to PA#3 (`2526dc5`). PA#4 Express stores single uploaded files on disk in `UPLOAD_DIR`, checks magic bytes (`S5`), and serves bytes through `GET /api/bookings/:code/previews/:photoId` (`S4`).
 
 ## Changes
 
-Every change to this file, once front-end code uses it, gets a line here: the date, what changed and why.
+Every change to this file gets a line here: the date, what changed and why.
+
+- 2026-12-04: PA#4 M2 — add `GET /api/bookings/:code/previews/:photoId` (`S4`, `S5` with `Content-Type` image and `Cache-Control: private, no-store`); specify S5 magic-byte JPEG/PNG verification, random UUID disk storage outside `server/src/`, and orphan cleanup on error; document PO `03/12/2026` rule #1 locking `shoot`/`makeup` backward transitions out of `done` during an active pending 70% payment (`409 CONFLICT` with `details.retryAt`, reopening after expiry/failure) and locking both at `paid_in_full`; rewrite examples to run self-contained from fresh seed (`GS-1017`, `GS-1018`, `GS-1021`, `GS-1022`). (TV1)
 
 - 2026-11-19: first version. (TV1)
 - 2026-11-23: align with PO #2/#3 and 23/11 plan (R02, R06, R11): refuse `PATCH /api/jobs/:id` and `POST /api/bookings/:code/previews` with `409 CONFLICT` when the booking is `cancelled` while keeping `GET` history; measure exact file part payload against 5 MiB (`5 242 880` bytes) instead of total `Content-Length`, update error text to `"Ảnh tối đa 5 MiB"`, and test exact `5242880B` / `5242881B` boundaries. (TV1)
