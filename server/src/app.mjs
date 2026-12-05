@@ -1,8 +1,58 @@
 import express from 'express';
 
-// Minimal Express app skeleton for setup; routes and guards follow red HTTP tests.
-export function createApp() {
+import { createAdminsRouter } from './admins/routes.mjs';
+import { createAuthRouter } from './auth/routes.mjs';
+import { readConfig } from './config.mjs';
+import { createPool } from './db/index.mjs';
+import { errorHandler, notFoundHandler } from './errors.mjs';
+import { createJobsRouter } from './jobs/routes.mjs';
+import { createPreviewsRouter } from './previews/routes.mjs';
+import { createSettingsRouter } from './settings/routes.mjs';
+
+function buildCorsMiddleware(corsOrigin) {
+  const allowedOrigins = (corsOrigin || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  return (req, res, next) => {
+    const origin = req.get('origin');
+    if (origin && allowedOrigins.includes(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  };
+}
+
+/**
+ * Builds the configured Express application wiring TV1 foundation and API routes.
+ */
+export function createApp(options = {}) {
+  const config = options.config ?? readConfig();
+  const pool = options.db ?? createPool(config.databaseUrl);
+
   const app = express();
+  app.locals.config = config;
+  app.locals.db = pool;
+
+  app.use(buildCorsMiddleware(config.corsOrigin));
   app.use(express.json());
+
+  app.use('/api/auth', createAuthRouter(pool, config));
+  app.use('/api/admins', createAdminsRouter(pool, config));
+  app.use('/api/settings', createSettingsRouter(pool, config));
+  app.use('/api/jobs', createJobsRouter(pool, config));
+  app.use('/api/bookings', createPreviewsRouter(pool, config));
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
   return app;
 }

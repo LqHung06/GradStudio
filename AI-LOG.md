@@ -1526,3 +1526,76 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Chạy lại đủ 4 file test TV1 trên PostgreSQL `17.12` trống (`node --test test/security.test.mjs test/auth-admins-settings.test.mjs test/uploads.test.mjs test/jobs.test.mjs`): **14 tests, 0 pass, 14 fail, 0 cancelled, 0 skipped, 0 todo**, exit `1` (đều fail đúng do chưa có route/guard M4).
   - `git diff --check` sạch; container Docker tạm đã xóa.
 - **Commits:** Trên `test/pa4-tv1-m3`: `eb794f8` (`brief.md`), `1614a3b` (sửa 4 file test/helper), nhật ký mục 56 ở commit cuối.
+
+### [TV1] 57. PA#4 M4 — Triển khai backend Express + PostgreSQL 17 phần TV1 trên nhánh `feat/pa4-tv1-m4` (04/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v20.20.2`, Git `2.43.0`, PostgreSQL `17.12` (container tạm `public.ecr.aws/supabase/postgres:17.12.0.002`, đã xóa sau khi chạy).
+- **Request:** [brief.md, mục 57](brief.md#L318) — đồng bộ `main` (`45a652f`, sau khi PR #50 merge), tách nhánh `feat/pa4-tv1-m4`, hoàn thiện hạ tầng (`config.mjs`, `start.mjs`, `app.mjs`, `db/`, `seed.mjs`) và các module TV1 (`auth/`, `admins/`, `settings/`, `jobs/`, `previews/`) trong `server/src/`, không sửa `server/test/`, `docs/api/`, `client/`, `mock/`, không đụng module TV2/TV3 và không tự `git add`/`commit`/`push`.
+- **Changed:**
+  - `server/src/config.mjs`, `server/src/start.mjs`, `server/src/errors.mjs`, `server/src/validation.mjs`, `server/src/db/index.mjs`: kiểm tra bắt buộc `JWT_SECRET` và `DATABASE_URL` trước khi `app.listen` (`S2`), đọc `APP_NOW` qua `getServerNow` và format `+07:00` qua `formatIsoPlus07`, gom toàn bộ lỗi HTTP/JSON/404 về `AppError`/`errorHandler` chuẩn `{"error":{"code","message","fields","details"}}` không lộ stack trace, tách helper dùng chung `asPlainObject`/`validateEmailField` và `withTransaction(pool, fn)`.
+  - `server/src/app.mjs`: `createApp(options = {})` mặc định dùng `readConfig()` + `createPool`, dựng middleware CORS đóng hoàn toàn khi `CORS_ORIGIN` rỗng (`S3`, không `*`, không echo origin lạ kể cả `OPTIONS`), gắn các router `/api/auth`, `/api/admins`, `/api/settings`, `/api/jobs`, `/api/bookings` (`previews`).
+  - `server/src/seed.mjs`: triển khai `npm run seed` idempotent trên PostgreSQL 17 (`TRUNCATE ... RESTART IDENTITY CASCADE` + xóa file ảnh cũ trong `photos` + sinh ảnh PNG 1x1 hợp lệ trong `UPLOAD_DIR`), nạp đủ `10` users (`7` tài khoản demo `scrypt`, `3` khách story), `settings`, `rooms`, `extras`, `services`, `packages`, `portfolio`, `reviews`, `conversations`/`proposals`/`messages`, `7` bookings `GS-1017`..`GS-1023`, `17` jobs, `144` photos (`36` ảnh/booking cho `GS-1017`..`1019`, `GS-1022`), `60` `photo_selections`, `5` payments và `1` reminder `rm-1017`.
+  - `server/src/auth/{passwords,middleware,routes}.mjs`: `hashScrypt`/`verifyScrypt` bằng `timingSafeEqual`; `POST /api/auth/login` validate định dạng `email` (`400 VALIDATION`), trả `401 INVALID_CREDENTIALS` đồng nhất cho sai mật khẩu/email lạ/tài khoản story (`khoa`), `403 FORBIDDEN` khi `active = false`, ký `HS256` JWT (`exp = 24h`, `sub`/`jti`/`role`) lưu vào `sessions`; `requireAuth` kiểm chữ ký `HS256`, `sessions.revoked_at IS NULL`, `expires_at > NOW()`, `users.active = true` và `role` khớp DB; `GET /api/auth/me` & `POST /api/auth/logout`.
+  - `server/src/admins/routes.mjs` & `server/src/settings/routes.mjs`: quản lý Admin chỉ cho `superadmin` (`403` cho role khác), check trùng email không phân biệt hoa/thường (`409 EMAIL_TAKEN`), cấp ID `u-admin-1`…, khóa `active = false` thu hồi phiên trong `sessions`; đọc/cập nhật `settings` (`id = 1`) kiểm khung giờ `weekday`/`weekend` và `reminderHoursBefore` nguyên `1..168`.
+  - `server/src/jobs/{service,routes}.mjs` & `server/src/previews/{storage,routes}.mjs`:
+    - `GET /api/jobs`, `GET /api/jobs/:id`, `PATCH /api/jobs/:id`: allowlist `status`/`sort` (`S1`), scope theo `staff_id` (`404` ngoài phạm vi), giao dịch `FOR UPDATE` khóa `cancelled` (`409`), khóa PO `03/12/2026` chặn kéo `shoot`/`makeup` khỏi `done` khi khoản `remaining` 70% đang `pending` trước `expiresAt` (`ORDER BY expires_at DESC LIMIT 1`, so với `APP_NOW`, `409` kèm `details.retryAt`), mở lại khi hết hạn/`failed`, khóa vĩnh viễn khi `paid_in_full` (`details: null`), chặn `edit` cả trước khi chọn ảnh lẫn ngay sau khi chọn ảnh nhưng chưa `paid_in_full`, mở `edit` khi `paid_in_full` cho tới trước `finalLink`/`completed`.
+    - Export `createJobsForBooking(db, bookingCode)` (`R4`) chạy trong transaction giữ chỗ, tạo idempotent (`ON CONFLICT (id) DO NOTHING`) đúng `2` job (`shoot`, `edit`) hoặc `3` job (`makeup`, `shoot`, `edit`) cho đủ 4 tổ hợp (`includes_makeup` × `ex-makeup`).
+    - `POST /api/bookings/:code/previews` & `GET /api/bookings/:code/previews/:photoId`: kiểm tra auth → role → booking/job ownership (`mai` bị `403`, `staff3` bị `404`) → status `cancelled` (`409`) **trước** Multer `memoryStorage` (`5 242 880` bytes, `files: 1`), đồng thời khóa `SELECT status FROM bookings ... FOR UPDATE` lại trong transaction khi ghi DB để tránh race cancel/upload; verify magic bytes PNG/JPEG, lưu tên UUID ngoài `server/src/` (siết `resolveStoragePath` chặn `.`/`..`/traversal), dọn file nếu lỗi DB, trả `totalPhotos` từ DB; `GET` kiểm scope `customer (own)`/`admin`/`staff (assigned)`, gửi raw bytes với `Content-Type` ảnh + `Cache-Control: private, no-store`.
+  - `brief.md` & `AI-LOG.md`: ghi nguyên văn prompt mục 57 và nhật ký thực thi M4.
+- **Rejected / lưu ý kỹ thuật:**
+  - Khi chạy `contract-check.mjs --only`: phát hiện script nhận basename `<file.md>` (như `01-auth.md`) thay vì `docs/api/01-auth.md` (truyền đường dẫn đầy đủ sẽ khớp `0/0` ví dụ).
+  - Trên `08-jobs.md` khi chạy `contract-check` trực tiếp: 4 ca `08-jobs.md:338, 353, 385, 400` dừng ở `404` do chưa ghép route TV2 (`PUT /api/bookings/:code/selection`, `POST /api/bookings/:code/payments`); ngoài ra hai ví dụ `08-jobs.md:67` và `08-jobs.md:107` báo `FAIL` cấu trúc ở `$.jobs[5..9].room` (`example` hàng đầu tiên ghi `"room": {"id": "r-b", "name": "Phòng B"}` thay vì `"room": "…"`, trong khi mọi job `edit` theo contract bắt buộc `room: null` giống cách viết ở ví dụ Mai dòng `98` — giữ nguyên `docs/api/08-jobs.md` theo ràng buộc không sửa contract và báo lại để nhóm rà cùng lúc tích hợp).
+  - Trong `jobs.test.mjs`, 3 ca test tích hợp đều chạy qua hết assertion của TV1 (`GET/PATCH` của `staff3`, `403`/`404`, khóa `edit` trước khi chọn/trả tiền) và chỉ dừng ở `404` tại các route chưa có của TV2/TV3 (`POST /api/bookings/GS-1021/cancel`, `PUT /api/bookings/GS-1017/selection`, `POST /api/bookings/GS-1031/payments`); đã kiểm chứng bổ sung trực tiếp qua HTTP + transaction helper `createJobsForBooking` cho đủ 4 tổ hợp `R4` (idempotent khi replay) và toàn bộ các nhánh khóa `R6` trên PostgreSQL 17.
+- **Checked:**
+  - `node --check` qua toàn bộ `17` file `.mjs` trong `server/src/`.
+  - `npm run seed` chạy 2 lần liên tiếp trên PostgreSQL `17.12` trống → idempotent (`10` users, `7` bookings, `17` jobs, `144` photos, `60` selections, `5` payments, `1` reminder).
+  - `node --test test/security.test.mjs test/auth-admins-settings.test.mjs test/uploads.test.mjs test/jobs.test.mjs` trên PostgreSQL `17.12`: **14 tests, 11 pass (`security` 3/3, `auth-admins-settings` 4/4, `uploads` 4/4), 3 fail (`jobs.test.mjs` 0/3 do dừng ở 404 route TV2/TV3), 0 skipped**, exit `1`.
+  - Kiểm tra trực tiếp `createJobsForBooking` (`R4` cả 4 tổ hợp + replay) & các nhánh khóa `R6` HTTP/PG17 → `R4_R6_UNIT_AND_HTTP_OK`.
+  - Live `node tools/contract-check.mjs --base http://127.0.0.1:3019 --only <file>`: `01-auth.md` (**14/14 PASS**), `12-admins.md` (**16/16 PASS**), `13-settings.md` (**5/5 PASS**), `08-jobs.md` (**22/28 PASS**, 4 FAIL do route TV2 `selection`/`payments` và 2 FAIL `$.jobs[*].room` do ví dụ `08-jobs.md:78,118` ghi object cố định thay vì `"…"`).
+  - `curl` `GET /api/bookings/GS-1017/previews/ph-1017-01` → `200 OK`, `Content-Type: image/png`, `Cache-Control: private, no-store`, `PNG image data, 1 x 1, 8-bit/color RGB, non-interlaced`.
+  - Kiểm `git diff -- server/test docs/api client mock` trống, `git diff --check` sạch, `git log --all --full-history -- .env server/.env marking.env ':(glob)**/.env' ':(glob)**/marking.env'` trống, xóa sạch container Docker tạm.
+- **Commits:** Trên nhánh `feat/pa4-tv1-m4`: `8b171c2` (`brief.md`), `8042fa3` (config/start/errors/validation/db/app/seed), `cfdec2b` (auth/admins/settings), `72f6a4f` (jobs/previews), `117af06` (`AI-LOG.md` mục 57).
+
+### [TV1] 58. PA#4 M4 — Xử lý 7 điểm review của TV3 trên PR #51 (05/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v20.20.2`, Git `2.43.0`, PostgreSQL `17.12` (container tạm `public.ecr.aws/supabase/postgres:17.12.0.002`, đã xóa sạch).
+- **Request:** [brief.md, mục 58](brief.md#L353) — sửa đủ 7 điểm review `CHANGES_REQUESTED` của TV3 (`lecongminhnhut`) trên PR #51, chạy kiểm chứng lại các ca tái lập trên PostgreSQL 17, commit và push lại.
+- **Changed:**
+  - `server/src/seed.mjs`: đổi ID đề xuất lịch sử của Hân (`c-han`) từ `p-3` sang `p-han-1` (`p-han-1-1`, `p-han-1-2`) để không trùng dãy `p-1`..`p-3` của `03-conversations.md`; dời xóa file cũ ra **sau** khi `withTransaction` commit và ghi file mới qua đường dẫn tạm `.<pid>.tmp` để `rename` nguyên tử sau commit (dọn `.tmp` nếu rollback, giữ nguyên `ph-101` và ảnh cũ khi seed lỗi).
+  - `server/src/jobs/service.mjs`: `createJobsForBooking` bỏ đọc `packages.includes_makeup`, chỉ dựa vào snapshot trên booking (`bookings.requires_makeup`, `bookings.extras`, `booking_items`); `updateStaffJob` tách bước lấy `booking_code` rồi khóa `bookings ... FOR UPDATE` **trước** khi đọc/khóa `jobs ... FOR UPDATE` đúng thứ tự với G10.
+  - `server/src/previews/routes.mjs`: trong transaction `POST /api/bookings/:code/previews`, kiểm lại job `shoot`/`edit` của `req.auth.id` với `FOR UPDATE` ngay dưới khóa `bookings ... FOR UPDATE` trước khi insert `photos` (và xóa file vừa ghi nếu G10 vừa đổi người phụ trách hoặc hủy booking).
+  - `server/src/auth/routes.mjs`: bọc kiểm tra `users.active` và `INSERT INTO sessions` trong `withTransaction` giữ khóa `SELECT ... FROM users WHERE id = $1 FOR UPDATE` để tuần tự hóa với thao tác khóa/mở khóa ở `PATCH /api/admins/:id`.
+  - `server/src/admins/routes.mjs`: khóa giao dịch tạo Admin bằng `pg_advisory_xact_lock(hashtext('gradstudio_admins_create'))` để hai request đồng thời khác email cấp ID tuần tự (`u-admin-1`, `u-admin-2`) cùng trả `201`, và chỉ trả `409 EMAIL_TAKEN` khi đụng ràng buộc `users_email_key` (hoặc kiểm tra `LOWER(email)`).
+- **Rejected / lưu ý kỹ thuật:** Giữ nguyên `server/test/` và `docs/api/` (đồng bộ 2 mẫu `room: null` trên `edit` job ở `08-jobs.md` sẽ đi ở commit contract riêng sau khi ghép với TV2/TV3).
+- **Checked:**
+  - `node --check` qua 17 file `.mjs` trong `server/src/`; `npm run seed` 2 lần liên tiếp trên PG 17 giữ nguyên fixture (`proposals` dùng `p-han-1`).
+  - Kiểm chứng ca tái lập: giả lập lỗi `reminders` bằng trigger PG khiến `seedDatabase()` rollback → `ph-101` + `custom-rollback.png` vẫn nguyên vẹn trên DB và `UPLOAD_DIR`, `0` file `.tmp` sót lại, `GET /api/bookings/GS-1022/previews/ph-101` vẫn trả `200`; chạy `Promise.all` 2 `POST /api/admins` khác email trả `201` & `201` (khác ID), 2 request cùng email (hoa/thường) trả `201` & `409`; bật `pkg-cv.includes_makeup = TRUE` rồi gọi `createJobsForBooking('GS-1022')` vẫn giữ `2` job (`edit`, `shoot`) → `ALL_7_FIXES_VERIFIED_OK`.
+  - 4 file test TV1 trên PG 17: **11/14 PASS** (`security` 3/3, `auth-admins-settings` 4/4, `uploads` 4/4; 3 ca `jobs.test.mjs` dừng ở `404` route TV2/TV3).
+  - Live `contract-check`: `01-auth.md` (**14/14**), `12-admins.md` (**16/16**), `13-settings.md` (**5/5**).
+  - `git diff -- server/test docs/api client mock` trống, `git diff --check` sạch, container tạm đã xóa sạch.
+- **Commits:** Trên `feat/pa4-tv1-m4`: `4eb0cc1` (`brief.md`), `1fa6cd2` (sửa 5 file `server/src/`), `90b4c73` (`AI-LOG.md` mục 58).
+
+### [TV1] 59. PA#4 M4 — Bỏ `rename` sau commit ở `seed.mjs`, dùng storage key riêng mỗi lượt seed theo review PR #51 (05/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v20.20.2`, Git `2.43.0`, PostgreSQL `17.12` (container tạm `public.ecr.aws/supabase/postgres:17.12.0.002`, đã xóa sạch).
+- **Request:** [brief.md, mục 59](brief.md#L359) — xử lý nhận xét còn lại (`4810243265`) của TV3 (`lecongminhnhut`) trên PR #51 ở `server/src/seed.mjs:514`.
+- **Changed:**
+  - `server/src/seed.mjs`: bỏ `rename` sau `withTransaction`; mỗi lượt `seedDatabase()` tạo `seedRunKey = randomUUID().slice(0, 8)`, ghi trực tiếp 144 ảnh PNG dưới tên `seed-${seedRunKey}-${photoId}.png` ngay trong transaction trước khi DB `COMMIT`. Nếu lỗi ghi file (`EACCES`/`EISDIR`) hoặc lỗi SQL, transaction rollback, khối `catch` dọn sạch toàn bộ `writtenPaths` của lượt lỗi, giữ nguyên DB + 144 file cũ; chỉ sau khi commit thành công mới xóa `staleKeys` cũ.
+  - `brief.md` & `AI-LOG.md`: ghi nguyên văn prompt mục 59 và nhật ký kiểm thử.
+- **Rejected / lưu ý kỹ thuật:** Giữ nguyên `server/test/`, `docs/api/`, `client/` và `mock/`.
+- **Checked:**
+  - `node --check` qua toàn bộ `17` file `.mjs` trong `server/src/`.
+  - Kiểm chứng kịch bản seed mới trên PostgreSQL `17.12`: seed 2 lượt liên tiếp tạo `144` file theo `seedRunKey` mới và xóa sạch `144` file cũ; giả lập lỗi SQL trên `reminders` lẫn lỗi ghi file `chmod 0555` trên `UPLOAD_DIR` → DB rollback, `144` file cũ giữ nguyên vẹn, `GET /api/bookings/GS-1022/previews/ph-101` vẫn trả `200` (`SEED_ATOMIC_STORAGE_KEY_VERIFIED_OK`).
+  - 4 file test TV1 trên PostgreSQL `17.12`: **11/14 PASS** (`security` `3/3`, `auth-admins-settings` `4/4`, `uploads` `4/4`; 3 ca `jobs.test.mjs` dừng ở `404` route của TV2/TV3).
+  - Live `contract-check`: `01-auth.md` (**14/14**), `12-admins.md` (**16/16**), `13-settings.md` (**5/5**).
+  - `git diff --check` sạch, container tạm đã xóa sạch.
+- **Commits:** Trên `feat/pa4-tv1-m4`: `4661d07` (`brief.md`), `868f543` (`server/src/seed.mjs`), nhật ký mục 59 ở commit cuối.
+
+### [TV3] 60. PA#4 M4 — Dọn file ảnh ghi dở khi seed rollback (05/12/2026)
+
+- **Tool** Codex, Git, Node.js 22.16.0, PostgreSQL 17.12 và script kiểm tạm trong Docker.
+- **Request** Chuyển worktree chính sang `feat/pa4-tv1-m4`, sửa phần còn mở trên PR #51, tách mỗi file thành một commit rồi push. [brief.md, mục 60](brief.md#L365) · [Nhận xét về file ghi dở](https://github.com/LqHung06/GradStudio/pull/51#discussion_r4810374311)
+- **Changed** `insertPhotoSeries` mở file bằng `open(filePath, 'wx')`, ghi nhận đường dẫn sau khi mở thành công rồi mới ghi ảnh. `finally` đóng file handle trước khi lỗi truyền đến phần rollback và dọn file.
+- **Rejected** Chỉ đưa file do lượt seed tạo được vào danh sách dọn. Ca `EEXIST` giữ nguyên file đã có tại đường dẫn đó.
+- **Checked** Trên `d01e33d`, lỗi `ENOSPC` sau khi ghi 12 byte để lại một file. Cùng ca đó trên bản sửa giữ đủ 144 ảnh cũ, đóng file handle và để lại 0 file rác. Ca `EEXIST` giữ file đã có. Lỗi SQL dọn hết file mới. Seed lại có đúng 144 file ảnh. `node --check` qua `seed.mjs`. Bộ test TV1 qua 11/14, ba ca còn dừng ở `404` của cancel, selection và payments.
+- **Commits** `46a74bc` cho `server/src/seed.mjs`, `cc68381` cho `brief.md` và commit cuối cho nhật ký mục 60 trên `feat/pa4-tv1-m4`.

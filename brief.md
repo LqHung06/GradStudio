@@ -314,3 +314,60 @@ Prompt: Tách nhánh `test/pa4-tv1-m3` từ `contract/pa4-tv1` (hoặc `main` n�
 ```text
 Sửa 5 điểm review PR #50 và push lại nhé
 ```
+
+## 57. [TV1 · 04/12/2026 · Antigravity] PA#4 M4 — Triển khai backend Express + PostgreSQL 17 phần TV1
+
+```text
+Đồng bộ `main` (`45a652f`, sau khi PR #50 merge), tách nhánh `feat/pa4-tv1-m4` từ `main` và triển khai backend M4 phần của TV1 trong `server/src/` (không sửa `server/test/`, `docs/api/`, `client/`, `mock/`, không sửa module của TV2/TV3, không tự ý `git add`/`commit`/`push`):
+
+1. Đọc `AGENTS.md`, `server/db/schema.sql`, `docs/api/{README,01-auth,06-payments,08-jobs,12-admins,13-settings}.md`, `server/test/{support/tv1,security,auth-admins-settings,uploads,jobs}.test.mjs` và `AI-LOG.md` mục 53–56.
+
+2. Hoàn thiện hạ tầng dùng chung (`server/src/config.mjs`, `start.mjs`, `app.mjs`, `db/`, `seed.mjs`):
+   - `config.mjs` & `start.mjs` (`S2`): đọc `process.env`; thoát khác `0` kèm thông báo chứa `JWT_SECRET` trước khi `listen` nếu thiếu hoặc rỗng `JWT_SECRET`; có `JWT_SECRET` hợp lệ thì bind `PORT` bình thường.
+   - `app.mjs` (`S1`, `S3`, error handler): giữ `createApp()` hỗ trợ gọi không tham số (mặc định đọc `readConfig()`, hỗ trợ `APP_NOW` cho đồng hồ kiểm thử); khi `CORS_ORIGIN` rỗng tuyệt đối không trả `Access-Control-Allow-Origin: *` hay phản chiếu `Origin` lạ (kể cả preflight `OPTIONS`); bắt lỗi JSON cú pháp sai trả `400 VALIDATION`; dùng một error handler chung trả `{"error":{"code","message","fields","details"}}` không lộ stack trace.
+   - `seed.mjs`: triển khai `npm run seed` idempotent trên PostgreSQL 17 (chạy lại 2 lần cùng kết quả), nạp đủ 7 tài khoản demo (`customer2`/`u-han`, `staff3`/`u-ha`, hash `crypto.scrypt`), 3 khách story, `settings`, `rooms`/`extras`/`services`/`packages`, fixture `GS-1017`..`GS-1023` và file ảnh PNG mở xem được thật dưới `UPLOAD_DIR`.
+
+3. Triển khai các module của TV1 (khớp các điểm đã chốt ở PR #48/#49/#50):
+   - `server/src/auth/` (`G2`, `S4`):
+     - `POST /api/auth/login`: validate định dạng `email` trước (`400 VALIDATION` kèm `fields.email` cho chuỗi không hợp lệ như SQLi ở email); mật khẩu sai, email đúng định dạng nhưng chưa đăng ký, hoặc tài khoản story chưa kích hoạt (`khoa`) trả cùng `401 INVALID_CREDENTIALS`; tài khoản `active: false` trả `403 FORBIDDEN`; cấp JWT `HS256` (`exp <= 24h`, claims `sub`, `jti`, `role`) và lưu phiên vào bảng `sessions`.
+     - Middleware auth kiểm tra chữ ký `JWT_SECRET`, bỏ `alg: none`/payload sửa/role giả trong body, đối chiếu `sessions.jti` (còn hiệu lực, chưa thu hồi) và `users.active = true` trước khi cấp quyền.
+     - `GET /api/auth/me` & `POST /api/auth/logout` (thu hồi `jti` trong `sessions`, trả `204`).
+   - `server/src/admins/` & `server/src/settings/` (`G11`, `R1`, `R9`, `S4`):
+     - `GET/POST/PATCH /api/admins`: chỉ `superadmin` (`403` với `admin`/`staff`/`customer`), check trùng email không phân biệt hoa/thường (`409 EMAIL_TAKEN`), luôn gán role `admin` ở server; khóa `active: false` thu hồi/chặn ngay JWT cũ đã cấp (`401`) và login (`403`), mở khóa lại login được `200`.
+     - `GET/PUT /api/settings`: chỉ `superadmin` được phép (`admin`/`staff` trả `403`), validate khung giờ `weekday`/`weekend` và `reminderHoursBefore` nguyên trong `[1, 168]` (`0`/`169` → `400 VALIDATION`).
+   - `server/src/jobs/` & `server/src/previews/` (`G8`, `G9`, `R4`, `R6`, `S4`, `S5`):
+     - `GET /api/jobs`, `GET /api/jobs/:id`, `PATCH /api/jobs/:id`: Allowlist filter/sort (`S1`, query sai trả `400 VALIDATION`); Staff chỉ đọc/sửa job được gán (ngoài phạm vi trả `404`), khóa ghi sau khi booking hủy (`409`), giữ `GET` đọc được.
+     - Quy tắc PO `03/12/2026` (`R6`): khi khoản `remaining` 70% đang `pending` trước `expiresAt` (so với `APP_NOW` nếu có, không thì `NOW()`), kéo `shoot` hoặc `makeup` khỏi `done` trả `409 CONFLICT` kèm `details.retryAt = expiresAt`; mở lại ngay khi hết hạn hoặc `failed`; sau `paid_in_full` khóa vĩnh viễn `shoot`/`makeup` (`details: null`); chặn `edit` trước khi có selection **và** cả ngay sau khi đã chọn ảnh nhưng chưa `paid_in_full` (`409`, giữ `edit` ở `todo`), mở `edit` khi `paid_in_full` cho tới trước khi có `finalLink`/`completed`.
+     - Export helper `createJobsForBooking` dùng được trong transaction giữ chỗ của TV3/TV2 (`R4`): sinh đúng `2` job (`shoot`, `edit`) khi chỉ chụp, và đúng `3` job (`makeup`, `shoot`, `edit`) dù makeup đến từ gói (`includes_makeup`), extra (`ex-makeup`), hay cả hai (dùng ID `J-<code>-<kind>` ổn định, idempotent).
+     - `POST /api/bookings/:code/previews`: Multer nhận 1 field `file`, tối đa `5 242 880` bytes (vượt 1 byte → `400`), kiểm tra magic bytes PNG/JPEG thật, lưu tên file UUID + đuôi theo byte dưới `UPLOAD_DIR`, dọn file/DB nếu lỗi để không sót orphan; trả `totalPhotos` chính xác theo tổng ảnh hiện có trong DB của booking; kiểm quyền shoot/edit `201`, `mai` (make-up) `403`, `staff3`/ngoài scope `404`, chưa đăng nhập `401`.
+     - `GET /api/bookings/:code/previews/:photoId`: yêu cầu Bearer token (`401` nếu thiếu), ghép đúng `booking_code` + `photoId` + quyền `customer (own)`/`staff (assigned)`/`admin` (`404` cho `customer2`/`staff3`/nhầm booking), stream đúng raw bytes với `Content-Type` ảnh (`image/png` / `image/jpeg`) và `Cache-Control: private, no-store`.
+
+4. Ghi nguyên văn prompt này thành mục tiếp theo trong `brief.md` và ghi nhật ký mới dưới `## PA#4` trong `AI-LOG.md` (ghi rõ số ca xanh/đỏ thực tế và các lỗi phát hiện khi kiểm thử).
+5. Kiểm tra trên PostgreSQL 17 trống (dựng container tạm nếu cần và xóa sạch sau khi chạy):
+   - `npm run seed` chạy 2 lần liên tiếp (idempotent).
+   - Chạy 4 file test TV1 (`security.test.mjs`, `auth-admins-settings.test.mjs`, `uploads.test.mjs`, `jobs.test.mjs`): xác nhận `13/14` ca lõi TV1 xanh hoàn toàn; kiểm chứng unit/transaction helper `R4` sinh 2/3 jobs đầy đủ 4 tổ hợp và nêu rõ ca `R4` full HTTP trong `jobs.test.mjs` còn chờ route payment/reservation của TV2/TV3.
+   - Start server từ fresh seed và chạy `node tools/contract-check.mjs --only docs/api/01-auth.md`, `08-jobs.md`, `12-admins.md`, `13-settings.md` (kèm kiểm tra thủ công binary/headers cho `GET preview`).
+   - Kiểm tra `git diff -- server/test docs/api client mock` trống và `git diff --check` sạch để mình review và commit.
+```
+
+## 58. [TV1 · 05/12/2026 · Antigravity] PA#4 M4 — Xử lý 7 điểm review PR #51 của TV3 (`CHANGES_REQUESTED`)
+
+```text
+Bạn hãy sửa lại 7 điểm review trên nhé, cập nhật và sau đó commit và push lại
+```
+
+## 59. [TV1 · 05/12/2026 · Antigravity] PA#4 M4 — Sửa atomic storage key trong `seed.mjs` theo review PR #51 (`4810243265`)
+
+```text
+Nhựt vừa mới review hãy sửa lỗi đó nhé
+```
+
+## 60. [TV3 · 05/12/2026 · Codex] PA#4 M4 — Dọn file ảnh ghi dở khi seed rollback
+
+```text
+checkout qua nhánh đó rồi fix giúp Hưng luôn đi
+```
+
+```text
+commit mỗi file một commit và push
+```
