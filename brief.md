@@ -391,3 +391,40 @@ Giữ nguyên các assertion hiện có. Phạm vi thay đổi gồm file test v
 ```text
 Giờ thực hiện phần việc của t đi
 ```
+
+## 62. [TV1 · 05/12/2026 · Antigravity] PA#4 M5 — Cập nhật React client dùng chung, xử lý `401`, `AuthorizedImage`, màn hình Staff & Superadmin
+
+```text
+Từ `main` hiện tại (`5ca21ed`), tách nhánh `feat/pa4-tv1-m5` và cập nhật phần React client PA#4 của TV1 trong `client/src/` (không sửa `server/src/`, `server/test/`, `docs/api/`,
+    `mock/`, không sửa các trang riêng của TV2 `pages/public/`, `pages/customer/` hay TV3 `pages/admin/`, `components/chat/`, không tự ý `git add`/`commit`/`push`):
+
+    1. Đọc `AGENTS.md`, `docs/api/{README,01-auth,08-jobs,12-admins,13-settings}.md`, `client/vite.config.js`,
+    `client/src/{api/*,auth/*,constants/status.js,hooks/*,pages/SignInPage.jsx,pages/staff/*,pages/superadmin/*}` và `AI-LOG.md` mục 57–60.
+
+    2. Cập nhật hạ tầng client dùng chung & xử lý `401` (`G2`, `S4`, `S5`):
+       - `client/src/constants/status.js`: bổ sung `superseded: 'Đã bị thay thế'` vào `PROPOSAL_STATUS`, thêm helper format thời điểm `+07:00` (`formatDateTime`) để hiển thị `retryAt` rõ
+       ràng cho người dùng.
+       - `client/src/auth/AuthContext.jsx` & `client/src/pages/SignInPage.jsx`: khi `apiFetch` gặp `401` (trên route bảo vệ hoặc lúc tải lại phiên) thực hiện `clearSession()` và chuyển về
+       `/sign-in`, truyền kèm thông báo tiếng Việt rõ ràng qua router `state` (ví dụ phiên hết hạn/đăng xuất/tài khoản bị khóa) và hiển thị banner thông báo dễ thấy ở `SignInPage` (không
+       lặp thông báo khi chỉ bấm đăng nhập sai từ chính trang `/sign-in`).
+       - `client/src/api/client.js` & `client/src/components/AuthorizedImage.jsx`: viết helper/component tải ảnh từ URL bảo vệ (`/api/bookings/:code/previews/:photoId`) bằng `fetch` kèm
+       header `Authorization: Bearer <token>`, chuyển thành `URL.createObjectURL(blob)` khi thành công, xử lý `401` thống nhất với `apiFetch`, và `URL.revokeObjectURL` sạch trong cleanup
+       khi đổi ảnh hoặc unmount (để TV2 tái sử dụng được ở G8/G9).
+
+    3. Cập nhật màn hình Staff & Superadmin (`G8`, `G11`, `R6`, PO `03/12/2026`):
+       - `client/src/pages/staff/StaffJobDetailPage.jsx`:
+         - Thay `<img src={photo.url}>` bằng `AuthorizedImage` để xem được ảnh xem trước có xác thực (`S4`/`S5`).
+         - Khi `PATCH /api/jobs/:id` trả `409 CONFLICT` có `err.details?.retryAt`, hiển thị rõ lý do từ server kèm thời điểm mở khóa `retryAt` (định dạng `+07:00` dễ đọc) ngay tại form
+         trạng thái công việc; đồng thời đồng bộ lại `booking` để giao diện không lệch trạng thái.
+       - Rà lại `StaffJobsPage.jsx`, `SuperadminAdminsPage.jsx`, `SuperadminSettingsPage.jsx` đảm bảo chỉ gọi đường dẫn `/api/...` tương đối, khớp toàn bộ field PA#4 (`active`,
+       `weekday`/`weekend`, `reminderHoursBefore` `1..168`), responsive sạch ở `360px` / `768px` / `1280px`.
+
+    4. Ghi nguyên văn prompt này thành mục tiếp theo trong `brief.md` và ghi nhật ký mới dưới `## PA#4` trong `AI-LOG.md`.
+
+    5. Kiểm tra thực tế trước khi báo cáo:
+       - Chạy `cd client && npm ci && npm run build` thành công (0 lỗi build/Vite, vẫn giữ `client/dist/` ignored trong Git).
+       - Khởi động PostgreSQL 17 tạm (nhớ xóa sau khi chạy) + `cd server && npm run seed` + `npm start` (port `3001`), chạy `cd client && npx vite preview --port 4173`, kiểm tra luồng thực
+       tế qua proxy `4173` → `/api`: `G2` đăng nhập, đổi `JWT_SECRET` hoặc khóa Admin bị `401` đẩy về `/sign-in` có thông báo; `G8` Staff đăng nhập `tuan`/`staff3`, cập nhật job, thử `409`
+       + `retryAt`, upload PNG/JPEG thật và tải lại ảnh preview qua Blob/auth; `G11` `superadmin` tạo/khóa/mở Admin và lưu `settings` (kiểm tra persistence sau restart Express không seed).
+       - Kiểm tra `git diff -- server/ docs/api/ mock/` trống, `git diff --check` sạch, không có URL `http://localhost:3001` hard-code trong `client/src/` để mình review và commit., sau đó review PR của Nhựt nhé
+```
