@@ -1554,4 +1554,23 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Live `node tools/contract-check.mjs --base http://127.0.0.1:3019 --only <file>`: `01-auth.md` (**14/14 PASS**), `12-admins.md` (**16/16 PASS**), `13-settings.md` (**5/5 PASS**), `08-jobs.md` (**22/28 PASS**, 4 FAIL do route TV2 `selection`/`payments` và 2 FAIL `$.jobs[*].room` do ví dụ `08-jobs.md:78,118` ghi object cố định thay vì `"…"`).
   - `curl` `GET /api/bookings/GS-1017/previews/ph-1017-01` → `200 OK`, `Content-Type: image/png`, `Cache-Control: private, no-store`, `PNG image data, 1 x 1, 8-bit/color RGB, non-interlaced`.
   - Kiểm `git diff -- server/test docs/api client mock` trống, `git diff --check` sạch, `git log --all --full-history -- .env server/.env marking.env ':(glob)**/.env' ':(glob)**/marking.env'` trống, xóa sạch container Docker tạm.
-- **Commits:** Trên nhánh `feat/pa4-tv1-m4`: `8b171c2` (`brief.md`), `8042fa3` (config/start/errors/validation/db/app/seed), `cfdec2b` (auth/admins/settings), `72f6a4f` (jobs/previews), nhật ký mục 57 ở commit cuối.
+- **Commits:** Trên nhánh `feat/pa4-tv1-m4`: `8b171c2` (`brief.md`), `8042fa3` (config/start/errors/validation/db/app/seed), `cfdec2b` (auth/admins/settings), `72f6a4f` (jobs/previews), `117af06` (`AI-LOG.md` mục 57).
+
+### [TV1] 58. PA#4 M4 — Xử lý 7 điểm review của TV3 trên PR #51 (05/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v20.20.2`, Git `2.43.0`, PostgreSQL `17.12` (container tạm `public.ecr.aws/supabase/postgres:17.12.0.002`, đã xóa sạch).
+- **Request:** [brief.md, mục 58](brief.md#L353) — sửa đủ 7 điểm review `CHANGES_REQUESTED` của TV3 (`lecongminhnhut`) trên PR #51, chạy kiểm chứng lại các ca tái lập trên PostgreSQL 17, commit và push lại.
+- **Changed:**
+  - `server/src/seed.mjs`: đổi ID đề xuất lịch sử của Hân (`c-han`) từ `p-3` sang `p-han-1` (`p-han-1-1`, `p-han-1-2`) để không trùng dãy `p-1`..`p-3` của `03-conversations.md`; dời xóa file cũ ra **sau** khi `withTransaction` commit và ghi file mới qua đường dẫn tạm `.<pid>.tmp` để `rename` nguyên tử sau commit (dọn `.tmp` nếu rollback, giữ nguyên `ph-101` và ảnh cũ khi seed lỗi).
+  - `server/src/jobs/service.mjs`: `createJobsForBooking` bỏ đọc `packages.includes_makeup`, chỉ dựa vào snapshot trên booking (`bookings.requires_makeup`, `bookings.extras`, `booking_items`); `updateStaffJob` tách bước lấy `booking_code` rồi khóa `bookings ... FOR UPDATE` **trước** khi đọc/khóa `jobs ... FOR UPDATE` đúng thứ tự với G10.
+  - `server/src/previews/routes.mjs`: trong transaction `POST /api/bookings/:code/previews`, kiểm lại job `shoot`/`edit` của `req.auth.id` với `FOR UPDATE` ngay dưới khóa `bookings ... FOR UPDATE` trước khi insert `photos` (và xóa file vừa ghi nếu G10 vừa đổi người phụ trách hoặc hủy booking).
+  - `server/src/auth/routes.mjs`: bọc kiểm tra `users.active` và `INSERT INTO sessions` trong `withTransaction` giữ khóa `SELECT ... FROM users WHERE id = $1 FOR UPDATE` để tuần tự hóa với thao tác khóa/mở khóa ở `PATCH /api/admins/:id`.
+  - `server/src/admins/routes.mjs`: khóa giao dịch tạo Admin bằng `pg_advisory_xact_lock(hashtext('gradstudio_admins_create'))` để hai request đồng thời khác email cấp ID tuần tự (`u-admin-1`, `u-admin-2`) cùng trả `201`, và chỉ trả `409 EMAIL_TAKEN` khi đụng ràng buộc `users_email_key` (hoặc kiểm tra `LOWER(email)`).
+- **Rejected / lưu ý kỹ thuật:** Giữ nguyên `server/test/` và `docs/api/` (đồng bộ 2 mẫu `room: null` trên `edit` job ở `08-jobs.md` sẽ đi ở commit contract riêng sau khi ghép với TV2/TV3).
+- **Checked:**
+  - `node --check` qua 17 file `.mjs` trong `server/src/`; `npm run seed` 2 lần liên tiếp trên PG 17 giữ nguyên fixture (`proposals` dùng `p-han-1`).
+  - Kiểm chứng ca tái lập: giả lập lỗi `reminders` bằng trigger PG khiến `seedDatabase()` rollback → `ph-101` + `custom-rollback.png` vẫn nguyên vẹn trên DB và `UPLOAD_DIR`, `0` file `.tmp` sót lại, `GET /api/bookings/GS-1022/previews/ph-101` vẫn trả `200`; chạy `Promise.all` 2 `POST /api/admins` khác email trả `201` & `201` (khác ID), 2 request cùng email (hoa/thường) trả `201` & `409`; bật `pkg-cv.includes_makeup = TRUE` rồi gọi `createJobsForBooking('GS-1022')` vẫn giữ `2` job (`edit`, `shoot`) → `ALL_7_FIXES_VERIFIED_OK`.
+  - 4 file test TV1 trên PG 17: **11/14 PASS** (`security` 3/3, `auth-admins-settings` 4/4, `uploads` 4/4; 3 ca `jobs.test.mjs` dừng ở `404` route TV2/TV3).
+  - Live `contract-check`: `01-auth.md` (**14/14**), `12-admins.md` (**16/16**), `13-settings.md` (**5/5**).
+  - `git diff -- server/test docs/api client mock` trống, `git diff --check` sạch, container tạm đã xóa sạch.
+- **Commits:** Trên `feat/pa4-tv1-m4`: `4eb0cc1` (`brief.md`), `1fa6cd2` (sửa 5 file `server/src/`), nhật ký mục 58 ở commit cuối.
