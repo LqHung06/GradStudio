@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ApiError } from '../../api/client.js';
 import { updateJob, uploadBookingPreview } from '../../api/jobs.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
+import { AuthorizedImage } from '../../components/AuthorizedImage.jsx';
 import { FormField } from '../../components/FormField.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import {
   BOOKING_STATUS,
   formatDate,
+  formatDateTime,
   getStatusLabel,
   JOB_KIND,
   JOB_STATUS,
@@ -118,16 +121,31 @@ export function StaffJobDetailPage() {
     onSubmit: async (values) => {
       if (!job || isStatusLocked) return;
       setStatusMessage('');
-      const result = await updateJob(job.id, {
-        status: values.status,
-        note: values.note,
-      });
-      setJobData({ job: result.job });
-      statusForm.setValues({
-        status: result.job.status,
-        note: result.job.note || '',
-      });
-      setStatusMessage('Đã cập nhật công việc');
+      try {
+        const result = await updateJob(job.id, {
+          status: values.status,
+          note: values.note,
+        });
+        setJobData({ job: result.job });
+        statusForm.setValues({
+          status: result.job.status,
+          note: result.job.note || '',
+        });
+        setStatusMessage('Đã cập nhật công việc');
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409) {
+          reloadBooking();
+          reloadJob();
+          if (err.details?.retryAt) {
+            const retryLabel = formatDateTime(err.details.retryAt);
+            throw new ApiError({
+              ...err,
+              message: `${err.message} Có thể thử lại sau ${retryLabel}.`,
+            });
+          }
+        }
+        throw err;
+      }
     },
   });
 
@@ -137,18 +155,26 @@ export function StaffJobDetailPage() {
     onSubmit: async (values, { reset }) => {
       if (!job || isCancelled) return;
       setUploadMessage('');
-      const result = await uploadBookingPreview(job.bookingCode, values.file);
-      setJobData((prev) =>
-        prev?.job
-          ? { job: { ...prev.job, previewCount: result.totalPhotos } }
-          : prev,
-      );
-      setUploadMessage(`Đã có ${result.totalPhotos} ảnh trong booking`);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
+      try {
+        const result = await uploadBookingPreview(job.bookingCode, values.file);
+        setJobData((prev) =>
+          prev?.job
+            ? { job: { ...prev.job, previewCount: result.totalPhotos } }
+            : prev,
+        );
+        setUploadMessage(`Đã có ${result.totalPhotos} ảnh trong booking`);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+        reset({ file: null });
+        reloadPhotos();
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409) {
+          reloadBooking();
+          reloadJob();
+        }
+        throw err;
       }
-      reset({ file: null });
-      reloadPhotos();
     },
   });
 
@@ -435,7 +461,7 @@ export function StaffJobDetailPage() {
                 <div className="staff-photo-grid">
                   {photos.map((photo) => (
                     <figure key={photo.id} className="staff-photo-card">
-                      <img src={photo.url} alt={photo.alt} loading="lazy" />
+                      <AuthorizedImage src={photo.url} alt={photo.alt} loading="lazy" />
                       <figcaption>{photo.id}</figcaption>
                     </figure>
                   ))}

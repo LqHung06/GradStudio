@@ -5,25 +5,13 @@ import { AsyncState } from '../../components/AsyncState.jsx';
 import { FormField } from '../../components/FormField.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
+import { formatDateTime } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useForm } from '../../hooks/useForm.js';
 import '../../styles/superadmin.css';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INITIAL_CREATE_FORM = { name: '', email: '', password: '' };
-
-function formatCreatedAt(iso) {
-  if (!iso) return '';
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return new Intl.DateTimeFormat('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(dt);
-}
 
 function validateCreateAdmin(values) {
   const errors = {};
@@ -172,7 +160,7 @@ export function SuperadminAdminsPage() {
                       <tr key={admin.id}>
                         <td data-label="Họ tên">{admin.name}</td>
                         <td data-label="E-mail">{admin.email}</td>
-                        <td data-label="Ngày tạo">{formatCreatedAt(admin.createdAt)}</td>
+                        <td data-label="Ngày tạo">{formatDateTime(admin.createdAt)}</td>
                         <td data-label="Trạng thái">
                           <StatusBadge
                             label={isActive ? 'Đang hoạt động' : 'Đã khóa'}
