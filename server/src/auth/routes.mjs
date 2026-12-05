@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 
+import { withTransaction } from '../db/index.mjs';
 import { AppError, validationError } from '../errors.mjs';
 import { asPlainObject, validateEmailField } from '../validation.mjs';
 import { requireAuth } from './middleware.mjs';
@@ -44,20 +45,30 @@ export function createAuthRouter(pool, config) {
     if (!user || !verifyScrypt(password, user.password_hash)) {
       throw new AppError(401, 'INVALID_CREDENTIALS', 'Email hoặc mật khẩu không đúng');
     }
-    if (!user.active) {
-      throw new AppError(403, 'FORBIDDEN', 'Tài khoản đã bị khóa');
-    }
 
-    const jti = randomUUID();
-    const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
-    await pool.query(
-      'INSERT INTO sessions (jti, user_id, expires_at) VALUES ($1, $2, $3)',
-      [jti, user.id, expiresAt],
-    );
+    const { jti, freshUser } = await withTransaction(pool, async (client) => {
+      // Serialize active check and session insert with PATCH /api/admins/:id lockouts.
+      const { rows: lockedUsers } = await client.query(
+        'SELECT id, name, role, active FROM users WHERE id = $1 FOR UPDATE',
+        [user.id],
+      );
+      const currentUser = lockedUsers[0];
+      if (!currentUser || !currentUser.active) {
+        throw new AppError(403, 'FORBIDDEN', 'Tài khoản đã bị khóa');
+      }
 
-    const token = jwt.sign({ role: user.role }, config.jwtSecret, {
+      const issuedJti = randomUUID();
+      const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
+      await client.query(
+        'INSERT INTO sessions (jti, user_id, expires_at) VALUES ($1, $2, $3)',
+        [issuedJti, currentUser.id, expiresAt],
+      );
+      return { jti: issuedJti, freshUser: currentUser };
+    });
+
+    const token = jwt.sign({ role: freshUser.role }, config.jwtSecret, {
       algorithm: 'HS256',
-      subject: user.id,
+      subject: freshUser.id,
       jwtid: jti,
       expiresIn: SESSION_TTL_SECONDS,
     });
@@ -65,9 +76,9 @@ export function createAuthRouter(pool, config) {
     res.status(200).json({
       token,
       user: {
-        id: user.id,
-        name: user.name,
-        role: user.role,
+        id: freshUser.id,
+        name: freshUser.name,
+        role: freshUser.role,
       },
     });
   });

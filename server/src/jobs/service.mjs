@@ -84,12 +84,10 @@ export async function getStaffJobById(db, jobId, staffId) {
  */
 export async function createJobsForBooking(db, bookingCode) {
   const { rows: bookingRows } = await db.query(
-    `SELECT b.code, b.requires_makeup, b.extras, b.editor_id,
-            TO_CHAR(b.shoot_date, 'YYYY-MM-DD') AS shoot_date,
-            p.includes_makeup
-     FROM bookings b
-     JOIN packages p ON p.id = b.package_id
-     WHERE b.code = $1`,
+    `SELECT code, requires_makeup, extras, editor_id,
+            TO_CHAR(shoot_date, 'YYYY-MM-DD') AS shoot_date
+     FROM bookings
+     WHERE code = $1`,
     [bookingCode],
   );
   const booking = bookingRows[0];
@@ -114,7 +112,6 @@ export async function createJobsForBooking(db, bookingCode) {
   const makeupItem = items.find((item) => item.kind === 'makeup') ?? null;
   const needsMakeup = Boolean(
     booking.requires_makeup ||
-    booking.includes_makeup ||
     extras.some((extra) => extra?.id === 'ex-makeup') ||
     makeupItem,
   );
@@ -177,20 +174,40 @@ export async function createJobsForBooking(db, bookingCode) {
  */
 export async function updateStaffJob(pool, config, { jobId, staffId, status, note }) {
   return withTransaction(pool, async (client) => {
-    const { rows: lockedRows } = await client.query(
-      `SELECT
-         j.id, j.booking_code, j.kind, j.status AS job_status, j.note AS job_note,
-         b.status AS booking_status, b.payment_status, b.final_link
-       FROM jobs j
-       JOIN bookings b ON b.code = j.booking_code
-       WHERE j.id = $1 AND j.staff_id = $2
-       FOR UPDATE OF j, b`,
-      [jobId, staffId],
+    const { rows: targetRows } = await client.query(
+      'SELECT booking_code FROM jobs WHERE id = $1',
+      [jobId],
     );
-    const current = lockedRows[0];
-    if (!current) {
+    const bookingCode = targetRows[0]?.booking_code;
+    if (!bookingCode) {
       throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy việc này');
     }
+
+    // Lock booking row before job row to match G10 lock ordering and avoid deadlocks.
+    const { rows: bookingRows } = await client.query(
+      `SELECT code, status AS booking_status, payment_status, final_link
+       FROM bookings
+       WHERE code = $1
+       FOR UPDATE`,
+      [bookingCode],
+    );
+    const booking = bookingRows[0];
+    if (!booking) {
+      throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy việc này');
+    }
+
+    const { rows: jobRows } = await client.query(
+      `SELECT id, booking_code, kind, status AS job_status, note AS job_note
+       FROM jobs
+       WHERE id = $1 AND staff_id = $2
+       FOR UPDATE`,
+      [jobId, staffId],
+    );
+    const job = jobRows[0];
+    if (!job) {
+      throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy việc này');
+    }
+    const current = { ...job, ...booking };
 
     if (current.booking_status === 'cancelled') {
       throw new AppError(409, 'CONFLICT', 'Booking đã hủy, không thể cập nhật công việc');

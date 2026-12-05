@@ -79,6 +79,8 @@ export function createAdminsRouter(pool, config) {
     const passwordHash = hashScrypt(password);
 
     const created = await withTransaction(pool, async (client) => {
+      await client.query("SELECT pg_advisory_xact_lock(hashtext('gradstudio_admins_create'))");
+
       const { rows: existing } = await client.query(
         'SELECT id FROM users WHERE LOWER(email) = LOWER($1)',
         [email],
@@ -105,7 +107,7 @@ export function createAdminsRouter(pool, config) {
         );
         return rows[0];
       } catch (error) {
-        if (error?.code === '23505') {
+        if (error?.code === '23505' && error?.constraint === 'users_email_key') {
           throw new AppError(409, 'EMAIL_TAKEN', 'Email này đã được dùng', {
             fields: { email: 'Email này đã được dùng' },
           });

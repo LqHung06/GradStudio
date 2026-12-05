@@ -135,7 +135,22 @@ export function createPreviewsRouter(pool, config) {
             'SELECT status FROM bookings WHERE code = $1 FOR UPDATE',
             [bookingCode],
           );
-          if (lockedBooking[0]?.status === 'cancelled') {
+          if (lockedBooking.length === 0) {
+            throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking này');
+          }
+
+          const { rows: lockedJobs } = await client.query(
+            'SELECT kind FROM jobs WHERE booking_code = $1 AND staff_id = $2 FOR UPDATE',
+            [bookingCode, req.auth.id],
+          );
+          if (lockedJobs.length === 0) {
+            throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking này');
+          }
+          if (!lockedJobs.some((job) => job.kind === 'shoot' || job.kind === 'edit')) {
+            throw new AppError(403, 'FORBIDDEN', 'Chỉ thợ chụp hoặc chỉnh ảnh của booking này được đăng ảnh xem trước');
+          }
+
+          if (lockedBooking[0].status === 'cancelled') {
             throw new AppError(409, 'CONFLICT', 'Booking đã hủy, không thể đăng ảnh xem trước');
           }
 

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { deflateSync } from 'node:zlib';
@@ -60,12 +60,15 @@ const STORY_CUSTOMERS = [
   ['u-anh', 'Phạm Hoàng Anh', 'anh@gradstudio.test'],
 ];
 
-async function insertPhotoSeries(client, uploadDir, { bookingCode, count, idPrefix, uploadedBy, uploadedAt }) {
+async function insertPhotoSeries(client, uploadDir, stagedFiles, { bookingCode, count, idPrefix, uploadedBy, uploadedAt }) {
   for (let i = 1; i <= count; i += 1) {
     const suffix = String(i).padStart(2, '0');
     const photoId = `${idPrefix}${suffix}`;
     const storageKey = `seed-${photoId}.png`;
-    await writeFile(path.join(uploadDir, storageKey), DEMO_PNG_BYTES);
+    const tmpPath = path.join(uploadDir, `${storageKey}.${process.pid}.tmp`);
+    const finalPath = path.join(uploadDir, storageKey);
+    await writeFile(tmpPath, DEMO_PNG_BYTES);
+    stagedFiles.push({ storageKey, tmpPath, finalPath });
     await client.query(
       `INSERT INTO photos (id, booking_code, storage_key, mime_type, size_bytes, alt, uploaded_by, uploaded_at)
        VALUES ($1, $2, $3, 'image/png', $4, $5, $6, $7)`,
@@ -185,11 +188,11 @@ export async function seedDatabase(options = {}) {
     await mkdir(uploadDir, { recursive: true });
 
     const { rows: existingPhotos } = await pool.query('SELECT storage_key FROM photos');
-    for (const row of existingPhotos) {
-      await rm(path.join(uploadDir, path.basename(row.storage_key)), { force: true }).catch(() => {});
-    }
+    const staleKeys = new Set(existingPhotos.map((row) => path.basename(row.storage_key)));
+    const stagedFiles = [];
 
-    await withTransaction(pool, async (client) => {
+    try {
+      await withTransaction(pool, async (client) => {
       await client.query(
         `TRUNCATE TABLE
            reminders, late_payment_receipts, payments, photo_selections, photos,
@@ -282,14 +285,14 @@ export async function seedDatabase(options = {}) {
 
       await client.query(
         `INSERT INTO proposals (id, conversation_id, status, shoot_date, note) VALUES
-           ('p-3', 'c-han', 'accepted', '2026-10-25', 'Lịch thống nhất ngày 25/10 cho Hân.')`,
+           ('p-han-1', 'c-han', 'accepted', '2026-10-25', 'Lịch thống nhất ngày 25/10 cho Hân.')`,
       );
       await client.query(
         `INSERT INTO proposal_items (id, proposal_id, position, kind, start_time, end_time, staff_id, room_id) VALUES
-           ('p-3-1', 'p-3', 0, 'makeup', '13:00', '14:00', 'u-mai', NULL),
-           ('p-3-2', 'p-3', 1, 'shoot', '14:00', '16:00', 'u-tuan', 'r-b')`,
+           ('p-han-1-1', 'p-han-1', 0, 'makeup', '13:00', '14:00', 'u-mai', NULL),
+           ('p-han-1-2', 'p-han-1', 1, 'shoot', '14:00', '16:00', 'u-tuan', 'r-b')`,
       );
-      await client.query(`UPDATE conversations SET accepted_proposal_id = 'p-3' WHERE id = 'c-han'`);
+      await client.query(`UPDATE conversations SET accepted_proposal_id = 'p-han-1' WHERE id = 'c-han'`);
 
       await client.query(
         `INSERT INTO messages (id, conversation_id, sender_id, sender_role, message_type, text, created_at) VALUES
@@ -454,16 +457,16 @@ export async function seedDatabase(options = {}) {
         jobProgress: null,
       });
 
-      await insertPhotoSeries(client, uploadDir, {
+      await insertPhotoSeries(client, uploadDir, stagedFiles, {
         bookingCode: 'GS-1017', count: 36, idPrefix: 'ph-1017-', uploadedBy: 'u-tuan', uploadedAt: '2026-10-17T16:30:00+07:00',
       });
-      await insertPhotoSeries(client, uploadDir, {
+      await insertPhotoSeries(client, uploadDir, stagedFiles, {
         bookingCode: 'GS-1018', count: 36, idPrefix: 'ph-1018-', uploadedBy: 'u-tuan', uploadedAt: '2026-10-16T16:30:00+07:00',
       });
-      await insertPhotoSeries(client, uploadDir, {
+      await insertPhotoSeries(client, uploadDir, stagedFiles, {
         bookingCode: 'GS-1019', count: 36, idPrefix: 'ph-1019-', uploadedBy: 'u-tuan', uploadedAt: '2026-10-15T16:30:00+07:00',
       });
-      await insertPhotoSeries(client, uploadDir, {
+      await insertPhotoSeries(client, uploadDir, stagedFiles, {
         bookingCode: 'GS-1022', count: 36, idPrefix: 'ph-1', uploadedBy: 'u-tuan', uploadedAt: '2026-10-20T11:30:00+07:00',
       });
 
@@ -499,7 +502,21 @@ export async function seedDatabase(options = {}) {
            'Phòng B', 'sent', '2026-10-16T13:00:05+07:00'
          )`,
       );
-    });
+      });
+    } catch (error) {
+      for (const file of stagedFiles) {
+        await rm(file.tmpPath, { force: true }).catch(() => {});
+      }
+      throw error;
+    }
+
+    for (const file of stagedFiles) {
+      await rename(file.tmpPath, file.finalPath);
+      staleKeys.delete(file.storageKey);
+    }
+    for (const key of staleKeys) {
+      await rm(path.join(uploadDir, key), { force: true }).catch(() => {});
+    }
   } finally {
     await pool.end();
   }
