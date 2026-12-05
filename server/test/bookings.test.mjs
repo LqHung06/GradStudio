@@ -3,23 +3,25 @@ import { test } from 'node:test';
 
 import { expectError, startTv3Test } from './support/tv3.mjs';
 import {
-  agreedItems, makeup, saturday, seedAcceptedPremiumProposal, seedBooking, shoot,
+  agreedItems, makeup, saturday, seedAcceptedPremiumProposal, seedBooking, shoot, sunday,
 } from './support/tv3-fixtures.mjs';
 
 const thread = '/api/conversations/c-linh';
 const premium = { packageId: 'pkg-tn-premium', shootType: 'Tốt nghiệp cá nhân' };
 const cv = { packageId: 'pkg-cv', shootType: 'Chân dung cá nhân' };
 
-function sendPreference(request, { service = premium, time = '09:00', extraIds = ['ex-makeup'] } = {}) {
+function sendPreference(request, {
+  service = premium, date = saturday, time = '09:00', extraIds = ['ex-makeup'],
+} = {}) {
   return request('linh', 'POST', `${thread}/messages`, 201, {
     text: `Mình muốn đăng ký lúc ${time}.`,
-    request: { ...service, preferredDate: saturday, preferredTime: time, extraIds },
+    request: { ...service, preferredDate: date, preferredTime: time, extraIds },
   });
 }
 
-async function propose(request, items) {
+async function propose(request, items, date = saturday) {
   const { proposal } = await request('thao', 'POST', `${thread}/proposals`, 201, {
-    date: saturday, items,
+    date, items,
   });
   assert.equal(proposal.status, 'pending');
   return proposal;
@@ -37,6 +39,14 @@ function create(request, proposal, { status = 201, service = premium, extraIds =
   return request('thao', 'POST', '/api/bookings', status, {
     conversationId: 'c-linh', proposalId: proposal.id, ...service, extraIds, editorId: 'u-ha',
   });
+}
+
+async function assertProposalSuperseded(request, original) {
+  const { conversation } = await request('thao', 'GET', thread, 200);
+  assert.equal(conversation.status, 'consulting');
+  assert.equal(conversation.acceptedProposalId, null);
+  const previous = conversation.messages.find(message => message.proposal?.id === original.id);
+  assert.equal(previous?.proposal.status, 'superseded');
 }
 
 test('R2 a structured move from 14:00 to 16:00 requires another agreement before GS-1024', async t => {
@@ -80,6 +90,61 @@ test('R2 a structured move from 14:00 to 16:00 requires another agreement before
   const linked = await request('linh', 'GET', thread, 200);
   assert.equal(linked.conversation.bookingCode, 'GS-1024');
   expectError(await create(request, replacement, { status: 409 }), 'CONFLICT');
+});
+
+test('R2 a structured date-only change invalidates the accepted proposal', async t => {
+  const { request } = await startTv3Test(t);
+  const preference = { time: '16:30', extraIds: ['ex-makeup'] };
+  const items = [makeup('15:30', '16:30'), shoot('16:30', '18:30')];
+  await sendPreference(request, preference);
+  const original = await propose(request, items);
+  await accept(request, original);
+  const before = await request('thao', 'GET', thread, 200);
+  assert.equal(before.conversation.acceptedProposalId, original.id);
+
+  const changed = await sendPreference(request, { ...preference, date: sunday });
+  assert.equal(changed.conversation.status, 'consulting');
+  await assertProposalSuperseded(request, original);
+  expectError(await create(request, original, { status: 409 }), 'CONFLICT');
+
+  const replacement = await propose(request, items, sunday);
+  await accept(request, replacement);
+  const { booking } = await create(request, replacement);
+  assert.equal(booking.date, sunday);
+  assert.equal(booking.package.id, premium.packageId);
+  assert.deepEqual(booking.items, replacement.items);
+  assert.deepEqual(booking.extras.map(extra => extra.id), preference.extraIds);
+});
+
+test('R2 a structured package-only change invalidates the accepted proposal', async t => {
+  const { db, request } = await startTv3Test(t);
+  const newService = { ...cv, packageId: 'pkg-cv-plus' };
+  await db.query(
+    `INSERT INTO packages (id, service_id, name, duration_hours, edited_photos, price, includes_makeup)
+     SELECT $1, service_id, $2, duration_hours, edited_photos, price, includes_makeup
+     FROM packages WHERE id = $3`,
+    [newService.packageId, 'Gói Chân dung CV Plus', cv.packageId],
+  );
+  const preference = { service: cv, time: '14:00', extraIds: ['ex-costume'] };
+  const items = [shoot('14:00', '15:30')];
+  await sendPreference(request, preference);
+  const original = await propose(request, items);
+  await accept(request, original);
+  const before = await request('thao', 'GET', thread, 200);
+  assert.equal(before.conversation.acceptedProposalId, original.id);
+
+  const changed = await sendPreference(request, { ...preference, service: newService });
+  assert.equal(changed.conversation.status, 'consulting');
+  await assertProposalSuperseded(request, original);
+  expectError(await create(request, original, { status: 409, service: newService }), 'CONFLICT');
+
+  const replacement = await propose(request, items);
+  await accept(request, replacement);
+  const { booking } = await create(request, replacement, { service: newService });
+  assert.equal(booking.package.id, newService.packageId);
+  assert.equal(booking.date, saturday);
+  assert.deepEqual(booking.items, replacement.items);
+  assert.deepEqual(booking.extras.map(extra => extra.id), preference.extraIds);
 });
 
 test('R2 ordinary chat and a costume-only change preserve the accepted proposal', async t => {
