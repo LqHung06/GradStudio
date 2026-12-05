@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ROLE_HOME, canRoleAccessPath, useAuth } from '../auth/AuthContext.jsx';
 import { FormField } from '../components/FormField.jsx';
@@ -29,15 +30,26 @@ function validateSignIn(values) {
 }
 
 export function SignInPage() {
-  const { user, ready, signIn } = useAuth();
+  const { user, ready, clearAuthNotice, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from;
+  const routeNotice = typeof location.state?.authNotice === 'string' ? location.state.authNotice : '';
+  const [dismissedNoticeKey, setDismissedNoticeKey] = useState(null);
+
+  useEffect(() => {
+    setDismissedNoticeKey(null);
+  }, [location.key, routeNotice]);
+
+  const visibleRedirectNotice =
+    routeNotice && dismissedNoticeKey !== location.key ? routeNotice : '';
 
   const form = useForm({
     initial: { email: '', password: '' },
     validate: validateSignIn,
     onSubmit: async (values) => {
+      setDismissedNoticeKey(location.key);
+      clearAuthNotice();
       const signedInUser = await signIn({
         email: values.email,
         password: values.password,
@@ -52,11 +64,23 @@ export function SignInPage() {
     },
   });
 
+  const handleSignInSubmit = (event) => {
+    setDismissedNoticeKey(location.key);
+    clearAuthNotice();
+    form.handleSubmit(event);
+  };
+
   return (
     <Layout>
       <section className="auth-card" aria-labelledby="signin-heading">
         <h1 id="signin-heading">Đăng nhập</h1>
         <p className="auth-lead">Đăng nhập bằng tài khoản GradStudio để tiếp tục.</p>
+
+        {visibleRedirectNotice && (
+          <p className="form-alert auth-redirect-alert" role="alert">
+            {visibleRedirectNotice}
+          </p>
+        )}
 
         {ready && user && (
           <p className="auth-session-note" role="status">
@@ -67,7 +91,7 @@ export function SignInPage() {
           </p>
         )}
 
-        <form onSubmit={form.handleSubmit} noValidate>
+        <form onSubmit={handleSignInSubmit} noValidate>
           <FormField
             name="email"
             label="E-mail"
