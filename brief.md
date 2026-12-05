@@ -371,3 +371,16 @@ checkout qua nhánh đó rồi fix giúp Hưng luôn đi
 ```text
 commit mỗi file một commit và push
 ```
+
+## 61. [TV3 · 05/12/2026 · Codex] PA#4 M3 — Bổ sung test R2 cho đổi ngày và đổi gói
+
+```text
+hãy hoàn tất phần test đỏ M3 của TV3 theo AGENTS.md. Đọc contract 03-conversations và 05-bookings, rồi bổ sung hai test HTTP tên bắt đầu bằng `R2` vào `server/test/bookings.test.mjs`. Tái sử dụng fixture và helper hiện có.
+
+1. Đổi ngày. Sau khi Linh đã chấp nhận đề xuất, gửi yêu cầu có cấu trúc chỉ đổi ngày chụp. Giữ nguyên giờ, gói và extras. Dùng ngày mới có lịch hợp lệ.
+2. Đổi gói. Sau khi Linh đã chấp nhận đề xuất, gửi yêu cầu có cấu trúc chỉ đổi gói. Giữ nguyên ngày, giờ và extras. Chọn dữ liệu sao cho cả hai gói có cùng yêu cầu makeup để kiểm riêng tác động của việc đổi gói.
+
+Trong mỗi ca, xác nhận hội thoại quay về `consulting`, `acceptedProposalId` thành `null`, đề xuất cũ thành `superseded`, và Thảo nhận `409 CONFLICT` khi tạo booking từ đề xuất cũ. Sau đó gửi đề xuất mới, cho Linh chấp nhận và kiểm Thảo tạo được booking với `201`, đúng ngày hoặc gói mới.
+
+Giữ nguyên các assertion hiện có. Phạm vi thay đổi gồm file test và nhật ký `brief.md` / `AI-LOG.md` theo quy ước repo. Chạy `node --check`, `git diff --check` và chạy file test trên PostgreSQL 17 dùng riêng cho kiểm thử nếu có. Nếu route Express còn trả `404`, ghi rõ request dừng ở đâu và assertion nào chưa chạy được. Gửi mình diff và kết quả để review trước khi commit.
+```

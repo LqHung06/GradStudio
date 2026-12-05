@@ -1599,3 +1599,12 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Chỉ đưa file do lượt seed tạo được vào danh sách dọn. Ca `EEXIST` giữ nguyên file đã có tại đường dẫn đó.
 - **Checked** Trên `d01e33d`, lỗi `ENOSPC` sau khi ghi 12 byte để lại một file. Cùng ca đó trên bản sửa giữ đủ 144 ảnh cũ, đóng file handle và để lại 0 file rác. Ca `EEXIST` giữ file đã có. Lỗi SQL dọn hết file mới. Seed lại có đúng 144 file ảnh. `node --check` qua `seed.mjs`. Bộ test TV1 qua 11/14, ba ca còn dừng ở `404` của cancel, selection và payments.
 - **Commits** `46a74bc` cho `server/src/seed.mjs`, `cc68381` cho `brief.md` và commit cuối cho nhật ký mục 60 trên `feat/pa4-tv1-m4`.
+
+### [TV3] 61. PA#4 M3 — Bổ sung test R2 cho đổi ngày và đổi gói (05/12/2026)
+
+- **Tool** Codex, Git, Node.js 22.16.0 và PostgreSQL 17.12 trong Docker.
+- **Request** Bổ sung hai ca HTTP R2 theo contract 03 và 05 rồi gửi diff để review trước commit. [brief.md, mục 61](brief.md#L375)
+- **Changed** Thêm ca đổi riêng ngày từ `2026-10-24` sang `2026-10-25`, giữ gói Premium, extras và giờ chụp `16:30`. Thêm ca đổi `pkg-cv` sang `pkg-cv-plus`, giữ loại chụp, lịch và `ex-costume`. Gói thứ hai sao chép dữ liệu của gói CV trong schema riêng của ca. Cả hai ca kiểm `consulting`, xóa `acceptedProposalId`, đề xuất cũ `superseded` và tạo từ đề xuất cũ trả `409 CONFLICT`, rồi kiểm `201` với đề xuất mới đã được Linh đồng ý. Giữ nguyên các assertion cũ và mặc định ngày của helper.
+- **Rejected** Loại dữ liệu làm thay đổi yêu cầu makeup hoặc loại chụp cùng lúc với `packageId` để cô lập quy tắc đổi gói.
+- **Checked** `node --check server/test/bookings.test.mjs` và `git diff --check` qua. `node --test test/bookings.test.mjs` trên PostgreSQL 17.12 riêng, với server tại `5ca21ed`, chạy 8 ca, 0 qua, 8 lỗi, 0 bỏ qua, exit 1. Hai ca mới dừng ở `POST /api/conversations/c-linh/messages` của Linh khi dựng đề xuất đầu tiên, nhận `404` thay vì `201` vì Express chưa gắn route hội thoại. Chưa đến các assertion chấp nhận đề xuất cũ, chuyển `consulting` / `acceptedProposalId: null` / `superseded`, chặn tạo `409`, hoặc tạo `201` với ngày hay gói mới. Ba ca R2 cũ dừng ở cùng route. R3 dừng ở `POST /api/bookings`, hai ca S4 dừng ở `GET /api/conversations/c-han` và `GET /api/bookings/GS-1024`, đều `404`.
+- **Commits** Diff trên `test/pa4-tv3-m3` chờ Nhựt review, chưa commit.
