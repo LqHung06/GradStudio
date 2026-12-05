@@ -384,3 +384,10 @@ Trong mỗi ca, xác nhận hội thoại quay về `consulting`, `acceptedPropo
 
 Giữ nguyên các assertion hiện có. Phạm vi thay đổi gồm file test và nhật ký `brief.md` / `AI-LOG.md` theo quy ước repo. Chạy `node --check`, `git diff --check` và chạy file test trên PostgreSQL 17 dùng riêng cho kiểm thử nếu có. Nếu route Express còn trả `404`, ghi rõ request dừng ở đâu và assertion nào chưa chạy được. Gửi mình diff và kết quả để review trước khi commit.
 ```
+
+
+## 62. [TV2 · 05/12/2026 · Antigravity] PA#4 M3 — Viết bộ test HTTP đỏ cho Catalog, Gallery/Receive, Payments (VNPAY/PO 03/12) và Reminders SMTP
+
+```text
+Giờ thực hiện phần việc của t đi
+```
