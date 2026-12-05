@@ -349,3 +349,9 @@ Sửa 5 điểm review PR #50 và push lại nhé
    - Start server từ fresh seed và chạy `node tools/contract-check.mjs --only docs/api/01-auth.md`, `08-jobs.md`, `12-admins.md`, `13-settings.md` (kèm kiểm tra thủ công binary/headers cho `GET preview`).
    - Kiểm tra `git diff -- server/test docs/api client mock` trống và `git diff --check` sạch để mình review và commit.
 ```
+
+## 58. [TV1 · 05/12/2026 · Antigravity] PA#4 M4 — Xử lý 7 điểm review PR #51 của TV3 (`CHANGES_REQUESTED`)
+
+```text
+Bạn hãy sửa lại 7 điểm review trên nhé, cập nhật và sau đó commit và push lại
+```
