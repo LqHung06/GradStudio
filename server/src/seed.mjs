@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, open, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { deflateSync } from 'node:zlib';
@@ -66,8 +66,13 @@ async function insertPhotoSeries(client, uploadDir, seedRunKey, writtenPaths, { 
     const photoId = `${idPrefix}${suffix}`;
     const storageKey = `seed-${seedRunKey}-${photoId}.png`;
     const filePath = path.join(uploadDir, storageKey);
-    await writeFile(filePath, DEMO_PNG_BYTES);
-    writtenPaths.push(filePath);
+    const photoFile = await open(filePath, 'wx');
+    try {
+      writtenPaths.push(filePath);
+      await photoFile.writeFile(DEMO_PNG_BYTES);
+    } finally {
+      await photoFile.close();
+    }
     await client.query(
       `INSERT INTO photos (id, booking_code, storage_key, mime_type, size_bytes, alt, uploaded_by, uploaded_at)
        VALUES ($1, $2, $3, 'image/png', $4, $5, $6, $7)`,
