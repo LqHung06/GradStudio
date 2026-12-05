@@ -59,6 +59,15 @@ function writeSession(token, user) {
   }
 }
 
+function buildUnauthorizedMessage(err) {
+  const serverMessage = typeof err?.message === 'string' ? err.message.trim() : '';
+  if (serverMessage && serverMessage !== 'Vui lòng đăng nhập để tiếp tục') {
+    const normalized = /[.!?]$/.test(serverMessage) ? serverMessage : `${serverMessage}.`;
+    return `${normalized} Vui lòng đăng nhập lại.`;
+  }
+  return 'Phiên đăng nhập đã hết hạn, bạn đã đăng xuất hoặc tài khoản đã bị khóa. Vui lòng đăng nhập lại.';
+}
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -70,6 +79,8 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => readStoredToken());
   const [user, setUser] = useState(() => (readStoredToken() ? readStoredUser() : null));
   const [ready, setReady] = useState(() => !readStoredToken());
+  const [authNotice, setAuthNotice] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
 
   const tokenRef = useRef(token);
   tokenRef.current = token;
@@ -81,15 +92,33 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  const clearAuthNotice = useCallback(() => {
+    setAuthNotice('');
+  }, []);
+
+  const handleUnauthorized = useCallback(
+    (err) => {
+      const currentLocation = locationRef.current;
+      const alreadyOnSignIn = matchesPrefix(currentLocation?.pathname || '', '/sign-in');
+      const hadSession = Boolean(tokenRef.current);
+      clearSession();
+      if (alreadyOnSignIn || !hadSession) return;
+      const notice = buildUnauthorizedMessage(err);
+      setAuthNotice(notice);
+      navigate('/sign-in', {
+        replace: true,
+        state: { from: currentLocation, authNotice: notice },
+      });
+    },
+    [clearSession, navigate],
+  );
+
   useEffect(() => {
     registerAuthHandlers({
       getToken: () => tokenRef.current,
-      onUnauthorized: () => {
-        clearSession();
-        navigate('/sign-in', { replace: true, state: { from: locationRef.current } });
-      },
+      onUnauthorized: handleUnauthorized,
     });
-  }, [clearSession, navigate]);
+  }, [handleUnauthorized]);
 
   useEffect(() => {
     const savedToken = readStoredToken();
@@ -114,7 +143,7 @@ export function AuthProvider({ children }) {
       .catch((err) => {
         if (controller.signal.aborted || err?.name === 'AbortError') return;
         if (err instanceof ApiError && err.status === 401) {
-          clearSession();
+          handleUnauthorized(err);
         }
         // On transient 500 (e.g. MOCK_MODE=error on reload), keep cached session so
         // protected routes can mount and render their own error + Retry UI.
@@ -122,7 +151,7 @@ export function AuthProvider({ children }) {
       });
 
     return () => controller.abort();
-  }, [clearSession]);
+  }, [clearSession, handleUnauthorized]);
 
   const signIn = useCallback(async ({ email, password }) => {
     const res = await apiLogin({ email: email.trim(), password });
@@ -130,11 +159,14 @@ export function AuthProvider({ children }) {
     writeSession(res.token, res.user);
     setToken(res.token);
     setUser(res.user);
+    setAuthNotice('');
+    setSigningOut(false);
     setReady(true);
     return res.user;
   }, []);
 
   const signOut = useCallback(async () => {
+    setSigningOut(true);
     if (tokenRef.current) {
       try {
         await apiLogout();
@@ -142,13 +174,20 @@ export function AuthProvider({ children }) {
         // Always clear local session even if the server is unavailable.
       }
     }
+    setAuthNotice('');
     clearSession();
-    navigate('/', { replace: true });
+    navigate('/', { replace: true, state: null });
   }, [clearSession, navigate]);
 
+  useEffect(() => {
+    if (signingOut && location.pathname === '/') {
+      setSigningOut(false);
+    }
+  }, [signingOut, location.pathname]);
+
   const value = useMemo(
-    () => ({ user, token, ready, signIn, signOut }),
-    [user, token, ready, signIn, signOut],
+    () => ({ user, token, ready, authNotice, signingOut, clearAuthNotice, signIn, signOut }),
+    [user, token, ready, authNotice, signingOut, clearAuthNotice, signIn, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

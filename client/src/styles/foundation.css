@@ -271,6 +271,30 @@ body {
   font-weight: 600;
 }
 
+.auth-redirect-alert {
+  margin-bottom: var(--space-5);
+}
+
+.authorized-image-state {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+  border: 1px dashed var(--line);
+}
+
+.authorized-image-error {
+  color: var(--dashboard-danger-text);
+  border-color: var(--dashboard-danger-border);
+  background: var(--dashboard-danger-bg);
+}
+
 .auth-submit {
   width: 100%;
 }
