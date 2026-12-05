@@ -1,5 +1,5 @@
-import { randomBytes } from 'node:crypto';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { deflateSync } from 'node:zlib';
@@ -60,15 +60,14 @@ const STORY_CUSTOMERS = [
   ['u-anh', 'Phạm Hoàng Anh', 'anh@gradstudio.test'],
 ];
 
-async function insertPhotoSeries(client, uploadDir, stagedFiles, { bookingCode, count, idPrefix, uploadedBy, uploadedAt }) {
+async function insertPhotoSeries(client, uploadDir, seedRunKey, writtenPaths, { bookingCode, count, idPrefix, uploadedBy, uploadedAt }) {
   for (let i = 1; i <= count; i += 1) {
     const suffix = String(i).padStart(2, '0');
     const photoId = `${idPrefix}${suffix}`;
-    const storageKey = `seed-${photoId}.png`;
-    const tmpPath = path.join(uploadDir, `${storageKey}.${process.pid}.tmp`);
-    const finalPath = path.join(uploadDir, storageKey);
-    await writeFile(tmpPath, DEMO_PNG_BYTES);
-    stagedFiles.push({ storageKey, tmpPath, finalPath });
+    const storageKey = `seed-${seedRunKey}-${photoId}.png`;
+    const filePath = path.join(uploadDir, storageKey);
+    await writeFile(filePath, DEMO_PNG_BYTES);
+    writtenPaths.push(filePath);
     await client.query(
       `INSERT INTO photos (id, booking_code, storage_key, mime_type, size_bytes, alt, uploaded_by, uploaded_at)
        VALUES ($1, $2, $3, 'image/png', $4, $5, $6, $7)`,
@@ -188,8 +187,9 @@ export async function seedDatabase(options = {}) {
     await mkdir(uploadDir, { recursive: true });
 
     const { rows: existingPhotos } = await pool.query('SELECT storage_key FROM photos');
-    const staleKeys = new Set(existingPhotos.map((row) => path.basename(row.storage_key)));
-    const stagedFiles = [];
+    const staleKeys = existingPhotos.map((row) => path.basename(row.storage_key));
+    const seedRunKey = randomUUID().slice(0, 8);
+    const writtenPaths = [];
 
     try {
       await withTransaction(pool, async (client) => {
@@ -457,16 +457,16 @@ export async function seedDatabase(options = {}) {
         jobProgress: null,
       });
 
-      await insertPhotoSeries(client, uploadDir, stagedFiles, {
+      await insertPhotoSeries(client, uploadDir, seedRunKey, writtenPaths, {
         bookingCode: 'GS-1017', count: 36, idPrefix: 'ph-1017-', uploadedBy: 'u-tuan', uploadedAt: '2026-10-17T16:30:00+07:00',
       });
-      await insertPhotoSeries(client, uploadDir, stagedFiles, {
+      await insertPhotoSeries(client, uploadDir, seedRunKey, writtenPaths, {
         bookingCode: 'GS-1018', count: 36, idPrefix: 'ph-1018-', uploadedBy: 'u-tuan', uploadedAt: '2026-10-16T16:30:00+07:00',
       });
-      await insertPhotoSeries(client, uploadDir, stagedFiles, {
+      await insertPhotoSeries(client, uploadDir, seedRunKey, writtenPaths, {
         bookingCode: 'GS-1019', count: 36, idPrefix: 'ph-1019-', uploadedBy: 'u-tuan', uploadedAt: '2026-10-15T16:30:00+07:00',
       });
-      await insertPhotoSeries(client, uploadDir, stagedFiles, {
+      await insertPhotoSeries(client, uploadDir, seedRunKey, writtenPaths, {
         bookingCode: 'GS-1022', count: 36, idPrefix: 'ph-1', uploadedBy: 'u-tuan', uploadedAt: '2026-10-20T11:30:00+07:00',
       });
 
@@ -504,16 +504,12 @@ export async function seedDatabase(options = {}) {
       );
       });
     } catch (error) {
-      for (const file of stagedFiles) {
-        await rm(file.tmpPath, { force: true }).catch(() => {});
+      for (const filePath of writtenPaths) {
+        await rm(filePath, { force: true }).catch(() => {});
       }
       throw error;
     }
 
-    for (const file of stagedFiles) {
-      await rename(file.tmpPath, file.finalPath);
-      staleKeys.delete(file.storageKey);
-    }
     for (const key of staleKeys) {
       await rm(path.join(uploadDir, key), { force: true }).catch(() => {});
     }
