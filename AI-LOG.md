@@ -1590,3 +1590,12 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Live `contract-check`: `01-auth.md` (**14/14**), `12-admins.md` (**16/16**), `13-settings.md` (**5/5**).
   - `git diff --check` sạch, container tạm đã xóa sạch.
 - **Commits:** Trên `feat/pa4-tv1-m4`: `4661d07` (`brief.md`), `868f543` (`server/src/seed.mjs`), nhật ký mục 59 ở commit cuối.
+
+### [TV3] 60. PA#4 M4 — Dọn file ảnh ghi dở khi seed rollback (05/12/2026)
+
+- **Tool** Codex, Git, Node.js 22.16.0, PostgreSQL 17.12 và script kiểm tạm trong Docker.
+- **Request** Chuyển worktree chính sang `feat/pa4-tv1-m4`, sửa phần còn mở trên PR #51, tách mỗi file thành một commit rồi push. [brief.md, mục 60](brief.md#L365) · [Nhận xét về file ghi dở](https://github.com/LqHung06/GradStudio/pull/51#discussion_r4810374311)
+- **Changed** `insertPhotoSeries` mở file bằng `open(filePath, 'wx')`, ghi nhận đường dẫn sau khi mở thành công rồi mới ghi ảnh. `finally` đóng file handle trước khi lỗi truyền đến phần rollback và dọn file.
+- **Rejected** Chỉ đưa file do lượt seed tạo được vào danh sách dọn. Ca `EEXIST` giữ nguyên file đã có tại đường dẫn đó.
+- **Checked** Trên `d01e33d`, lỗi `ENOSPC` sau khi ghi 12 byte để lại một file. Cùng ca đó trên bản sửa giữ đủ 144 ảnh cũ, đóng file handle và để lại 0 file rác. Ca `EEXIST` giữ file đã có. Lỗi SQL dọn hết file mới. Seed lại có đúng 144 file ảnh. `node --check` qua `seed.mjs`. Bộ test TV1 qua 11/14, ba ca còn dừng ở `404` của cancel, selection và payments.
+- **Commits** `46a74bc` cho `server/src/seed.mjs`, `cc68381` cho `brief.md` và commit cuối cho nhật ký mục 60 trên `feat/pa4-tv1-m4`.
