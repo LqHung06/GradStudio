@@ -1573,4 +1573,20 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - 4 file test TV1 trên PG 17: **11/14 PASS** (`security` 3/3, `auth-admins-settings` 4/4, `uploads` 4/4; 3 ca `jobs.test.mjs` dừng ở `404` route TV2/TV3).
   - Live `contract-check`: `01-auth.md` (**14/14**), `12-admins.md` (**16/16**), `13-settings.md` (**5/5**).
   - `git diff -- server/test docs/api client mock` trống, `git diff --check` sạch, container tạm đã xóa sạch.
-- **Commits:** Trên `feat/pa4-tv1-m4`: `4eb0cc1` (`brief.md`), `1fa6cd2` (sửa 5 file `server/src/`), nhật ký mục 58 ở commit cuối.
+- **Commits:** Trên `feat/pa4-tv1-m4`: `4eb0cc1` (`brief.md`), `1fa6cd2` (sửa 5 file `server/src/`), `90b4c73` (`AI-LOG.md` mục 58).
+
+### [TV1] 59. PA#4 M4 — Bỏ `rename` sau commit ở `seed.mjs`, dùng storage key riêng mỗi lượt seed theo review PR #51 (05/12/2026)
+
+- **Tool:** Antigravity Assistant, Node.js `v20.20.2`, Git `2.43.0`, PostgreSQL `17.12` (container tạm `public.ecr.aws/supabase/postgres:17.12.0.002`, đã xóa sạch).
+- **Request:** [brief.md, mục 59](brief.md#L359) — xử lý nhận xét còn lại (`4810243265`) của TV3 (`lecongminhnhut`) trên PR #51 ở `server/src/seed.mjs:514`.
+- **Changed:**
+  - `server/src/seed.mjs`: bỏ `rename` sau `withTransaction`; mỗi lượt `seedDatabase()` tạo `seedRunKey = randomUUID().slice(0, 8)`, ghi trực tiếp 144 ảnh PNG dưới tên `seed-${seedRunKey}-${photoId}.png` ngay trong transaction trước khi DB `COMMIT`. Nếu lỗi ghi file (`EACCES`/`EISDIR`) hoặc lỗi SQL, transaction rollback, khối `catch` dọn sạch toàn bộ `writtenPaths` của lượt lỗi, giữ nguyên DB + 144 file cũ; chỉ sau khi commit thành công mới xóa `staleKeys` cũ.
+  - `brief.md` & `AI-LOG.md`: ghi nguyên văn prompt mục 59 và nhật ký kiểm thử.
+- **Rejected / lưu ý kỹ thuật:** Giữ nguyên `server/test/`, `docs/api/`, `client/` và `mock/`.
+- **Checked:**
+  - `node --check` qua toàn bộ `17` file `.mjs` trong `server/src/`.
+  - Kiểm chứng kịch bản seed mới trên PostgreSQL `17.12`: seed 2 lượt liên tiếp tạo `144` file theo `seedRunKey` mới và xóa sạch `144` file cũ; giả lập lỗi SQL trên `reminders` lẫn lỗi ghi file `chmod 0555` trên `UPLOAD_DIR` → DB rollback, `144` file cũ giữ nguyên vẹn, `GET /api/bookings/GS-1022/previews/ph-101` vẫn trả `200` (`SEED_ATOMIC_STORAGE_KEY_VERIFIED_OK`).
+  - 4 file test TV1 trên PostgreSQL `17.12`: **11/14 PASS** (`security` `3/3`, `auth-admins-settings` `4/4`, `uploads` `4/4`; 3 ca `jobs.test.mjs` dừng ở `404` route của TV2/TV3).
+  - Live `contract-check`: `01-auth.md` (**14/14**), `12-admins.md` (**16/16**), `13-settings.md` (**5/5**).
+  - `git diff --check` sạch, container tạm đã xóa sạch.
+- **Commits:** Trên `feat/pa4-tv1-m4`: `4661d07` (`brief.md`), `868f543` (`server/src/seed.mjs`), nhật ký mục 59 ở commit cuối.
