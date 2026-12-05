@@ -361,3 +361,13 @@ Bạn hãy sửa lại 7 điểm review trên nhé, cập nhật và sau đó co
 ```text
 Nhựt vừa mới review hãy sửa lỗi đó nhé
 ```
+
+## 60. [TV3 · 05/12/2026 · Codex] PA#4 M4 — Dọn file ảnh ghi dở khi seed rollback
+
+```text
+checkout qua nhánh đó rồi fix giúp Hưng luôn đi
+```
+
+```text
+commit mỗi file một commit và push
+```
