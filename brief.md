@@ -428,3 +428,10 @@ Kiểm tra bắt buộc cuối lượt:
 - Chạy `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` và chạy `npm test` (nếu môi trường có PostgreSQL 17; nếu chưa có thì chạy kiểm tra unit/logic thuần cho ký VNPAY, ánh xạ trạng thái đối soát, tính mốc nhắc và ghi trung thực tình trạng chạy DB).
 - Ghi nguyên văn prompt này vào `brief.md` và cập nhật `Changed` / `Rejected` / `Checked` vào `AI-LOG.md`.
 ```
+
+
+## 64. [TV2 · 06/12/2026 · Antigravity] PA#4 M4 — Xử lý 6 điểm review PR #55 từ TV1 (`LqHung06`) và TV3 (`lecongminhnhut`)
+
+```text
+sửa sạch đi, chạy test kĩ vào tránh lỗi vớ vẩn, bao quát mọi trường hợp có thể
+```
