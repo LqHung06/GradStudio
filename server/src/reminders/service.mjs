@@ -108,9 +108,13 @@ export async function enqueueReminderForBooking(client, bookingCode) {
   const { rows: existingQueued } = await client.query(
     `SELECT id
      FROM reminders
-     WHERE booking_code = $1 AND email_status = 'queued' AND cancelled_at IS NULL
-     ORDER BY created_at DESC
-     LIMIT 1`,
+     WHERE booking_code = $1
+       AND email_status = 'queued'
+       AND cancelled_at IS NULL
+       AND claiming_at IS NULL
+     ORDER BY created_at DESC, id DESC
+     LIMIT 1
+     FOR UPDATE`,
     [booking.code],
   );
 
