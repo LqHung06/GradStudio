@@ -391,3 +391,40 @@ Giữ nguyên các assertion hiện có. Phạm vi thay đổi gồm file test v
 ```text
 Giờ thực hiện phần việc của t đi
 ```
+
+
+## 63. [TV2 · 06/12/2026 · Antigravity] PA#4 M4 — Triển khai Backend TV2 (Catalog, Gallery/Receive, Payments/VNPAY, Reminders/SMTP)
+
+```text
+Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy triển khai trọn vẹn phần Backend M4 của TV2 trên nhánh mới `feat/pa4-tv2-m4` (tách từ `origin/main` mới nhất) để làm xanh toàn bộ bộ test HTTP đỏ M3 của TV2 (`server/test/catalog.test.mjs`, `workflow.test.mjs`, `gateway.test.mjs`, `reminders.test.mjs`) và khớp với các ca giao nhau của TV1 (`jobs.test.mjs`) và TV3 (`reservation.test.mjs`).
+
+Bám sát `AGENTS.md`, `ke-hoach-PA4/TV2-khach-hang-thanh-toan-nhac-lich.md`, `server/db/schema.sql`, `server/src/seed.mjs` và 5 file contract đã chốt (`docs/api/02-catalog.md`, `06-payments.md`, `07-reminders.md`, `09-gallery.md`, `11-receive.md`).
+
+Phạm vi và ràng buộc bắt buộc:
+1. Chỉ thêm/sửa các module thuộc TV2: `server/src/catalog/`, `server/src/gallery/`, `server/src/payments/`, `server/src/reminders/` (gồm hoàn thiện `dispatch.mjs`), gắn router TV2 vào `server/src/app.mjs`, và ghi nhật ký vào `brief.md` + `AI-LOG.md`.
+2. Tuyệt đối KHÔNG sửa `server/test/`, `docs/api/`, `server/src/seed.mjs`, `server/db/schema.sql`, `client/`, `mock/`, hay module của TV1/TV3. Nếu phát hiện mâu thuẫn giữa test và contract thì dừng lại báo rõ nguyên nhân trước khi sửa.
+3. Mọi câu truy vấn SQL phải tham số hóa hoàn toàn (`$1`, `$2`...); tuyệt đối không hardcode bí mật hay fallback secret, không ghi `.env`/`marking.env` vào Git.
+4. Không tự ý `git add`, `git commit`, `git push`; sau khi xong trả diff, kết quả kiểm tra và lệnh commit theo từng module để tôi duyệt.
+
+Yêu cầu chi tiết 4 module cần triển khai:
+1. `server/src/catalog/`:
+   - `GET /api/services`, `GET /api/packages` (lọc `serviceId` hợp lệ, sai định dạng/không tồn tại/SQLi trả `400 VALIDATION` ở `fields.serviceId`), `GET /api/packages/:id` (`200` kèm `service: {id, name}`, thiếu trả `404`), `GET /api/extras` (miễn phí, không có trường `price`), `GET /api/portfolio`, `GET /api/reviews`.
+2. `server/src/gallery/`:
+   - `GET /api/bookings/:code/photos` (`customer (own)`, `admin`, `staff (assigned)`, `Photo.url = /api/bookings/:code/previews/:photoId`, ngoài quyền trả `404`).
+   - `PUT /api/bookings/:code/selection` (`customer (own)`, chỉ chấp nhận `1..edited_photos` ID duy nhất thuộc booking đó; rỗng/trùng/vượt hạn/ảnh booking khác trả `400 VALIDATION` ở `fields.photoIds` mà không làm đổi danh sách đã lưu; booking khác `booked` hoặc đã `paid_in_full` trả `409 CONFLICT`).
+   - `POST /api/bookings/:code/receive` (`customer (own)`, yêu cầu `paid_in_full` và có `finalLink`; trong cùng transaction cập nhật `booking.status = 'completed'` và `conversation.status = 'done'`; bấm lặp hoặc thiếu điều kiện trả `409 CONFLICT`, booking người khác `404`).
+3. `server/src/payments/`:
+   - `POST /api/bookings/:code/payments`: luôn tính `amount` từ snapshot booking (bỏ qua `amount`/`status` client gửi), kiểm `kind` (`deposit`/`remaining`, sai `400`), ownership (`404`), điều kiện mở cọc/70% (`409` nếu chưa lưu chọn ảnh hoặc `shoot`/`makeup` bắt buộc chưa `done`), đóng các lượt `pending` quá hạn/cũ cùng `(booking_code, kind)`, cấp ID `PAY-1`, `PAY-2`… (không đụng `PAY-1017-*`), ký `redirectUrl` VNPAY Sandbox (`vnp_OrderInfo` ASCII không dấu ngoặc, `vnp_ExpireDate` khớp `expires_at` theo `+07:00`).
+   - `GET /api/payments/:id`: `customer (own)` luôn nhận `lateCapture: null`; `admin` nhận đầy đủ `lateCapture` từ `late_payment_receipts` nếu có.
+   - `POST /api/payments/confirm`: đúng thứ tự kiểm tra (`schema + vnp_TmnCode + vnp_SecureHash` HMAC-SHA512 timing-safe → `400`; tra `vnp_TxnRef` & kiểm owner → `404`; so `Number(vnp_Amount) === payment.amount * 100` → `400`). Trong transaction khóa `booking → payment` (`FOR UPDATE`): idempotent replay; mã hủy/thất bại (`!= '00'`) → `failed`; xét hết hạn (`getServerNow(config) >= expires_at`) TRƯỚC → ghi `late_payment_receipts` nhãn `"Nhận sau hạn"` (`received_after_expiry`, unique theo `gateway_tx_id`); trước hạn mà booking đã hủy → `"Nhận sau khi hủy"` (`received_after_cancel`); trước hạn mà lượt bị thay thế hoặc khoản đã quyết toán → `"Thực thu lượt cũ đã bị thay thế"` (`received_for_superseded_attempt`) và giữ nguyên booking/jobs/reminders/selection; cọc đúng hạn → kiểm trùng tài nguyên nửa mở `[start, end)` dưới khóa, trống thì chuyển `booked`/`deposit_paid`, tạo `resource_reservations`, gọi `createJobsForBooking` của TV1 và tạo 1 nhắc `queued`, trùng thì giữ `awaiting_deposit`/`deposit_paid` + `reservationFailure` và 0 jobs/nhắc; 70% đúng hạn → `succeeded` + `paid_in_full` + khóa `selection_locked_at`. Đảm bảo `POST /api/test-gateway/:paymentId` trả `404`.
+4. `server/src/reminders/`:
+   - `GET /api/reminders`: chỉ đọc (`customer` only, `401`/`403`), ẩn bản ghi `cancelled_at IS NOT NULL`.
+   - Export helper tạo nhắc `enqueueReminderForBooking(client, bookingCode)` tính từ mốc sớm nhất (`makeup` nếu có, không thì `shoot`) trừ `settings.reminder_hours_before` theo UTC+7, nội dung nêu mã booking, ngày, mốc giờ và địa điểm phòng chụp.
+   - Hoàn thiện `server/src/reminders/dispatch.mjs`: nhận việc nguyên tử qua `claiming_at` trong PostgreSQL để chạy lặp/đồng thời không gửi trùng, gửi email qua `nodemailer` theo `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM` kèm địa điểm phòng chụp, bỏ qua nhắc đã hủy, cập nhật `sent`/`sent_at` hoặc `failed`/`last_error` và thoát sạch.
+
+Kiểm tra bắt buộc cuối lượt:
+- Chạy `node --check` toàn bộ file `.mjs` trong `server/src/`.
+- Kiểm tra `git diff -- server/test docs/api server/src/seed.mjs client mock` phải trống và `git diff --check` sạch, 0 secret.
+- Chạy `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` và chạy `npm test` (nếu môi trường có PostgreSQL 17; nếu chưa có thì chạy kiểm tra unit/logic thuần cho ký VNPAY, ánh xạ trạng thái đối soát, tính mốc nhắc và ghi trung thực tình trạng chạy DB).
+- Ghi nguyên văn prompt này vào `brief.md` và cập nhật `Changed` / `Rejected` / `Checked` vào `AI-LOG.md`.
+```
