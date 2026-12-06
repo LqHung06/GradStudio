@@ -1635,7 +1635,7 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 ### [TV2] 63. PA#4 M4 — Triển khai Backend TV2: Catalog, Gallery/Receive, Payments (VNPAY Sandbox/R4/R6/R8) và Reminders SMTP (R9) (06/12/2026)
 
 - **Tool:** Antigravity (Google Deepmind), Node.js `v24.16.0`, Express 5, `pg`, `nodemailer`, Git.
-- **Request:** [brief.md, mục 63](brief.md#L395) — tách nhánh `feat/pa4-tv2-m4` từ `origin/main` (`7a95004`), triển khai trọn vẹn 4 module Backend M4 của TV2 (`catalog`, `gallery`, `payments`, `reminders` + `dispatch.mjs`) và gắn router vào `server/src/app.mjs` theo 5 contract `02`/`06`/`07`/`09`/`11` để làm xanh 7 ca test đỏ TV2 và khớp các ca giao nhau của TV1 (`jobs.test.mjs`) và TV3 (`reservation.test.mjs`); không sửa `server/test/`, `docs/api/`, `server/src/seed.mjs`, `server/db/schema.sql`, `client/`, `mock/` hay module TV1/TV3, không tự commit/push.
+- **Request:** [brief.md, mục 63](brief.md#L396) — tách nhánh `feat/pa4-tv2-m4` từ `origin/main` (`7a95004`), triển khai trọn vẹn 4 module Backend M4 của TV2 (`catalog`, `gallery`, `payments`, `reminders` + `dispatch.mjs`) và gắn router vào `server/src/app.mjs` theo 5 contract `02`/`06`/`07`/`09`/`11` để làm xanh 7 ca test đỏ TV2 và khớp các ca giao nhau của TV1 (`jobs.test.mjs`) và TV3 (`reservation.test.mjs`); không sửa `server/test/`, `docs/api/`, `server/src/seed.mjs`, `server/db/schema.sql`, `client/`, `mock/` hay module TV1/TV3, không tự commit/push.
 - **Changed:**
   - `server/src/catalog/routes.mjs` (mới): `GET /api/services`, `GET /api/packages` (kiểm định dạng `serviceId` regex + kiểm tồn tại DB, sai/SQLi trả `400 VALIDATION` tại `fields.serviceId`), `GET /api/packages/:id` (`200` kèm `service: {id, name}`, thiếu `404`), `GET /api/extras` (không có `price`), `GET /api/portfolio`, `GET /api/reviews`.
   - `server/src/gallery/routes.mjs` (mới): `GET /api/bookings/:code/photos` (`customer (own)` / `admin` / `staff (assigned)`, `url: /api/bookings/:code/previews/:photoId`, ngoài quyền `404`), `PUT /api/bookings/:code/selection` (khóa giao dịch `FOR UPDATE`, kiểm `1..edited_photos` ID duy nhất thuộc booking, lỗi `400` không làm đổi danh sách đã lưu, `paid_in_full` hoặc khác `booked` trả `409`), `POST /api/bookings/:code/receive` (yêu cầu `paid_in_full` + `final_link`, trong cùng transaction chuyển `booking.status = 'completed'` và `conversation.status = 'done'`, trả đầy đủ `Booking`, lặp/thiếu điều kiện `409`, sai chủ `404`).
@@ -1652,3 +1652,29 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - `git diff -- server/test docs/api server/src/seed.mjs server/db/schema.sql client mock` → trống; `git diff --check` → sạch; quét secret trong `server/src/` → `0`.
   - *Tình trạng chạy DB thực tế:* máy Windows cục bộ của TV2 không cài PostgreSQL 17 (`psql` không có) hay Docker nên chưa chạy được `cd server && npm test` kết nối PostgreSQL 17 tại chỗ; cần chạy `npm test` trên CI hoặc máy có PostgreSQL 17 khi review PR.
 - **Commits:** Diff trên nhánh `feat/pa4-tv2-m4` chờ TV2 rà lại và commit theo từng module.
+
+
+
+### [TV2] 64. PA#4 M4 — Xử lý 6 điểm review PR #55 của TV1 và TV3 (06/12/2026)
+
+- **Tool:** Antigravity (Google Deepmind), Node.js `v24.16.0`, Git.
+- **Request:** [brief.md, mục 64](brief.md#L432) — xử lý trọn vẹn 4 điểm `CHANGES_REQUESTED` của TV1 (`LqHung06`) và 2 inline review của TV3 (`lecongminhnhut`) trên PR #55 (`feat/pa4-tv2-m4`), kèm sửa lệch dòng link `brief.md#L396` trong mục 63.
+- **Changed:**
+  - `server/src/reminders/dispatch.mjs` (TV1 #1 & #3):
+    - Đổi từ claim cả lô sang claim **từng nhắc một** (`claimNextDueReminder`, `LIMIT 1 ... FOR UPDATE OF r SKIP LOCKED`) kèm khóa session advisory (`pg_try_advisory_lock(hashtext('reminder:' || id))`) trên đúng 1 dòng đã chọn (tránh rò lock từ mệnh đề `WHERE`) và giải phóng trong `finally`.
+    - Tách 2 pha đánh dấu nội bộ qua `last_error` (`claim:pending` khi mới claim → `claim:sending` ngay trước `sendMail` trong cùng câu `UPDATE ... WHERE cancelled_at IS NULL AND b.status <> 'cancelled'`), giúp (a) bỏ qua sạch reminder/booking vừa bị hủy trước lúc gửi (thêm vào `skippedIds` chống lặp vô hạn và không ghi `sent`), (b) `reconcileOrphanedClaims` ở đầu mỗi lượt chạy chỉ xử lý claim mồ côi khi không có worker sống giữ lock: nếu `claim:pending` (crash trước SMTP) thì trả về `queued` để gửi lại an toàn; nếu `claim:sending` hoặc không rõ (`NULL`, crash giữa SMTP) thì đánh dấu `failed` để tránh gửi trùng theo `07-reminders.md`.
+  - `server/src/reminders/service.mjs` (TV1 #2): `enqueueReminderForBooking` bổ sung `AND claiming_at IS NULL ... FOR UPDATE` khi tìm dòng `queued` để tái sử dụng; giữ nguyên dòng đang in-flight và tạo bản ghi `queued` mới cho lịch đổi.
+  - `server/src/payments/service.mjs` & `vnpay.mjs` (TV1 #4, TV3 #1 & #2):
+    - Thêm `formatReservationClash` chuẩn hóa `reservationFailure.clashes[]` về đúng schema `Clash` trong `docs/api/README.md` (`{itemIndex, resource: {id, name, type}, busyFrom, busyTo, reason}` tiếng Việt khớp `PaymentResultPage.jsx`).
+    - Thêm `truncateToSecond` làm tròn `createdAt`/`expiresAt` về đầu giây (`.000 ms`) trước khi lưu DB để PostgreSQL, API (`+07:00`), VNPAY (`vnp_ExpireDate`) và khóa đổi/hủy khớp cùng mốc.
+    - Chuyển `const now = getServerNow(config)` lên ngay đầu `confirmVnpayPayment` trước khi truy vấn DB để độ trễ truy vấn không đẩy giao dịch đúng hạn thành `Nhận sau hạn`.
+    - Siết `parseVnpPayDate` trong `vnpay.mjs` kiểm tra ngược `formatVnpDate(date) === raw` để từ chối ngày rollover không hợp lệ (vd `20260230141400`).
+  - `brief.md` & `AI-LOG.md`: sửa link mục 63 (`brief.md#L396`), thêm mục 64.
+- **Rejected:** Không sửa `server/test/`, `docs/api/`, `server/src/seed.mjs`, `server/db/schema.sql`, `client/`, `mock/` hay module TV1/TV3; không dùng `pg_try_advisory_lock` trong `WHERE` để tránh rò lock trên các dòng không được `LIMIT 1` chọn.
+- **Checked:**
+  - `node --check` trên toàn bộ **24/24 file `.mjs`** trong `server/src/` → **failed=0**.
+  - `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` → **152/152 ví dụ, 41/41 endpoint, 0 FAIL**.
+  - Chạy bộ kiểm tra biên bằng Node (`--input-type=module`) mô phỏng đầy đủ 6 kịch bản review: (1) `classifyOrphanedClaim` & `dispatchDueReminders` cho 3 trạng thái claim mồ côi (`claim:pending` → retry gửi 1 thư, `claim:sending` → `failed` 0 thư trùng, lock sống → giữ nguyên, 0 lock rò); (2) `enqueueReminderForBooking` lọc `AND claiming_at IS NULL FOR UPDATE` và tạo dòng mới khi dòng cũ in-flight; (3) hủy booking/reminder #2 khi thư #1 đang gửi → thư #2 không gửi và không thành `sent`; (4) `formatReservationClash` cho `staff`/`room` đúng schema `Clash`; (5) `truncateToSecond` với `14:00:00.750` → `14:15:00.000` khớp API/VNPAY và biên `>=`; (6) `confirmVnpayPayment` lấy mốc `14:14:59.500` trước khi DB lookup nhảy đồng hồ sang `14:15:02` vẫn quyết toán `succeeded` → **`ALL 6 REVIEW FIX EDGE-CASE TESTS PASSED`**.
+  - `git diff -- server/test docs/api server/src/seed.mjs server/db/schema.sql client mock` → trống; `git diff --check` → sạch.
+  - *Tình trạng DB thực tế:* máy Windows cục bộ chưa có PostgreSQL 17, nhờ TV1/TV3 chạy lại bộ test + probe trên PostgreSQL 17.12 khi review lại PR #55.
+- **Commits:** Diff trên nhánh `feat/pa4-tv2-m4` chờ TV2 duyệt để commit & push cập nhật PR #55.
