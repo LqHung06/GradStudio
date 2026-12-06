@@ -23,6 +23,32 @@ const REQUIRED_VNPAY_FIELDS = [
   'vnp_SecureHash',
 ];
 
+/**
+ * Truncates a Date to whole seconds (.000 ms) so DB, API (+07:00), VNPAY, and locks share the exact deadline.
+ */
+export function truncateToSecond(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  return new Date(Math.floor(date.getTime() / 1000) * 1000);
+}
+
+/**
+ * Formats a resource clash into the canonical `Clash` shape from docs/api/README.md.
+ */
+export function formatReservationClash({ itemIndex, item, resource, conflict }) {
+  const kindLabel = item.kind === 'makeup' ? 'makeup' : 'chụp';
+  return {
+    itemIndex,
+    resource: {
+      id: resource.id,
+      name: resource.name,
+      type: resource.type,
+    },
+    busyFrom: conflict.start_time,
+    busyTo: conflict.end_time,
+    reason: `${resource.name} bận ${conflict.start_time}–${conflict.end_time} nên ${kindLabel} ${item.start_time}–${item.end_time} bị trùng`,
+  };
+}
+
 function formatLateCapture(receipt) {
   if (!receipt) return null;
   const status = RECONCILIATION_STATUS_BY_LABEL[receipt.status_label] || 'received_after_expiry';
@@ -153,7 +179,8 @@ async function reserveBookingResources(client, bookingCode, shootDate) {
   }
 
   const clashes = [];
-  for (const item of items) {
+  for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1) {
+    const item = items[itemIndex];
     const checks = [
       { type: 'staff', id: item.staff_id, name: item.staff_name },
       ...(item.room_id ? [{ type: 'room', id: item.room_id, name: item.room_name }] : []),
@@ -174,15 +201,14 @@ async function reserveBookingResources(client, bookingCode, shootDate) {
       );
 
       for (const conflict of conflicts) {
-        clashes.push({
-          resourceType: resource.type,
-          resourceId: resource.id,
-          resourceName: resource.name,
-          bookingCode: conflict.booking_code,
-          date: shootDate,
-          start: conflict.start_time,
-          end: conflict.end_time,
-        });
+        clashes.push(
+          formatReservationClash({
+            itemIndex,
+            item,
+            resource,
+            conflict,
+          }),
+        );
       }
     }
   }
@@ -244,7 +270,7 @@ export async function createBookingPayment(pool, config, { bookingCode, customer
     throw validationError({ kind: 'Loại thanh toán phải là deposit hoặc remaining' });
   }
 
-  const now = getServerNow(config);
+  const now = truncateToSecond(getServerNow(config));
   const ttlMinutes = Number(config.payment.ttlMinutes) || 15;
   const expiresAt = new Date(now.getTime() + ttlMinutes * 60 * 1000);
   const provider = config.payment.provider || 'vnpay';
@@ -405,6 +431,9 @@ export async function getPaymentById(pool, { paymentId, user }) {
  * Verifies VNPAY return parameters and applies payment outcome at most once in a transaction (R4, R6, R8).
  */
 export async function confirmVnpayPayment(pool, config, { params: rawParams, customerId }) {
+  // Capture server receive time at request entry so DB lookup latency never shifts an on-time capture past expiresAt.
+  const now = getServerNow(config);
+
   // 1. Schema, merchant & HMAC-SHA512 signature (400 VALIDATION).
   const params = normalizeVnpayParams(rawParams);
   if (!config.payment.tmnCode || params.vnp_TmnCode !== config.payment.tmnCode) {
@@ -438,7 +467,6 @@ export async function confirmVnpayPayment(pool, config, { params: rawParams, cus
     );
   }
 
-  const now = getServerNow(config);
   const isGatewayCaptured =
     params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00';
   const gatewayTxId = (params.vnp_TransactionNo || '').trim() || `${params.vnp_TxnRef}-${params.vnp_ResponseCode}`;

@@ -30,7 +30,10 @@ export function parseVnpPayDate(raw) {
   }
   const iso = `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}T${raw.slice(8, 10)}:${raw.slice(10, 12)}:${raw.slice(12, 14)}+07:00`;
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : date;
+  if (Number.isNaN(date.getTime()) || formatVnpDate(date) !== raw) {
+    return null;
+  }
+  return date;
 }
 
 /**
