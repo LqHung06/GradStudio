@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fetchAuthorizedBlob } from '../api/client.js';
 
 /**
@@ -12,6 +12,7 @@ export function AuthorizedImage({
   loading,
   fallback = null,
 }) {
+  const containerRef = useRef(null);
   const [imageUrl, setImageUrl] = useState(null);
   const [status, setStatus] = useState(() => (src ? 'loading' : 'error'));
   const [errorMessage, setErrorMessage] = useState('');
@@ -32,46 +33,66 @@ export function AuthorizedImage({
     }
 
     let active = true;
+    let started = false;
+    let observer = null;
     let objectUrl = null;
     const controller = new AbortController();
 
     setImageUrl(null);
-    setStatus('loading');
+    setStatus(loading === 'lazy' ? 'waiting' : 'loading');
     setErrorMessage('');
 
-    fetchAuthorizedBlob(src, { signal: controller.signal })
-      .then((blob) => {
-        const nextUrl = URL.createObjectURL(blob);
-        if (!active) {
-          URL.revokeObjectURL(nextUrl);
-          return;
-        }
-        objectUrl = nextUrl;
-        setImageUrl(nextUrl);
-        setStatus('loaded');
-      })
-      .catch((err) => {
-        if (!active || controller.signal.aborted || err?.name === 'AbortError') return;
-        setStatus('error');
-        setErrorMessage(err?.message || 'Không thể tải ảnh xem trước.');
-      });
+    const startLoading = () => {
+      if (!active || started) return;
+      started = true;
+      observer?.disconnect();
+      setStatus('loading');
+
+      fetchAuthorizedBlob(src, { signal: controller.signal })
+        .then((blob) => {
+          const nextUrl = URL.createObjectURL(blob);
+          if (!active) {
+            URL.revokeObjectURL(nextUrl);
+            return;
+          }
+          objectUrl = nextUrl;
+          setImageUrl(nextUrl);
+          setStatus('loaded');
+        })
+        .catch((err) => {
+          if (!active || controller.signal.aborted || err?.name === 'AbortError') return;
+          setStatus('error');
+          setErrorMessage(err?.message || 'Không thể tải ảnh xem trước.');
+        });
+    };
+
+    if (loading === 'lazy' && typeof IntersectionObserver === 'function' && containerRef.current) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) startLoading();
+        },
+        { rootMargin: '200px' },
+      );
+      observer.observe(containerRef.current);
+    } else {
+      startLoading();
+    }
 
     return () => {
       active = false;
+      observer?.disconnect();
       controller.abort();
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [src]);
+  }, [src, loading]);
 
+  let content;
   if (status === 'loaded' && imageUrl) {
-    return <img src={imageUrl} alt={alt} className={className || undefined} loading={loading} />;
-  }
-
-  if (status === 'error') {
-    if (fallback !== null) return fallback;
-    return (
+    content = <img src={imageUrl} alt={alt} className={className || undefined} loading={loading} />;
+  } else if (status === 'error') {
+    content = fallback !== null ? fallback : (
       <div
         className={`authorized-image-state authorized-image-error ${className}`.trim()}
         role="img"
@@ -80,15 +101,21 @@ export function AuthorizedImage({
         <span>{errorMessage || 'Không thể tải ảnh'}</span>
       </div>
     );
+  } else {
+    content = (
+      <div
+        className={`authorized-image-state authorized-image-loading ${className}`.trim()}
+        role="status"
+        aria-label={alt ? `Đang ${status === 'waiting' ? 'chờ tải' : 'tải'} ${alt}` : 'Đang tải ảnh'}
+      >
+        <span>{status === 'waiting' ? 'Đang chờ tải ảnh…' : 'Đang tải ảnh…'}</span>
+      </div>
+    );
   }
 
   return (
-    <div
-      className={`authorized-image-state authorized-image-loading ${className}`.trim()}
-      role="status"
-      aria-label={alt ? `Đang tải ${alt}` : 'Đang tải ảnh'}
-    >
-      <span>Đang tải ảnh…</span>
+    <div ref={containerRef} className="authorized-image">
+      {content}
     </div>
   );
 }

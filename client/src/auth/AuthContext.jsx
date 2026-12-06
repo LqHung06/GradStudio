@@ -72,6 +72,8 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
   const location = useLocation();
   const locationRef = useRef(location);
   locationRef.current = location;
@@ -105,12 +107,12 @@ export function AuthProvider({ children }) {
       if (alreadyOnSignIn || !hadSession) return;
       const notice = buildUnauthorizedMessage(err);
       setAuthNotice(notice);
-      navigate('/sign-in', {
+      navigateRef.current('/sign-in', {
         replace: true,
         state: { from: currentLocation, authNotice: notice },
       });
     },
-    [clearSession, navigate],
+    [clearSession],
   );
 
   useEffect(() => {
@@ -176,8 +178,8 @@ export function AuthProvider({ children }) {
     }
     setAuthNotice('');
     clearSession();
-    navigate('/', { replace: true, state: null });
-  }, [clearSession, navigate]);
+    navigateRef.current('/', { replace: true, state: null });
+  }, [clearSession]);
 
   useEffect(() => {
     if (signingOut && location.pathname === '/') {
