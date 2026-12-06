@@ -392,7 +392,7 @@ Giữ nguyên các assertion hiện có. Phạm vi thay đổi gồm file test v
 Giờ thực hiện phần việc của t đi
 ```
 
-## 62. [TV1 · 05/12/2026 · Antigravity] PA#4 M5 — Cập nhật React client dùng chung, xử lý `401`, `AuthorizedImage`, màn hình Staff & Superadmin
+## 63. [TV1 · 05/12/2026 · Antigravity] PA#4 M5 — Cập nhật React client dùng chung, xử lý `401`, `AuthorizedImage`, màn hình Staff & Superadmin
 
 ```text
 Từ `main` hiện tại (`5ca21ed`), tách nhánh `feat/pa4-tv1-m5` và cập nhật phần React client PA#4 của TV1 trong `client/src/` (không sửa `server/src/`, `server/test/`, `docs/api/`,
@@ -427,4 +427,78 @@ Từ `main` hiện tại (`5ca21ed`), tách nhánh `feat/pa4-tv1-m5` và cập n
        tế qua proxy `4173` → `/api`: `G2` đăng nhập, đổi `JWT_SECRET` hoặc khóa Admin bị `401` đẩy về `/sign-in` có thông báo; `G8` Staff đăng nhập `tuan`/`staff3`, cập nhật job, thử `409`
        + `retryAt`, upload PNG/JPEG thật và tải lại ảnh preview qua Blob/auth; `G11` `superadmin` tạo/khóa/mở Admin và lưu `settings` (kiểm tra persistence sau restart Express không seed).
        - Kiểm tra `git diff -- server/ docs/api/ mock/` trống, `git diff --check` sạch, không có URL `http://localhost:3001` hard-code trong `client/src/` để mình review và commit., sau đó review PR của Nhựt nhé
+```
+
+## 64. [TV1 · 06/12/2026 · Codex] PA#4 M5 — Tiếp nhận bàn giao và xử lý review PR #54
+
+```text
+iếp nhận bàn giao dự án GradStudio PA#4 cho thành viên TV1 (`Lê Quốc Hưng - 24120184`) tại thư mục repo `/home/hungj2020/Documents/User/hc tap/hk1-3/Web/PA4/GradStudio`.
+
+    ## 1. Bối cảnh hiện tại & trạng thái Git/GitHub (đến 06/12/2026)
+    - Quy tắc bắt buộc trong `AGENTS.md`: không sửa file thuộc phạm vi sở hữu của TV2/TV3 khi chưa được yêu cầu; không tự ý chạy `git add`, `git commit`, `git push` nếu mình chưa
+    ra lệnh.
+    - Các PR đã merge vào `origin/main`:
+      - PR #51 (`feat/pa4-tv1-m4` → `main`): đã xong toàn bộ server Express + PostgreSQL 17 phần TV1 (`auth`, `admins`, `settings`, `jobs`, `previews`, `seed`).
+      - PR #52 (`test/pa4-tv3-m3` → `main` tại `5b790ae`): test đỏ `R2` của TV3 (giữ mục `61` trong `brief.md` & `AI-LOG.md`).
+      - PR #53 (`test/pa4-tv2-m3` → `main` tại `7a95004`): bộ test đỏ M3 của TV2 (giữ mục `62` trong `brief.md` & `AI-LOG.md`).
+    - Nhánh cục bộ hiện tại: đang checkout ở `feat/pa4-tv1-m5` (`30fbf13`, trùng với `origin/feat/pa4-tv1-m5`, nền cũ `5b790ae`), working tree sạch, gồm 3 commit:
+      - `f9f9682`: `docs(brief)` (mục `62` — đang đụng với mục `62` của PR #53 trên `origin/main`)
+      - `59ab52e`: `feat(client)` — đã hoàn thiện & kiểm thử trình duyệt thật cho phần React client M5 của TV1:
+        - `client/src/constants/status.js`: thêm `PROPOSAL_STATUS.superseded` và `formatDateTime` (`+07:00`).
+        - `client/src/api/client.js` & `client/src/components/AuthorizedImage.jsx`: thêm `fetchAuthorizedBlob` (gửi `Authorization: Bearer <token>`, xử lý `401` thống nhất
+        `apiFetch`) và `AuthorizedImage` (`URL.createObjectURL` + `URL.revokeObjectURL` khi đổi ảnh/unmount).
+        - `client/src/auth/AuthContext.jsx`, `RequireRole.jsx`, `pages/SignInPage.jsx`: xử lý `401` trên route bảo vệ & khi reload `fetchMe()` -> `clearSession()` + chuyển
+        `/sign-in` kèm `state.authNotice` tiếng Việt (không lặp cảnh báo khi nhập sai mật khẩu tại `/sign-in`); có cờ `signingOut` để bấm "Đăng xuất" không rò `state.from`.
+        - `client/src/pages/staff/StaffJobDetailPage.jsx`, `pages/superadmin/SuperadminAdminsPage.jsx`, `styles/{foundation,staff-jobs,superadmin}.css`: thay `<img
+        src={photo.url}>` bằng `AuthorizedImage`; bắt `409 CONFLICT` có `details.retryAt` hiện thời điểm `(+07:00)` + `reloadBooking()`/`reloadJob()`; chuẩn hóa `createdAt` Admin
+        sang `+07:00`; giữ responsive sạch ở `360px`/`768px`/`1280px`.
+      - `30fbf13`: `docs(ai-log)` (mục `62`)
+    - Trạng thái **PR #54** (`feat/pa4-tv1-m5` → `main`): đang `OPEN`, CI `verify` xanh, nhưng đang `CONFLICTING` với `origin/main` (`7a95004`) và bị TV2 (`kikimeomeo`) đánh
+    `CHANGES_REQUESTED` với **2 yêu cầu sửa**:
+      1. **Conflict `brief.md` & `AI-LOG.md`:** sync/rebase `feat/pa4-tv1-m5` lên `origin/main` (`7a95004`) và dời nhật ký của PR #54 từ mục `62` → **`63`** (cập nhật đúng link
+      `brief.md#L...`).
+      2. **`client/src/auth/AuthContext.jsx` (dòng 15, `CUSTOMER_PREFIXES`):** thêm `'/thanh-toan'` vào mảng `CUSTOMER_PREFIXES` (cạnh `'/payments'`, `'/test-gateway'`) để nếu
+      khách bị `401` khi VNPAY Sandbox trả về `/thanh-toan/ket-qua?vnp_TxnRef=...`, sau khi đăng nhập lại sẽ quay đúng về `/thanh-toan/ket-qua` kèm query để xác nhận thanh toán
+      thay vì đẩy về `/my-bookings`.
+
+    ## 2. Việc cần làm tiếp ngay trong phiên này
+    1. Đọc lại `AGENTS.md`, `client/src/auth/AuthContext.jsx` (đặc biệt dòng 1–60), `gh pr view 54 --json reviews,comments` và kiểm `git status -sb` / `git fetch origin`.
+    2. Đồng bộ `main` lên `origin/main` (`7a95004`) và rebase `feat/pa4-tv1-m5` lên `origin/main` (`7a95004`):
+       - Giải quyết conflict ở `brief.md` và `AI-LOG.md`: giữ nguyên mục `62` của TV2 (PR #53), đổi mục M5 của TV1 thành **`63`** (và cập nhật `[brief.md, mục 63](brief.md#L...)`).
+       Ghi nhận thêm prompt cập nhật review PR #54 này thành mục `64` trong `brief.md`/`AI-LOG.md` nếu mình yêu cầu sửa code ở bước sau (hỏi/xác nhận rõ trước khi commit hay
+       force-push).
+    3. Bổ sung `'/thanh-toan'` vào `CUSTOMER_PREFIXES` trong `client/src/auth/AuthContext.jsx` (và kiểm tra `canRoleAccessPath('customer', '/thanh-toan/ket-qua') === true`).
+    4. Chạy kiểm chứng thực tế trước khi đẩy lại PR #54:
+       - `cd client && npm ci && npm run build` (0 lỗi, `client/dist/` vẫn ignored).
+       - Kiểm tra nhanh luồng return URL `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` khi token bị `401` rồi đăng nhập lại `linh` quay đúng `/thanh-toan/ket-qua?vnp_TxnRef=TEST123`
+       (qua `vite preview --port 4173` + Express `:3001` + PG17 tạm nếu cần, nhớ dọn container Docker tạm sau khi chạy).
+       - Kiểm tra `git diff origin/main -- server/ docs/api/ mock/ client/src/pages/public/ client/src/pages/customer/ client/src/pages/admin/ client/src/components/chat/` trống và
+       `git diff --check` sạch.
+    5. Chỉ sau khi mình rà và đồng ý mới commit/amend và `git push --force-with-lease origin feat/pa4-tv1-m5` để cập nhật PR #54.
+
+    ## 3. Việc tiếp theo sau khi PR #54 merge
+    - Khi TV2 và TV3 merge xong phần Express M4 (`catalog`, `payments`, `reminders`, `gallery`, `conversations`, `availability`, `bookings`), chạy lại toàn bộ `server/test/` trên
+    PostgreSQL 17 (đặc biệt 3 ca trong `jobs.test.mjs` trước đây dừng ở `404` tại route TV2/TV3), chạy `contract-check` đầy đủ cho `08-jobs.md` (lưu ý nhóm đã ghi nhận 2 ví dụ
+    `edit` job `room: null` ở `08-jobs.md:78,118`), và kiểm E2E `StaffJobDetailPage` không cần route-mock `GET /api/bookings/:code` hay `/photos`.
+```
+
+Prompt tiếp theo yêu cầu thực hiện và cho phép commit/push:
+
+```text
+Từ ngữ cảnh bàn giao vừa nhận, hãy thực hiện đúng 2 điểm review của TV2 trên PR #54 (không tự ý `git add`/`commit`/`push`, giữ nguyên các file của `server/`, `docs/api/`,
+    `mock/`, `pages/{public,customer,admin}/`, `components/chat/`):
+
+    1. Đọc `AGENTS.md`, `client/src/auth/AuthContext.jsx` (dòng 1–60), `client/src/routes/customer.jsx`, và `gh pr view 54 --json reviews,comments`.
+    2. Đồng bộ `main` cục bộ lên `origin/main` (`7a95004` — sau PR #53) và rebase `feat/pa4-tv1-m5` lên `origin/main` (`7a95004`):
+       - Ở `brief.md` và `AI-LOG.md`: giữ nguyên mục `62` của TV2 (PR #53), đổi mục M5 của TV1 từ `62` → `63` (cập nhật đúng link `brief.md#L...`).
+       - Ghi thêm mục `64` trong `brief.md` (nguyên văn prompt này) và nhật ký mục `64` trong `AI-LOG.md` sau khi hoàn tất kiểm tra.
+    3. Trong `client/src/auth/AuthContext.jsx`, bổ sung `'/thanh-toan'` vào `CUSTOMER_PREFIXES` (cùng dòng với `'/payments'`, `'/test-gateway'`).
+    4. Kiểm chứng thực tế sau chỉnh sửa cuối cùng:
+       - Chạy `cd client && npm ci && npm run build` thành công (0 lỗi).
+       - Chạy kiểm thử trình duyệt (Express `:3001` + PG17 tạm nếu cần, nhớ dọn container sau khi chạy + `npx vite preview --port 4173`) cho luồng: đang ở
+       `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` với token không hợp lệ/hết hạn (`401`) → bị đẩy về `/sign-in` kèm banner thông báo → đăng nhập lại bằng `linh@gradstudio.test` quay
+       đúng về `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` (kiểm tra `canRoleAccessPath('customer', '/thanh-toan/ket-qua') === true`), kèm kiểm `git diff --check` sạch và diff ngoài
+       phạm vi trống.
+    5. Báo cáo rõ ràng `git log -n 6 --oneline`, `git diff origin/main --stat`, kết quả build/test thực tế, và đề xuất lệnh commit + `git push --force-with-lease` để mình review
+    trước khi đẩy lại PR #54. , đồng thời bạn hãy rà review của Kiệt ở PR của tôi và tiến hành chỉnh sửa lại commit và push lên luôn nhé
 ```
