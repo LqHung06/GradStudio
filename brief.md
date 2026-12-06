@@ -432,7 +432,7 @@ Từ `main` hiện tại (`5ca21ed`), tách nhánh `feat/pa4-tv1-m5` và cập n
 ## 64. [TV1 · 06/12/2026 · Codex] PA#4 M5 — Tiếp nhận bàn giao và xử lý review PR #54
 
 ```text
-iếp nhận bàn giao dự án GradStudio PA#4 cho thành viên TV1 (`Lê Quốc Hưng - 24120184`) tại thư mục repo `/home/hungj2020/Documents/User/hc tap/hk1-3/Web/PA4/GradStudio`.
+Tiếp nhận bàn giao dự án GradStudio PA#4 cho thành viên TV1 (`Lê Quốc Hưng - 24120184`) tại thư mục repo `/home/hungj2020/Documents/User/hc tap/hk1-3/Web/PA4/GradStudio`.
 
     ## 1. Bối cảnh hiện tại & trạng thái Git/GitHub (đến 06/12/2026)
     - Quy tắc bắt buộc trong `AGENTS.md`: không sửa file thuộc phạm vi sở hữu của TV2/TV3 khi chưa được yêu cầu; không tự ý chạy `git add`, `git commit`, `git push` nếu mình chưa
@@ -501,4 +501,29 @@ Từ ngữ cảnh bàn giao vừa nhận, hãy thực hiện đúng 2 điểm re
        phạm vi trống.
     5. Báo cáo rõ ràng `git log -n 6 --oneline`, `git diff origin/main --stat`, kết quả build/test thực tế, và đề xuất lệnh commit + `git push --force-with-lease` để mình review
     trước khi đẩy lại PR #54. , đồng thời bạn hãy rà review của Kiệt ở PR của tôi và tiến hành chỉnh sửa lại commit và push lên luôn nhé
+
+Trên nhánh `feat/pa4-tv1-m5` hiện tại (đang ở `c96d1f4`, không sửa bất kỳ file nào trong `client/src/`, `server/`, `docs/api/`, `mock/`), hãy hoàn thiện 2 vết nhỏ về log/vệ
+    sinh rồi báo Kiệt duyệt lại PR #54:
+
+    1. Sửa `brief.md` và `AI-LOG.md`:
+       - Trong `brief.md` dòng 435 (mục 64): sửa `iếp nhận bàn giao` → `Tiếp nhận bàn giao`.
+       - Trong `AI-LOG.md` dòng 1652 (mục 63): cập nhật dòng `- **Commits:**` theo đúng nền và hash thực tế sau rebase (`7a95004`): `94a927b` (`brief.md`), `7120751` (11 file
+       `client/src/`), `d01804a` (`AI-LOG.md` mục 63).
+       - Cập nhật mục `64` trong `brief.md` (nối thêm nguyên văn prompt này vào cuối block của mục 64) và bổ sung ngắn gọn vào `- **Changed:**` / `- **Checked:**` / `-
+       **Commits:**` ở mục `64` trong `AI-LOG.md` (không sửa nội dung `origin/main` từ mục `62` trở về trước).
+
+    2. Dọn sạch & kiểm tra lại sau chỉnh sửa cuối cùng:
+       - Xóa các file kiểm tạm `/tmp/gradstudio-pr54-*` (nếu còn) và đảm bảo không còn container PostgreSQL tạm nào đang chạy.
+       - Chạy `git diff origin/main -- server/ docs/api/ mock/ client/src/pages/public/ client/src/pages/customer/ client/src/pages/admin/ client/src/components/chat/` (phải
+       trống), `git diff --check` (sạch), và `cd client && npm run build` (0 lỗi, `client/dist/` vẫn ignored).
+
+    3. Commit, push và phản hồi trên PR #54:
+       - Stage riêng `brief.md` và `AI-LOG.md`, tạo commit mới (ví dụ `docs(log): fix typo and update rebased SHAs for PR #54`) rồi `git push origin feat/pa4-tv1-m5` (push thường,
+       không cần force vì chỉ thêm commit mới trên `c96d1f4`).
+       - Chờ check CI `verify` trên PR #54 hoàn tất xanh (`gh pr view 54 --json statusCheckRollup,mergeStateStatus`), sau đó đăng comment trên PR #54 (`gh pr comment 54`) tag
+       `@kikimeomeo`:
+         - Báo đã xử lý xong đủ 2 điểm review: rebase lên `origin/main` (`7a95004`) dời nhật ký sang mục `63`/`64` và bổ sung `'/thanh-toan'` vào `CUSTOMER_PREFIXES` (`c96d1f4`).
+         - Tóm tắt ngắn kết quả kiểm tra (`npm ci && npm run build` PASS, Chrome + Express + PG17 xác nhận `401` giữ đúng `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` sau khi `linh`
+         đăng nhập lại, hiện chưa gắn route thanh toán của TV2 nên hiển thị `Không tìm thấy trang` là đúng hiện trạng `main`), trạng thái PR `CLEAN`/`MERGEABLE`, CI xanh, và nhờ
+         Kiệt duyệt merge.
 ```
