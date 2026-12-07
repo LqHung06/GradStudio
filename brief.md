@@ -703,3 +703,10 @@ Kiệt đã đồng ý để mình cập nhật giúp nhánh `feat/pa4-tv2-m4` (
 ```text
 rebase, Fix lỗi P2 và sửa lại AI log brief đi
 ```
+
+
+## 71. [TV2 · 07/12/2026 · Codex] PA#4 M4 — Hủy nhắc lịch cũ trước SMTP khi đổi lịch
+
+```text
+Sửa luôn cho t rồi commit push lên lại PR đó đi
+```
