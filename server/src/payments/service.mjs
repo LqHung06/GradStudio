@@ -430,9 +430,9 @@ export async function getPaymentById(pool, { paymentId, user }) {
 /**
  * Verifies VNPAY return parameters and applies payment outcome at most once in a transaction (R4, R6, R8).
  */
-export async function confirmVnpayPayment(pool, config, { params: rawParams, customerId }) {
-  // Capture server receive time at request entry so DB lookup latency never shifts an on-time capture past expiresAt.
-  const now = getServerNow(config);
+export async function confirmVnpayPayment(pool, config, { params: rawParams, customerId, receivedAt }) {
+  // HTTP callers capture this before auth DB queries; direct service callers use the current server time.
+  const now = receivedAt ?? getServerNow(config);
 
   // 1. Schema, merchant & HMAC-SHA512 signature (400 VALIDATION).
   const params = normalizeVnpayParams(rawParams);

@@ -1,6 +1,7 @@
 import express from 'express';
 
 import { requireAuth, requireRole } from '../auth/middleware.mjs';
+import { getServerNow } from '../config.mjs';
 import { asPlainObject } from '../validation.mjs';
 import {
   confirmVnpayPayment,
@@ -52,6 +53,10 @@ export function createPaymentsRouter(pool, config) {
 
   router.post(
     '/confirm',
+    (req, _res, next) => {
+      req.confirmReceivedAt = getServerNow(config);
+      next();
+    },
     authGuard,
     requireRole('customer'),
     async (req, res) => {
@@ -59,6 +64,7 @@ export function createPaymentsRouter(pool, config) {
       const result = await confirmVnpayPayment(pool, config, {
         params: payload.params,
         customerId: req.auth.id,
+        receivedAt: req.confirmReceivedAt,
       });
       res.status(200).json(result);
     },
