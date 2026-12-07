@@ -30,6 +30,7 @@ export const PROPOSAL_STATUS = {
   pending: 'Chờ khách trả lời',
   accepted: 'Khách đã đồng ý',
   declined: 'Khách đã từ chối',
+  superseded: 'Đã bị thay thế',
 };
 
 export const JOB_STATUS = {
@@ -79,4 +80,21 @@ export function formatDate(isoDate) {
   const dd = String(d).padStart(2, '0');
   const mm = String(m).padStart(2, '0');
   return `${weekday}, ${dd}/${mm}/${y}`;
+}
+
+/**
+ * Formats an ISO timestamp in Asia/Ho_Chi_Minh (+07:00) for clear retry/audit display.
+ */
+export function formatDateTime(isoTimestamp) {
+  if (!isoTimestamp) return '';
+  const dt = new Date(isoTimestamp);
+  if (Number.isNaN(dt.getTime())) return String(isoTimestamp);
+  const shifted = new Date(dt.getTime() + 7 * 60 * 60 * 1000);
+  const dd = String(shifted.getUTCDate()).padStart(2, '0');
+  const mm = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const yyyy = shifted.getUTCFullYear();
+  const hh = String(shifted.getUTCHours()).padStart(2, '0');
+  const min = String(shifted.getUTCMinutes()).padStart(2, '0');
+  const sec = String(shifted.getUTCSeconds()).padStart(2, '0');
+  return `${hh}:${min}:${sec}, ${dd}/${mm}/${yyyy} (+07:00)`;
 }
