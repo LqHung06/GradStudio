@@ -1790,3 +1790,12 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` → **152/152 ví dụ, 41/41 endpoint, 0 FAIL**.
   - `git diff --check` sạch.
 - **Commits:** Merge `6313dc2` + 3 commit tách `brief.md`, `server/src/reminders/dispatch.mjs`, và `AI-LOG.md` push lên `origin/feat/pa4-tv2-m4` (PR #55).
+
+### [TV2] 71. PA#4 M4 — Hủy nhắc lịch cũ trước SMTP khi đổi lịch (07/12/2026)
+
+- **Tool** — Codex, Git, Node.js 24.16.0, PostgreSQL 17.12.
+- **Request** — Sửa hai tình huống Nhựt ghi trên PR #55, commit và push lên nhánh của PR. [brief.md, mục 71](brief.md#L708) · [Nhắc mới gửi lỗi](https://github.com/LqHung06/GradStudio/pull/55#discussion_r4821113875) · [Đổi lịch trong lúc phục hồi claim](https://github.com/LqHung06/GradStudio/pull/55#discussion_r4821113880)
+- **Changed** — Khóa các dòng reminder đang chờ trong giao dịch lập lịch. Đánh dấu hủy dòng vẫn ở `claim:pending` trước khi lưu nhắc lịch mới. Worker phục hồi hoặc đang tra người nhận sẽ bỏ qua dòng đã hủy. Thêm ca R9 kiểm thứ tự thực thi qua PostgreSQL, dùng transport kiểm thử và đọc lại `GET /api/reminders`.
+- **Rejected** — Cách dựa riêng vào trạng thái gửi của nhắc mới vẫn bỏ sót lần SMTP thất bại và khoảng thời gian giữa đọc và nhả claim.
+- **Checked** — Test R9 trên `b9792c5` tái hiện cả ba tình huống gửi email cũ. Sau sửa, cả ba ca đều qua trên PostgreSQL 17.12. Ca kiểm bổ sung xác nhận giữ dòng đang SMTP và tái sử dụng nhắc mới chưa bị claim. `node --check` đạt 24/24 tệp nguồn, `contract-check --validate-only` đạt 152/152 ví dụ và 41/41 endpoint. Lượt chạy bộ TV2 với timeout 10 giây qua 5 ca và có ba timeout, gồm ca R9 mới. Lượt kiểm lại dùng 60 giây cho thời gian chờ khởi động/SMTP qua preload tạm bên ngoài mã nguồn.
+- **Commits** — `8e97ad5` thêm prompt và ca hồi quy đỏ. `a8367a6` sửa dịch vụ nhắc lịch. Nhật ký nằm trong commit tiếp theo trên nhánh PR #55.
