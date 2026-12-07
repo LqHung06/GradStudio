@@ -99,7 +99,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   const handleUnauthorized = useCallback(
-    (err) => {
+    (err, failedToken) => {
+      if (failedToken !== undefined && failedToken !== tokenRef.current) {
+        return;
+      }
       const currentLocation = locationRef.current;
       const alreadyOnSignIn = matchesPrefix(currentLocation?.pathname || '', '/sign-in');
       const hadSession = Boolean(tokenRef.current);
@@ -145,7 +148,7 @@ export function AuthProvider({ children }) {
       .catch((err) => {
         if (controller.signal.aborted || err?.name === 'AbortError') return;
         if (err instanceof ApiError && err.status === 401) {
-          handleUnauthorized(err);
+          handleUnauthorized(err, savedToken);
         }
         // On transient 500 (e.g. MOCK_MODE=error on reload), keep cached session so
         // protected routes can mount and render their own error + Retry UI.

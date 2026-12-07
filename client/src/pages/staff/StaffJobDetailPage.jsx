@@ -218,7 +218,9 @@ export function StaffJobDetailPage() {
     );
   }
 
-  if (jobLoading || jobError || !job) {
+  const hasCurrentJob = Boolean(job && job.id === id);
+
+  if (!hasCurrentJob) {
     return (
       <Layout>
         <section className="staff-page" aria-labelledby="job-loading-heading">

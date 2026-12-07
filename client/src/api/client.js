@@ -39,16 +39,15 @@ function assertRelativeApiPath(path) {
   }
 }
 
-function createAuthHeaders(extra = {}) {
+function createAuthHeaders(token, extra = {}) {
   const headers = { ...extra };
-  const token = getTokenHandler();
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
   return headers;
 }
 
-async function parseErrorResponse(res, skipUnauthorized) {
+async function parseErrorResponse(res, skipUnauthorized, requestToken) {
   let data = null;
   try {
     data = await res.json();
@@ -65,8 +64,13 @@ async function parseErrorResponse(res, skipUnauthorized) {
     details: err?.details ?? null,
   });
 
-  if (res.status === 401 && !skipUnauthorized && typeof onUnauthorizedHandler === 'function') {
-    onUnauthorizedHandler(apiError);
+  if (
+    res.status === 401 &&
+    !skipUnauthorized &&
+    typeof onUnauthorizedHandler === 'function' &&
+    requestToken === getTokenHandler()
+  ) {
+    onUnauthorizedHandler(apiError, requestToken);
   }
 
   return apiError;
@@ -79,7 +83,8 @@ export async function apiFetch(path, options = {}) {
   assertRelativeApiPath(path);
 
   const { method = 'GET', body, signal, skipUnauthorized = false } = options;
-  const headers = createAuthHeaders();
+  const requestToken = getTokenHandler();
+  const headers = createAuthHeaders(requestToken);
 
   let payloadBody;
   if (body !== undefined) {
@@ -102,7 +107,7 @@ export async function apiFetch(path, options = {}) {
   if (res.status === 204) return null;
 
   if (!res.ok) {
-    throw await parseErrorResponse(res, skipUnauthorized);
+    throw await parseErrorResponse(res, skipUnauthorized, requestToken);
   }
 
   try {
@@ -120,14 +125,15 @@ export async function fetchAuthorizedBlob(path, options = {}) {
   assertRelativeApiPath(path);
 
   const { signal, skipUnauthorized = false } = options;
+  const requestToken = getTokenHandler();
   const res = await fetch(path, {
     method: 'GET',
-    headers: createAuthHeaders(),
+    headers: createAuthHeaders(requestToken),
     signal,
   });
 
   if (!res.ok) {
-    throw await parseErrorResponse(res, skipUnauthorized);
+    throw await parseErrorResponse(res, skipUnauthorized, requestToken);
   }
 
   return res.blob();
