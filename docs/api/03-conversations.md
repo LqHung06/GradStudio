@@ -1064,6 +1064,8 @@ Content-Type: application/json
 {"proposal":{"id":"p-3","status":"accepted","date":"2026-10-24","items":[{"kind":"makeup","start":"15:00","end":"16:00","staff":{"id":"u-mai","name":"Mai"},"room":null},{"kind":"shoot","start":"16:00","end":"18:00","staff":{"id":"u-tuan","name":"Tuấn"},"room":{"id":"r-b","name":"Phòng B"}}],"note":"Makeup 15:00–16:00 với Mai, chụp 16:00–18:00 với Tuấn tại Phòng B."},"conversation":{"id":"c-linh","customer":{"id":"u-linh","name":"Linh"},"topic":"Gói Tốt nghiệp","status":"scheduled","lastMessage":{"text":"Makeup 15:00–16:00 với Mai, chụp 16:00–18:00 với Tuấn tại Phòng B.","at":"…"},"bookingCode":null,"updatedAt":"…"}}
 ```
 
+Linh's latest requested date and start time match the agreed shoot. The booking returns `requestedTime: null`. [Booking rules](05-bookings.md#schedule-and-deposit-handoff)
+
 ```http
 POST /api/bookings
 Authorization: Bearer {{token:thao}}
@@ -1103,10 +1105,7 @@ Content-Type: application/json
       }
     ],
     "date": "2026-10-24",
-    "requestedTime": {
-      "start": "16:00",
-      "note": "Makeup 15:00–16:00 với Mai, chụp 16:00–18:00 với Tuấn tại Phòng B."
-    },
+    "requestedTime": null,
     "items": [
       {
         "kind": "makeup",
@@ -1257,6 +1256,8 @@ Content-Type: application/json
 From that same state, a service-page structured request also appends to the unbooked thread with `200` and its destination ID. When no open thread exists, service-page ordinary chat creates one with `201`. The `done`-thread and simultaneous creation cases are listed for M3 in AI-LOG.md.
 
 ## Changes
+
+- 2026-12-07. Correct the booking response after Linh accepts the new 16:00 proposal. Use `requestedTime: null` when the latest structured preference matches the scheduled shoot, as specified in 05. [PR #56 review](https://github.com/LqHung06/GradStudio/pull/56#pullrequestreview-6217178733)
 
 - 2026-12-03 — PR #44 follow-up. Record the confirmed PA4 demo identity `customer2` for `u-han`. Keep the G5 room-only reproduction on `c-linh` from fresh seed and the agreement invalidation examples in M2. Hưng will supply the PA4 seed and confirm deterministic proposal IDs.
 

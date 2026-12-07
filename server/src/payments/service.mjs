@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
+import { reserveBookingResources } from '../bookings/reservations.mjs';
 import { formatIsoPlus07, getServerNow } from '../config.mjs';
 import { withTransaction } from '../db/index.mjs';
 import { AppError, validationError } from '../errors.mjs';
@@ -29,24 +30,6 @@ const REQUIRED_VNPAY_FIELDS = [
 export function truncateToSecond(value) {
   const date = value instanceof Date ? value : new Date(value);
   return new Date(Math.floor(date.getTime() / 1000) * 1000);
-}
-
-/**
- * Formats a resource clash into the canonical `Clash` shape from docs/api/README.md.
- */
-export function formatReservationClash({ itemIndex, item, resource, conflict }) {
-  const kindLabel = item.kind === 'makeup' ? 'makeup' : 'chụp';
-  return {
-    itemIndex,
-    resource: {
-      id: resource.id,
-      name: resource.name,
-      type: resource.type,
-    },
-    busyFrom: conflict.start_time,
-    busyTo: conflict.end_time,
-    reason: `${resource.name} bận ${conflict.start_time}–${conflict.end_time} nên ${kindLabel} ${item.start_time}–${item.end_time} bị trùng`,
-  };
 }
 
 function formatLateCapture(receipt) {
@@ -142,124 +125,6 @@ async function recordLateReceipt(client, { payment, gatewayTxId, gatewayPaidAt, 
       statusLabel,
     ],
   );
-}
-
-/**
- * Atomically checks and reserves staff/room slots for a booking on deposit confirmation (R4).
- */
-async function reserveBookingResources(client, bookingCode, shootDate) {
-  const { rows: items } = await client.query(
-    `SELECT
-       bi.id,
-       bi.kind,
-       bi.start_time,
-       bi.end_time,
-       bi.staff_id,
-       u.name AS staff_name,
-       bi.room_id,
-       r.name AS room_name
-     FROM booking_items bi
-     JOIN users u ON u.id = bi.staff_id
-     LEFT JOIN rooms r ON r.id = bi.room_id
-     WHERE bi.booking_code = $1
-     ORDER BY bi.position ASC, bi.id ASC`,
-    [bookingCode],
-  );
-
-  // Acquire transaction-scoped advisory locks in deterministic sorted order to serialize slot claims.
-  const lockKeys = new Set();
-  for (const item of items) {
-    lockKeys.add(`staff:${item.staff_id}:${shootDate}`);
-    if (item.room_id) {
-      lockKeys.add(`room:${item.room_id}:${shootDate}`);
-    }
-  }
-  for (const key of [...lockKeys].sort()) {
-    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [key]);
-  }
-
-  const clashes = [];
-  for (let itemIndex = 0; itemIndex < items.length; itemIndex += 1) {
-    const item = items[itemIndex];
-    const checks = [
-      { type: 'staff', id: item.staff_id, name: item.staff_name },
-      ...(item.room_id ? [{ type: 'room', id: item.room_id, name: item.room_name }] : []),
-    ];
-
-    for (const resource of checks) {
-      const { rows: conflicts } = await client.query(
-        `SELECT booking_code, start_time, end_time
-         FROM resource_reservations
-         WHERE resource_type = $1
-           AND resource_id = $2
-           AND shoot_date = $3
-           AND booking_code <> $4
-           AND start_time < $6
-           AND $5 < end_time
-         ORDER BY start_time ASC, booking_code ASC`,
-        [resource.type, resource.id, shootDate, bookingCode, item.start_time, item.end_time],
-      );
-
-      for (const conflict of conflicts) {
-        clashes.push(
-          formatReservationClash({
-            itemIndex,
-            item,
-            resource,
-            conflict,
-          }),
-        );
-      }
-    }
-  }
-
-  if (clashes.length > 0) {
-    return {
-      ok: false,
-      reservationFailure: {
-        message: 'Khung giờ vừa có người đặt. Studio sẽ liên hệ bạn',
-        clashes,
-      },
-    };
-  }
-
-  for (const item of items) {
-    await client.query(
-      `INSERT INTO resource_reservations (
-         id, booking_code, booking_item_id, resource_type, resource_id, shoot_date, start_time, end_time
-       )
-       VALUES ($1, $2, $3, 'staff', $4, $5, $6, $7)`,
-      [
-        `res-${randomUUID().slice(0, 12)}`,
-        bookingCode,
-        item.id,
-        item.staff_id,
-        shootDate,
-        item.start_time,
-        item.end_time,
-      ],
-    );
-
-    if (item.room_id) {
-      await client.query(
-        `INSERT INTO resource_reservations (
-           id, booking_code, booking_item_id, resource_type, resource_id, shoot_date, start_time, end_time
-         )
-         VALUES ($1, $2, $3, 'room', $4, $5, $6, $7)`,
-        [
-          `res-${randomUUID().slice(0, 12)}`,
-          bookingCode,
-          item.id,
-          item.room_id,
-          shootDate,
-          item.start_time,
-          item.end_time,
-        ],
-      );
-    }
-  }
-
-  return { ok: true, reservationFailure: null };
 }
 
 /**

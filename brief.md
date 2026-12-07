@@ -710,3 +710,52 @@ rebase, Fix lỗi P2 và sửa lại AI log brief đi
 ```text
 Sửa luôn cho t rồi commit push lên lại PR đó đi
 ```
+
+## 72. [TV3 · 07/12/2026 · Codex] PA#4 M4 — Triển khai hội thoại, lịch và booking trên Express/PostgreSQL
+
+```text
+Mình là Lê Công Minh Nhựt, MSSV 24120211, TV3 GradStudio. Hãy triển khai và kiểm phần M4 của mình đến 20:00 ngày 08/12/2026, giờ Việt Nam. Kết quả cần có là API chạy qua Express và PostgreSQL 17, bộ test M3 chạy lại trên bản tích hợp, và bằng chứng HTTP để bàn giao cho Hưng và Kiệt.
+
+1. Bắt đầu từ nhánh đã có test M3
+
+Kiểm tra git status, worktree và origin/main. Tạo hoặc tiếp tục feat/pa4-tv3-m4 từ main đã có test TV3 trong PR #48 và #52, cùng nền TV1 trong PR #51. Ref local đã thấy là 7a95004. Kiểm tra PR #55 của Kiệt. Nếu đã merge, lấy nền tích hợp mới nhất. Nếu còn riêng, tiếp tục phần TV3 trên main và dùng một lượt tích hợp cục bộ với SHA PR #55 đã xác nhận để kiểm payment/reminder. Ghi rõ SHA của từng lượt chạy.
+
+Đọc AGENTS.md, AI-LOG.md mục 53 và 60–62, docs/api/README.md, 03/04/05/10, cùng phần giao ở 06/07/08. Dùng nguyên 17 ca M3 trong availability.test.mjs, bookings.test.mjs, reservation.test.mjs và admin-bookings.test.mjs. Ghi prompt thực tế vào brief.md trước khi sửa code. Giới hạn diff nghiệp vụ ở server/src/conversations/, availability/ và bookings/. Phần gắn router trong app.mjs phối hợp với Hưng.
+
+2. Ngày 07/12, làm hội thoại, lịch và tạo booking
+
+- Hội thoại và đề xuất. Khách chỉ đọc hội thoại của mình, Admin làm việc trên đúng hội thoại. Một thread có tối đa một booking, kể cả sau khi hủy. Khi khách gửi yêu cầu có cấu trúc đổi giờ, ngày hoặc gói trước khi tạo booking, cập nhật thread về consulting, xóa acceptedProposalId và đánh dấu đề xuất cũ superseded trong cùng giao dịch. Admin thấy lý do khóa tạo. Tin nhắn thường và yêu cầu chỉ thêm trang phục giữ thỏa thuận hiện hành. Nếu thêm makeup cần đổi lịch, Admin gửi đề xuất mới để khách đồng ý.
+- Kiểm lịch. Hoàn thành GET resources, GET schedule và POST availability/check. Lấy giờ mở cửa ngày thường/cuối tuần từ settings. Kiểm người và phòng theo khoảng [start, end), kiểm trùng trong chính yêu cầu và kiểm kỹ năng thợ. Ca 09:00 báo Mai bận 08:00–12:00, ca chỉ trùng phòng báo đúng phòng, ca liền giờ được chấp nhận. Gửi lại lịch gợi ý để xác nhận còn trống.
+- Tạo và đọc booking. Chỉ tạo từ đề xuất hiện hành đã được chủ hội thoại đồng ý. Lấy giá gói từ DB, lưu snapshot và hợp nhất extras khách/Admin theo ID. Giữ editorId và yêu cầu makeup từ includesMakeup hoặc ex-makeup. Trả 409 có hướng dẫn gửi đề xuất mới nếu lịch đã đồng ý thiếu ca bắt buộc. Từ seed sạch, luồng mẫu phải tạo GS-1024 với giá 1.800.000đ, cọc 540.000đ, còn 1.260.000đ và trạng thái chờ cọc. Kiểm cùng tài nguyên qua Linh, Thảo, staff được gán, customer2 và staff3 để xác nhận quyền đọc.
+
+3. Ngày 08/12, tích hợp giữ chỗ và hoàn thành G10
+
+- Chốt với Kiệt một đường kiểm và ghi giữ chỗ dùng chung cho xác nhận cọc và khôi phục G10. Đối chiếu reserveBookingResources trong PR #55 và thống nhất khóa người/phòng theo ngày, thứ tự khóa và cách xử lý tài nguyên cũ/mới khi dời. Dùng kết quả cọc đã được module TV2 xác minh. Khi slot trống, ghi giữ chỗ, trạng thái booking, jobs và nhắc trên cùng giao dịch. Tận dụng createJobsForBooking của Hưng và enqueueReminderForBooking của Kiệt.
+- Chạy hai xác nhận cọc đúng hạn đồng thời vào cùng slot. Chỉ một booking chuyển booked. Booking còn lại giữ cọc, vẫn awaiting_deposit / deposit_paid, có reservationFailure và chưa có job hay nhắc. Dời booking đó sang giờ trống trên cùng mã. Kiểm lịch chỉ chụp có 2 jobs, lịch cần makeup có 3 jobs, và nhắc tính từ giờ bắt đầu makeup hoặc chụp. Lặp thao tác để kiểm số bản ghi không tăng.
+- Hoàn thành PATCH đổi lịch, POST hủy và PUT gắn link. Đổi lịch giữ giá, gói, phạm vi dịch vụ, ID và tiến độ job. Hủy giải phóng slot, dừng nhắc chờ và giữ lịch sử tiền, jobs và hội thoại. Với khoản 30% hoặc 70% còn hạn, kiểm 409 và details.retryAt. Nếu shoot đã bắt đầu hoặc hoàn thành, PATCH ưu tiên lý do việc chụp và vẫn kèm retryAt trong thời gian khóa thanh toán. Chỉ Admin được gắn link HTTPS sau khi đã trả đủ và edit hoàn thành.
+- Trả adminActions và lateCaptures[] theo 05/06/10. Giữ đúng ba nhãn đối soát TV2 cấp, gồm Nhận sau hạn, Nhận sau khi hủy và Thực thu lượt cũ đã bị thay thế. Kiểm Admin đọc được và response của khách hoặc Staff không có mảng này.
+
+4. Kiểm và bàn giao trước 20:00 ngày 08/12
+
+Dùng PostgreSQL test riêng. Chạy nguyên 4 file test TV3 và npm test trên SHA tích hợp để kiểm các ca giao với jobs, payment và reminders. Seed lại trước từng lượt HTTP contract 03, 04, 05, 10 qua tools/contract-check.mjs --only <file>. Lưu status và response của luồng hợp lệ lẫn ca bị từ chối. Chạy thử luồng Admin G4–G6/G10 trên React build qua /api, tập trung vào lý do trùng, lý do khóa tạo, giờ mở khóa đổi/hủy và kết quả khôi phục.
+
+Chạy git diff --check và git diff -- server/test. Nếu phát hiện mâu thuẫn giữa contract, seed và assertion, ghi request/response và người cần chốt. Giữ các ca gốc để kiểm lại khi tích hợp.
+
+Ghi Changed, Rejected và Checked vào AI-LOG.md. Bàn giao cho Kiệt shape hội thoại/booking, kết quả giữ chỗ và điều kiện khóa thanh toán. Bàn giao cho Hưng lịch đã chốt, editor, quy tắc sinh/cập nhật jobs và khóa giao dịch. Đưa mình tên nhánh, SHA đã chạy, số test pass/fail, kết quả từng file contract và diff để review trước khi commit hoặc mở PR. Với ca chưa chạy được, ghi đúng dependency đang thiếu, người phụ trách và bước kiểm lại.
+```
+
+## 73. [TV3 · 07/12/2026 · Codex] PA#4 M4 — Giải quyết xung đột và rà lại PR #56
+
+```text
+Hay resolve conflicts cho PR cua toi, xem ca review cua Hung nua
+```
+
+```text
+Sau do comment nho thanh vien lien quan review $humanizer:humanizer
+```
+
+## 74. [TV3 · 07/12/2026 · Codex] PA#4 M4 — Tích hợp TV3 theo review PR #56
+
+```text
+Cap nhat theo review cua Hung
+```

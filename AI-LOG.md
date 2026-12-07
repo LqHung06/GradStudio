@@ -1799,3 +1799,50 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** — Cách dựa riêng vào trạng thái gửi của nhắc mới vẫn bỏ sót lần SMTP thất bại và khoảng thời gian giữa đọc và nhả claim.
 - **Checked** — Test R9 trên `b9792c5` tái hiện cả ba tình huống gửi email cũ. Sau sửa, cả ba ca đều qua trên PostgreSQL 17.12. Ca kiểm bổ sung xác nhận giữ dòng đang SMTP và tái sử dụng nhắc mới chưa bị claim. `node --check` đạt 24/24 tệp nguồn, `contract-check --validate-only` đạt 152/152 ví dụ và 41/41 endpoint. Lượt chạy bộ TV2 với timeout 10 giây qua 5 ca và có ba timeout, gồm ca R9 mới. Lượt kiểm lại dùng 60 giây cho thời gian chờ khởi động/SMTP qua preload tạm bên ngoài mã nguồn.
 - **Commits** — `8e97ad5` thêm prompt và ca hồi quy đỏ. `a8367a6` sửa dịch vụ nhắc lịch. Nhật ký nằm trong commit tiếp theo trên nhánh PR #55.
+
+### [TV3] 72. PA#4 M4 — Triển khai hội thoại, lịch và booking trên Express/PostgreSQL (07/12/2026)
+
+- **Tool** Codex, Git, Node.js 22.16.0, PostgreSQL 17.12 trong Docker, Vite 7.3.7 và Chrome headless.
+- **Request** Triển khai G4–G6/G10, kiểm đủ test M3 và luồng bàn giao payment/jobs/reminders. [brief.md, mục 72](brief.md#L714)
+- **Changed**
+  - `conversations` kiểm quyền theo chủ hội thoại, chọn thread dưới khóa theo khách và tuần tự hóa đổi yêu cầu, duyệt đề xuất và tạo booking bằng khóa hội thoại. Yêu cầu đổi ngày, giờ hoặc gói xóa thỏa thuận ngay. Tin nhắn thường và chỉ thêm trang phục giữ lịch đã chốt.
+  - `availability` đọc giờ ngày thường/cuối tuần, kiểm kỹ năng và trùng người/phòng theo `[start, end)`, gồm cả trùng nội bộ. Một gợi ý giữ thời lượng, thứ tự và phân công của cả lịch và có thể gửi lại để kiểm.
+  - `bookings` tạo từ đề xuất hiện hành đã được chủ hội thoại đồng ý, lưu snapshot gói/giá, editor, yêu cầu makeup và extras theo ID. G10 giữ lịch sử, job ID và tiến độ, chặn bằng `retryAt`, và chỉ lưu link HTTPS sau khi trả đủ và edit xong. Chỉ Admin nhận `adminActions` và ba nhãn trong `lateCaptures[]`.
+  - `reserveBookingResources` đọc lại slot và ghi giữ chỗ dưới khóa `staff:<id>:<date>` / `room:<id>:<date>` sắp theo thứ tự ổn định. Dời lịch khóa cả khóa cũ và mới. Ca khôi phục dùng bản ghi cọc `succeeded`, `createJobsForBooking` và `enqueueReminderForBooking` cùng transaction. Lần gửi lại lịch giống hệt giữ số bản ghi.
+- **Rejected** Kết nối router của Hưng và đổi import giữ chỗ của Kiệt chỉ được áp dụng trong bản chạy tích hợp tạm. Diff trong repo gồm ba module TV3 và hai file nhật ký. Dùng kết quả VNPAY fixture từ bộ test TV2, không mở giao dịch trên sandbox thật.
+- **Checked**
+  - `origin/main` tại `7a9500413eb8fc13922f749fe50269591bcaacef` chứa PR #48, #51 và #52. Bản chạy nền `7a95004` với router TV3 qua **15/17**. `PATCH /api/bookings/GS-1021` nhận `503` khi chưa gắn enqueue của Kiệt, `POST /api/payments/confirm` nhận `404` khi chưa có router TV2.
+  - Bản ghép cục bộ `7a95004` + PR #55 `c4803a5b9b056d0cbb1f022fd81ded724fad24d1` + diff TV3 qua **17/17** test TV3, `npm test` qua **38/38**. Hai xác nhận cọc đồng thời chỉ một booking giữ slot. Booking còn lại giữ `deposit_paid` và chưa có job/nhắc cho đến khi dời lịch. Gắn lại lịch và gửi lại kết quả giữ nguyên số bản ghi.
+  - Seed riêng trước từng contract. HTTP 03 **27/28**, 04 **8/9**, 05 **16/16**, 10 **7/7**. 03 dòng 1067 nhận `201` với `requestedTime: null` vì yêu cầu mới 16:00 khớp ca đã chốt; mẫu còn object của yêu cầu cũ. Nhựt và Kiệt cần thống nhất mẫu theo quy tắc ở 05. 04 dòng 39 nhận `200` với `costumes: []` vì schema/seed PA4 chỉ có extra trang phục. Hưng và Kiệt cần chốt nguồn danh mục hiển thị hoặc mẫu `[]`.
+  - Chrome qua React production build và `/api` proxy: thấy lý do Mai bận, dùng lại gợi ý, khóa tạo theo đề xuất cũ, tạo GS-1024 với `1.800.000 / 540.000 / 1.260.000`, và dời GS-1023 cùng mã sau khi đã thu cọc. PATCH và hủy đều hiện `14:15:00` sau `409`. Trang mở khi đã khóa chưa hiện `adminActions.paymentRetryAt`; form G6 chưa dùng `createBookingBlockedReason` và hiện lời nhắc chung. Hai điểm hiển thị thuộc phần client TV3.
+  - Ca makeup khôi phục GS-1023 sinh 3 jobs và 1 nhắc theo makeup `17:00` UTC+7. Ca chỉ chụp GS-1025 sinh `shoot` và `edit` với 1 nhắc theo giờ chụp `14:00`. Linh, Thảo và Tuấn đọc GS-1024; customer2 và staff3 nhận `404`. Chrome không có lỗi JavaScript ở các luồng đã chạy.
+  - Gate 2 tĩnh **152/152** ví dụ, **41/41** endpoint. `node --check` qua 11 module mới, `git diff --check` qua và `git diff -- server/test` trống. Log HTTP, kết quả build và ảnh chụp nằm trong bộ bằng chứng bàn giao.
+- **Commits** Diff chờ Nhựt review trên `feat/pa4-tv3-m4`. Các mount và import chung đã có patch riêng để Hưng và Kiệt xác nhận trước khi đưa vào nhánh tích hợp.
+
+### [TV3] 73. PA#4 M4 — Giải quyết xung đột và rà lại PR #56 (07/12/2026)
+
+- **Tool** Codex, Git, GitHub, Node.js 22.16.0, PostgreSQL 17.12 trong Docker và `contract-check.mjs`.
+- **Request** Giải quyết xung đột trên PR #56, đọc review của Hưng và nhờ các thành viên liên quan review. [brief.md, mục 73](brief.md#L747) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/56#pullrequestreview-6215682457)
+- **Changed** Merge `main` tại `7b7714e` sau PR #55 vào `feat/pa4-tv3-m4`. Giữ các mục 63 đến 71 trên `main`, chuyển mục M4 của TV3 từ 68 thành 72, cập nhật liên kết `brief.md#L714` và ghi hai prompt ở mục 73.
+- **Rejected** Dùng merge commit để giữ lịch sử nhánh đã đưa lên PR. Thử gắn router và gọi chung hàm giữ chỗ trong bản tích hợp tạm theo đề xuất của Hưng. Hai thay đổi này thuộc lượt tích hợp cùng Hưng và Kiệt.
+- **Checked**
+  - Trên commit merge `024f756`, bốn file TV3 chạy 0/17 vì Express trả `404` ở các endpoint TV3 chưa gắn. `node --check` qua 35/35 file nguồn. Gate 2 tĩnh qua 152/152 ví dụ và 41/41 endpoint. `git diff --check` qua. Diff so với `main` ở `server/test`, `app.mjs`, `payments/service.mjs` và `docs/api` trống.
+  - Bản ghép tạm từ `024f756` gắn ba router TV3, truyền `enqueueReminderForBooking` và dùng `reserveBookingResources` trong đường xác nhận cọc. `npm test` qua 42/42, gồm 17 ca TV3, S2, luồng hai cọc tranh cùng slot rồi khôi phục G10 và ca R9 đổi lịch của Kiệt.
+  - Chạy HTTP trên seed riêng cho từng file. 03 đạt 27/28. `POST /api/bookings` tại dòng 1067 trả `201` với `booking.requestedTime: null` khi giờ mới khớp lịch. 04 đạt 8/9. `GET /api/resources` tại dòng 39 trả `200` với `costumes: []` trên seed hiện có. 05 đạt 16/16. 08 đạt 26/28. Hai `GET /api/jobs` tại dòng 67 và 107 đều trả `200` với `room: null` cho việc chỉnh ảnh. 10 đạt 7/7.
+  - Nhờ Hưng chốt phần gắn router, ví dụ job 08 và dữ liệu trang phục. Nhờ Kiệt rà helper giữ chỗ chung, thứ tự cập nhật trong transaction xác nhận cọc và dữ liệu nhắc lịch.
+- **Commits** `024f756` là merge commit giải quyết hai xung đột. Kết quả kiểm nằm trong commit nhật ký tiếp theo trên `feat/pa4-tv3-m4`.
+
+### [TV3] 74. PA#4 M4 — Tích hợp TV3 theo review PR #56 (07/12/2026)
+
+- **Tool** Codex, Git, GitHub, Node.js 22.16.0, PostgreSQL 17.12 trong Docker và `contract-check.mjs`.
+- **Request** Cập nhật PR #56 theo review mới nhất của Hưng trên nền `7b7714e`. [brief.md, mục 74](brief.md#L757) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/56#pullrequestreview-6217178733)
+- **Changed**
+  - Gắn router hội thoại, lịch trống và booking trước `notFoundHandler` trong `app.mjs`. Router booking nhận `enqueueReminderForBooking` để G10 lập nhắc lịch trong transaction.
+  - Payment import `reserveBookingResources` của booking và bỏ helper giữ chỗ riêng. Sau khi xác minh cọc đúng hạn, luồng xác nhận vẫn cập nhật payment/booking và sinh job/nhắc trong transaction hiện hữu. G10 dùng cùng helper khi khôi phục hoặc dời lịch.
+  - Contract 03 trả `requestedTime: null` khi giờ yêu cầu trùng lịch chụp đã đồng ý. Contract 04 dùng `costumes: []` theo seed và extra trang phục của booking. Contract 08 mô tả danh sách có cả việc chụp/chỉnh ảnh và thêm ví dụ `J-GS-1018-edit` có `date`, `start`, `end`, `room` đều null. Cả ba file có mục Changes.
+- **Rejected** Giữ dữ liệu thuê trang phục qua `ex-costume` theo PO. Chạy bộ test M3 và seed hiện có cho cả API và ví dụ contract.
+- **Checked**
+  - Chạy `npm test` mặc định trên commit tích hợp `511ad1e` với PostgreSQL 17.12 và Node.js 22.16.0. Qua 42/42, 0 fail, 0 skip, gồm 17 ca TV3, S2, tranh slot khi xác nhận cọc, khôi phục G10 và R9 đổi lịch.
+  - Seed riêng từng file và chạy HTTP từ Express tại cùng commit. 03 qua 28/28, 04 qua 9/9, 05 qua 16/16, 08 qua 29/29 và 10 qua 7/7. Kiểm trực tiếp `costumes: []` và đủ bốn trường null ở các job edit trong danh sách thường và danh sách `status=done`.
+  - `node --check` qua 35/35 file nguồn. Gate 2 tĩnh qua 153/153 ví dụ và 41/41 endpoint. `git diff --check` qua. Diff của `server/test`, `server/src/seed.mjs` và `server/db` trống so với head trước khi cập nhật.
+- **Commits** `9e7a504` ghi prompt. `a9141a7`, `af87687` và `71fa72f` sửa từng contract. `13fc696` gắn router. `511ad1e` dùng chung helper giữ chỗ. Nhật ký nằm trong commit kế tiếp trên `feat/pa4-tv3-m4`.

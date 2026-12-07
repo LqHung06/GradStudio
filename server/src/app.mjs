@@ -2,8 +2,11 @@ import express from 'express';
 
 import { createAdminsRouter } from './admins/routes.mjs';
 import { createAuthRouter } from './auth/routes.mjs';
+import { createAvailabilityRouter } from './availability/routes.mjs';
+import { createBookingsRouter } from './bookings/routes.mjs';
 import { createCatalogRouter } from './catalog/routes.mjs';
 import { readConfig } from './config.mjs';
+import { createConversationsRouter } from './conversations/routes.mjs';
 import { createPool } from './db/index.mjs';
 import { errorHandler, notFoundHandler } from './errors.mjs';
 import { createGalleryRouter } from './gallery/routes.mjs';
@@ -11,6 +14,7 @@ import { createJobsRouter } from './jobs/routes.mjs';
 import { createBookingPaymentsRouter, createPaymentsRouter } from './payments/routes.mjs';
 import { createPreviewsRouter } from './previews/routes.mjs';
 import { createRemindersRouter } from './reminders/routes.mjs';
+import { enqueueReminderForBooking } from './reminders/service.mjs';
 import { createSettingsRouter } from './settings/routes.mjs';
 
 function buildCorsMiddleware(corsOrigin) {
@@ -59,6 +63,10 @@ export function createApp(options = {}) {
   app.use('/api/bookings', createBookingPaymentsRouter(pool, config));
   app.use('/api/payments', createPaymentsRouter(pool, config));
   app.use('/api/reminders', createRemindersRouter(pool, config));
+
+  app.use('/api/conversations', createConversationsRouter(pool, config));
+  app.use('/api', createAvailabilityRouter(pool, config));
+  app.use('/api/bookings', createBookingsRouter(pool, config, { enqueueReminderForBooking }));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
