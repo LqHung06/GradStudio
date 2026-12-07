@@ -435,3 +435,44 @@ Kiểm tra bắt buộc cuối lượt:
 ```text
 sửa sạch đi, chạy test kĩ vào tránh lỗi vớ vẩn, bao quát mọi trường hợp có thể
 ```
+## 65. [TV1 · 07/12/2026 · Codex] PA#4 M4 — Ghi mốc nhận confirm trước authGuard theo review PR #55
+
+```text
+Hãy giải quyết nhận xét `CHANGES_REQUESTED` mới nhất của `@lecongminhnhut` trên PR #55 (`feat/pa4-tv2-m4` tại `c4803a5`, comment `#discussion_r4820316338`), làm việc trong
+    worktree riêng hoặc trực tiếp trên nhánh `feat/pa4-tv2-m4` (không đụng nhánh `feat/pa4-tv1-m5`, không sửa `server/test/`, `docs/api/`, `client/`, `mock/` hay module TV1/TV3,
+    không tự ý commit/push nếu chưa được xác nhận):
+
+    1. Đọc `AGENTS.md`, `server/src/config.mjs`, `server/src/auth/middleware.mjs`, `server/src/payments/routes.mjs`, `server/src/payments/service.mjs`, và `gh pr view 55 --json
+    reviews,comments` cùng `gh api repos/LqHung06/GradStudio/pulls/55/comments`.
+
+    2. Xử lý đúng điểm review ở `server/src/payments/routes.mjs:53–65` và `server/src/payments/service.mjs`:
+       - Trong `createPaymentsRouter(pool, config)` (`server/src/payments/routes.mjs`), gắn một middleware gọn chạy **ngay trước `authGuard`** trên route `POST /confirm` để ghi lại
+       `req.confirmReceivedAt = getServerNow(config)` (nhập `getServerNow` từ `../config.mjs`, tuyệt đối không đọc `process.env` trực tiếp).
+       - Truyền `receivedAt: req.confirmReceivedAt` vào `confirmVnpayPayment(pool, config, { params: payload.params, customerId: req.auth.id, receivedAt: req.confirmReceivedAt })`.
+       - Trong `confirmVnpayPayment` (`server/src/payments/service.mjs`), nhận thêm tham số tùy chọn `receivedAt` (fallback `receivedAt ?? getServerNow(config)` để tương thích mọi
+       lệnh gọi service trực tiếp) và dùng mốc `now` đó để xét hết hạn (`now >= expiresAt`) sau khi đã xác minh xong schema, `vnp_TmnCode`, HMAC-SHA512, ownership và `vnp_Amount`.
+
+    3. Kiểm chứng thực tế sau chỉnh sửa cuối cùng trên PostgreSQL 17 tạm (dọn container sau khi chạy):
+       - Chạy `node --check` qua toàn bộ `.mjs` trong `server/src/`.
+       - Chạy lại bộ test TV1 + TV2 (`node --test test/catalog.test.mjs test/workflow.test.mjs test/gateway.test.mjs test/reminders.test.mjs test/security.test.mjs
+       test/auth-admins-settings.test.mjs test/uploads.test.mjs test/jobs.test.mjs`).
+       - Bổ sung probe kiểm chứng trực tiếp tình huống review nêu: gửi `POST /api/payments/confirm` lúc `getServerNow` trước `expiresAt` (ví dụ `14:14:59.900`), cho truy vấn
+       `sessions` trong `authGuard` / DB trễ qua mốc `14:15:00` rồi mới vào `confirmVnpayPayment`, xác nhận giao dịch vẫn được chốt đúng hạn (`succeeded`, không bị gán nhầm `Nhận
+       sau hạn`); đồng thời kiểm ca đến thực sự lúc `>= 14:15:00` vẫn trả `failed` / `Nhận sau hạn`.
+       - Kiểm `git diff --check` sạch, diff ngoài phạm vi (`server/test/`, `docs/api/`, `client/`, `mock/`) trống.
+
+    4. Cập nhật mục mới tiếp theo trong `brief.md` (nguyên văn prompt này) và nhật ký trong `AI-LOG.md` (lưu ý nếu PR #54 merge trước thì chỉnh luôn số mục và anchor
+    `brief.md#L...` đang lệch dòng ở PR #55 trước khi push), rồi trả diff và kết quả để review trước khi commit/push và báo lại `@lecongminhnhut` trên PR #55.
+
+Kiệt đã đồng ý để mình cập nhật giúp nhánh `feat/pa4-tv2-m4` (PR #55). Từ worktree `/tmp/gradstudio-pr55-fix` hiện tại:
+
+    1. Kiểm tra lại `git fetch origin` và trạng thái PR #54 (`gh pr view 54 --json state`):
+       - Nếu PR #54 VẪN đang `OPEN` (chưa merge): giữ nguyên mục `63`/`64`/`65` trong `/tmp/gradstudio-pr55-fix`.
+       - Nếu PR #54 ĐÃ `MERGED` vào `origin/main`: rebase `feat/pa4-tv2-m4` lên `origin/main`, dời các mục TV2/fix PR #55 sang `66`/`67`/`68` (cập nhật đúng anchor
+       `brief.md#L...`), chạy lại `node --check` & `git diff --check`.
+    2. Commit sạch phần sửa vào `feat/pa4-tv2-m4` (cập nhật mục `- **Commits:**` trong `AI-LOG.md` mục cuối trước khi commit `AI-LOG.md`), `git push origin feat/pa4-tv2-m4`, và chờ
+    CI `verify` trên PR #55 hoàn tất xanh.
+    3. Đăng bình luận trên PR #55 (`gh pr comment 55`) tag `@lecongminhnhut` & `@kikimeomeo` báo đã xử lý inline comment `#discussion_r4820316338` (ghi `req.confirmReceivedAt`
+    trước `authGuard`, kiểm chứng bảng 3 mốc `14:14:59.900` / `14:15:00.000` / `14:15:00.001` với `pg_sleep(0.3)` đều PASS), đồng thời nhắc chốt thứ tự merge với PR #54.
+    4. Dọn sạch worktree `/tmp/gradstudio-pr55-fix` và các file `/tmp/gs-pr55-auth-time-*`, xác nhận `feat/pa4-tv1-m5` vẫn sạch tại `8db83e4`.
+```
