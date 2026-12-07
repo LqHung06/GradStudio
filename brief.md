@@ -606,3 +606,10 @@ Mình đã rà soát và chốt cả 2 phần. Hãy thực hiện tiếp các b�
     4. Xóa các file kết quả tạm `/tmp/gs-dec07-*` (nếu còn), chạy `gh pr view 54 --json statusCheckRollup,reviewDecision` và `gh pr view 55 --json reviewDecision,reviews` xác nhận
     rồi báo lại mình
 ```
+
+
+## 66. [TV2 · 07/12/2026 · Antigravity] PA#4 M5 — Sửa 2 lỗi P2 trên PR #54 (giữ form khi reload 409 & chặn 401 từ token cũ xóa phiên mới)
+
+```text
+sửa luôn đi
+```
