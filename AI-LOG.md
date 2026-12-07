@@ -1691,3 +1691,20 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - PR #55: tạo payment lúc `14:00:00.750` lưu DB/API/VNPAY cùng hạn `14:15:00.000`; confirm đúng biên trả failed/đối soát. Probe đổi đồng hồ từ `14:14:59.999` sang sau hạn trong lookup vẫn xác nhận đúng hạn nhờ lấy `now` ở đầu `confirmVnpayPayment`. Ngày VNPAY không hợp lệ `20260231090000` trả null. Không thấy blocker logic mới trong phạm vi sáu góp ý; đề xuất có thể Approve phần logic sau khi chốt tích hợp/nhật ký. PR #55 còn trùng mục `63`/`64` với TV1; link mục `63` đã sửa đúng `L396`, link mục `64` còn `L432` trong khi heading ở `L433`.
   - Đã dừng Express/Vite, xóa worktree `/tmp/gradstudio-pr55-review`, container PG17 tạm và seed uploads/session tạm. Bằng chứng không chứa token tại `/tmp/gs-dec07-pr54-browser-results.json`, `/tmp/gs-dec07-image-cleanup-results.json`, `/tmp/gs-dec07-layout-results.json`, `/tmp/gs-dec07-pr55-tests.tap`, `/tmp/gs-dec07-pr55-probes.tap`.
 - **Commits:** Trên `feat/pa4-tv1-m5`, nối tiếp `24b7c9e`: `46176d3` (`brief.md`, mục 65 và prompt chốt Git/GitHub), `c5a563a` (3 file client: `AuthContext.jsx`, `AuthorizedImage.jsx`, `foundation.css`); nhật ký mục 65 ở commit cuối `docs(ai-log): record PR #54 improvements and PR #55 re-review (entry 65)`. Người dùng đã rà và cho phép tạo đúng ba commit, push thường, phản hồi PR #54 sau CI xanh và Approve PR #55 tại `c4803a5` theo prompt nối thêm trong mục 65; kết quả GitHub được xác nhận riêng sau khi push. File kết quả `/tmp/gs-dec07-*` được dọn theo yêu cầu sau khi hoàn tất phản hồi.
+
+
+### [TV2] 66. PA#4 M5 — Sửa 2 lỗi P2 trên PR #54 (`feat/pa4-tv1-m5`): giữ form khi reload 409 và chặn 401 token cũ xóa phiên mới (07/12/2026)
+
+- **Tool:** Antigravity (Google Deepmind), Node.js `v24.16.0`, Vite `7.3.7`, Git.
+- **Request:** [brief.md, mục 66](brief.md#L610) — sửa trực tiếp 2 lỗi P2 phát hiện khi review PR #54 (`8db83e4`) trên `feat/pa4-tv1-m5`: (1) `StaffJobDetailPage.jsx` unmount form khi `reloadJob()` sau `409` làm lệch `<input type="file">` với state `useForm`, (2) `client.js` + `AuthContext.jsx` xử lý `401` từ token cũ trả về trễ làm xóa phiên mới.
+- **Changed:**
+  - `client/src/api/client.js`: chụp `const requestToken = getTokenHandler()` ngay trước khi gọi `fetch` trong cả `apiFetch` và `fetchAuthorizedBlob`, truyền `requestToken` vào `createAuthHeaders` và `parseErrorResponse`; chỉ gọi `onUnauthorizedHandler(apiError, requestToken)` khi `requestToken === getTokenHandler()`.
+  - `client/src/auth/AuthContext.jsx`: bổ sung tham số `failedToken` trong `handleUnauthorized(err, failedToken)` để bỏ qua nếu `failedToken !== undefined && failedToken !== tokenRef.current`; truyền `savedToken` từ effect `fetchMe`.
+  - `client/src/pages/staff/StaffJobDetailPage.jsx`: đổi điều kiện render toàn trang từ `if (jobLoading || jobError || !job)` sang `const hasCurrentJob = Boolean(job && job.id === id); if (!hasCurrentJob)` để giữ nguyên form (ô chọn tệp và thông báo lỗi `409 retryAt`) trong lúc `reloadJob()` tải lại dữ liệu nền, đồng thời vẫn hiển thị màn hình tải khi chuyển sang mã job khác.
+  - `brief.md` & `AI-LOG.md`: ghi mục 66.
+- **Rejected:** Không sửa `server/`, `docs/api/`, `mock/` hay các file ngoài phạm vi 2 lỗi P2.
+- **Checked:**
+  - Unit test trực tiếp `client/src/api/client.js` (Node `--input-type=module`): `fetchAuthorizedBlob` và `apiFetch` gửi bằng `token-old` rồi đổi sang `token-new` trước khi request cũ trả `401` → `onUnauthorized` không bị gọi, giữ nguyên `token-new`; request gửi bằng `token-active` đang hiện hành trả `401` → gọi `onUnauthorized(ApiError, 'token-active')` → **`STALE 401 TOKEN TESTS PASSED`**.
+  - `cd client && npm run build`: **PASS** (`96 modules transformed`, `0` lỗi, `4.06s`).
+  - `git diff --check` sạch; `git diff -- server/ docs/api/ mock/` trống.
+- **Commits:** Commit tách `brief.md`, client fix (`client.js`, `AuthContext.jsx`, `StaffJobDetailPage.jsx`), và `AI-LOG.md` rồi push lên `origin/feat/pa4-tv1-m5` để Hưng/Nhựt rà lại trước khi merge PR #54.
