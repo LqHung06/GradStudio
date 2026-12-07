@@ -4,7 +4,9 @@ import nodemailer from 'nodemailer';
 import { getServerNow, readConfig } from '../config.mjs';
 import { createPool } from '../db/index.mjs';
 
-export const CLAIM_STAGE_PENDING = 'claim:pending';
+import { CLAIM_STAGE_PENDING } from './service.mjs';
+
+export { CLAIM_STAGE_PENDING };
 export const CLAIM_STAGE_SENDING = 'claim:sending';
 const AMBIGUOUS_CRASH_ERROR =
   'Phiên gửi trước dừng đột ngột khi đang gửi SMTP; đánh dấu thất bại để tránh gửi trùng';

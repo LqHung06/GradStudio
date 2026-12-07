@@ -4,6 +4,8 @@ import { formatIsoPlus07 } from '../config.mjs';
 import { AppError } from '../errors.mjs';
 import { loadSettings } from '../settings/routes.mjs';
 
+export const CLAIM_STAGE_PENDING = 'claim:pending';
+
 function formatDateVn(isoDate) {
   const [year, month, day] = String(isoDate).split('-');
   if (!year || !month || !day) return String(isoDate);
@@ -105,20 +107,31 @@ export async function enqueueReminderForBooking(client, bookingCode) {
     reminderHoursBefore: settings.reminderHoursBefore,
   });
 
-  const { rows: existingQueued } = await client.query(
-    `SELECT id
+  // Lock queued rows before deciding which reminder to reuse or cancel. This
+  // serializes the decision with the dispatcher's transition into SMTP.
+  const { rows: queuedReminders } = await client.query(
+    `SELECT id, claiming_at
      FROM reminders
      WHERE booking_code = $1
        AND email_status = 'queued'
        AND cancelled_at IS NULL
-       AND claiming_at IS NULL
      ORDER BY created_at DESC, id DESC
-     LIMIT 1
      FOR UPDATE`,
     [booking.code],
   );
+  await client.query(
+    `UPDATE reminders
+     SET cancelled_at = NOW(), claiming_at = NULL, last_error = NULL
+     WHERE booking_code = $1
+       AND email_status = 'queued'
+       AND cancelled_at IS NULL
+       AND claiming_at IS NOT NULL
+       AND last_error = $2`,
+    [booking.code, CLAIM_STAGE_PENDING],
+  );
 
-  if (existingQueued.length > 0) {
+  const reusable = queuedReminders.find(({ claiming_at: claimingAt }) => claimingAt === null);
+  if (reusable) {
     const { rows: updated } = await client.query(
       `UPDATE reminders
        SET earliest_kind = $2,
@@ -130,7 +143,7 @@ export async function enqueueReminderForBooking(client, bookingCode) {
        WHERE id = $1
        RETURNING id, booking_code, send_at, email_status, message`,
       [
-        existingQueued[0].id,
+        reusable.id,
         plan.earliestKind,
         plan.earliestStart,
         plan.sendAt,
