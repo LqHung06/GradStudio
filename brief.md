@@ -613,3 +613,100 @@ Mình đã rà soát và chốt cả 2 phần. Hãy thực hiện tiếp các b�
 ```text
 sửa luôn đi
 ```
+
+## 67. [TV2 · 06/12/2026 · Antigravity] PA#4 M4 — Triển khai Backend TV2 (Catalog, Gallery/Receive, Payments/VNPAY, Reminders/SMTP)
+
+```text
+Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy triển khai trọn vẹn phần Backend M4 của TV2 trên nhánh mới `feat/pa4-tv2-m4` (tách từ `origin/main` mới nhất) để làm xanh toàn bộ bộ test HTTP đỏ M3 của TV2 (`server/test/catalog.test.mjs`, `workflow.test.mjs`, `gateway.test.mjs`, `reminders.test.mjs`) và khớp với các ca giao nhau của TV1 (`jobs.test.mjs`) và TV3 (`reservation.test.mjs`).
+
+Bám sát `AGENTS.md`, `ke-hoach-PA4/TV2-khach-hang-thanh-toan-nhac-lich.md`, `server/db/schema.sql`, `server/src/seed.mjs` và 5 file contract đã chốt (`docs/api/02-catalog.md`, `06-payments.md`, `07-reminders.md`, `09-gallery.md`, `11-receive.md`).
+
+Phạm vi và ràng buộc bắt buộc:
+1. Chỉ thêm/sửa các module thuộc TV2: `server/src/catalog/`, `server/src/gallery/`, `server/src/payments/`, `server/src/reminders/` (gồm hoàn thiện `dispatch.mjs`), gắn router TV2 vào `server/src/app.mjs`, và ghi nhật ký vào `brief.md` + `AI-LOG.md`.
+2. Tuyệt đối KHÔNG sửa `server/test/`, `docs/api/`, `server/src/seed.mjs`, `server/db/schema.sql`, `client/`, `mock/`, hay module của TV1/TV3. Nếu phát hiện mâu thuẫn giữa test và contract thì dừng lại báo rõ nguyên nhân trước khi sửa.
+3. Mọi câu truy vấn SQL phải tham số hóa hoàn toàn (`$1`, `$2`...); tuyệt đối không hardcode bí mật hay fallback secret, không ghi `.env`/`marking.env` vào Git.
+4. Không tự ý `git add`, `git commit`, `git push`; sau khi xong trả diff, kết quả kiểm tra và lệnh commit theo từng module để tôi duyệt.
+
+Yêu cầu chi tiết 4 module cần triển khai:
+1. `server/src/catalog/`:
+   - `GET /api/services`, `GET /api/packages` (lọc `serviceId` hợp lệ, sai định dạng/không tồn tại/SQLi trả `400 VALIDATION` ở `fields.serviceId`), `GET /api/packages/:id` (`200` kèm `service: {id, name}`, thiếu trả `404`), `GET /api/extras` (miễn phí, không có trường `price`), `GET /api/portfolio`, `GET /api/reviews`.
+2. `server/src/gallery/`:
+   - `GET /api/bookings/:code/photos` (`customer (own)`, `admin`, `staff (assigned)`, `Photo.url = /api/bookings/:code/previews/:photoId`, ngoài quyền trả `404`).
+   - `PUT /api/bookings/:code/selection` (`customer (own)`, chỉ chấp nhận `1..edited_photos` ID duy nhất thuộc booking đó; rỗng/trùng/vượt hạn/ảnh booking khác trả `400 VALIDATION` ở `fields.photoIds` mà không làm đổi danh sách đã lưu; booking khác `booked` hoặc đã `paid_in_full` trả `409 CONFLICT`).
+   - `POST /api/bookings/:code/receive` (`customer (own)`, yêu cầu `paid_in_full` và có `finalLink`; trong cùng transaction cập nhật `booking.status = 'completed'` và `conversation.status = 'done'`; bấm lặp hoặc thiếu điều kiện trả `409 CONFLICT`, booking người khác `404`).
+3. `server/src/payments/`:
+   - `POST /api/bookings/:code/payments`: luôn tính `amount` từ snapshot booking (bỏ qua `amount`/`status` client gửi), kiểm `kind` (`deposit`/`remaining`, sai `400`), ownership (`404`), điều kiện mở cọc/70% (`409` nếu chưa lưu chọn ảnh hoặc `shoot`/`makeup` bắt buộc chưa `done`), đóng các lượt `pending` quá hạn/cũ cùng `(booking_code, kind)`, cấp ID `PAY-1`, `PAY-2`… (không đụng `PAY-1017-*`), ký `redirectUrl` VNPAY Sandbox (`vnp_OrderInfo` ASCII không dấu ngoặc, `vnp_ExpireDate` khớp `expires_at` theo `+07:00`).
+   - `GET /api/payments/:id`: `customer (own)` luôn nhận `lateCapture: null`; `admin` nhận đầy đủ `lateCapture` từ `late_payment_receipts` nếu có.
+   - `POST /api/payments/confirm`: đúng thứ tự kiểm tra (`schema + vnp_TmnCode + vnp_SecureHash` HMAC-SHA512 timing-safe → `400`; tra `vnp_TxnRef` & kiểm owner → `404`; so `Number(vnp_Amount) === payment.amount * 100` → `400`). Trong transaction khóa `booking → payment` (`FOR UPDATE`): idempotent replay; mã hủy/thất bại (`!= '00'`) → `failed`; xét hết hạn (`getServerNow(config) >= expires_at`) TRƯỚC → ghi `late_payment_receipts` nhãn `"Nhận sau hạn"` (`received_after_expiry`, unique theo `gateway_tx_id`); trước hạn mà booking đã hủy → `"Nhận sau khi hủy"` (`received_after_cancel`); trước hạn mà lượt bị thay thế hoặc khoản đã quyết toán → `"Thực thu lượt cũ đã bị thay thế"` (`received_for_superseded_attempt`) và giữ nguyên booking/jobs/reminders/selection; cọc đúng hạn → kiểm trùng tài nguyên nửa mở `[start, end)` dưới khóa, trống thì chuyển `booked`/`deposit_paid`, tạo `resource_reservations`, gọi `createJobsForBooking` của TV1 và tạo 1 nhắc `queued`, trùng thì giữ `awaiting_deposit`/`deposit_paid` + `reservationFailure` và 0 jobs/nhắc; 70% đúng hạn → `succeeded` + `paid_in_full` + khóa `selection_locked_at`. Đảm bảo `POST /api/test-gateway/:paymentId` trả `404`.
+4. `server/src/reminders/`:
+   - `GET /api/reminders`: chỉ đọc (`customer` only, `401`/`403`), ẩn bản ghi `cancelled_at IS NOT NULL`.
+   - Export helper tạo nhắc `enqueueReminderForBooking(client, bookingCode)` tính từ mốc sớm nhất (`makeup` nếu có, không thì `shoot`) trừ `settings.reminder_hours_before` theo UTC+7, nội dung nêu mã booking, ngày, mốc giờ và địa điểm phòng chụp.
+   - Hoàn thiện `server/src/reminders/dispatch.mjs`: nhận việc nguyên tử qua `claiming_at` trong PostgreSQL để chạy lặp/đồng thời không gửi trùng, gửi email qua `nodemailer` theo `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM` kèm địa điểm phòng chụp, bỏ qua nhắc đã hủy, cập nhật `sent`/`sent_at` hoặc `failed`/`last_error` và thoát sạch.
+
+Kiểm tra bắt buộc cuối lượt:
+- Chạy `node --check` toàn bộ file `.mjs` trong `server/src/`.
+- Kiểm tra `git diff -- server/test docs/api server/src/seed.mjs client mock` phải trống và `git diff --check` sạch, 0 secret.
+- Chạy `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` và chạy `npm test` (nếu môi trường có PostgreSQL 17; nếu chưa có thì chạy kiểm tra unit/logic thuần cho ký VNPAY, ánh xạ trạng thái đối soát, tính mốc nhắc và ghi trung thực tình trạng chạy DB).
+- Ghi nguyên văn prompt này vào `brief.md` và cập nhật `Changed` / `Rejected` / `Checked` vào `AI-LOG.md`.
+```
+
+
+## 68. [TV2 · 06/12/2026 · Antigravity] PA#4 M4 — Xử lý 6 điểm review PR #55 từ TV1 (`LqHung06`) và TV3 (`lecongminhnhut`)
+
+```text
+sửa sạch đi, chạy test kĩ vào tránh lỗi vớ vẩn, bao quát mọi trường hợp có thể
+```
+## 69. [TV1 · 07/12/2026 · Codex] PA#4 M4 — Ghi mốc nhận confirm trước authGuard theo review PR #55
+
+```text
+Hãy giải quyết nhận xét `CHANGES_REQUESTED` mới nhất của `@lecongminhnhut` trên PR #55 (`feat/pa4-tv2-m4` tại `c4803a5`, comment `#discussion_r4820316338`), làm việc trong
+    worktree riêng hoặc trực tiếp trên nhánh `feat/pa4-tv2-m4` (không đụng nhánh `feat/pa4-tv1-m5`, không sửa `server/test/`, `docs/api/`, `client/`, `mock/` hay module TV1/TV3,
+    không tự ý commit/push nếu chưa được xác nhận):
+
+    1. Đọc `AGENTS.md`, `server/src/config.mjs`, `server/src/auth/middleware.mjs`, `server/src/payments/routes.mjs`, `server/src/payments/service.mjs`, và `gh pr view 55 --json
+    reviews,comments` cùng `gh api repos/LqHung06/GradStudio/pulls/55/comments`.
+
+    2. Xử lý đúng điểm review ở `server/src/payments/routes.mjs:53–65` và `server/src/payments/service.mjs`:
+       - Trong `createPaymentsRouter(pool, config)` (`server/src/payments/routes.mjs`), gắn một middleware gọn chạy **ngay trước `authGuard`** trên route `POST /confirm` để ghi lại
+       `req.confirmReceivedAt = getServerNow(config)` (nhập `getServerNow` từ `../config.mjs`, tuyệt đối không đọc `process.env` trực tiếp).
+       - Truyền `receivedAt: req.confirmReceivedAt` vào `confirmVnpayPayment(pool, config, { params: payload.params, customerId: req.auth.id, receivedAt: req.confirmReceivedAt })`.
+       - Trong `confirmVnpayPayment` (`server/src/payments/service.mjs`), nhận thêm tham số tùy chọn `receivedAt` (fallback `receivedAt ?? getServerNow(config)` để tương thích mọi
+       lệnh gọi service trực tiếp) và dùng mốc `now` đó để xét hết hạn (`now >= expiresAt`) sau khi đã xác minh xong schema, `vnp_TmnCode`, HMAC-SHA512, ownership và `vnp_Amount`.
+
+    3. Kiểm chứng thực tế sau chỉnh sửa cuối cùng trên PostgreSQL 17 tạm (dọn container sau khi chạy):
+       - Chạy `node --check` qua toàn bộ `.mjs` trong `server/src/`.
+       - Chạy lại bộ test TV1 + TV2 (`node --test test/catalog.test.mjs test/workflow.test.mjs test/gateway.test.mjs test/reminders.test.mjs test/security.test.mjs
+       test/auth-admins-settings.test.mjs test/uploads.test.mjs test/jobs.test.mjs`).
+       - Bổ sung probe kiểm chứng trực tiếp tình huống review nêu: gửi `POST /api/payments/confirm` lúc `getServerNow` trước `expiresAt` (ví dụ `14:14:59.900`), cho truy vấn
+       `sessions` trong `authGuard` / DB trễ qua mốc `14:15:00` rồi mới vào `confirmVnpayPayment`, xác nhận giao dịch vẫn được chốt đúng hạn (`succeeded`, không bị gán nhầm `Nhận
+       sau hạn`); đồng thời kiểm ca đến thực sự lúc `>= 14:15:00` vẫn trả `failed` / `Nhận sau hạn`.
+       - Kiểm `git diff --check` sạch, diff ngoài phạm vi (`server/test/`, `docs/api/`, `client/`, `mock/`) trống.
+
+    4. Cập nhật mục mới tiếp theo trong `brief.md` (nguyên văn prompt này) và nhật ký trong `AI-LOG.md` (lưu ý nếu PR #54 merge trước thì chỉnh luôn số mục và anchor
+    `brief.md#L...` đang lệch dòng ở PR #55 trước khi push), rồi trả diff và kết quả để review trước khi commit/push và báo lại `@lecongminhnhut` trên PR #55.
+
+Kiệt đã đồng ý để mình cập nhật giúp nhánh `feat/pa4-tv2-m4` (PR #55). Từ worktree `/tmp/gradstudio-pr55-fix` hiện tại:
+
+    1. Kiểm tra lại `git fetch origin` và trạng thái PR #54 (`gh pr view 54 --json state`):
+       - Nếu PR #54 VẪN đang `OPEN` (chưa merge): giữ nguyên mục `63`/`64`/`65` trong `/tmp/gradstudio-pr55-fix`.
+       - Nếu PR #54 ĐÃ `MERGED` vào `origin/main`: rebase `feat/pa4-tv2-m4` lên `origin/main`, dời các mục TV2/fix PR #55 sang `66`/`67`/`68` (cập nhật đúng anchor
+       `brief.md#L...`), chạy lại `node --check` & `git diff --check`.
+    2. Commit sạch phần sửa vào `feat/pa4-tv2-m4` (cập nhật mục `- **Commits:**` trong `AI-LOG.md` mục cuối trước khi commit `AI-LOG.md`), `git push origin feat/pa4-tv2-m4`, và chờ
+    CI `verify` trên PR #55 hoàn tất xanh.
+    3. Đăng bình luận trên PR #55 (`gh pr comment 55`) tag `@lecongminhnhut` & `@kikimeomeo` báo đã xử lý inline comment `#discussion_r4820316338` (ghi `req.confirmReceivedAt`
+    trước `authGuard`, kiểm chứng bảng 3 mốc `14:14:59.900` / `14:15:00.000` / `14:15:00.001` với `pg_sleep(0.3)` đều PASS), đồng thời nhắc chốt thứ tự merge với PR #54.
+    4. Dọn sạch worktree `/tmp/gradstudio-pr55-fix` và các file `/tmp/gs-pr55-auth-time-*`, xác nhận `feat/pa4-tv1-m5` vẫn sạch tại `8db83e4`.
+```
+
+## 70. [TV2 · 07/12/2026 · Antigravity] PA#4 M4 — Đồng bộ PR #55 với main (mục 67–69) và sửa P2 hủy claim mồ côi đã bị đổi lịch
+
+```text
+rebase, Fix lỗi P2 và sửa lại AI log brief đi
+```
+
+
+## 71. [TV2 · 07/12/2026 · Codex] PA#4 M4 — Hủy nhắc lịch cũ trước SMTP khi đổi lịch
+
+```text
+Sửa luôn cho t rồi commit push lên lại PR đó đi
+```
