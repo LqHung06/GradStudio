@@ -1629,3 +1629,22 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - `git diff --check` → sạch, exit `0`; `git diff -- server/src docs/api client mock` → trống.
   - Lưu ý môi trường máy cục bộ Windows của TV2 hiện chưa cài sẵn PostgreSQL 17/Docker nên chưa chạy trực tiếp `node --test` kết nối DB trên máy này; cả 7 ca đều đang ở trạng thái đỏ do các route TV2 (`/api/services`, `/api/bookings/:code/photos`, `/api/bookings/:code/payments`, `/api/payments/confirm`, `/api/reminders`, `dispatch.mjs`) chưa được triển khai trên `main` (`5b790ae`) — sẽ chạy trực tiếp trên PostgreSQL 17 cùng TV1/TV3 ở bước review & M4.
 - **Commits:** Diff trên nhánh `test/pa4-tv2-m3` chờ TV2 rà lại và commit thủ công.
+
+### [TV3] 68. PA#4 M4 — Triển khai hội thoại, lịch và booking trên Express/PostgreSQL (07/12/2026)
+
+- **Tool** Codex, Git, Node.js 22.16.0, PostgreSQL 17.12 trong Docker, Vite 7.3.7 và Chrome headless.
+- **Request** Triển khai G4–G6/G10, kiểm đủ test M3 và luồng bàn giao payment/jobs/reminders. [brief.md, mục 68](brief.md#L395)
+- **Changed**
+  - `conversations` kiểm quyền theo chủ hội thoại, chọn thread dưới khóa theo khách và tuần tự hóa đổi yêu cầu, duyệt đề xuất và tạo booking bằng khóa hội thoại. Yêu cầu đổi ngày, giờ hoặc gói xóa thỏa thuận ngay. Tin nhắn thường và chỉ thêm trang phục giữ lịch đã chốt.
+  - `availability` đọc giờ ngày thường/cuối tuần, kiểm kỹ năng và trùng người/phòng theo `[start, end)`, gồm cả trùng nội bộ. Một gợi ý giữ thời lượng, thứ tự và phân công của cả lịch và có thể gửi lại để kiểm.
+  - `bookings` tạo từ đề xuất hiện hành đã được chủ hội thoại đồng ý, lưu snapshot gói/giá, editor, yêu cầu makeup và extras theo ID. G10 giữ lịch sử, job ID và tiến độ, chặn bằng `retryAt`, và chỉ lưu link HTTPS sau khi trả đủ và edit xong. Chỉ Admin nhận `adminActions` và ba nhãn trong `lateCaptures[]`.
+  - `reserveBookingResources` đọc lại slot và ghi giữ chỗ dưới khóa `staff:<id>:<date>` / `room:<id>:<date>` sắp theo thứ tự ổn định. Dời lịch khóa cả khóa cũ và mới. Ca khôi phục dùng bản ghi cọc `succeeded`, `createJobsForBooking` và `enqueueReminderForBooking` cùng transaction. Lần gửi lại lịch giống hệt giữ số bản ghi.
+- **Rejected** Kết nối router của Hưng và đổi import giữ chỗ của Kiệt chỉ được áp dụng trong bản chạy tích hợp tạm. Diff trong repo gồm ba module TV3 và hai file nhật ký. Dùng kết quả VNPAY fixture từ bộ test TV2, không mở giao dịch trên sandbox thật.
+- **Checked**
+  - `origin/main` tại `7a9500413eb8fc13922f749fe50269591bcaacef` chứa PR #48, #51 và #52. Bản chạy nền `7a95004` với router TV3 qua **15/17**. `PATCH /api/bookings/GS-1021` nhận `503` khi chưa gắn enqueue của Kiệt, `POST /api/payments/confirm` nhận `404` khi chưa có router TV2.
+  - Bản ghép cục bộ `7a95004` + PR #55 `c4803a5b9b056d0cbb1f022fd81ded724fad24d1` + diff TV3 qua **17/17** test TV3, `npm test` qua **38/38**. Hai xác nhận cọc đồng thời chỉ một booking giữ slot. Booking còn lại giữ `deposit_paid` và chưa có job/nhắc cho đến khi dời lịch. Gắn lại lịch và gửi lại kết quả giữ nguyên số bản ghi.
+  - Seed riêng trước từng contract. HTTP 03 **27/28**, 04 **8/9**, 05 **16/16**, 10 **7/7**. 03 dòng 1067 nhận `201` với `requestedTime: null` vì yêu cầu mới 16:00 khớp ca đã chốt; mẫu còn object của yêu cầu cũ. Nhựt và Kiệt cần thống nhất mẫu theo quy tắc ở 05. 04 dòng 39 nhận `200` với `costumes: []` vì schema/seed PA4 chỉ có extra trang phục. Hưng và Kiệt cần chốt nguồn danh mục hiển thị hoặc mẫu `[]`.
+  - Chrome qua React production build và `/api` proxy: thấy lý do Mai bận, dùng lại gợi ý, khóa tạo theo đề xuất cũ, tạo GS-1024 với `1.800.000 / 540.000 / 1.260.000`, và dời GS-1023 cùng mã sau khi đã thu cọc. PATCH và hủy đều hiện `14:15:00` sau `409`. Trang mở khi đã khóa chưa hiện `adminActions.paymentRetryAt`; form G6 chưa dùng `createBookingBlockedReason` và hiện lời nhắc chung. Hai điểm hiển thị thuộc phần client TV3.
+  - Ca makeup khôi phục GS-1023 sinh 3 jobs và 1 nhắc theo makeup `17:00` UTC+7. Ca chỉ chụp GS-1025 sinh `shoot` và `edit` với 1 nhắc theo giờ chụp `14:00`. Linh, Thảo và Tuấn đọc GS-1024; customer2 và staff3 nhận `404`. Chrome không có lỗi JavaScript ở các luồng đã chạy.
+  - Gate 2 tĩnh **152/152** ví dụ, **41/41** endpoint. `node --check` qua 11 module mới, `git diff --check` qua và `git diff -- server/test` trống. Log HTTP, kết quả build và ảnh chụp nằm trong bộ bằng chứng bàn giao.
+- **Commits** Diff chờ Nhựt review trên `feat/pa4-tv3-m4`. Các mount và import chung đã có patch riêng để Hưng và Kiệt xác nhận trước khi đưa vào nhánh tích hợp.
