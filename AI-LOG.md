@@ -1818,3 +1818,16 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Ca makeup khôi phục GS-1023 sinh 3 jobs và 1 nhắc theo makeup `17:00` UTC+7. Ca chỉ chụp GS-1025 sinh `shoot` và `edit` với 1 nhắc theo giờ chụp `14:00`. Linh, Thảo và Tuấn đọc GS-1024; customer2 và staff3 nhận `404`. Chrome không có lỗi JavaScript ở các luồng đã chạy.
   - Gate 2 tĩnh **152/152** ví dụ, **41/41** endpoint. `node --check` qua 11 module mới, `git diff --check` qua và `git diff -- server/test` trống. Log HTTP, kết quả build và ảnh chụp nằm trong bộ bằng chứng bàn giao.
 - **Commits** Diff chờ Nhựt review trên `feat/pa4-tv3-m4`. Các mount và import chung đã có patch riêng để Hưng và Kiệt xác nhận trước khi đưa vào nhánh tích hợp.
+
+### [TV3] 73. PA#4 M4 — Giải quyết xung đột và rà lại PR #56 (07/12/2026)
+
+- **Tool** Codex, Git, GitHub, Node.js 22.16.0, PostgreSQL 17.12 trong Docker và `contract-check.mjs`.
+- **Request** Giải quyết xung đột trên PR #56, đọc review của Hưng và nhờ các thành viên liên quan review. [brief.md, mục 73](brief.md#L747) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/56#pullrequestreview-6215682457)
+- **Changed** Merge `main` tại `7b7714e` sau PR #55 vào `feat/pa4-tv3-m4`. Giữ các mục 63 đến 71 trên `main`, chuyển mục M4 của TV3 từ 68 thành 72, cập nhật liên kết `brief.md#L714` và ghi hai prompt ở mục 73.
+- **Rejected** Dùng merge commit để giữ lịch sử nhánh đã đưa lên PR. Thử gắn router và gọi chung hàm giữ chỗ trong bản tích hợp tạm theo đề xuất của Hưng. Hai thay đổi này thuộc lượt tích hợp cùng Hưng và Kiệt.
+- **Checked**
+  - Trên commit merge `024f756`, bốn file TV3 chạy 0/17 vì Express trả `404` ở các endpoint TV3 chưa gắn. `node --check` qua 35/35 file nguồn. Gate 2 tĩnh qua 152/152 ví dụ và 41/41 endpoint. `git diff --check` qua. Diff so với `main` ở `server/test`, `app.mjs`, `payments/service.mjs` và `docs/api` trống.
+  - Bản ghép tạm từ `024f756` gắn ba router TV3, truyền `enqueueReminderForBooking` và dùng `reserveBookingResources` trong đường xác nhận cọc. `npm test` qua 42/42, gồm 17 ca TV3, S2, luồng hai cọc tranh cùng slot rồi khôi phục G10 và ca R9 đổi lịch của Kiệt.
+  - Chạy HTTP trên seed riêng cho từng file. 03 đạt 27/28. `POST /api/bookings` tại dòng 1067 trả `201` với `booking.requestedTime: null` khi giờ mới khớp lịch. 04 đạt 8/9. `GET /api/resources` tại dòng 39 trả `200` với `costumes: []` trên seed hiện có. 05 đạt 16/16. 08 đạt 26/28. Hai `GET /api/jobs` tại dòng 67 và 107 đều trả `200` với `room: null` cho việc chỉnh ảnh. 10 đạt 7/7.
+  - Nhờ Hưng chốt phần gắn router, ví dụ job 08 và dữ liệu trang phục. Nhờ Kiệt rà helper giữ chỗ chung, thứ tự cập nhật trong transaction xác nhận cọc và dữ liệu nhắc lịch.
+- **Commits** `024f756` là merge commit giải quyết hai xung đột. Kết quả kiểm nằm trong commit nhật ký tiếp theo trên `feat/pa4-tv3-m4`.
