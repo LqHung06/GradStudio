@@ -31,7 +31,7 @@ Seed `GS-1021` as `booked` on Saturday 24/10/2026 with Mai (`u-mai`), Hà (`u-ha
 
 - **Roles:** admin.
 - **Path/query:** none. **Body:** none.
-- **200 OK:** `{staff, rooms, costumes}`. staff entries have id/name strings and skill (makeup or photo); rooms have id/name; costumes have id/name and quantity (non-negative integer). Costumes are listed only; ScheduleItemInput defines no costume field, so do not invent costume clash inputs.
+- **200 OK:** `{staff, rooms, costumes}`. Staff entries have `id`, `name` and `skill` (makeup or photo). Rooms have `id` and `name`. PA4 returns `costumes: []` and records costume rental as the `ex-costume` booking extra, with no inventory or time allocation.
 - **Errors:** inherited 401/403/500; no 400, 404 or 409 for this unparameterized read.
 
 ### Example
@@ -73,13 +73,7 @@ Content-Type: application/json
       "name": "Phòng B"
     }
   ],
-  "costumes": [
-    {
-      "id": "co-cu-nhan",
-      "name": "Áo cử nhân",
-      "quantity": 10
-    }
-  ]
+  "costumes": []
 }
 ```
 
@@ -487,6 +481,8 @@ Content-Type: application/json
 Proposal and G10 writes that encounter a clash return `409 CLASH` with the same clash and suggestion shapes in `error.details`. A free check is a point-in-time result. It allocates no reservation, proposal, booking or job.
 
 ## Changes
+
+- 2026-12-07. Show `costumes: []` in the PA4 resources example. The seed records costume rental through `ex-costume`, per the PO rule, and provides no costume inventory. [PR #56 review](https://github.com/LqHung06/GradStudio/pull/56#pullrequestreview-6217178733)
 
 - 2026-12-03 — PA4 M2 draft for PO B4.4 and R1. Define staff/room overlap, exact boundaries, hours by studio date and the resource-only deposit recheck. Seed GS-1021 and the weekday/weekend settings above. Check Mai's clash, the isolated room clash, the end-to-start and closing boundaries and the free suggestions without any writes. Hưng to confirm the PA4 seed and settings shape.
 
