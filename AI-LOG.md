@@ -1831,3 +1831,18 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Chạy HTTP trên seed riêng cho từng file. 03 đạt 27/28. `POST /api/bookings` tại dòng 1067 trả `201` với `booking.requestedTime: null` khi giờ mới khớp lịch. 04 đạt 8/9. `GET /api/resources` tại dòng 39 trả `200` với `costumes: []` trên seed hiện có. 05 đạt 16/16. 08 đạt 26/28. Hai `GET /api/jobs` tại dòng 67 và 107 đều trả `200` với `room: null` cho việc chỉnh ảnh. 10 đạt 7/7.
   - Nhờ Hưng chốt phần gắn router, ví dụ job 08 và dữ liệu trang phục. Nhờ Kiệt rà helper giữ chỗ chung, thứ tự cập nhật trong transaction xác nhận cọc và dữ liệu nhắc lịch.
 - **Commits** `024f756` là merge commit giải quyết hai xung đột. Kết quả kiểm nằm trong commit nhật ký tiếp theo trên `feat/pa4-tv3-m4`.
+
+### [TV3] 74. PA#4 M4 — Tích hợp TV3 theo review PR #56 (07/12/2026)
+
+- **Tool** Codex, Git, GitHub, Node.js 22.16.0, PostgreSQL 17.12 trong Docker và `contract-check.mjs`.
+- **Request** Cập nhật PR #56 theo review mới nhất của Hưng trên nền `7b7714e`. [brief.md, mục 74](brief.md#L757) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/56#pullrequestreview-6217178733)
+- **Changed**
+  - Gắn router hội thoại, lịch trống và booking trước `notFoundHandler` trong `app.mjs`. Router booking nhận `enqueueReminderForBooking` để G10 lập nhắc lịch trong transaction.
+  - Payment import `reserveBookingResources` của booking và bỏ helper giữ chỗ riêng. Sau khi xác minh cọc đúng hạn, luồng xác nhận vẫn cập nhật payment/booking và sinh job/nhắc trong transaction hiện hữu. G10 dùng cùng helper khi khôi phục hoặc dời lịch.
+  - Contract 03 trả `requestedTime: null` khi giờ yêu cầu trùng lịch chụp đã đồng ý. Contract 04 dùng `costumes: []` theo seed và extra trang phục của booking. Contract 08 mô tả danh sách có cả việc chụp/chỉnh ảnh và thêm ví dụ `J-GS-1018-edit` có `date`, `start`, `end`, `room` đều null. Cả ba file có mục Changes.
+- **Rejected** Giữ dữ liệu thuê trang phục qua `ex-costume` theo PO. Chạy bộ test M3 và seed hiện có cho cả API và ví dụ contract.
+- **Checked**
+  - Chạy `npm test` mặc định trên commit tích hợp `511ad1e` với PostgreSQL 17.12 và Node.js 22.16.0. Qua 42/42, 0 fail, 0 skip, gồm 17 ca TV3, S2, tranh slot khi xác nhận cọc, khôi phục G10 và R9 đổi lịch.
+  - Seed riêng từng file và chạy HTTP từ Express tại cùng commit. 03 qua 28/28, 04 qua 9/9, 05 qua 16/16, 08 qua 29/29 và 10 qua 7/7. Kiểm trực tiếp `costumes: []` và đủ bốn trường null ở các job edit trong danh sách thường và danh sách `status=done`.
+  - `node --check` qua 35/35 file nguồn. Gate 2 tĩnh qua 153/153 ví dụ và 41/41 endpoint. `git diff --check` qua. Diff của `server/test`, `server/src/seed.mjs` và `server/db` trống so với head trước khi cập nhật.
+- **Commits** `9e7a504` ghi prompt. `a9141a7`, `af87687` và `71fa72f` sửa từng contract. `13fc696` gắn router. `511ad1e` dùng chung helper giữ chỗ. Nhật ký nằm trong commit kế tiếp trên `feat/pa4-tv3-m4`.
