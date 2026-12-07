@@ -41,15 +41,21 @@ function createTransport(smtp) {
 /**
  * Determines how to reconcile an orphaned reminder claim whose worker advisory lock is no longer held.
  * - `cancelled`: reminder or booking was cancelled -> clear claim without sending.
- * - `retry`: worker crashed before entering SMTP (`claim:pending`) -> clear claim so it can be retried safely.
+ * - `superseded`: worker crashed before SMTP (`claim:pending`) and a newer queued reminder exists for the booking -> cancel old row without sending.
+ * - `retry`: worker crashed before entering SMTP (`claim:pending`) with no replacement -> clear claim so it can be retried safely.
  * - `mark_failed`: worker crashed mid-SMTP (`claim:sending`) or unknown state -> mark failed to avoid duplicate email.
  */
-export function classifyOrphanedClaim({ lastError, cancelledAt, bookingStatus }) {
+export function classifyOrphanedClaim({
+  lastError,
+  cancelledAt,
+  bookingStatus,
+  hasNewerQueuedReminder = false,
+}) {
   if (cancelledAt || bookingStatus === 'cancelled') {
     return 'cancelled';
   }
   if (lastError === CLAIM_STAGE_PENDING) {
-    return 'retry';
+    return hasNewerQueuedReminder ? 'superseded' : 'retry';
   }
   return 'mark_failed';
 }
@@ -72,7 +78,7 @@ async function releaseReminderLock(client, reminderId) {
 /**
  * Reconciles orphaned in-flight claims left behind by crashed workers without touching live workers.
  */
-export async function reconcileOrphanedClaims(client) {
+export async function reconcileOrphanedClaims(client, now = new Date()) {
   const { rows: claimedRows } = await client.query(
     `SELECT r.id, r.last_error, r.cancelled_at, b.status AS booking_status
      FROM reminders r
@@ -82,6 +88,7 @@ export async function reconcileOrphanedClaims(client) {
   );
 
   let released = 0;
+  let superseded = 0;
   let markedFailed = 0;
 
   for (const row of claimedRows) {
@@ -93,7 +100,17 @@ export async function reconcileOrphanedClaims(client) {
 
     try {
       const { rows: freshRows } = await client.query(
-        `SELECT r.id, r.email_status, r.claiming_at, r.last_error, r.cancelled_at, b.status AS booking_status
+        `SELECT r.id, r.email_status, r.claiming_at, r.last_error, r.cancelled_at,
+                b.status AS booking_status,
+                EXISTS (
+                  SELECT 1
+                  FROM reminders newer
+                  WHERE newer.booking_code = r.booking_code
+                    AND newer.id <> r.id
+                    AND newer.email_status IN ('queued', 'sent')
+                    AND newer.cancelled_at IS NULL
+                    AND newer.created_at >= r.created_at
+                ) AS has_newer_queued
          FROM reminders r
          JOIN bookings b ON b.code = r.booking_code
          WHERE r.id = $1`,
@@ -108,9 +125,18 @@ export async function reconcileOrphanedClaims(client) {
         lastError: fresh.last_error,
         cancelledAt: fresh.cancelled_at,
         bookingStatus: fresh.booking_status,
+        hasNewerQueuedReminder: Boolean(fresh.has_newer_queued),
       });
 
-      if (action === 'retry' || action === 'cancelled') {
+      if (action === 'superseded') {
+        await client.query(
+          `UPDATE reminders
+           SET cancelled_at = $2, claiming_at = NULL, last_error = NULL
+           WHERE id = $1 AND email_status = 'queued' AND claiming_at IS NOT NULL`,
+          [fresh.id, now],
+        );
+        superseded += 1;
+      } else if (action === 'retry' || action === 'cancelled') {
         await client.query(
           `UPDATE reminders
            SET claiming_at = NULL, last_error = NULL
@@ -132,7 +158,7 @@ export async function reconcileOrphanedClaims(client) {
     }
   }
 
-  return { released, markedFailed };
+  return { released, superseded, markedFailed };
 }
 
 /**
@@ -210,7 +236,7 @@ export async function dispatchDueReminders(options = {}) {
 
   const client = await pool.connect();
   try {
-    await reconcileOrphanedClaims(client);
+    await reconcileOrphanedClaims(client, now);
 
     const skippedIds = [];
     while (true) {
