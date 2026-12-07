@@ -62,7 +62,7 @@ The signed-in staff member's jobs.
 
 ### Examples (self-contained from fresh seed)
 
-Tuấn's seeded jobs (filtered/ordered by date, then `edit` jobs last):
+Tuấn's jobs from a fresh seed. Shoots have a room object. Edit jobs appear last with `date`, `start`, `end` and `room` set to `null`.
 
 ```http
 GET /api/jobs
@@ -75,7 +75,7 @@ Content-Type: application/json
 
 {"jobs": [
   {"id": "…", "bookingCode": "…", "kind": "…", "date": "…", "start": "…", "end": "…",
-   "room": {"id": "r-b", "name": "Phòng B"}, "staff": {"id": "u-tuan", "name": "Tuấn"},
+   "room": "…", "staff": {"id": "u-tuan", "name": "Tuấn"},
    "customer": {"id": "…", "name": "…"}, "packageName": "…",
    "status": "done", "note": "…", "previewCount": 36},
   …
@@ -102,7 +102,7 @@ Content-Type: application/json
 ]}
 ```
 
-Only Tuấn's finished jobs:
+Tuấn's finished jobs include both shoots and edits. Finished edits have a null schedule and room.
 
 ```http
 GET /api/jobs?status=done
@@ -115,7 +115,7 @@ Content-Type: application/json
 
 {"jobs": [
   {"id": "…", "bookingCode": "…", "kind": "…", "date": "…", "start": "…", "end": "…",
-   "room": {"id": "r-b", "name": "Phòng B"}, "staff": {"id": "u-tuan", "name": "Tuấn"},
+   "room": "…", "staff": {"id": "u-tuan", "name": "Tuấn"},
    "customer": {"id": "…", "name": "…"}, "packageName": "…",
    "status": "done", "note": "…", "previewCount": 36},
   …
@@ -181,6 +181,23 @@ Content-Type: application/json
 {"job": {"id": "J-GS-1022-shoot", "bookingCode": "GS-1022", "kind": "shoot", "date": "2026-10-20", "start": "09:00", "end": "10:30",
   "room": {"id": "r-b", "name": "Phòng B"}, "staff": {"id": "u-tuan", "name": "Tuấn"},
   "customer": {"id": "u-khoa", "name": "Trần Minh Khoa"}, "packageName": "Gói Chân dung CV",
+  "status": "done", "note": "", "previewCount": 36}}
+```
+
+Tuấn reads his finished edit job for `GS-1018`.
+
+```http
+GET /api/jobs/J-GS-1018-edit
+Authorization: Bearer {{token:tuan}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"job": {"id": "J-GS-1018-edit", "bookingCode": "GS-1018", "kind": "edit", "date": null, "start": null, "end": null,
+  "room": null, "staff": {"id": "u-tuan", "name": "Tuấn"},
+  "customer": {"id": "u-linh", "name": "Linh"}, "packageName": "Gói Tốt nghiệp Premium",
   "status": "done", "note": "", "previewCount": 36}}
 ```
 
@@ -629,6 +646,8 @@ Content-Type: application/json
 ## Changes
 
 Every change to this file gets a line here: the date, what changed and why.
+
+- 2026-12-07. Describe the mixed shoot/edit job lists and add the seeded `J-GS-1018-edit` response with null `date`, `start`, `end` and `room`. [PR #56 review](https://github.com/LqHung06/GradStudio/pull/56#pullrequestreview-6217178733)
 
 - 2026-12-04: PA#4 M2 — add `GET /api/bookings/:code/previews/:photoId` (`S4`, `S5` with `Content-Type` image and `Cache-Control: private, no-store`); specify S5 magic-byte JPEG/PNG verification, random UUID disk storage outside `server/src/`, and orphan cleanup on error; document PO `03/12/2026` rule #1 locking `shoot`/`makeup` backward transitions out of `done` during an active pending 70% payment (`409 CONFLICT` with `details.retryAt`, reopening after expiry/failure) and locking both at `paid_in_full`; rewrite examples to run self-contained from fresh seed (`GS-1017`, `GS-1018`, `GS-1021`, `GS-1022`). (TV1)
 
