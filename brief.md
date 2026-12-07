@@ -697,3 +697,9 @@ Kiệt đã đồng ý để mình cập nhật giúp nhánh `feat/pa4-tv2-m4` (
     trước `authGuard`, kiểm chứng bảng 3 mốc `14:14:59.900` / `14:15:00.000` / `14:15:00.001` với `pg_sleep(0.3)` đều PASS), đồng thời nhắc chốt thứ tự merge với PR #54.
     4. Dọn sạch worktree `/tmp/gradstudio-pr55-fix` và các file `/tmp/gs-pr55-auth-time-*`, xác nhận `feat/pa4-tv1-m5` vẫn sạch tại `8db83e4`.
 ```
+
+## 70. [TV2 · 07/12/2026 · Antigravity] PA#4 M4 — Đồng bộ PR #55 với main (mục 67–69) và sửa P2 hủy claim mồ côi đã bị đổi lịch
+
+```text
+rebase, Fix lỗi P2 và sửa lại AI log brief đi
+```
