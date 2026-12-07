@@ -1658,7 +1658,7 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 ### [TV2] 64. PA#4 M4 — Xử lý 6 điểm review PR #55 của TV1 và TV3 (06/12/2026)
 
 - **Tool:** Antigravity (Google Deepmind), Node.js `v24.16.0`, Git.
-- **Request:** [brief.md, mục 64](brief.md#L432) — xử lý trọn vẹn 4 điểm `CHANGES_REQUESTED` của TV1 (`LqHung06`) và 2 inline review của TV3 (`lecongminhnhut`) trên PR #55 (`feat/pa4-tv2-m4`), kèm sửa lệch dòng link `brief.md#L396` trong mục 63.
+- **Request:** [brief.md, mục 64](brief.md#L433) — xử lý trọn vẹn 4 điểm `CHANGES_REQUESTED` của TV1 (`LqHung06`) và 2 inline review của TV3 (`lecongminhnhut`) trên PR #55 (`feat/pa4-tv2-m4`), kèm sửa lệch dòng link `brief.md#L396` trong mục 63.
 - **Changed:**
   - `server/src/reminders/dispatch.mjs` (TV1 #1 & #3):
     - Đổi từ claim cả lô sang claim **từng nhắc một** (`claimNextDueReminder`, `LIMIT 1 ... FOR UPDATE OF r SKIP LOCKED`) kèm khóa session advisory (`pg_try_advisory_lock(hashtext('reminder:' || id))`) trên đúng 1 dòng đã chọn (tránh rò lock từ mệnh đề `WHERE`) và giải phóng trong `finally`.
@@ -1678,3 +1678,22 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - `git diff -- server/test docs/api server/src/seed.mjs server/db/schema.sql client mock` → trống; `git diff --check` → sạch.
   - *Tình trạng DB thực tế:* máy Windows cục bộ chưa có PostgreSQL 17, nhờ TV1/TV3 chạy lại bộ test + probe trên PostgreSQL 17.12 khi review lại PR #55.
 - **Commits:** Diff trên nhánh `feat/pa4-tv2-m4` chờ TV2 duyệt để commit & push cập nhật PR #55.
+
+### [TV1] 65. PA#4 M4 — Ghi mốc nhận confirm trước authGuard theo review PR #55 (07/12/2026)
+
+- **Tool:** Codex, Git/GitHub CLI (chỉ đọc GitHub), Node.js `22.23.4`, PostgreSQL `17.12` trong container tạm `gradstudio-pr55-auth-time-pg`.
+- **Request:** [brief.md, mục 65](brief.md#L438) — xử lý [discussion_r4820316338](https://github.com/LqHung06/GradStudio/pull/55#discussion_r4820316338) của `lecongminhnhut` trên `c4803a5`, ghi thời điểm nhận trước khi authGuard chờ DB, chạy test/probe rồi gửi diff chờ xác nhận commit/push.
+- **Changed:**
+  - Worktree riêng `/tmp/gradstudio-pr55-fix` trên nhánh `feat/pa4-tv2-m4`, nền `c4803a5`; không chuyển hay sửa nhánh `feat/pa4-tv1-m5` (`8db83e4`).
+  - `server/src/payments/routes.mjs`: import `getServerNow` từ config, middleware ngay trước `authGuard` của `POST /confirm` gán `req.confirmReceivedAt`, truyền nội bộ vào `confirmVnpayPayment` qua `receivedAt`.
+  - `server/src/payments/service.mjs`: nhận `receivedAt` tùy chọn, dùng `const now = receivedAt ?? getServerNow(config)`; giữ nguyên thứ tự xác minh schema/merchant/HMAC/ownership/amount trước khi áp kết quả và xét hạn.
+  - Ghi nguyên văn prompt thành mục `65`; sửa link mục `64` từ `brief.md#L432` sang đúng heading `brief.md#L433`. PR #54 và main được kiểm lại: #54 vẫn OPEN, main tại `7a95004`, nên giữ số mục hiện tại của PR #55. Nếu #54 merge trước khi push, cần đồng bộ main và dời `63/64/65` của PR #55 sang số tiếp theo (nền #54 hiện có `63/64/65` → dự kiến `66/67/68`), tính lại anchor theo heading thực tế.
+- **Rejected / giới hạn:** Không sửa `server/test/`, `docs/api/`, `client/`, `mock/`, config, middleware xác thực, seed, schema hoặc module TV1/TV3. Probe tạm nằm ngoài repo, dùng Express thật + PostgreSQL thật, `SELECT pg_sleep(0.3)` trong truy vấn sessions và đồng hồ APP_NOW có kiểm soát. Timestamp từ body không được dùng thay mốc server. Không đọc env trực tiếp trong payments. Không đăng phản hồi/review hoặc thay đổi trạng thái GitHub.
+- **Checked:**
+  - `npm ci --ignore-scripts` thành công trong worktree; `node --check` toàn bộ `server/src/**/*.mjs`: `24/24` PASS trên Node `22.23.4`.
+  - Trước sửa ở `c4803a5`, probe HTTP tái lập RED đúng lý do: đến `14:14:59.900`, sessions DB kết thúc sau `14:15:00.200` → bị ghi `failed`, `confirmed_at = 14:15:00.200`, có receipt `Nhận sau hạn` (mong đợi succeeded).
+  - Sau sửa: `6/6` probe PASS, `0` skip/todo. Request đến `14:14:59.900`, sessions DB hoàn tất `14:15:00.200` → `succeeded`, booking `booked/deposit_paid`, confirmed_at giữ đúng `.900`, `0` late receipts. Request đến đúng `14:15:00.000` hoặc sau hạn `.001` → `failed`, booking giữ `awaiting_deposit/unpaid`, receipt `Nhận sau hạn`; confirmed_at giữ mốc trước auth DB. Body giả `receivedAt` trước hạn không thay đổi kết quả late. Hai ca gọi service trực tiếp (bỏ receivedAt hoặc truyền Date tường minh) đều succeeded đúng mốc được chọn.
+  - Chạy nguyên 8 file test TV1/TV2 theo yêu cầu: `19/21` PASS, `0` skip/todo. TV2 `7/7`; security `3/3`, auth/admins/settings `4/4`, uploads `4/4`, jobs `1/3`. Hai ca jobs vẫn dừng ở route TV3 chưa gắn: `POST /api/bookings/GS-1021/cancel` và `PUT /api/bookings/GS-1018/final-link` trả `404` thay vì `200`, không phải regression của sửa mốc nhận.
+  - Đã dọn container PG17 tạm sau test; helper đã dọn schema/uploads/server từng ca. Giữ worktree có diff để review. Bằng chứng: `/tmp/gs-pr55-auth-time-red.tap`, `/tmp/gs-pr55-auth-time-green.tap`, `/tmp/gs-pr55-auth-time-suite.tap`; probe `/tmp/gs-pr55-auth-time-probe.mjs`.
+  - `git diff --check` sạch; diff `server/test/`, `docs/api/`, `client/`, `mock/` trống; kiểm danh sách thay đổi xác nhận chỉ hai file payments và hai nhật ký, index trống. Nhánh TV1 giữ nguyên sạch tại `8db83e4`.
+- **Commits:** Người dùng xác nhận Kiệt đồng ý cập nhật nhánh PR #55, cho phép commit/push và phản hồi review theo prompt nối thêm trong mục 65. PR #54 được kiểm lại sau fetch vẫn OPEN, nên giữ mục `63/64/65`, không rebase. Ba commit tách sạch trên nền `c4803a5`: `f3199fc` (`brief.md`), `7eb74c9` (hai file payments), và commit cuối cho `AI-LOG.md`. Push thường `git push origin feat/pa4-tv2-m4`; sau CI xanh, tag Nhựt/Kiệt báo probe và chốt thứ tự merge. Worktree và `/tmp/gs-pr55-auth-time-*` được dọn sau khi xác nhận GitHub; nhánh TV1 giữ nguyên sạch tại `8db83e4`.
