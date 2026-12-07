@@ -1774,3 +1774,19 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Đã dọn container PG17 tạm sau test; helper đã dọn schema/uploads/server từng ca. Giữ worktree có diff để review. Bằng chứng: `/tmp/gs-pr55-auth-time-red.tap`, `/tmp/gs-pr55-auth-time-green.tap`, `/tmp/gs-pr55-auth-time-suite.tap`; probe `/tmp/gs-pr55-auth-time-probe.mjs`.
   - `git diff --check` sạch; diff `server/test/`, `docs/api/`, `client/`, `mock/` trống; kiểm danh sách thay đổi xác nhận chỉ hai file payments và hai nhật ký, index trống. Nhánh TV1 giữ nguyên sạch tại `8db83e4`.
 - **Commits:** Người dùng xác nhận Kiệt đồng ý cập nhật nhánh PR #55, cho phép commit/push và phản hồi review theo prompt nối thêm trong mục 69. PR #54 được kiểm lại sau fetch vẫn OPEN, nên giữ mục `63/64/65`, không rebase. Ba commit tách sạch trên nền `c4803a5`: `f3199fc` (`brief.md`), `7eb74c9` (hai file payments), và commit cuối cho `AI-LOG.md`. Push thường `git push origin feat/pa4-tv2-m4`; sau CI xanh, tag Nhựt/Kiệt báo probe và chốt thứ tự merge. Worktree và `/tmp/gs-pr55-auth-time-*` được dọn sau khi xác nhận GitHub; nhánh TV1 giữ nguyên sạch tại `8db83e4`.
+
+### [TV2] 70. PA#4 M4 — Đồng bộ PR #55 với `main` sau PR #54 (mục 67–69) và sửa P2 claim mồ côi khi đã đổi lịch (07/12/2026)
+
+- **Tool:** Antigravity (Google Deepmind), Node.js `v24.16.0`, Git.
+- **Request:** [brief.md, mục 70](brief.md#L701) — đồng bộ nhánh `feat/pa4-tv2-m4` với `origin/main` (`fbdf5b2` sau khi PR #54 merge), dời các mục nhật ký của PR #55 từ `63/64/65` sang `67/68/69` kèm cập nhật chính xác số dòng anchor, và sửa lỗi P2: nếu worker crash ở `claim:pending` (chưa vào SMTP) rồi booking được đổi lịch tạo nhắc mới thì lần phục hồi không gửi lại lịch cũ.
+- **Changed:**
+  - Merge `origin/main` (`fbdf5b2`) vào `feat/pa4-tv2-m4` (`6313dc2`): giữ nguyên toàn bộ mục `1..66` của `main`, dời 3 mục của PR #55 sang `67/68/69` với anchor chính xác (`L617`, `L654`, `L659`), 0 conflict marker.
+  - `server/src/reminders/dispatch.mjs`: bổ sung kiểm tra `has_newer_queued` (`EXISTS` reminder mới hơn trạng thái `queued`/`sent` chưa hủy cho cùng `booking_code`) trong `reconcileOrphanedClaims`; mở rộng `classifyOrphanedClaim` trả `'superseded'` cho dòng `claim:pending` mồ côi đã có lịch mới và cập nhật `cancelled_at = $now, claiming_at = NULL, last_error = NULL` thay vì gửi lại lịch cũ.
+  - `brief.md` & `AI-LOG.md`: thêm mục 70.
+- **Rejected:** Không sửa `server/test/`, `docs/api/`, `server/src/seed.mjs`, `server/db/schema.sql`, `client/`, `mock/`.
+- **Checked:**
+  - Unit & simulation test trực tiếp `dispatchDueReminders` + `classifyOrphanedClaim` (Node `--input-type=module`): kịch bản `rm-old-17` (`claim:pending`) + đổi lịch sinh `rm-new-25` → dispatcher đánh dấu `cancelled_at` cho `rm-old-17`, chỉ gửi đúng 1 email `New 25/10`, 0 lock rò → **`CRASH + RESCHEDULE P2 TEST PASSED`**.
+  - `node --check` toàn bộ **24/24** file `.mjs` trong `server/src/` → **failed=0**.
+  - `node tools/contract-check.mjs --validate-only --base http://127.0.0.1:1` → **152/152 ví dụ, 41/41 endpoint, 0 FAIL**.
+  - `git diff --check` sạch.
+- **Commits:** Merge `6313dc2` + 3 commit tách `brief.md`, `server/src/reminders/dispatch.mjs`, và `AI-LOG.md` push lên `origin/feat/pa4-tv2-m4` (PR #55).
