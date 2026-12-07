@@ -7,7 +7,7 @@ import { useAuth } from './AuthContext.jsx';
  * Protects a route by authentication and allowed role(s).
  */
 export function RequireRole({ roles, children }) {
-  const { user, ready } = useAuth();
+  const { user, ready, authNotice, signingOut } = useAuth();
   const location = useLocation();
 
   if (!ready) {
@@ -21,7 +21,16 @@ export function RequireRole({ roles, children }) {
   }
 
   if (!user) {
-    return <Navigate to="/sign-in" replace state={{ from: location }} />;
+    if (signingOut) {
+      return <Navigate to="/" replace state={null} />;
+    }
+    return (
+      <Navigate
+        to="/sign-in"
+        replace
+        state={{ from: location, ...(authNotice ? { authNotice } : {}) }}
+      />
+    );
   }
 
   if (Array.isArray(roles) && !roles.includes(user.role)) {

@@ -391,3 +391,225 @@ Giữ nguyên các assertion hiện có. Phạm vi thay đổi gồm file test v
 ```text
 Giờ thực hiện phần việc của t đi
 ```
+
+## 63. [TV1 · 05/12/2026 · Antigravity] PA#4 M5 — Cập nhật React client dùng chung, xử lý `401`, `AuthorizedImage`, màn hình Staff & Superadmin
+
+```text
+Từ `main` hiện tại (`5ca21ed`), tách nhánh `feat/pa4-tv1-m5` và cập nhật phần React client PA#4 của TV1 trong `client/src/` (không sửa `server/src/`, `server/test/`, `docs/api/`,
+    `mock/`, không sửa các trang riêng của TV2 `pages/public/`, `pages/customer/` hay TV3 `pages/admin/`, `components/chat/`, không tự ý `git add`/`commit`/`push`):
+
+    1. Đọc `AGENTS.md`, `docs/api/{README,01-auth,08-jobs,12-admins,13-settings}.md`, `client/vite.config.js`,
+    `client/src/{api/*,auth/*,constants/status.js,hooks/*,pages/SignInPage.jsx,pages/staff/*,pages/superadmin/*}` và `AI-LOG.md` mục 57–60.
+
+    2. Cập nhật hạ tầng client dùng chung & xử lý `401` (`G2`, `S4`, `S5`):
+       - `client/src/constants/status.js`: bổ sung `superseded: 'Đã bị thay thế'` vào `PROPOSAL_STATUS`, thêm helper format thời điểm `+07:00` (`formatDateTime`) để hiển thị `retryAt` rõ
+       ràng cho người dùng.
+       - `client/src/auth/AuthContext.jsx` & `client/src/pages/SignInPage.jsx`: khi `apiFetch` gặp `401` (trên route bảo vệ hoặc lúc tải lại phiên) thực hiện `clearSession()` và chuyển về
+       `/sign-in`, truyền kèm thông báo tiếng Việt rõ ràng qua router `state` (ví dụ phiên hết hạn/đăng xuất/tài khoản bị khóa) và hiển thị banner thông báo dễ thấy ở `SignInPage` (không
+       lặp thông báo khi chỉ bấm đăng nhập sai từ chính trang `/sign-in`).
+       - `client/src/api/client.js` & `client/src/components/AuthorizedImage.jsx`: viết helper/component tải ảnh từ URL bảo vệ (`/api/bookings/:code/previews/:photoId`) bằng `fetch` kèm
+       header `Authorization: Bearer <token>`, chuyển thành `URL.createObjectURL(blob)` khi thành công, xử lý `401` thống nhất với `apiFetch`, và `URL.revokeObjectURL` sạch trong cleanup
+       khi đổi ảnh hoặc unmount (để TV2 tái sử dụng được ở G8/G9).
+
+    3. Cập nhật màn hình Staff & Superadmin (`G8`, `G11`, `R6`, PO `03/12/2026`):
+       - `client/src/pages/staff/StaffJobDetailPage.jsx`:
+         - Thay `<img src={photo.url}>` bằng `AuthorizedImage` để xem được ảnh xem trước có xác thực (`S4`/`S5`).
+         - Khi `PATCH /api/jobs/:id` trả `409 CONFLICT` có `err.details?.retryAt`, hiển thị rõ lý do từ server kèm thời điểm mở khóa `retryAt` (định dạng `+07:00` dễ đọc) ngay tại form
+         trạng thái công việc; đồng thời đồng bộ lại `booking` để giao diện không lệch trạng thái.
+       - Rà lại `StaffJobsPage.jsx`, `SuperadminAdminsPage.jsx`, `SuperadminSettingsPage.jsx` đảm bảo chỉ gọi đường dẫn `/api/...` tương đối, khớp toàn bộ field PA#4 (`active`,
+       `weekday`/`weekend`, `reminderHoursBefore` `1..168`), responsive sạch ở `360px` / `768px` / `1280px`.
+
+    4. Ghi nguyên văn prompt này thành mục tiếp theo trong `brief.md` và ghi nhật ký mới dưới `## PA#4` trong `AI-LOG.md`.
+
+    5. Kiểm tra thực tế trước khi báo cáo:
+       - Chạy `cd client && npm ci && npm run build` thành công (0 lỗi build/Vite, vẫn giữ `client/dist/` ignored trong Git).
+       - Khởi động PostgreSQL 17 tạm (nhớ xóa sau khi chạy) + `cd server && npm run seed` + `npm start` (port `3001`), chạy `cd client && npx vite preview --port 4173`, kiểm tra luồng thực
+       tế qua proxy `4173` → `/api`: `G2` đăng nhập, đổi `JWT_SECRET` hoặc khóa Admin bị `401` đẩy về `/sign-in` có thông báo; `G8` Staff đăng nhập `tuan`/`staff3`, cập nhật job, thử `409`
+       + `retryAt`, upload PNG/JPEG thật và tải lại ảnh preview qua Blob/auth; `G11` `superadmin` tạo/khóa/mở Admin và lưu `settings` (kiểm tra persistence sau restart Express không seed).
+       - Kiểm tra `git diff -- server/ docs/api/ mock/` trống, `git diff --check` sạch, không có URL `http://localhost:3001` hard-code trong `client/src/` để mình review và commit., sau đó review PR của Nhựt nhé
+```
+
+## 64. [TV1 · 06/12/2026 · Codex] PA#4 M5 — Tiếp nhận bàn giao và xử lý review PR #54
+
+```text
+Tiếp nhận bàn giao dự án GradStudio PA#4 cho thành viên TV1 (`Lê Quốc Hưng - 24120184`) tại thư mục repo `/home/hungj2020/Documents/User/hc tap/hk1-3/Web/PA4/GradStudio`.
+
+    ## 1. Bối cảnh hiện tại & trạng thái Git/GitHub (đến 06/12/2026)
+    - Quy tắc bắt buộc trong `AGENTS.md`: không sửa file thuộc phạm vi sở hữu của TV2/TV3 khi chưa được yêu cầu; không tự ý chạy `git add`, `git commit`, `git push` nếu mình chưa
+    ra lệnh.
+    - Các PR đã merge vào `origin/main`:
+      - PR #51 (`feat/pa4-tv1-m4` → `main`): đã xong toàn bộ server Express + PostgreSQL 17 phần TV1 (`auth`, `admins`, `settings`, `jobs`, `previews`, `seed`).
+      - PR #52 (`test/pa4-tv3-m3` → `main` tại `5b790ae`): test đỏ `R2` của TV3 (giữ mục `61` trong `brief.md` & `AI-LOG.md`).
+      - PR #53 (`test/pa4-tv2-m3` → `main` tại `7a95004`): bộ test đỏ M3 của TV2 (giữ mục `62` trong `brief.md` & `AI-LOG.md`).
+    - Nhánh cục bộ hiện tại: đang checkout ở `feat/pa4-tv1-m5` (`30fbf13`, trùng với `origin/feat/pa4-tv1-m5`, nền cũ `5b790ae`), working tree sạch, gồm 3 commit:
+      - `f9f9682`: `docs(brief)` (mục `62` — đang đụng với mục `62` của PR #53 trên `origin/main`)
+      - `59ab52e`: `feat(client)` — đã hoàn thiện & kiểm thử trình duyệt thật cho phần React client M5 của TV1:
+        - `client/src/constants/status.js`: thêm `PROPOSAL_STATUS.superseded` và `formatDateTime` (`+07:00`).
+        - `client/src/api/client.js` & `client/src/components/AuthorizedImage.jsx`: thêm `fetchAuthorizedBlob` (gửi `Authorization: Bearer <token>`, xử lý `401` thống nhất
+        `apiFetch`) và `AuthorizedImage` (`URL.createObjectURL` + `URL.revokeObjectURL` khi đổi ảnh/unmount).
+        - `client/src/auth/AuthContext.jsx`, `RequireRole.jsx`, `pages/SignInPage.jsx`: xử lý `401` trên route bảo vệ & khi reload `fetchMe()` -> `clearSession()` + chuyển
+        `/sign-in` kèm `state.authNotice` tiếng Việt (không lặp cảnh báo khi nhập sai mật khẩu tại `/sign-in`); có cờ `signingOut` để bấm "Đăng xuất" không rò `state.from`.
+        - `client/src/pages/staff/StaffJobDetailPage.jsx`, `pages/superadmin/SuperadminAdminsPage.jsx`, `styles/{foundation,staff-jobs,superadmin}.css`: thay `<img
+        src={photo.url}>` bằng `AuthorizedImage`; bắt `409 CONFLICT` có `details.retryAt` hiện thời điểm `(+07:00)` + `reloadBooking()`/`reloadJob()`; chuẩn hóa `createdAt` Admin
+        sang `+07:00`; giữ responsive sạch ở `360px`/`768px`/`1280px`.
+      - `30fbf13`: `docs(ai-log)` (mục `62`)
+    - Trạng thái **PR #54** (`feat/pa4-tv1-m5` → `main`): đang `OPEN`, CI `verify` xanh, nhưng đang `CONFLICTING` với `origin/main` (`7a95004`) và bị TV2 (`kikimeomeo`) đánh
+    `CHANGES_REQUESTED` với **2 yêu cầu sửa**:
+      1. **Conflict `brief.md` & `AI-LOG.md`:** sync/rebase `feat/pa4-tv1-m5` lên `origin/main` (`7a95004`) và dời nhật ký của PR #54 từ mục `62` → **`63`** (cập nhật đúng link
+      `brief.md#L...`).
+      2. **`client/src/auth/AuthContext.jsx` (dòng 15, `CUSTOMER_PREFIXES`):** thêm `'/thanh-toan'` vào mảng `CUSTOMER_PREFIXES` (cạnh `'/payments'`, `'/test-gateway'`) để nếu
+      khách bị `401` khi VNPAY Sandbox trả về `/thanh-toan/ket-qua?vnp_TxnRef=...`, sau khi đăng nhập lại sẽ quay đúng về `/thanh-toan/ket-qua` kèm query để xác nhận thanh toán
+      thay vì đẩy về `/my-bookings`.
+
+    ## 2. Việc cần làm tiếp ngay trong phiên này
+    1. Đọc lại `AGENTS.md`, `client/src/auth/AuthContext.jsx` (đặc biệt dòng 1–60), `gh pr view 54 --json reviews,comments` và kiểm `git status -sb` / `git fetch origin`.
+    2. Đồng bộ `main` lên `origin/main` (`7a95004`) và rebase `feat/pa4-tv1-m5` lên `origin/main` (`7a95004`):
+       - Giải quyết conflict ở `brief.md` và `AI-LOG.md`: giữ nguyên mục `62` của TV2 (PR #53), đổi mục M5 của TV1 thành **`63`** (và cập nhật `[brief.md, mục 63](brief.md#L...)`).
+       Ghi nhận thêm prompt cập nhật review PR #54 này thành mục `64` trong `brief.md`/`AI-LOG.md` nếu mình yêu cầu sửa code ở bước sau (hỏi/xác nhận rõ trước khi commit hay
+       force-push).
+    3. Bổ sung `'/thanh-toan'` vào `CUSTOMER_PREFIXES` trong `client/src/auth/AuthContext.jsx` (và kiểm tra `canRoleAccessPath('customer', '/thanh-toan/ket-qua') === true`).
+    4. Chạy kiểm chứng thực tế trước khi đẩy lại PR #54:
+       - `cd client && npm ci && npm run build` (0 lỗi, `client/dist/` vẫn ignored).
+       - Kiểm tra nhanh luồng return URL `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` khi token bị `401` rồi đăng nhập lại `linh` quay đúng `/thanh-toan/ket-qua?vnp_TxnRef=TEST123`
+       (qua `vite preview --port 4173` + Express `:3001` + PG17 tạm nếu cần, nhớ dọn container Docker tạm sau khi chạy).
+       - Kiểm tra `git diff origin/main -- server/ docs/api/ mock/ client/src/pages/public/ client/src/pages/customer/ client/src/pages/admin/ client/src/components/chat/` trống và
+       `git diff --check` sạch.
+    5. Chỉ sau khi mình rà và đồng ý mới commit/amend và `git push --force-with-lease origin feat/pa4-tv1-m5` để cập nhật PR #54.
+
+    ## 3. Việc tiếp theo sau khi PR #54 merge
+    - Khi TV2 và TV3 merge xong phần Express M4 (`catalog`, `payments`, `reminders`, `gallery`, `conversations`, `availability`, `bookings`), chạy lại toàn bộ `server/test/` trên
+    PostgreSQL 17 (đặc biệt 3 ca trong `jobs.test.mjs` trước đây dừng ở `404` tại route TV2/TV3), chạy `contract-check` đầy đủ cho `08-jobs.md` (lưu ý nhóm đã ghi nhận 2 ví dụ
+    `edit` job `room: null` ở `08-jobs.md:78,118`), và kiểm E2E `StaffJobDetailPage` không cần route-mock `GET /api/bookings/:code` hay `/photos`.
+```
+
+Prompt tiếp theo yêu cầu thực hiện và cho phép commit/push:
+
+```text
+Từ ngữ cảnh bàn giao vừa nhận, hãy thực hiện đúng 2 điểm review của TV2 trên PR #54 (không tự ý `git add`/`commit`/`push`, giữ nguyên các file của `server/`, `docs/api/`,
+    `mock/`, `pages/{public,customer,admin}/`, `components/chat/`):
+
+    1. Đọc `AGENTS.md`, `client/src/auth/AuthContext.jsx` (dòng 1–60), `client/src/routes/customer.jsx`, và `gh pr view 54 --json reviews,comments`.
+    2. Đồng bộ `main` cục bộ lên `origin/main` (`7a95004` — sau PR #53) và rebase `feat/pa4-tv1-m5` lên `origin/main` (`7a95004`):
+       - Ở `brief.md` và `AI-LOG.md`: giữ nguyên mục `62` của TV2 (PR #53), đổi mục M5 của TV1 từ `62` → `63` (cập nhật đúng link `brief.md#L...`).
+       - Ghi thêm mục `64` trong `brief.md` (nguyên văn prompt này) và nhật ký mục `64` trong `AI-LOG.md` sau khi hoàn tất kiểm tra.
+    3. Trong `client/src/auth/AuthContext.jsx`, bổ sung `'/thanh-toan'` vào `CUSTOMER_PREFIXES` (cùng dòng với `'/payments'`, `'/test-gateway'`).
+    4. Kiểm chứng thực tế sau chỉnh sửa cuối cùng:
+       - Chạy `cd client && npm ci && npm run build` thành công (0 lỗi).
+       - Chạy kiểm thử trình duyệt (Express `:3001` + PG17 tạm nếu cần, nhớ dọn container sau khi chạy + `npx vite preview --port 4173`) cho luồng: đang ở
+       `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` với token không hợp lệ/hết hạn (`401`) → bị đẩy về `/sign-in` kèm banner thông báo → đăng nhập lại bằng `linh@gradstudio.test` quay
+       đúng về `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` (kiểm tra `canRoleAccessPath('customer', '/thanh-toan/ket-qua') === true`), kèm kiểm `git diff --check` sạch và diff ngoài
+       phạm vi trống.
+    5. Báo cáo rõ ràng `git log -n 6 --oneline`, `git diff origin/main --stat`, kết quả build/test thực tế, và đề xuất lệnh commit + `git push --force-with-lease` để mình review
+    trước khi đẩy lại PR #54. , đồng thời bạn hãy rà review của Kiệt ở PR của tôi và tiến hành chỉnh sửa lại commit và push lên luôn nhé
+
+Trên nhánh `feat/pa4-tv1-m5` hiện tại (đang ở `c96d1f4`, không sửa bất kỳ file nào trong `client/src/`, `server/`, `docs/api/`, `mock/`), hãy hoàn thiện 2 vết nhỏ về log/vệ
+    sinh rồi báo Kiệt duyệt lại PR #54:
+
+    1. Sửa `brief.md` và `AI-LOG.md`:
+       - Trong `brief.md` dòng 435 (mục 64): sửa `iếp nhận bàn giao` → `Tiếp nhận bàn giao`.
+       - Trong `AI-LOG.md` dòng 1652 (mục 63): cập nhật dòng `- **Commits:**` theo đúng nền và hash thực tế sau rebase (`7a95004`): `94a927b` (`brief.md`), `7120751` (11 file
+       `client/src/`), `d01804a` (`AI-LOG.md` mục 63).
+       - Cập nhật mục `64` trong `brief.md` (nối thêm nguyên văn prompt này vào cuối block của mục 64) và bổ sung ngắn gọn vào `- **Changed:**` / `- **Checked:**` / `-
+       **Commits:**` ở mục `64` trong `AI-LOG.md` (không sửa nội dung `origin/main` từ mục `62` trở về trước).
+
+    2. Dọn sạch & kiểm tra lại sau chỉnh sửa cuối cùng:
+       - Xóa các file kiểm tạm `/tmp/gradstudio-pr54-*` (nếu còn) và đảm bảo không còn container PostgreSQL tạm nào đang chạy.
+       - Chạy `git diff origin/main -- server/ docs/api/ mock/ client/src/pages/public/ client/src/pages/customer/ client/src/pages/admin/ client/src/components/chat/` (phải
+       trống), `git diff --check` (sạch), và `cd client && npm run build` (0 lỗi, `client/dist/` vẫn ignored).
+
+    3. Commit, push và phản hồi trên PR #54:
+       - Stage riêng `brief.md` và `AI-LOG.md`, tạo commit mới (ví dụ `docs(log): fix typo and update rebased SHAs for PR #54`) rồi `git push origin feat/pa4-tv1-m5` (push thường,
+       không cần force vì chỉ thêm commit mới trên `c96d1f4`).
+       - Chờ check CI `verify` trên PR #54 hoàn tất xanh (`gh pr view 54 --json statusCheckRollup,mergeStateStatus`), sau đó đăng comment trên PR #54 (`gh pr comment 54`) tag
+       `@kikimeomeo`:
+         - Báo đã xử lý xong đủ 2 điểm review: rebase lên `origin/main` (`7a95004`) dời nhật ký sang mục `63`/`64` và bổ sung `'/thanh-toan'` vào `CUSTOMER_PREFIXES` (`c96d1f4`).
+         - Tóm tắt ngắn kết quả kiểm tra (`npm ci && npm run build` PASS, Chrome + Express + PG17 xác nhận `401` giữ đúng `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` sau khi `linh`
+         đăng nhập lại, hiện chưa gắn route thanh toán của TV2 nên hiển thị `Không tìm thấy trang` là đúng hiện trạng `main`), trạng thái PR `CLEAN`/`MERGEABLE`, CI xanh, và nhờ
+         Kiệt duyệt merge.
+```
+
+## 65. [TV1 · 07/12/2026 · Codex] PA#4 M5 — Sửa khôi phục phiên/lazy preview PR #54 và review lại PR #55
+
+```text
+Trên nhánh `feat/pa4-tv1-m5` hiện tại (`24b7c9e`), hãy xử lý 2 góp ý kỹ thuật của `@lecongminhnhut` trên PR #54 (không sửa `server/`, `docs/api/`, `mock/`, không sửa trang
+    riêng TV2/TV3, không tự ý `git add`/`commit`/`push`):
+
+    1. Đọc `AGENTS.md`, `client/src/auth/AuthContext.jsx`, `client/src/components/AuthorizedImage.jsx`, `client/src/pages/staff/StaffJobDetailPage.jsx`, `brief.md` (15 dòng cuối)
+    và `AI-LOG.md` (25 dòng cuối).
+
+    2. `client/src/auth/AuthContext.jsx`:
+       - Lưu `navigate` vào `navigateRef` (`const navigateRef = useRef(navigate); navigateRef.current = navigate;`) và dùng `navigateRef.current` trong `handleUnauthorized` (và
+       `signOut` nếu cần) để `handleUnauthorized` không phụ thuộc vào `navigate`.
+       - Đảm bảo `useEffect` khôi phục phiên (`fetchMe()`) chỉ chạy lại khi mount (hoặc dependency ổn định), không gọi lại `GET /api/auth/me` khi điều hướng qua lại giữa các trang
+       với cùng một token.
+
+    3. `client/src/components/AuthorizedImage.jsx`:
+       - Khi `loading === 'lazy'` và `src` bắt đầu bằng `/api/`: dùng `IntersectionObserver` (ví dụ `rootMargin: '200px'`) để chỉ kích hoạt `fetchAuthorizedBlob(src, { signal })`
+       khi phần tử ảnh vào gần vùng nhìn thấy (nếu môi trường không có `IntersectionObserver` thì tải ngay như bình thường).
+       - Trước khi kích hoạt fetch, giữ placeholder trạng thái chờ đúng tỷ lệ khung hình (tránh nhảy layout), ngắt observer ngay khi đã bắt đầu tải hoặc trong cleanup, và vẫn bảo
+       đảm hủy `AbortController` + `URL.revokeObjectURL` sạch khi đổi `src` hoặc unmount.
+
+    4. Kiểm chứng thực tế sau chỉnh sửa cuối cùng:
+       - Chạy `cd client && npm ci && npm run build` (0 lỗi, `client/dist/` vẫn ignored).
+       - Khởi động Express `:3001` (PG 17 tạm, nhớ dọn sau khi xong) + `npx vite preview --port 4173` và chạy kiểm thử Chrome headless thực tế xác nhận:
+         - (a) Sau khi đăng nhập `tuan` và chuyển trang qua lại (`/staff/jobs` → `/staff/jobs/J-GS-1022-shoot` → `/staff/jobs`), số request `GET /api/auth/me` chỉ gọi đúng 1 lần
+         lúc khởi tạo/F5, không lặp lại theo mỗi lần chuyển route.
+         - (b) Với danh sách nhiều `<AuthorizedImage loading="lazy" />` (ví dụ dựng trang/lưới có ảnh nằm dưới viewport — hoặc kiểm với danh sách 36 ảnh qua route-stub `GET
+         /api/bookings/GS-1022/photos` trong Playwright trỏ tới endpoint preview thật `/api/bookings/GS-1022/previews/...`), khi mới mở trang chỉ các ảnh trong/gần viewport mới gửi
+         request `GET /previews/...`; khi cuộn xuống mới tải tiếp ảnh phía dưới, ảnh ngoài viewport chưa cuộn tới chưa bắn request, và rời trang vẫn gọi `URL.revokeObjectURL`.
+         - (c) Chạy lại nhanh kiểm tra `401` giữ `/thanh-toan/ket-qua?vnp_TxnRef=TEST123`, `git diff --check` sạch, diff ngoài phạm vi trống.
+
+    5. Ghi nguyên văn prompt này thành mục `65` trong `brief.md` và cập nhật nhật ký mục `65` dưới `## PA#4` trong `AI-LOG.md` (báo cáo diff + kết quả kiểm thử để mình review trước
+    khi commit/push và phản hồi `@lecongminhnhut` + `@kikimeomeo` trên PR #54).
+Đóng vai reviewer kỹ thuật TV1 (`LqHung06`), giữ nguyên nhánh `feat/pa4-tv1-m5` hiện tại và kiểm tra lại commit mới `c4803a5` trên PR #55 (`feat/pa4-tv2-m4`) trong một `git
+    worktree` tách riêng + PostgreSQL 17 tạm (dọn sạch worktree và container sau khi xong, không tự Approve/Comment lên GitHub):
+
+    1. Đối chiếu diff `4ea0cb1..c4803a5` (`reminders/dispatch.mjs`, `reminders/service.mjs`, `payments/service.mjs`, `payments/vnpay.mjs`) với 4 blocker trước đó và 2 góp ý của
+    Nhựt:
+       - Claim mồ côi khi worker chết giữa chừng (`dispatch.mjs`): kiểm tra cách phục hồi/đối soát claim quá hạn có nguy cơ gửi trùng hay kẹt vô hạn không.
+       - Đổi lịch trong lúc reminder đang in-flight (`reminders/service.mjs`): `claiming_at IS NULL` đã được lọc chưa và lịch mới có tạo được reminder `queued` riêng không.
+       - Hủy booking/reminder giữa lúc đang gửi theo lô (`dispatch.mjs`): đã kiểm lại trạng thái hủy sát lúc gửi/đóng giao dịch chưa.
+       - `reservationFailure.clashes` (`payments/service.mjs`): đã trả đủ `{ itemIndex, resource: { id, name, type }, busyFrom, busyTo, reason }` khớp `docs/api/README.md` và
+       `PaymentResultPage.jsx:239-240` chưa.
+       - Mốc `expiresAt` truncate theo giây và `now` lấy ở đầu `confirmVnpayPayment`.
+    2. Chạy toàn bộ test TV1 + TV2 trên PostgreSQL 17 tạm (21 ca) và tái chạy các probe crash/đổi lịch/hủy/tranh phòng trên `c4803a5`.
+    3. Trả về báo cáo rà soát để mình quyết định Approve hay góp ý thêm trên PR #55.
+
+Mình đã rà soát và chốt cả 2 phần. Hãy thực hiện tiếp các bước Git & GitHub dưới đây (không sửa thêm mã nguồn `client/src/`, `server/`, `docs/api/`, `mock/`):
+
+    1. Commit & push nhánh `feat/pa4-tv1-m5` (PR #54):
+       - Tách 3 commit sạch theo quy ước repo (chỉnh lại dòng `- **Commits:**` ở mục 65 trong `AI-LOG.md` ghi đúng 2 SHA của `brief.md` và `client/src/` vừa tạo rồi mới commit
+       `AI-LOG.md` ở commit cuối):
+         1) `brief.md` (`docs(brief): record PR #54 review fixes and PR #55 re-review prompt (entry 65)`)
+         2) `client/src/auth/AuthContext.jsx`, `client/src/components/AuthorizedImage.jsx`, `client/src/styles/foundation.css` (`perf(client): avoid redundant auth/me calls and
+         lazy-load AuthorizedImage`)
+         3) `AI-LOG.md` (`docs(ai-log): record PR #54 improvements and PR #55 re-review (entry 65)`)
+       - Kiểm tra `git diff --check` và `git status -sb` sạch, rồi `git push origin feat/pa4-tv1-m5`.
+       - Chờ check CI `verify` trên PR #54 chạy xong xanh (`gh pr view 54 --json statusCheckRollup,mergeStateStatus`).
+
+    2. Phản hồi trên PR #54 (`gh pr comment 54`):
+       - Tag `@lecongminhnhut` và `@kikimeomeo` báo đã xử lý xong cả 2 góp ý tối ưu tại commit mới nhất:
+         - `AuthContext.jsx`: dùng `navigateRef` giữ `handleUnauthorized` và `useEffect` khôi phục phiên ổn định (`GET /api/auth/me` chỉ gọi đúng 1 lần khi tải lại trang, không gọi
+         lặp khi chuyển route).
+         - `AuthorizedImage.jsx` + `foundation.css`: dùng `IntersectionObserver` (`rootMargin: '200px'`) khi `loading="lazy"`, placeholder cố định tỷ lệ `4/3`, kiểm thử lưới 36 ảnh
+         xác nhận `0 → 25 → 36` request theo cuộn và revoke `36/36` Blob URL khi rời trang.
+       - Nhờ `@kikimeomeo` duyệt lại (approve) và merge PR #54 để tránh phải dời lại số mục `63`/`64`/`65`.
+
+    3. Đăng review `APPROVE` trên PR #55 (`gh pr review 55 --approve`) tại commit `c4803a5` gửi `@kikimeomeo`:
+       - Xác nhận cả 4 blocker (`dispatch.mjs` crash recovery/advisory lock & re-check hủy, `reminders/service.mjs` `AND claiming_at IS NULL`, `payments/service.mjs` `Clash` chuẩn)
+       và 2 điểm thời gian của `@lecongminhnhut` đều đã sửa đạt (24/24 syntax, 19/21 test — 2 ca `jobs.test.mjs` vẫn dừng ở route TV3 chưa gắn, 8/8 probe PG17 PASS).
+       - Nhắc nhẹ 2 điểm thủ tục trước khi bấm nút Merge PR #55:
+         - Chốt thứ tự merge với PR #54 (nếu PR #54 merge trước thì PR #55 cần rebase lên `main` và đổi số mục `63`/`64` sang `66`/`67`, đồng thời sửa anchor `brief.md#L432` → đúng
+         dòng heading mục 64).
+         - Giữ ghi nhận thống nhất gọi `confirmBookingReservation` dùng chung với TV3 khi tích hợp M4.
+
+    4. Xóa các file kết quả tạm `/tmp/gs-dec07-*` (nếu còn), chạy `gh pr view 54 --json statusCheckRollup,reviewDecision` và `gh pr view 55 --json reviewDecision,reviews` xác nhận
+    rồi báo lại mình
+```
+
+
+## 66. [TV2 · 07/12/2026 · Antigravity] PA#4 M5 — Sửa 2 lỗi P2 trên PR #54 (giữ form khi reload 409 & chặn 401 từ token cũ xóa phiên mới)
+
+```text
+sửa luôn đi
+```
