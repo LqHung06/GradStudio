@@ -33,20 +33,58 @@ export function registerAuthHandlers({ getToken, onUnauthorized } = {}) {
   if (typeof onUnauthorized === 'function') onUnauthorizedHandler = onUnauthorized;
 }
 
+function assertRelativeApiPath(path) {
+  if (typeof path !== 'string' || !path.startsWith('/api/')) {
+    throw new Error(`apiFetch expects a relative /api/... path, received: ${String(path)}`);
+  }
+}
+
+function createAuthHeaders(token, extra = {}) {
+  const headers = { ...extra };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+async function parseErrorResponse(res, skipUnauthorized, requestToken) {
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+
+  const err = data?.error;
+  const apiError = new ApiError({
+    status: res.status,
+    code: err?.code || 'ERROR',
+    message: err?.message || `Yêu cầu thất bại (${res.status})`,
+    fields: err?.fields || {},
+    details: err?.details ?? null,
+  });
+
+  if (
+    res.status === 401 &&
+    !skipUnauthorized &&
+    typeof onUnauthorizedHandler === 'function' &&
+    requestToken === getTokenHandler()
+  ) {
+    onUnauthorizedHandler(apiError, requestToken);
+  }
+
+  return apiError;
+}
+
 /**
  * Single HTTP client for the entire app. Accepts relative `/api/...` paths only.
  */
 export async function apiFetch(path, options = {}) {
-  if (typeof path !== 'string' || !path.startsWith('/api/')) {
-    throw new Error(`apiFetch expects a relative /api/... path, received: ${String(path)}`);
-  }
+  assertRelativeApiPath(path);
 
   const { method = 'GET', body, signal, skipUnauthorized = false } = options;
-  const headers = {};
-  const token = getTokenHandler();
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
+  const requestToken = getTokenHandler();
+  const headers = createAuthHeaders(requestToken);
 
   let payloadBody;
   if (body !== undefined) {
@@ -68,26 +106,35 @@ export async function apiFetch(path, options = {}) {
 
   if (res.status === 204) return null;
 
-  let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    data = null;
+  if (!res.ok) {
+    throw await parseErrorResponse(res, skipUnauthorized, requestToken);
   }
+
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetches binary content (such as protected preview images) with the Bearer token
+ * and unified 401 handling. Accepts relative `/api/...` paths only.
+ */
+export async function fetchAuthorizedBlob(path, options = {}) {
+  assertRelativeApiPath(path);
+
+  const { signal, skipUnauthorized = false } = options;
+  const requestToken = getTokenHandler();
+  const res = await fetch(path, {
+    method: 'GET',
+    headers: createAuthHeaders(requestToken),
+    signal,
+  });
 
   if (!res.ok) {
-    const err = data?.error;
-    if (res.status === 401 && !skipUnauthorized && typeof onUnauthorizedHandler === 'function') {
-      onUnauthorizedHandler();
-    }
-    throw new ApiError({
-      status: res.status,
-      code: err?.code || 'ERROR',
-      message: err?.message || `Yêu cầu thất bại (${res.status})`,
-      fields: err?.fields || {},
-      details: err?.details ?? null,
-    });
+    throw await parseErrorResponse(res, skipUnauthorized, requestToken);
   }
 
-  return data;
+  return res.blob();
 }
