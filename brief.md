@@ -753,3 +753,9 @@ Hay resolve conflicts cho PR cua toi, xem ca review cua Hung nua
 ```text
 Sau do comment nho thanh vien lien quan review $humanizer:humanizer
 ```
+
+## 74. [TV3 · 07/12/2026 · Codex] PA#4 M4 — Tích hợp TV3 theo review PR #56
+
+```text
+Cap nhat theo review cua Hung
+```
