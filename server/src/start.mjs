@@ -1,11 +1,11 @@
 import { pathToFileURL } from 'node:url';
 import { assertValidStartupConfig, readConfig } from './config.mjs';
-import { createApp } from './app.mjs';
 
-export function startServer() {
+export async function startServer() {
   const config = readConfig();
   assertValidStartupConfig(config);
 
+  const { createApp } = await import('./app.mjs');
   const app = createApp({ config });
   return app.listen(config.port, () => {
     console.log(`GradStudio API listening on port ${config.port}`);
@@ -14,7 +14,7 @@ export function startServer() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    startServer();
+    await startServer();
   } catch (error) {
     console.error(error.message);
     process.exit(1);
