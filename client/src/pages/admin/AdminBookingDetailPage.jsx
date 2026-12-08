@@ -4,6 +4,8 @@ import { apiFetch } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
 import { FormField } from '../../components/FormField.jsx';
 import { Layout } from '../../components/Layout.jsx';
+import { Money } from '../../components/Money.jsx';
+import { formatDateTime } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useForm } from '../../hooks/useForm.js';
 import { BookingSummary } from './BookingSummary.jsx';
@@ -73,15 +75,52 @@ function CancelBooking({ busy, update }) {
   );
 }
 
+function gatewayTimestamp(value) {
+  const parts = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/.exec(value ?? '');
+  if (!parts) return null;
+  const [, year, month, day, hour, minute, second] = parts;
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}+07:00`;
+}
+
+function LateCaptures({ entries }) {
+  return (
+    <section className="admin-card">
+      <h2>Đối soát thanh toán</h2>
+      <p>Các khoản thực thu dưới đây được theo dõi riêng với tiền thanh toán của booking.</p>
+      <ul className="admin-cards">
+        {entries.map(({ paymentId, kind, expiresAt, lateCapture }) => {
+          const { label, amount, gatewayTransactionNo, gatewayPayDate, receivedAt } = lateCapture;
+          const paidAt = gatewayTimestamp(gatewayPayDate);
+          return (
+            <li key={gatewayTransactionNo}>
+              <h3>{label}</h3>
+              <p>{kind === 'deposit' ? 'Cọc 30%' : 'Khoản 70%'} · {paymentId}</p>
+              <dl className="admin-amounts">
+                <div><dt>Thực thu</dt><dd><Money amount={amount} /></dd></div>
+                <div><dt>Mã giao dịch cổng</dt><dd>{gatewayTransactionNo}</dd></div>
+                {paidAt && <div><dt>Giờ cổng thu tiền</dt><dd><time dateTime={paidAt}>{formatDateTime(paidAt)}</time></dd></div>}
+                <div><dt>Hạn giao dịch</dt><dd><time dateTime={expiresAt}>{formatDateTime(expiresAt)}</time></dd></div>
+                <div><dt>Giờ server nhận</dt><dd><time dateTime={receivedAt}>{formatDateTime(receivedAt)}</time></dd></div>
+              </dl>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function BookingDetail({ code }) {
   const path = '/api/bookings/' + encodeURIComponent(code);
   const { data, error, loading, reload, setData } = useFetch(path);
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const booking = data?.booking;
+  const booking = error?.status === 404 ? null : data?.booking;
   const actions = data?.adminActions;
+  const retryAt = actions?.paymentRetryAt;
   const editable = ['awaiting_deposit', 'booked'].includes(booking?.status);
+  const savingBlocked = busy || loading;
 
   async function update(method, suffix, body, message) {
     if (lock.current) throw new Error('Đang lưu thay đổi cho booking này.');
@@ -91,15 +130,12 @@ function BookingDetail({ code }) {
     try {
       const result = await apiFetch(path + suffix, { method, body });
       setData((current) => ({ ...current, ...result }));
+      reload();
       setNotice(message);
       return result.booking;
     } catch (error) {
-      const retryAt = new Date(error.details?.retryAt);
-      if (error.status === 409 && Number.isFinite(retryAt.getTime())) {
-        const formatted = new Intl.DateTimeFormat('vi-VN', {
-          dateStyle: 'short', timeStyle: 'medium', timeZone: 'Asia/Ho_Chi_Minh',
-        }).format(retryAt);
-        throw new Error(`${error.message} Có thể thử lại lúc ${formatted} (giờ Việt Nam).`);
+      if (error.status === 409 && error.details?.retryAt) {
+        throw new Error(`${error.message} Khóa thanh toán hết lúc ${formatDateTime(error.details.retryAt)}.`);
       }
       throw error;
     } finally {
@@ -118,10 +154,10 @@ function BookingDetail({ code }) {
             Mở hội thoại của {booking.customer.name}
           </Link>
         )}
-        {booking && <button type="button" className="button button-outline" disabled={busy || loading}
+        {booking && <button type="button" className="button button-outline" disabled={savingBlocked}
           onClick={reload}>Làm mới booking</button>}
       </div>
-      <AsyncState loading={loading} error={error?.status === 404 ? null : error} onRetry={reload}
+      <AsyncState loading={loading && !booking} error={error?.status === 404 ? null : error} onRetry={reload}
         isEmpty={!booking} emptyMessage={'Không tìm thấy booking ' + code + '. Booking có thể chưa được tạo.'}>
         {booking && <>
           <section className="admin-card">
@@ -130,15 +166,17 @@ function BookingDetail({ code }) {
               <p>Studio đã nhận cọc nhưng chưa giữ được chỗ. Khoản cọc vẫn gắn với booking này.</p>
             )}
             {actions?.editor && <p>Người chỉnh ảnh đã chọn: {actions.editor.name}</p>}
+            {retryAt && <p>Khóa thanh toán hết lúc <time dateTime={retryAt}>{formatDateTime(retryAt)}</time>.</p>}
             <h3>Dịch vụ thêm</h3>
             {booking.extras.length
               ? <ul>{booking.extras.map(({ id, name }) => <li key={id}>{name}</li>)}</ul>
               : <p>Booking này chưa có dịch vụ thêm.</p>}
           </section>
+          {data?.lateCaptures?.length > 0 && <LateCaptures entries={data.lateCaptures} />}
           {(busy || notice) && <p role="status">{busy ? 'Đang lưu thay đổi…' : notice}</p>}
           {editable && actions && (actions.rescheduleBlockedReason
             ? <section className="admin-card"><h2>Đổi lịch</h2><p>{actions.rescheduleBlockedReason}</p></section>
-            : <RescheduleForm booking={booking} busy={busy} update={update} />)}
+            : <RescheduleForm booking={booking} busy={savingBlocked} update={update} />)}
           <section className="admin-card">
             <h2>Ảnh hoàn chỉnh</h2>
             {booking.finalLink
@@ -146,9 +184,11 @@ function BookingDetail({ code }) {
               : <p>Chưa có link ảnh hoàn chỉnh.</p>}
             {editable && actions && (actions.finalLinkBlockedReason
               ? <p>{actions.finalLinkBlockedReason}</p>
-              : <FinalLinkForm finalLink={booking.finalLink} busy={busy} update={update} />)}
+              : <FinalLinkForm finalLink={booking.finalLink} busy={savingBlocked} update={update} />)}
           </section>
-          {editable && <CancelBooking busy={busy} update={update} />}
+          {editable && (actions?.cancelBlockedReason
+            ? <section className="admin-card"><h2>Hủy booking</h2><p>{actions.cancelBlockedReason}</p></section>
+            : <CancelBooking busy={savingBlocked} update={update} />)}
         </>}
       </AsyncState>
     </Layout>

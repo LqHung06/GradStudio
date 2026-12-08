@@ -86,7 +86,13 @@ function ConversationWorkspace({ path, conversation, detail }) {
   });
 
   const createBooking = (create) => mutate(async () => {
-    const { booking } = await create();
+    const { booking } = await create().catch((error) => {
+      if (error.status === 409) {
+        detail.reload();
+        history.reload();
+      }
+      throw error;
+    });
     history.setData(({ bookings }) => ({ bookings: [...bookings, booking] }));
     detail.setData(({ conversation: current }) => ({
       conversation: { ...current, bookingCode: booking.code },

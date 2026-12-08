@@ -870,7 +870,43 @@ PR #57 đã MERGED vào `origin/main` (`ea294db`). Hãy đọc `AGENTS.md`, `ser
     bảng kết quả để mình duyệt trước khi commit/mở PR.
 ```
 
-## 77. [TV2 · 08/12/2026 · Antigravity] PA#4 M5 — Nối Frontend khách hàng (VNPAY Sandbox return, AuthorizedImage gallery, gỡ TestGateway PA#3)
+## 77. [TV3 · 08/12/2026 · Codex] PA#4 M5 — Nghiệm thu Admin và G10 cho ngày 09/12
+
+```text
+Mình là Lê Công Minh Nhựt, MSSV 24120211, TV3 GradStudio. Hãy hoàn tất phần G4–G6 Admin và G10 trên bản React build nối với Express và PostgreSQL 17. Chốt lượt nghiệm thu cho nhóm lúc 20:00, soạn tin check-in lúc 21:00 và hoàn tất các sửa lỗi, lượt kiểm lại và bàn giao thuộc TV3 trước 23:59 ngày 09/12/2026, giờ Việt Nam.
+
+### 1. Lấy nền tích hợp và xử lý các điểm UI còn mở
+
+Làm trực tiếp trong repo GradStudio. Kiểm tra git status và origin/main, rồi tạo hoặc tiếp tục feat/pa4-tv3-m5 từ nền tích hợp mới nhất. Mốc đã thấy là d38371a, sau PR #56 của TV3 và PR #58 sửa startup S2 của Hưng. Ghi SHA thực tế dùng để làm và kiểm.
+
+Đọc AGENTS.md, AI-LOG.md mục 72–76, phần M5 trong ../lo-trinh-PA4.html, mục 5.3 và 11.1 trong kế hoạch TV3, cùng contract 03/04/05/10 và phần giao ở 06/07/08. Ghi nguyên văn prompt vào brief.md trước khi sửa.
+
+Ưu tiên ba điểm sau trong giao diện Admin:
+
+- G6 hiển thị createBookingBlockedReason để Thảo biết vì sao chưa thể tạo booking và cần gửi đề xuất mới khi nào.
+- G10 hiển thị lý do khóa đổi/hủy và giờ mở khóa từ adminActions.paymentRetryAt ngay khi mở trang hoặc F5. Kiểm cả details.retryAt sau 409. Nếu việc chụp đã bắt đầu, lý do việc chụp vẫn được ưu tiên.
+- Chi tiết booking Admin hiển thị lateCaptures[] đúng ba nhãn TV2 trả về. Giữ các khoản đối soát ngoài tổng tiền đã áp dụng vào booking. Đối chứng response của khách và Staff.
+
+### 2. Nghiệm thu trước 20:00
+
+Build client/dist/, mở qua Vite preview cổng 4173 và xác nhận /api đi tới Express. Dùng DB riêng và reset seed giữa các luồng làm thay đổi fixture.
+
+- G4–G5. Thảo trả lời, hội thoại chuyển sang Đang tư vấn và Linh đọc được phản hồi. Với ca 09:00 ngày 24/10, giao diện nêu rõ Mai bận 08:00–12:00. Gửi lại lịch gợi ý để kiểm còn trống và thử lịch mẫu makeup 13:00–14:00, chụp 14:00–16:00 tại Phòng B.
+- G6. Sau khi Linh đồng ý 14:00, gửi yêu cầu có cấu trúc đổi sang 16:00. Kiểm hội thoại về consulting, đề xuất cũ thành superseded và tạo từ đề xuất cũ trả 409. Lịch thiếu makeup bắt buộc cũng trả 409 và UI hướng dẫn gửi đề xuất mới. Khi Linh đồng ý lại, Thảo tạo được GS-1024 với giá 1.800.000đ, cọc 540.000đ, còn 1.260.000đ, đúng extras và người chỉnh ảnh.
+- Giữ chỗ và khôi phục. Xác nhận đồng thời hai cọc đúng hạn tranh cùng slot. Chỉ một booking chuyển booked. Booking còn lại giữ awaiting_deposit / deposit_paid, có lý do trùng và chưa sinh job hay nhắc. Dời booking đó sang giờ trống trên cùng mã. Kiểm đúng 2 job cho lịch chỉ chụp, 3 job khi cần makeup và một nhắc theo giờ bắt đầu tương ứng. Lặp thao tác để kiểm số bản ghi.
+- G10 và giao link. Thử đổi lịch trùng, đổi sang giờ trống và hủy để giải phóng slot. Đối chiếu ID, tiến độ job, lịch sử tiền và nhắc trước/sau. Kiểm khóa đổi/hủy ở cả khoản 30% và 70%. Thảo chỉ lưu được link HTTPS khi đã trả đủ và edit hoàn thành. Cùng Kiệt đối chứng Linh nhận ảnh ở bước kế tiếp.
+- Quyền và dữ liệu. Kiểm Linh, Thảo và Staff được gán bằng ca hợp lệ, rồi đối chiếu customer2 và staff3 ngoài phạm vi. Restart Express trên cùng DB rồi đọc lại hội thoại, booking, tiền, job, nhắc và preview. Thử F5 route Admin, phiên hết hạn có thông báo tiếng Việt và UI ở 360, 768, 1280 px.
+
+### 3. Chốt kết quả và bàn giao trong ngày
+
+Chạy nguyên bốn file test TV3 và npm test trên PostgreSQL 17 riêng. Chạy HTTP contract 03, 04, 05 và 10 từ seed mới cho từng file. Lưu SHA, lệnh, exit code, số ca qua/lỗi, request/response và ảnh màn hình của các ca chính. Chạy git diff --check và git diff -- server/test.
+
+Kiệt phụ trách VNPAY Sandbox 30%/70%, route quay về và Mailpit. Hưng đối chứng job, quyền preview và dữ liệu sau restart. Nếu một đầu nối chưa sẵn sàng, báo sớm người phụ trách, tiếp tục kiểm phần TV3 bằng fixture đã có và ghi rõ ca nào còn chờ chạy thật.
+
+Lúc 21:00, đưa mình đoạn tin dán vào nhóm gồm nhánh/SHA, ca đã qua và từng việc đang chờ ai. Trước 23:59, kiểm lại các lỗi TV3 còn mở, ghi Changed, Rejected và Checked theo kết quả thực tế trong AI-LOG.md, rồi gửi diff, bằng chứng và gợi ý mỗi file một commit để mình duyệt. Chuẩn bị danh sách ca cần chạy lại trên bản sạch cho M6 ngày 10/12.
+```
+
+## 78. [TV2 · 08/12/2026 · Antigravity] PA#4 M5 — Nối Frontend khách hàng (VNPAY Sandbox return, AuthorizedImage gallery, gỡ TestGateway PA#3)
 
 ```text
 Làm cho t phần tiếp theo của t đi, lịch là ntn r
