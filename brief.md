@@ -930,3 +930,42 @@ Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy rà soát và kiể
 
 3. Nếu tất cả đều sạch và không còn lỗi nào, hãy commit tách gọn theo từng phần, push lên `origin/feat/pa4-tv2-m5` và tạo Pull Request vào `main`.
 ```
+
+## 79. [TV1 · 08/12/2026 · Codex] PA#4 M5 — Dọn prefix test-gateway và kiểm chứng tích hợp d262aff
+
+```text
+PR #59 (`b14ad11`) và PR #60 (`d262aff`) đã MERGED vào `origin/main`. Toàn bộ code M4 + M5 của cả 3 thành viên hiện đã có trên `main`.
+
+    Hãy thực hiện một lượt dọn sạch phần TV1 còn sót sau PR #60 và kiểm chứng tích hợp trên nền `d262aff` (tuân thủ `AGENTS.md`: **không sửa `server/test/`, không đụng code
+    TV2/TV3, không đổi lockfile, dừng trước khi commit/push/tạo PR để mình duyệt trước**):
+
+    ### 1. Đồng bộ `main` và tạo nhánh
+    - Chạy `git fetch origin --prune`, `git switch main`, `git pull origin main` (xác nhận đúng `d262aff`), rồi tạo nhánh `chore/pa4-tv1-m5-cleanup`.
+
+    ### 2. Dọn `'/test-gateway'` thừa trong `client/src/auth/AuthContext.jsx`
+    - Ở dòng 15 (`CUSTOMER_PREFIXES`), bỏ `'/test-gateway'` (vì PR #60 đã xóa `TestGatewayPage.jsx` và route `/test-gateway/:paymentId`; giữ nguyên `'/chat'`, `'/my-bookings'`,
+    `'/payments'`, `'/thanh-toan'`, `'/notifications'`).
+    - Kiểm tra toàn bộ `client/src/` xác nhận `0` còn chuỗi `test-gateway`.
+
+    ### 3. Kiểm chứng tích hợp trên nền đủ TV1 + TV2 + TV3 (`d262aff`)
+    - Build client: `cd client && npm ci && npm run build` (PASS, 0 lỗi).
+    - Chạy PostgreSQL 17 tạm (dọn sau khi xong):
+      1) `cd server && npm test` trên DB trống (xác nhận **42/42 PASS**, exit 0).
+      2) Chạy Express thật + `vite preview --port 4173`: kiểm lại luồng `401` khi quay về `/thanh-toan/ket-qua?vnp_TxnRef=...` (ký fixture HMAC hợp lệ) → đăng nhập Linh → tự quay
+      về `/thanh-toan/ket-qua?...` → confirm thành công → chuyển sang `/payments/:id/result` (không còn `Không tìm thấy trang`), và kiểm `BookingGalleryPage` mở ảnh thật qua
+      `<AuthorizedImage>` không lỗi console.
+      3) Chạy lại quét secret nhanh trên lịch sử Git mới nhất (`git rev-list --all`, gồm cả PR #59/#60) xác nhận không lọt `.env`/`marking.env`/secret thật.
+    - Dọn sạch container PG17, uploads, process và file kiểm tạm.
+
+    ### 4. Cập nhật `BACKEND.md`, `brief.md` và `AI-LOG.md`
+    - Cập nhật `BACKEND.md` (chỉ phần TV1, giữ nguyên mục 1, 2, 3, 4, 6, 8, 9 và các dòng TV2/TV3 ở mục 5):
+      - **Mục 5 (dòng S2):** bổ sung kết quả đã quét toàn bộ lịch sử Git mọi nhánh (số commit/blob thực tế ở `d262aff`) không phát hiện secret/`.env`/`marking.env` thật (nhắc lại
+      vẫn sẽ rà cuối khi chốt zip M7).
+      - **Mục 7 (Sign-in):** bỏ câu cũ nói `/thanh-toan/ket-qua` chưa khai báo; cập nhật đã xác nhận trên bản tích hợp `d262aff` luồng `401` quay về `/thanh-toan/ket-qua?...` → xác
+      nhận thanh toán → `/payments/:id/result` hoạt động, và đã dọn prefix `'/test-gateway'` khỏi `AuthContext.jsx`.
+      - **Mục 10 (Not done):** bỏ dòng cũ nói TV2 client chưa mount `/thanh-toan/ket-qua`; giữ đúng các đầu việc còn chờ (TV2 chạy 2 lượt VNPAY Sandbox thật 30%/70% + Mailpit & mục
+      8; TV2/TV3 chốt mục 5/9; M6 diễn tập toàn nhóm trên bản sạch; M7–M8 hồ sơ, `SELF_ASSESSMENT_REPORT`, zip & `marking.env`).
+    - Thêm **mục 79** vào `brief.md` (nguyên văn prompt này) và `AI-LOG.md` (kèm anchor `brief.md#L...` chính xác).
+    - Kiểm tra `git diff --check`, `git status -sb` (chỉ có `client/src/auth/AuthContext.jsx`, `BACKEND.md`, `brief.md`, `AI-LOG.md`), rồi báo lại diff và bảng kết quả để mình
+    duyệt trước khi commit/mở PR.
+```
