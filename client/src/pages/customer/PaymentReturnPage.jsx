@@ -5,6 +5,24 @@ import { Layout } from '../../components/Layout.jsx';
 import { extractVnpayReturnParams } from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
 
+const inFlightConfirms = new Map();
+
+function confirmPaymentOnce(key, params) {
+  if (inFlightConfirms.has(key)) {
+    return inFlightConfirms.get(key);
+  }
+  const promise = apiFetch('/api/payments/confirm', {
+    method: 'POST',
+    body: { params },
+  }).finally(() => {
+    if (inFlightConfirms.get(key) === promise) {
+      inFlightConfirms.delete(key);
+    }
+  });
+  inFlightConfirms.set(key, promise);
+  return promise;
+}
+
 export function PaymentReturnPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -32,18 +50,15 @@ export function PaymentReturnPage() {
       return undefined;
     }
 
-    const controller = new AbortController();
+    let cancelled = false;
     setStatus('verifying');
     setErrorMessage('');
     setCanRetryVerify(false);
 
-    apiFetch('/api/payments/confirm', {
-      method: 'POST',
-      body: { params: parsed.params },
-      signal: controller.signal,
-    })
+    const requestKey = `${location.search}#${attempt}`;
+    confirmPaymentOnce(requestKey, parsed.params)
       .then((res) => {
-        if (controller.signal.aborted) return;
+        if (cancelled) return;
         const paymentId = res?.payment?.id;
         if (!paymentId) {
           setStatus('error');
@@ -54,7 +69,7 @@ export function PaymentReturnPage() {
         navigate(`/payments/${encodeURIComponent(paymentId)}/result`, { replace: true });
       })
       .catch((err) => {
-        if (controller.signal.aborted || err?.name === 'AbortError') return;
+        if (cancelled || err?.name === 'AbortError') return;
         if (err instanceof ApiError && err.status === 401) {
           // AuthContext handles 401 by redirecting to /sign-in with location (including query).
           return;
@@ -67,7 +82,9 @@ export function PaymentReturnPage() {
         setCanRetryVerify(!(err instanceof ApiError) || err.status >= 500);
       });
 
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+    };
   }, [location.search, attempt, navigate]);
 
   return (

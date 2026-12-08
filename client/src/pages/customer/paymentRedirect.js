@@ -9,7 +9,7 @@ export function isSafeGatewayRedirectUrl(url) {
   }
   try {
     const parsed = new URL(url.trim());
-    return parsed.protocol === 'https:';
+    return parsed.protocol === 'https:' && !parsed.username && !parsed.password;
   } catch {
     return false;
   }
