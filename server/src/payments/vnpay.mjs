@@ -78,12 +78,22 @@ export function buildVnpayRedirectUrl({ payment, config, clientIp = '127.0.0.1' 
     ? `Coc 30% booking ${payment.bookingCode} ${payment.gatewayRef}`
     : `Thanh toan 70% booking ${payment.bookingCode} ${payment.gatewayRef}`;
 
+  const createdDate = new Date(payment.createdAt);
+  const expiresDate = new Date(payment.expiresAt);
+  const wallNow = new Date();
+  const ttlMs = Math.max(60_000, expiresDate.getTime() - createdDate.getTime());
+  // VNPAY Sandbox checks vnp_CreateDate/vnp_ExpireDate against real wall-clock time.
+  // When APP_NOW pins the business clock to a past date (e.g. Oct 2026), sign a live wall-clock window for VNPAY.
+  const useWallClock = expiresDate.getTime() <= wallNow.getTime();
+  const vnpCreateDate = useWallClock ? wallNow : createdDate;
+  const vnpExpireDate = useWallClock ? new Date(wallNow.getTime() + ttlMs) : expiresDate;
+
   const query = new URLSearchParams({
     vnp_Amount: String(Number(payment.amount) * 100),
     vnp_Command: 'pay',
-    vnp_CreateDate: formatVnpDate(payment.createdAt),
+    vnp_CreateDate: formatVnpDate(vnpCreateDate),
     vnp_CurrCode: 'VND',
-    vnp_ExpireDate: formatVnpDate(payment.expiresAt),
+    vnp_ExpireDate: formatVnpDate(vnpExpireDate),
     vnp_IpAddr: clientIp || '127.0.0.1',
     vnp_Locale: 'vn',
     vnp_OrderInfo: orderInfo,
