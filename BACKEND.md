@@ -46,6 +46,64 @@ Biến môi trường trong `server/.env.example`:
 | `VNP_PAY_URL` | URL trang thanh toán sandbox | `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` |
 | `VNP_RETURN_URL` | URL trình duyệt quay về trên static server chấm | `http://localhost:4173/thanh-toan/ket-qua` |
 
+### M6 TV1 — Bản sạch và giới hạn tài nguyên (08/12/2026)
+
+Nền **`ea294db` + diff `server/src/start.mjs`** trên nhánh `fix/pa4-tv1-m6-startup` (chưa commit). Export chỉ lấy file tracked, kiểm không có `node_modules`/`.env`, sau đó chép đúng file startup đã sửa vào bản sạch. Đối chiếu hash của 57 file server với nguồn đang kiểm; toàn bộ test giữ nguyên.
+
+| Môi trường/lệnh | Kết quả đo |
+|---|---|
+| `node:22-slim` | **Node v22.23.5**, npm **10.9.9**; image digest `sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb` |
+| `postgres:17` | **PostgreSQL 17.12**, image digest `sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9` |
+| Giới hạn container Node | `--cpus=1 --memory=1g --pids-limit=256`; inspect: NanoCpus **1000000000**, Memory **1073741824**, PidsLimit **256** |
+| `cd server && npm ci --ignore-scripts` | **Exit 0**, **6809 ms**, 103 packages (còn mạng ngoài ở bước cài) |
+| `npm test` trên DB `tv1_test` trống | Sau cắt mạng ngoài: **42/42 PASS**, 0 fail/skip, **exit 0**, **112653 ms** toàn lệnh; TAP **112086.111112 ms**, dưới 5 phút |
+| DB khác `tv1_seed`, `npm run seed` hai lần | **Exit 0** cả hai, **3121 / 2171 ms**; count và PK của **23 bảng** giữ nguyên |
+| `npm start`, probe từ container peer riêng | **1479 ms** từ bắt đầu start đến HTTP qua `http://gradstudio-m6-node:3001`; `/api/auth/me` **401**, `/api/services` **200** với 3 services; xác nhận bind mọi interface |
+
+Mạng `gradstudio-m6-egress` chỉ dùng để cài package, được disconnect rồi xóa trước test. Runner/PG/peer sau đó chỉ nối mạng Docker **`--internal`**, không publish port. Runner không có default route; probe HTTPS registry và TCP `1.1.1.1:443` bị chặn, truy vấn PG nội bộ vẫn thành công. Các helper gateway/SMTP của test chạy nội bộ; không mở mạng ngoài để làm xanh test.
+
+Các lệnh chính đã dùng (giá trị password dưới đây phải do người chạy đặt riêng, không lưu vào Git):
+
+```sh
+# Chạy tại repo; M6_PG_PASSWORD là mật khẩu DB thử, M6_JWT_SECRET là khóa ngẫu nhiên.
+# Ví dụ không chứa credential thật; không chép các biến này vào tài liệu/commit.
+M6_EXPORT=$(mktemp -d)
+git archive HEAD | tar -x -C "$M6_EXPORT"
+# Cần bước này khi diff startup chưa commit như lượt kiểm hiện tại.
+cp server/src/start.mjs "$M6_EXPORT/server/src/start.mjs"
+docker network create --internal gradstudio-m6-internal
+docker network create gradstudio-m6-egress
+docker run -d --name gradstudio-m6-pg --network gradstudio-m6-internal --network-alias pg \
+  -e POSTGRES_USER=gradstudio -e POSTGRES_PASSWORD="$M6_PG_PASSWORD" -e POSTGRES_DB=tv1_test postgres:17
+docker run -d --name gradstudio-m6-node --cpus=1 --memory=1g --pids-limit=256 \
+  --user 1000:1000 --network gradstudio-m6-egress \
+  --mount type=bind,src="$M6_EXPORT",dst=/workspace --workdir /workspace/server \
+  -e npm_config_cache=/tmp/npm-cache -e UPLOAD_DIR=/tmp/m6-uploads \
+  -e DATABASE_URL="postgres://gradstudio:$M6_PG_PASSWORD@pg:5432/tv1_test" node:22-slim sleep infinity
+docker network connect gradstudio-m6-internal gradstudio-m6-node
+docker exec gradstudio-m6-node npm ci --ignore-scripts
+docker network disconnect gradstudio-m6-egress gradstudio-m6-node
+docker network rm gradstudio-m6-egress
+docker exec gradstudio-m6-node npm test
+docker exec gradstudio-m6-pg psql -U gradstudio -d tv1_test -c 'CREATE DATABASE tv1_seed OWNER gradstudio'
+docker exec -e DATABASE_URL="postgres://gradstudio:$M6_PG_PASSWORD@pg:5432/tv1_seed" gradstudio-m6-node npm run seed
+# Đối chiếu count và toàn bộ PK giữa hai lượt; không so salt/hash/storage key ngẫu nhiên.
+docker exec -e DATABASE_URL="postgres://gradstudio:$M6_PG_PASSWORD@pg:5432/tv1_seed" gradstudio-m6-node npm run seed
+# Chạy npm start trong terminal riêng; probe từ peer qua tên container, không qua localhost.
+docker exec -e DATABASE_URL="postgres://gradstudio:$M6_PG_PASSWORD@pg:5432/tv1_seed" \
+  -e JWT_SECRET="$M6_JWT_SECRET" -e PORT=3001 gradstudio-m6-node npm start
+```
+
+Từ terminal khác, tạo peer và gọi HTTP qua mạng nội bộ khi `npm start` đang chạy:
+
+```sh
+docker run -d --name gradstudio-m6-peer --cpus=1 --memory=1g --pids-limit=256 \
+  --user 1000:1000 --network gradstudio-m6-internal node:22-slim sleep infinity
+docker exec gradstudio-m6-peer node --input-type=module -e "const r = await fetch('http://gradstudio-m6-node:3001/api/auth/me'); console.log(r.status); if (r.status !== 401) process.exit(1);"
+```
+
+Lượt thực chạy dùng script kiểm tạm bên ngoài export để đo thời gian, assert snapshot PK/count và điều phối peer; không thêm/sửa test trong repo. Peer cũng dùng `node:22-slim` trên mạng internal với cùng giới hạn, gọi API bằng `fetch` của Node; không cần cài thêm curl. Dọn runner/peer/PG bằng `docker rm -fv`, xóa mạng internal và export sau kiểm; không đụng container/mạng dự án khác. `npm ci` có audit báo **2 high severity vulnerabilities**; phiên startup này không chạy audit fix hoặc thay lockfile, chưa đánh giá advisory.
+
 ## 3. Demo accounts
 
 Đối chiếu `server/src/seed.mjs`: cả **7/7** tài khoản dưới đây đăng nhập qua UI production tại `http://localhost:4173` thành công ngày 08/12/2026, hiển thị đúng navigation và trang của **4 vai trò**. JWT phát hành có TTL **86400 giây**; mật khẩu trong DB là hash `scrypt`, không phải plaintext. Seed còn có ba customer dữ liệu truyện (`u-khoa`, `u-bao`, `u-anh`) với mật khẩu ngẫu nhiên, không phải tài khoản demo đăng nhập.
@@ -110,7 +168,7 @@ Kết quả TV1 ngày 08/12/2026, Node **22.23.4** + PostgreSQL **17.12**, nền
 | R8 — Real payment gateway | TV2 chốt M6 | TV2 chốt M6 | Chưa kiểm live sandbox trong phiên M5 TV1; không dùng route test-gateway giả. |
 | R9 — Reminder e-mails | **Phần TV1:** `settings/routes.mjs`; dispatch/mailer do TV2 | `auth-admins-settings.test.mjs`: `R1 R9 S4 settings validates weekday/weekend hours and reminderHoursBefore 1..168 for superadmin only` | PASS trong `npm test`; Chrome lưu lead 36 giờ và hai cặp giờ, nhắc cũ `rm-1017.send_at` không đổi. SMTP/Mailpit, tính nhắc mới và nội dung thư chờ TV2 chốt M6. |
 | S1 — Parameterized queries | `db/`, auth/jobs/previews/admins/settings: placeholder cho dữ liệu; sort jobs dùng allowlist | `security.test.mjs`: `S1 SQL injection payloads in query filters, sort, and IDs never return 500 or leak rows` | PASS trong `npm test`; rà source TV1. TV2/TV3 tự rà query của miền mình. |
-| S2 — No secret in code or Git | `config.mjs`, `start.mjs`, auth đọc JWT_SECRET từ config; thiếu secret dừng | `security.test.mjs`: `S2 server refuses to listen without JWT_SECRET and starts cleanly with a valid secret` | **FAIL** vì timeout 2500 ms ở lượt suite. Probe riêng thiếu secret vẫn **exit 1 sau 2990 ms**, log `Missing required JWT_SECRET environment variable.`. Không đổi test. Phiên này không rà toàn lịch sử Git; rà secret/zip toàn bộ ở M7. |
+| S2 — No secret in code or Git | `config.mjs`, `start.mjs`: read/validate config trước dynamic import app; secret chỉ đọc qua config | `security.test.mjs`: `S2 server refuses to listen without JWT_SECRET and starts cleanly with a valid secret` (giữ nguyên timeout 2500 ms) | **PASS** trong suite offline M6 **42/42**, exit 0, 112653 ms, node:22-slim 1 CPU/1 GiB/256 PID. Đo 3 lượt thiếu và 3 lượt rỗng secret trong cùng container: trước **619–1009 ms**, sau **90–137 ms**; mọi lượt exit 1, có JWT_SECRET, không listening. Lượt đối chứng hiện tại không tái hiện timeout của M5; lịch sử M5 41/42 vẫn giữ trong mục 75. Chưa rà toàn lịch sử Git, chờ M7. |
 | S3 — CORS locked down | `app.mjs::buildCorsMiddleware`, `client/vite.config.js` | `security.test.mjs`: `S3 CORS rejects untrusted origins when CORS_ORIGIN is empty while normal API succeeds` | PASS trong `npm test`; origin lạ không có ACAO. Chrome gọi same-origin `4173/api`, proxy sang `:3001`, nhận JSON và header Express. |
 | S4 — Ownership & role checks | `auth/middleware.mjs`, auth/jobs/previews/admins/settings | 4 ca `auth-admins-settings.test.mjs`, `jobs.test.mjs` và 4 ca `uploads.test.mjs` | Đều PASS. Chrome 7 login/4 role; logout 204, token cũ 401; khóa Admin khiến login 403/token cũ 401; Thảo gọi API Superadmin 403; staff3/customer2 đọc GS-1024/ảnh 404. Customer gọi PATCH job trả 403 do sai role, staff ngoài phân công trả 404. |
 | S5 — Upload bounds & magic bytes | `previews/routes.mjs`, `previews/storage.mjs` | `uploads.test.mjs`: `S5 upload accepts exact 5 MiB PNG and JPEG with random server paths and rejects 5 MiB + 1 byte`; `S5 upload verifies magic bytes, rejects spoofed MIME files, and leaves zero orphans`; `S4 S5 GET preview streams raw image bytes with safe headers only to booking owner, assigned staff, and admin` | 4/4 uploads PASS trong suite (gồm ca quyền). Chrome upload PNG 291 bytes/JPEG 790 bytes, 201; AuthorizedImage hiển thị Blob, GET 200 với MIME đúng, `private, no-store`, bytes khớp; xem mục 6. |
@@ -155,11 +213,12 @@ Triển khai trong [previews/routes.mjs](server/src/previews/routes.mjs) và [pr
 
 **Đã có trên nền 207f245:** các module M4 TV1/TV2/TV3, router TV3 và callback nhắc lịch được mount; payment dùng chung helper reservation. TV1 đã build production client và chạy nghiệm thu G2/G8/G11, seed hai lần, dữ liệu sau restart không seed trên PostgreSQL 17.12. Chi tiết và giới hạn ở mục 5–7 và nhật ký 75.
 
+**Cập nhật M6 TV1:** S2 fail-fast đã đạt suite offline **42/42** trên môi trường giới hạn ở mục 2; không còn ghi S2 fail là việc chưa làm. Kết quả lịch sử M5 được giữ nguyên trong nhật ký 75.
+
 **Còn cần xử lý hoặc xác nhận:**
 
-- **S2 chưa xanh trong lượt suite:** `npm test` 41/42 trong 87,92 giây; ca chờ process thiếu JWT_SECRET timeout 2500 ms. Probe riêng vẫn exit 1 sau 2990 ms. Không sửa test/timeout; cần kiểm trên môi trường diễn tập M6 và xử lý nguyên nhân nếu lặp lại.
 - **TV2 client:** `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` reload HTTP 200, assets/API proxy hoạt động nhưng UI `Không tìm thấy trang` vì route chưa mount. Prefix return trong AuthContext không thay cho route xử lý VNPAY. Cần TV2 hoàn thiện; phiên TV1 không sửa client/server.
 - G8: customer2 đọc booking/preview ngoài scope 404; PATCH Job trả **403** do sai role Staff, theo contract. Staff ngoài phân công sửa Job trả 404. Không ghi cả hai thao tác thành 404 nếu thực tế khác.
 - **TV2:** hai lượt **VNPAY Sandbox thật 30%/70%**, fail/cancel/replay/late capture và trace đã che bí mật; Mailpit thật cho nhắc theo makeup/shoot, nội dung và chống gửi trùng. Fixture ký HMAC offline của bộ test và bước chuẩn bị GS-1024 không thay thế các lượt sandbox/Mailpit.
-- **M6:** bản sao sạch, môi trường giới hạn theo rubric, kiểm lại toàn bộ contract/check từ seed riêng và G1–G11. Phiên này kiểm checkout 207f245 trên host Node 22/PG17, chưa phải bản sạch/zip hoặc môi trường 1 CPU/1 GB/256 process của lượt chấm.
+- **M6 toàn nhóm còn chờ:** hạ tầng TV1 đã kiểm export sạch `ea294db` + startup fix trên node:22-slim 1 CPU/1 GiB/256 PID, PG17 nội bộ, suite offline 42/42, seed 2 lần và HTTP từ peer. Còn diễn tập đầy đủ contract/check từ seed riêng, G1–G11, sandbox/Mailpit, bản ứng viên và phối hợp cả nhóm; lượt này chưa thay thế toàn bộ M6 hoặc kiểm zip M7.
 - **M7–M8:** chủ sở hữu TV2/TV3 chốt các dòng R/S và mục 8/9; tổng hợp SELF_ASSESSMENT_REPORT, link PO, rà lịch sử secret, dựng zip giữ .git và client/dist nhưng loại node_modules/.env/uploads runtime, marking.env riêng và hai biên bản giải nén; chưa tạo bản nộp hoặc nộp Classroom.
