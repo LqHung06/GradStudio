@@ -1,6 +1,6 @@
 # BACKEND.md — GradStudio PA#4
 
-> Bản khung khởi tạo PA#4 (M0/M2). Các mục triển khai, test và bằng chứng sẽ được cập nhật đầy đủ theo từng mốc trước khi khóa bản nộp.
+> TV1 cập nhật ngày 08/12/2026 trên nền `207f245`: mã Express/PostgreSQL đã tích hợp M4 và kết quả nghiệm thu M5 phần TV1. Các phần TV2/TV3 và nghiệm thu toàn nhóm được chủ sở hữu chốt tại M6–M8; kết quả dưới đây không thay cho giao dịch sandbox thật hoặc lượt Mailpit.
 
 ## 1. Team
 
@@ -48,7 +48,7 @@ Biến môi trường trong `server/.env.example`:
 
 ## 3. Demo accounts
 
-*(Mật khẩu được lưu dạng hash trong bảng `users`; danh sách tài khoản seed dự kiến cho M2:)*
+Đối chiếu `server/src/seed.mjs`: cả **7/7** tài khoản dưới đây đăng nhập qua UI production tại `http://localhost:4173` thành công ngày 08/12/2026, hiển thị đúng navigation và trang của **4 vai trò**. JWT phát hành có TTL **86400 giây**; mật khẩu trong DB là hash `scrypt`, không phải plaintext. Seed còn có ba customer dữ liệu truyện (`u-khoa`, `u-bao`, `u-anh`) với mật khẩu ngẫu nhiên, không phải tài khoản demo đăng nhập.
 
 | Name in examples | Role | User ID | E-mail | Password (demo) | Ghi chú |
 |---|---|---|---|---|---|
@@ -62,43 +62,84 @@ Biến môi trường trong `server/.env.example`:
 
 ## 4. Data model
 
-Schema đề xuất trong `server/db/schema.sql` (đang ở mức khung thiết kế cho phiên chốt M2):
+Schema thực tế: [server/db/schema.sql](server/db/schema.sql), **23 bảng**, PostgreSQL 17. Các trạng thái dùng cột `TEXT` với `CHECK`, không dùng PostgreSQL enum type. PK là `TEXT id` trừ các dòng ghi khác bên dưới. FK mặc định `ON DELETE RESTRICT` khi ghi “restrict”; `CASCADE` và `SET NULL` được chỉ rõ.
 
-- **Nhân sự, phiên và cài đặt:** `users`, `sessions` (theo dõi `jti`/hạn để hỗ trợ thu hồi logout & khóa Admin), `settings` (giờ mở cửa `weekday` / `weekend`, `reminder_hours_before`), `rooms`, `staff_profiles` (`skill`).
-- **Catalog:** `services`, `packages` (`includes_makeup`, `duration_hours`, `edited_photos`, `price`), `extras` (`ex-makeup`, `ex-costume`), `portfolio`, `reviews`.
-- **Tư vấn & Booking:** `conversations` → `messages` → `proposals` + `proposal_items` (`pending`/`accepted`/`declined`/`superseded`) → `bookings` (ràng buộc `UNIQUE(conversation_id)` một booking/thread, snapshot `price`/`deposit`/`remaining`, `editor_id`, `selection_locked_at`) + `booking_items` + `resource_reservations` (khoảng nửa mở theo `date`, `start_time`, `end_time`).
-- **Công việc & Ảnh:** `jobs` (`makeup`/`shoot`/`edit`, duy nhất theo booking + loại ca hoặc item), `photos` (metadata file do server sinh dưới `UPLOAD_DIR`), `photo_selections` (khóa ngoại về `bookings` và `photos`).
-- **Thanh toán & Nhắc lịch:** `payments` (`deposit`/`remaining`, `pending`/`succeeded`/`failed`, `expires_at`, `gateway_ref` unique, `reservation_failure` JSONB), `late_payment_receipts` (tách riêng tiền cổng thực thu nhận sau `expires_at` để Admin đối soát mà không cộng vào booking), `reminders` (`queued`/`sent`/`failed`, `claiming_at` để khóa gửi đồng thời chống gửi trùng).
+| Bảng | PK, FK và ràng buộc thực tế |
+|---|---|
+| `users` | PK `id`; UNIQUE `email`; role CHECK `customer/admin/staff/superadmin`; `password_hash`, `active` mặc định true. |
+| `sessions` | PK `jti`; `user_id → users` CASCADE; `expires_at`, `revoked_at`; index theo user. |
+| `settings` | PK INTEGER `id`, CHECK `id = 1`; weekday/weekend open/close là TEXT; `reminder_hours_before` CHECK 1–168. Định dạng giờ và close > open do API validate. |
+| `rooms` | PK `id`, `name`. |
+| `staff_profiles` | PK/FK `user_id → users` CASCADE; skill CHECK `makeup/photo`. |
+| `services` | PK `id`; `from_price >= 0`; JSONB `shoot_types`, `sort_order`, nội dung và ảnh. |
+| `packages` | PK `id`; `service_id → services` restrict; `duration_hours > 0`, `edited_photos > 0`, `price >= 0`; `includes_makeup`, JSONB `includes`. |
+| `extras` | PK `id`, `name`, `note`; seed `ex-makeup`, `ex-costume`. Không có bảng costumes/tồn kho. |
+| `portfolio` | PK `id`; `service_id → services` restrict; ảnh, alt, thứ tự. |
+| `reviews` | PK `id`; `service_id → services` restrict; rating CHECK 1–5, ngày nhận xét. |
+| `conversations` | PK `id`; `customer_id → users` restrict; `accepted_proposal_id → proposals` SET NULL; status CHECK `unanswered/consulting/scheduled/done`. FK proposal được bổ sung bằng ALTER sau khi tạo bảng proposals. |
+| `proposals` | PK `id`; `conversation_id → conversations` CASCADE; status CHECK `pending/accepted/declined/superseded`; ngày, note, lý do superseded. |
+| `proposal_items` | PK `id`; `proposal_id → proposals` CASCADE; staff → users, room nullable → rooms, đều restrict; UNIQUE `(proposal_id, position)`; kind CHECK `makeup/shoot`. |
+| `messages` | PK `id`; conversation → conversations CASCADE; sender → users restrict; proposal nullable → proposals SET NULL; sender_role CHECK `customer/studio`, message_type CHECK `text/request/proposal`; request JSONB. |
+| `bookings` | PK `code`; customer/editor → users, conversation → conversations, service → services, package → packages, đều restrict; UNIQUE `conversation_id`; status CHECK `awaiting_deposit/booked/completed/cancelled`, payment_status CHECK `unpaid/deposit_paid/paid_in_full`; snapshot giá/cọc/còn lại đều >= 0; `requires_makeup`, JSONB extras/requested_time, `selection_locked_at`, final link và dữ liệu hủy. `reservation_failure` ở booking là TEXT. |
+| `booking_items` | PK `id`; booking → bookings CASCADE; staff → users, room nullable → rooms restrict; UNIQUE `(booking_code, position)`; kind CHECK `makeup/shoot`. |
+| `resource_reservations` | PK `id`; booking → bookings, booking_item → booking_items, đều CASCADE; resource_type CHECK `staff/room`; `resource_id` TEXT đa loại, không phải FK trực tiếp; index `(resource_type, resource_id, shoot_date)`. |
+| `jobs` | PK `id`; booking → bookings CASCADE; booking_item nullable → booking_items SET NULL; staff → users, room nullable → rooms restrict; kind CHECK `makeup/shoot/edit`, status CHECK `todo/in_progress/done`; UNIQUE `(booking_code, booking_item_id)` và partial UNIQUE một makeup, một edit/booking. ID runtime ổn định `J-<code>-<kind>`; edit có ngày/giờ/phòng null. |
+| `photos` | PK `id`; booking → bookings CASCADE; uploaded_by → users restrict; UNIQUE `storage_key`; MIME CHECK JPEG/PNG, size CHECK `0 < size_bytes <= 5242880`. Bytes nằm trên disk, DB chỉ giữ metadata. |
+| `photo_selections` | PK ghép `(booking_code, photo_id)`; booking → bookings, photo → photos, đều CASCADE; position, locked_at. Kiểm ảnh thuộc đúng booking và giới hạn số lượng nằm ở service. |
+| `payments` | PK `id`; booking → bookings CASCADE; customer → users restrict; kind CHECK `deposit/remaining`, status CHECK `pending/succeeded/failed`, amount > 0; gateway_ref và gateway_tx_id UNIQUE; expires_at, confirmed_at; `reservation_failure` JSONB. |
+| `late_payment_receipts` | PK `id`; payment → payments, booking → bookings, đều CASCADE; kind CHECK `deposit/remaining`, amount > 0; gateway_tx_id NOT NULL UNIQUE; mốc cổng trả tiền/mốc nhận/mốc hết hạn, status_label TEXT, trạng thái đối soát. |
+| `reminders` | PK `id`; booking → bookings CASCADE; customer → users restrict; earliest_kind CHECK `makeup/shoot`, email_status CHECK `queued/sent/failed`; thời điểm bắt đầu/gửi, claiming_at/cancelled_at/sent_at/last_error; partial index nhắc chưa hủy. |
+
+Các FK staff/editor kiểm user tồn tại; role, active, skill, ownership và thứ tự nghiệp vụ được service kiểm thêm. DB không có exclusion constraint kiểm trùng lịch: service giữ khóa booking và advisory resource keys có thứ tự, rồi kiểm khoảng nửa mở `[start, end)`. Các unique/partial index trên jobs không thay cho ánh xạ kind/ID trong `createJobsForBooking`.
+
+**Seed kiểm ngày 08/12/2026:** `npm run seed` **hai lần liên tiếp** trên DB trống khác DB test. Cả 23 bảng giữ nguyên số lượng và toàn bộ PK: users 10 (7 demo + 3 dữ liệu truyện), sessions 0, settings 1, rooms 2, staff_profiles 3, services/packages 3/3, extras 2, portfolio 6, reviews 4, conversations 8, messages 7, proposals/proposal_items 1/2, bookings/booking_items 7/13, reservations 17, jobs 17, photos 144, selections 60, payments 5, late receipts 0, reminders 1. Hash mật khẩu, thời điểm tạo mặc định và storage key ảnh seed có thể được sinh lại; đây là reset dữ liệu, không phải migration giữ dữ liệu runtime. Seed dùng TRUNCATE trong transaction, tạo đủ file mới rồi dọn file cũ sau commit. **Không seed khi kiểm persistence.**
 
 ## 5. Rules and checks
 
-| Rule | Enforced in (`server/src/`) | Test (`server/test/`) | Requests / Commands |
+Kết quả TV1 ngày 08/12/2026, Node **22.23.4** + PostgreSQL **17.12**, nền `207f245`. `cd server && npm ci --ignore-scripts` thành công. `npm test` trên **DB trống**: **41/42 PASS**, 1 FAIL S2, 0 skip, **87,920711 giây** (< 5 phút). Giữ nguyên test và timeout. Các phần TV2/TV3 đã merge M4; chủ sở hữu chốt bằng chứng/check/lượt sandbox tại M6, không đánh dấu hoàn tất toàn bộ rule chỉ từ kết quả TV1.
+
+| Rule | Enforced in (`server/src/`) | Test (`server/test/`) | Requests / Commands và kết quả thực chạy |
 |---|---|---|---|
-| R1 — Clash check by person and room | *Pending M4* | *Pending M3* | *Pending M4* |
-| R2 — Booking only after customer agrees | *Pending M4* | *Pending M3* | *Pending M4* |
-| R3 — Server decides the money | *Pending M4* | *Pending M3* | *Pending M4* |
-| R4 — Deposit holds slot, and only then | *Pending M4* | *Pending M3* | *Pending M4* |
-| R5 — Photo choice | *Pending M4* | *Pending M3* | *Pending M4* |
-| R6 — Steps in order | *Pending M4* | *Pending M3* | *Pending M4* |
-| R7 — Changes and cancellations | *Pending M4* | *Pending M3* | *Pending M4* |
-| R8 — Real payment gateway | *Pending M4* | *Pending M3* | *Pending M4* |
-| R9 — Reminder e-mails | *Pending M4* | *Pending M3* | *Pending M4* |
-| S1 — Parameterized queries | *Pending M4* | *Pending M3* | *Pending M4* |
-| S2 — No secret in code or Git | *Pending M4* | *Pending M3* | *Pending M4* |
-| S3 — CORS locked down | *Pending M4* | *Pending M3* | *Pending M4* |
-| S4 — Ownership & role checks | *Pending M4* | *Pending M3* | *Pending M4* |
-| S5 — Upload bounds & magic bytes | *Pending M4* | *Pending M3* | *Pending M4* |
+| R1 — Clash check by person and room | TV3 chốt bằng chứng M6 | TV3 chốt M6 | Chờ TV3 tổng hợp, giữ phạm vi TV1 ở settings/S4. |
+| R2 — Booking only after customer agrees | TV3 chốt M6 | TV3 chốt M6 | Chờ TV3 tổng hợp. |
+| R3 — Server decides the money | TV2/TV3 chốt M6 | TV2/TV3 chốt M6 | Chờ chủ sở hữu tổng hợp. |
+| R4 — Deposit holds slot, and only then | **Phần TV1:** `jobs/service.mjs::createJobsForBooking`; xác nhận cọc/reservation do TV2/TV3 | `jobs.test.mjs`: `R4 verified 30% deposit creates 2 jobs for shoot-only and exactly 3 jobs when makeup comes from package, extra, or both` | Ca này PASS trong `npm test`; Chrome/API thật tạo GS-1024 và xác nhận bằng **fixture HMAC offline**, sinh 3 jobs; GS-1022 chỉ chụp có 2 jobs. Không coi fixture là lượt VNPAY Sandbox thật. |
+| R5 — Photo choice | TV2 chốt M6 | TV2 chốt M6 | Chờ TV2 tổng hợp. |
+| R6 — Steps in order | **Phần TV1:** `jobs/service.mjs`, `previews/routes.mjs`, `StaffJobDetailPage.jsx` | `jobs.test.mjs`: `S4 R6 staff accesses only assigned jobs and cancelled bookings lock writes while keeping GET readable`; `R6 active 70% payment locks shoot/makeup from leaving done with retryAt, reopens on expiry/fail, and locks after paid_in_full` | Cả 2 PASS trong `npm test`. Chrome kiểm shoot/makeup done → in_progress nhận 409, UI hiện `14:15:00 (+07:00)`; đến đúng expiresAt và sau fixture gateway hủy trả 200. Selection/payment/receive thuộc TV2, final-link thuộc TV3 chốt M6. |
+| R7 — Changes and cancellations | TV3 chốt M6 | TV3 chốt M6 | Chờ TV3 tổng hợp. |
+| R8 — Real payment gateway | TV2 chốt M6 | TV2 chốt M6 | Chưa kiểm live sandbox trong phiên M5 TV1; không dùng route test-gateway giả. |
+| R9 — Reminder e-mails | **Phần TV1:** `settings/routes.mjs`; dispatch/mailer do TV2 | `auth-admins-settings.test.mjs`: `R1 R9 S4 settings validates weekday/weekend hours and reminderHoursBefore 1..168 for superadmin only` | PASS trong `npm test`; Chrome lưu lead 36 giờ và hai cặp giờ, nhắc cũ `rm-1017.send_at` không đổi. SMTP/Mailpit, tính nhắc mới và nội dung thư chờ TV2 chốt M6. |
+| S1 — Parameterized queries | `db/`, auth/jobs/previews/admins/settings: placeholder cho dữ liệu; sort jobs dùng allowlist | `security.test.mjs`: `S1 SQL injection payloads in query filters, sort, and IDs never return 500 or leak rows` | PASS trong `npm test`; rà source TV1. TV2/TV3 tự rà query của miền mình. |
+| S2 — No secret in code or Git | `config.mjs`, `start.mjs`, auth đọc JWT_SECRET từ config; thiếu secret dừng | `security.test.mjs`: `S2 server refuses to listen without JWT_SECRET and starts cleanly with a valid secret` | **FAIL** vì timeout 2500 ms ở lượt suite. Probe riêng thiếu secret vẫn **exit 1 sau 2990 ms**, log `Missing required JWT_SECRET environment variable.`. Không đổi test. Phiên này không rà toàn lịch sử Git; rà secret/zip toàn bộ ở M7. |
+| S3 — CORS locked down | `app.mjs::buildCorsMiddleware`, `client/vite.config.js` | `security.test.mjs`: `S3 CORS rejects untrusted origins when CORS_ORIGIN is empty while normal API succeeds` | PASS trong `npm test`; origin lạ không có ACAO. Chrome gọi same-origin `4173/api`, proxy sang `:3001`, nhận JSON và header Express. |
+| S4 — Ownership & role checks | `auth/middleware.mjs`, auth/jobs/previews/admins/settings | 4 ca `auth-admins-settings.test.mjs`, `jobs.test.mjs` và 4 ca `uploads.test.mjs` | Đều PASS. Chrome 7 login/4 role; logout 204, token cũ 401; khóa Admin khiến login 403/token cũ 401; Thảo gọi API Superadmin 403; staff3/customer2 đọc GS-1024/ảnh 404. Customer gọi PATCH job trả 403 do sai role, staff ngoài phân công trả 404. |
+| S5 — Upload bounds & magic bytes | `previews/routes.mjs`, `previews/storage.mjs` | `uploads.test.mjs`: `S5 upload accepts exact 5 MiB PNG and JPEG with random server paths and rejects 5 MiB + 1 byte`; `S5 upload verifies magic bytes, rejects spoofed MIME files, and leaves zero orphans`; `S4 S5 GET preview streams raw image bytes with safe headers only to booking owner, assigned staff, and admin` | 4/4 uploads PASS trong suite (gồm ca quyền). Chrome upload PNG 291 bytes/JPEG 790 bytes, 201; AuthorizedImage hiển thị Blob, GET 200 với MIME đúng, `private, no-store`, bytes khớp; xem mục 6. |
+
+Bằng chứng và giới hạn M5 TV1 được ghi tại [AI-LOG.md, mục 75](AI-LOG.md#L1851) và [brief.md, mục 75](brief.md#L764); phần Checked của AI log có bảng nghiệm thu và tên test/lệnh thực chạy.
 
 ## 6. Uploads
 
-- **Định dạng & giới hạn dự kiến:** chỉ nhận JPEG (`image/jpeg`) và PNG (`image/png`) kiểm bằng **magic bytes** đầu file, mỗi lần 1 file dưới field `file`, tối đa **5 MiB (`5242880` bytes)**.
-- **Nơi lưu:** thư mục cấu hình bởi `UPLOAD_DIR` (mặc định `./uploads`, nằm ngoài `server/src/`) với tên file ngẫu nhiên do server sinh, bỏ qua tên file do client gửi.
-- **Quyền mở:** chỉ người dùng đăng nhập có quyền truy cập booking (`customer` chủ sở hữu, `staff` được phân công vào booking, `admin`) thông qua endpoint tải ảnh có `Authorization: Bearer <token>`, trả đúng `Content-Type` ảnh.
+Triển khai trong [previews/routes.mjs](server/src/previews/routes.mjs) và [previews/storage.mjs](server/src/previews/storage.mjs):
+
+- `POST /api/bookings/:code/previews`: Multer memory storage, `.single('file')`, `limits.files = 1`, tối đa **5 MiB = 5242880 bytes**. Quá kích thước hoặc file thiếu/sai magic trả `400 VALIDATION`; không tin tên file hoặc MIME do client gửi.
+- Kiểm leading bytes: PNG `89 50 4e 47 0d 0a 1a 0a`, JPEG `ff d8 ff`; buffer tối thiểu 12 bytes. Đây là kiểm magic bytes, không phải giải mã/kiểm toàn bộ nội dung ảnh. MIME/phần mở rộng được chọn từ bytes; tên mới `crypto.randomUUID()` + `.png`/`.jpg`, lưu dưới `UPLOAD_DIR` (mặc định `./uploads`, ngoài `server/src/`). `resolveStoragePath` chặn key không phải basename hoặc thoát thư mục.
+- Chỉ Staff được gán **shoot/edit** được ghi. Staff chỉ makeup được gán nhận `403` khi upload; Staff ngoài booking nhận `404`; customer/admin không có quyền upload (403), thiếu token 401. Booking cancelled chặn ghi 409. Kiểm quyền trước multipart và kiểm lại dưới khóa booking → jobs trước INSERT metadata; lỗi sau ghi file được dọn file.
+- `GET /api/bookings/:code/previews/:photoId`: kiểm đúng cặp booking/photo; customer owner, admin và staff được gán bất kỳ job của booking được đọc. Customer/staff ngoài scope nhận 404. Phản hồi có `Content-Type: image/jpeg` hoặc `image/png`, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`. Không expose thư mục uploads qua static public.
+- `AuthorizedImage` lấy Blob qua `fetchAuthorizedBlob` có Bearer token. Ảnh `loading="lazy"` đợi IntersectionObserver gần viewport (`rootMargin: 200px`), placeholder tỷ lệ 4/3; fallback tải ngay nếu thiếu observer. Đổi src/unmount hủy fetch và revoke Blob URL.
+
+**HTTP + UI đã chạy:** Tuấn upload qua form Staff của **GS-1024**, PNG **291 bytes**, JPEG **790 bytes** do Chrome canvas xuất; cả hai **201**. UI mở Blob thực, GET **200**, byte count khớp, MIME đúng và `Cache-Control: private, no-store`. Linh/Thảo/Mai được đọc; staff3/customer2 mở ảnh nhận 404, staff3 upload 404. Sau restart không seed, metadata và cả file trên disk vẫn đọc được. `uploads.test.mjs` **4/4 PASS**, gồm đúng ngưỡng 5242880, quá 1 byte, giả MIME/magic, tên đường dẫn và kiểm không có orphan.
 
 ## 7. Sign-in
 
-- Front end giữ JWT ở `localStorage` qua `AuthContext` (`client/src/auth/AuthContext.jsx`) để duy trì phiên khi reload trang hoặc quay về từ cổng thanh toán ngoài trình duyệt; khi đăng xuất hoặc gặp `401`, front end xóa token/user khỏi `localStorage` và chuyển về `/sign-in` kèm thông báo.
-- Server ký JWT bằng `JWT_SECRET` với `exp <= 24h`, đọc `role` từ token đã verify và đối chiếu trạng thái `active` / `sessions` trong PostgreSQL.
+- [auth/routes.mjs](server/src/auth/routes.mjs) xác thực e-mail bằng truy vấn tham số (không phân biệt hoa/thường), mật khẩu hash `crypto.scrypt` với salt ngẫu nhiên từng user, so sánh `timingSafeEqual`. Sai mật khẩu và e-mail không tồn tại cùng trả `401 INVALID_CREDENTIALS`, message `Email hoặc mật khẩu không đúng`; account bị khóa trả `403` khi login.
+- Token ký **HS256**, claim `sub`, `jti`, `role`, `iat`, `exp`; thời hạn phát hành **86400 giây (24h)** theo đồng hồ thực `Date.now()`, không dùng APP_NOW nghiệp vụ. Mỗi login lưu `sessions(jti, user_id, expires_at)`. Login giữ khóa user để đồng bộ với khóa Admin.
+- [auth/middleware.mjs](server/src/auth/middleware.mjs) chỉ verify HS256, kiểm chữ ký/hạn JWT, tồn tại session đúng user, `revoked_at IS NULL`, session còn hạn, user active và role DB khớp claim. Không tin role từ body. Thiếu/sai/hết hạn/thu hồi token trả 401; role không được phép 403; service che tài nguyên ngoài ownership bằng 404.
+- `POST /api/auth/logout` ghi `sessions.revoked_at`, trả 204. Trình duyệt xóa token/user dù server logout gặp lỗi. Đổi JWT_SECRET rồi restart khiến token chữ ký cũ bị 401; **không cần seed hoặc xóa dữ liệu DB**.
+- [AuthContext.jsx](client/src/auth/AuthContext.jsx) giữ token ở `localStorage.gradstudio_token`, user ở `gradstudio_user` để duy trì phiên qua reload và quay về từ cổng ngoài. Khi khởi tạo có token thì gọi `/api/auth/me` xác minh; dùng `navigateRef` giữ callback/effect ổn định khi chuyển route. Không lưu JWT trong cookie HttpOnly; storage chỉ là trạng thái client, server luôn xác minh lại.
+- `apiFetch`/`fetchAuthorizedBlob` chụp token cho từng request; chỉ xử lý 401 nếu token của request còn khớp token hiện tại. `handleUnauthorized` đối chiếu thêm `failedToken`, xóa phiên và chuyển `/sign-in` kèm thông báo tiếng Việt và return location. Đây là bảo vệ stale-token 401 theo source; không để response cũ xóa phiên mới. Sai thông tin login dùng cơ chế bỏ qua redirect để hiện một lỗi trên form.
+- Return path được giới hạn theo role và giữ query/hash. Prefix customer có `/thanh-toan`, nhưng route `/thanh-toan/ket-qua` **chưa được khai báo trong `client/src/routes/customer.jsx` ở nền 207f245**: static server tải SPA/assets bình thường nhưng UI hiện `Không tìm thấy trang`. Đây là phần tích hợp client TV2 còn thiếu, không được tính là xác nhận thanh toán M5 hoàn tất.
+
+**Browser đã kiểm:** 7/7 demo login đúng role/nav và TTL 86400; hai lỗi login giống hệt status/body/message 401; logout 204, DB revoked và replay token 401. Giữ token cũ, đổi JWT_SECRET/restart không seed, reload route bảo vệ: `/auth/me` 401, localStorage bị xóa, `/sign-in` hiện `Vui lòng đăng nhập lại`; login lại đọc được Job và dữ liệu mới. Lượt đầu có 2 response proxy 500 khi dừng Express giữa request đang tải. Một lượt chỉ đợi networkidle vẫn trùng với effect tải Job của SPA và có 1 proxy 500. Lượt đối chứng chờ rõ `GET /api/jobs` 200 rồi mới restart đạt 401 → banner → login 200, dữ liệu nguyên vẹn, **0 response 5xx và 0 lỗi JavaScript**; giữ đầy đủ các lượt trong bằng chứng.
 
 ## 8. Payments and reminders
 
@@ -112,5 +153,13 @@ Schema đề xuất trong `server/db/schema.sql` (đang ở mức khung thiết 
 
 ## 10. Not done
 
-- Khung khởi tạo PA#4 (`chore/pa4-setup`): mới dựng cấu trúc, `AGENTS.md`, `server/package.json`, `server/.env.example` và khung thiết kế `server/db/schema.sql`.
-- Chưa triển khai `npm run seed`, các module nghiệp vụ/bảo mật trong `server/src/`, bộ test `server/test/`, xác nhận giao dịch cổng thanh toán sandbox và luồng SMTP.
+**Đã có trên nền 207f245:** các module M4 TV1/TV2/TV3, router TV3 và callback nhắc lịch được mount; payment dùng chung helper reservation. TV1 đã build production client và chạy nghiệm thu G2/G8/G11, seed hai lần, dữ liệu sau restart không seed trên PostgreSQL 17.12. Chi tiết và giới hạn ở mục 5–7 và nhật ký 75.
+
+**Còn cần xử lý hoặc xác nhận:**
+
+- **S2 chưa xanh trong lượt suite:** `npm test` 41/42 trong 87,92 giây; ca chờ process thiếu JWT_SECRET timeout 2500 ms. Probe riêng vẫn exit 1 sau 2990 ms. Không sửa test/timeout; cần kiểm trên môi trường diễn tập M6 và xử lý nguyên nhân nếu lặp lại.
+- **TV2 client:** `/thanh-toan/ket-qua?vnp_TxnRef=TEST123` reload HTTP 200, assets/API proxy hoạt động nhưng UI `Không tìm thấy trang` vì route chưa mount. Prefix return trong AuthContext không thay cho route xử lý VNPAY. Cần TV2 hoàn thiện; phiên TV1 không sửa client/server.
+- G8: customer2 đọc booking/preview ngoài scope 404; PATCH Job trả **403** do sai role Staff, theo contract. Staff ngoài phân công sửa Job trả 404. Không ghi cả hai thao tác thành 404 nếu thực tế khác.
+- **TV2:** hai lượt **VNPAY Sandbox thật 30%/70%**, fail/cancel/replay/late capture và trace đã che bí mật; Mailpit thật cho nhắc theo makeup/shoot, nội dung và chống gửi trùng. Fixture ký HMAC offline của bộ test và bước chuẩn bị GS-1024 không thay thế các lượt sandbox/Mailpit.
+- **M6:** bản sao sạch, môi trường giới hạn theo rubric, kiểm lại toàn bộ contract/check từ seed riêng và G1–G11. Phiên này kiểm checkout 207f245 trên host Node 22/PG17, chưa phải bản sạch/zip hoặc môi trường 1 CPU/1 GB/256 process của lượt chấm.
+- **M7–M8:** chủ sở hữu TV2/TV3 chốt các dòng R/S và mục 8/9; tổng hợp SELF_ASSESSMENT_REPORT, link PO, rà lịch sử secret, dựng zip giữ .git và client/dist nhưng loại node_modules/.env/uploads runtime, marking.env riêng và hai biên bản giải nén; chưa tạo bản nộp hoặc nộp Classroom.
