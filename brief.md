@@ -759,3 +759,68 @@ Sau do comment nho thanh vien lien quan review $humanizer:humanizer
 ```text
 Cap nhat theo review cua Hung
 ```
+
+
+## 75. [TV1 · 08/12/2026 · Codex] PA#4 M5 — Nghiệm thu backend/client TV1 và cập nhật BACKEND.md
+
+```text
+Đọc `AGENTS.md`, `BACKEND.md`, `client/vite.config.js`, `server/db/schema.sql`, `server/src/seed.mjs`, `server/src/auth/`, `server/src/previews/` và
+    `../ke-hoach-PA4/TV1-nen-tang-staff-superadmin.md` (mục 4, 5.3, 11.1, 11.2).
+
+    Toàn bộ PR M4 (#51, #54, #55, #56) đã merge vào `origin/main` (`207f245`). Hãy thực hiện phần việc **M5 của TV1 (Hưng)** theo đúng quy tắc `AGENTS.md`: **không sửa test trong
+    `server/test/`, không sửa logic nghiệp vụ TV2/TV3, không commit secret/`.env`, và báo cáo trung thực mọi kết quả thực chạy — dừng lại trước khi commit/push/tạo PR để mình duyệt
+    trước**.
+
+    ### 1. Đồng bộ nền mới và tạo nhánh làm việc
+    - Chạy `git fetch origin --prune`, kiểm tra `git status -sb` sạch, chuyển sang `main`, `git pull origin main` (xác nhận đang ở `207f245`), rồi tạo nhánh mới
+    `docs/pa4-tv1-m5-verify`.
+    - Kiểm tra trên PostgreSQL 17 tạm (dọn container sau khi chạy xong):
+      1) Chạy `npm test` trên DB trống (báo đúng số pass/fail và thời lượng; nếu S2 gặp timeout 2500ms thì ghi rõ thực tế, không sửa test).
+      2) Trên một DB trống khác, chạy `npm run seed` **2 lần liên tiếp** để xác nhận idempotent (số lượng bản ghi & ID giữ nguyên).
+      3) Chạy `npm start` và xác nhận HTTP phản hồi trong 30 giây.
+
+    ### 2. Build `client/dist/` và nghiệm thu M5 phần TV1 trên browser thật (`http://localhost:4173`)
+    - Chạy `cd client && npm ci && npm run build`, phục vụ `client/dist/` qua `npx vite preview --port 4173` (proxy `/api` → Express `:3001`).
+    - Thực thi và thu bằng chứng cho các kịch bản TV1 trong mục 11.1 của kế hoạch:
+      - **G2 (Auth & JWT):**
+        - Đăng nhập đủ 7 tài khoản demo (`linh`, `customer2`, `thao`, `mai`, `tuan`, `staff3`, `superadmin`); kiểm 4 vai trò trên UI; sai mật khẩu/email trả lỗi 401 đồng nhất;
+        logout thu hồi phiên.
+        - Kiểm **đổi `JWT_SECRET`** rồi restart server (không seed) khi trình duyệt đang giữ token cũ: server trả `401`, UI xóa phiên và đưa về `/sign-in` kèm thông báo tiếng Việt,
+        đăng nhập lại thấy dữ liệu vẫn còn.
+      - **G8 (Jobs & Previews):**
+        - Đối chứng booking chỉ chụp (đúng 2 jobs `shoot`/`edit`) vs booking có makeup (đúng 3 jobs `makeup`/`shoot`/`edit`).
+        - Staff chỉ thấy/sửa việc được gán; `tuan` upload ảnh JPEG/PNG thật (≤5 MiB) và mở được qua `AuthorizedImage` (kiểm `Content-Type` và `Cache-Control: private, no-store`);
+        `staff3` và `customer2` bị từ chối (`404`) khi mở/sửa `GS-1024`.
+        - Kiểm khóa job `shoot`/`makeup` đang `done` khi có giao dịch 70% `pending` còn hạn (`409` hiển thị `retryAt` trên `StaffJobDetailPage`), và mở khóa lại sau khi hết
+        hạn/thất bại.
+      - **G11 (Superadmin & Settings):**
+        - Superadmin xem/tạo/khóa-mở tài khoản Admin, cập nhật giờ mở cửa (weekday/weekend) và `reminderHoursBefore`; xác nhận `thao` (`admin`) gọi API Superadmin bị `403`.
+      - **Proxy & reload trên `http://localhost:4173`:**
+        - Reload trực tiếp tại các route sâu (`/staff/jobs`, `/superadmin/admins`, `/thanh-toan/ket-qua?vnp_TxnRef=TEST123`), xác nhận asset tải đúng, `/api` đi qua proxy `:3001`,
+        không có lỗi JS console ngoài ý muốn.
+      - **Restart server KHÔNG seed:**
+        - Sau khi thực hiện các thay đổi ở G8/G11 (upload preview, sửa settings/admin, cập nhật job), tắt và bật lại Express **không chạy seed**, xác nhận dữ liệu mới vẫn đọc lại
+        nguyên vẹn từ PostgreSQL 17.
+    - Ghi nhận rõ nếu phát hiện bất kỳ lỗi nào trên `client/` hoặc `server/` (báo thẳng, không tự ý sửa ngoài phạm vi khi chưa hỏi).
+
+    ### 3. Cập nhật các mục TV1 phụ trách trong `BACKEND.md`
+    Hiện `BACKEND.md` vẫn là bản khung M0/M2 còn chữ "dự kiến / Pending". Hãy cập nhật **chính xác theo mã nguồn thực tế và kết quả vừa chạy** cho các mục TV1 phụ trách (theo bảng
+    mục 11.2 kế hoạch):
+    - **Mục 3 (Demo accounts):** đối chiếu đúng 7 tài khoản trong `server/src/seed.mjs` và ghi nhận đã kiểm đăng nhập thực tế (bỏ chữ "dự kiến").
+    - **Mục 4 (Data model):** đối chiếu đủ các bảng, khóa chính/ngoại, enum/ràng buộc thực tế trong `server/db/schema.sql` (bỏ chữ "đề xuất").
+    - **Mục 6 (Uploads):** ghi đúng triển khai thực tế của `server/src/previews/` (Multer 1 field `file`, tối đa 5 MiB / `5242880` bytes, kiểm magic bytes JPEG/PNG, lưu tên ngẫu
+    nhiên dưới `UPLOAD_DIR`, header `Cache-Control: private, no-store`, quyền đọc/ghi theo role/ownership và bằng chứng HTTP thực chạy).
+    - **Mục 7 (Sign-in):** ghi đúng triển khai thực tế của `server/src/auth/` và `client/src/auth/AuthContext.jsx` (lưu token ở `localStorage` để giữ phiên qua reload & VNPAY
+    return, bảo vệ stale-token 401, JWT `exp <= 24h`, bảng `sessions` + kiểm `active`, logout/401/đổi `JWT_SECRET`).
+    - **Mục 5 (Rules and checks):** chỉ điền các dòng thuộc TV1 (`S1–S5`, phần `R4`/`R6`/`R9` của TV1 nếu đã kiểm chứng rõ tên file/test/lệnh); phần của TV2/TV3 giữ ghi chú chờ
+    TV2/TV3 chốt ở M6, không bịa.
+    - **Mục 10 (Not done):** cập nhật trung thực hiện trạng sau M4 + M5 TV1 (nêu rõ phần còn chờ: lượt VNPAY sandbox 30%/70% + Mailpit của TV2, diễn tập bản sạch M6, tổng hợp báo
+    cáo M7–M8).
+    - Giữ nguyên khung mục 1, 2, 8, 9 (chỉ ghi chú đúng thực tế nếu cần, không thay thế phần của TV2/TV3).
+
+    ### 4. Nhật ký và kiểm tra sạch trước khi báo cáo
+    - Thêm **mục 75** vào `brief.md` (nguyên văn prompt này) và `AI-LOG.md` (ghi rõ công cụ, kiểm chứng thực tế, bảng kết quả, tính đúng dòng anchor `brief.md#L...`).
+    - Dọn sạch container PostgreSQL tạm, thư mục uploads tạm và file kiểm tạm; kiểm `git diff --check`, `git status -sb` (xác nhận `client/dist/` vẫn ignored, không có diff ngoài
+    `BACKEND.md`, `brief.md`, `AI-LOG.md`).
+    - **Chưa commit, chưa push, chưa mở PR.** Trả về tóm tắt bảng kết quả từng ca nghiệm thu, `git diff --stat` và các điểm cần lưu ý (nếu có) để mình duyệt trước.
+```
