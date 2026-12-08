@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
 import { Layout } from '../../components/Layout.jsx';
@@ -9,18 +9,14 @@ import {
   BOOKING_STATUS,
   PAYMENT_ITEM_STATUS,
   PAYMENT_STATUS,
+  formatDateTime,
 } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
+import { redirectToPaymentGateway, useResetOnPageShow } from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
-
-function formatDateTimeVi(iso) {
-  const m = typeof iso === 'string' && /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(iso);
-  return m ? `${m[4]} ngày ${m[3]}/${m[2]}/${m[1]}` : iso || '';
-}
 
 export function PaymentResultPage() {
   const { paymentId } = useParams();
-  const navigate = useNavigate();
   const paymentReq = useFetch(paymentId ? `/api/payments/${encodeURIComponent(paymentId)}` : null);
   const payment = paymentReq.data?.payment || null;
   const booking = paymentReq.data?.booking || null;
@@ -29,6 +25,12 @@ export function PaymentResultPage() {
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState(null);
   const retryingRef = useRef(false);
+
+  const resetRetrying = useCallback(() => {
+    retryingRef.current = false;
+    setRetrying(false);
+  }, []);
+  useResetOnPageShow(resetRetrying);
 
   async function handleRetryPayment() {
     if (!payment || !booking || retryingRef.current) return;
@@ -40,10 +42,9 @@ export function PaymentResultPage() {
         method: 'POST',
         body: { kind: payment.kind },
       });
-      navigate(res.redirectUrl);
+      redirectToPaymentGateway(res.redirectUrl);
     } catch (err) {
       setRetryError(err?.message || 'Không thể tạo giao dịch mới, vui lòng thử lại.');
-    } finally {
       retryingRef.current = false;
       setRetrying(false);
     }
@@ -82,6 +83,14 @@ export function PaymentResultPage() {
   const isFailed = payment?.status === 'failed';
   const isPending = payment?.status === 'pending';
 
+  const canRetryPending =
+    isPending &&
+    booking &&
+    booking.status !== 'cancelled' &&
+    booking.status !== 'completed' &&
+    ((payment.kind === 'deposit' && booking.paymentStatus === 'unpaid') ||
+      (payment.kind === 'remaining' && booking.paymentStatus === 'deposit_paid'));
+
   const canRetryFailed =
     isFailed &&
     booking &&
@@ -116,7 +125,7 @@ export function PaymentResultPage() {
           </header>
 
           <AsyncState
-            loading={paymentReq.loading}
+            loading={paymentReq.loading && !payment}
             error={paymentReq.error}
             onRetry={paymentReq.reload}
             isEmpty={!payment || !booking}
@@ -160,7 +169,17 @@ export function PaymentResultPage() {
                   {payment.expiresAt && (
                     <div className="package-summary-item">
                       <dt>Hết hạn giao dịch</dt>
-                      <dd>{formatDateTimeVi(payment.expiresAt)}</dd>
+                      <dd>
+                        <time dateTime={payment.expiresAt}>{formatDateTime(payment.expiresAt)}</time>
+                      </dd>
+                    </div>
+                  )}
+                  {payment.receivedAt && (
+                    <div className="package-summary-item">
+                      <dt>Máy chủ xác minh lúc</dt>
+                      <dd>
+                        <time dateTime={payment.receivedAt}>{formatDateTime(payment.receivedAt)}</time>
+                      </dd>
                     </div>
                   )}
                 </dl>
@@ -334,13 +353,42 @@ export function PaymentResultPage() {
 
                 {isPending && (
                   <div className="payment-muted-box">
-                    <p>Giao dịch {payment.id} vẫn đang chờ xử lý tại cổng thanh toán thử nghiệm.</p>
-                    <Link
-                      className="button button-coral"
-                      to={`/test-gateway/${encodeURIComponent(payment.id)}`}
-                    >
-                      Mở lại cổng thanh toán
-                    </Link>
+                    <p>
+                      Giao dịch {payment.id} đang chờ hoàn tất tại cổng thanh toán VNPAY Sandbox.
+                      {payment.expiresAt
+                        ? ` Hạn giao dịch: ${formatDateTime(payment.expiresAt)}.`
+                        : ''}
+                    </p>
+                    {retryError && (
+                      <p className="form-alert" role="alert">
+                        {retryError}
+                      </p>
+                    )}
+                    <div className="catalog-card-actions">
+                      <button
+                        type="button"
+                        className="button button-dark"
+                        onClick={paymentReq.reload}
+                      >
+                        Làm mới trạng thái
+                      </button>
+                      {canRetryPending && (
+                        <button
+                          type="button"
+                          className="button button-coral"
+                          disabled={retrying}
+                          onClick={handleRetryPayment}
+                        >
+                          {retrying ? 'Đang tạo giao dịch mới…' : 'Tạo giao dịch mới'}
+                        </button>
+                      )}
+                      <Link
+                        className="button button-outline"
+                        to={`/my-bookings/${encodeURIComponent(booking.code)}`}
+                      >
+                        Quay lại booking {booking.code}
+                      </Link>
+                    </div>
                   </div>
                 )}
               </>

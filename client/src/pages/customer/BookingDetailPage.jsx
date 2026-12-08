@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
 import { Layout } from '../../components/Layout.jsx';
@@ -13,11 +13,11 @@ import {
   getStatusLabel,
 } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
+import { redirectToPaymentGateway, useResetOnPageShow } from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
 
 export function BookingDetailPage() {
   const { code } = useParams();
-  const navigate = useNavigate();
   const bookingReq = useFetch(code ? `/api/bookings/${encodeURIComponent(code)}` : null);
   const booking = bookingReq.data?.booking || null;
   const isNotFound = bookingReq.error?.status === 404;
@@ -25,6 +25,12 @@ export function BookingDetailPage() {
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState(null);
   const payingRef = useRef(false);
+
+  const resetPaying = useCallback(() => {
+    payingRef.current = false;
+    setPaying(false);
+  }, []);
+  useResetOnPageShow(resetPaying);
 
   async function handleStartDeposit() {
     if (!booking || payingRef.current) return;
@@ -36,10 +42,12 @@ export function BookingDetailPage() {
         method: 'POST',
         body: { kind: 'deposit' },
       });
-      navigate(res.redirectUrl);
+      redirectToPaymentGateway(res.redirectUrl);
     } catch (err) {
       setPayError(err?.message || 'Không thể khởi tạo thanh toán cọc, vui lòng thử lại.');
-    } finally {
+      if (err?.status === 409) {
+        bookingReq.reload();
+      }
       payingRef.current = false;
       setPaying(false);
     }
@@ -97,7 +105,7 @@ export function BookingDetailPage() {
           </header>
 
           <AsyncState
-            loading={bookingReq.loading}
+            loading={bookingReq.loading && !booking}
             error={bookingReq.error}
             onRetry={bookingReq.reload}
             isEmpty={!booking}

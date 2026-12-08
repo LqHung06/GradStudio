@@ -905,3 +905,28 @@ Kiệt phụ trách VNPAY Sandbox 30%/70%, route quay về và Mailpit. Hưng đ
 
 Lúc 21:00, đưa mình đoạn tin dán vào nhóm gồm nhánh/SHA, ca đã qua và từng việc đang chờ ai. Trước 23:59, kiểm lại các lỗi TV3 còn mở, ghi Changed, Rejected và Checked theo kết quả thực tế trong AI-LOG.md, rồi gửi diff, bằng chứng và gợi ý mỗi file một commit để mình duyệt. Chuẩn bị danh sách ca cần chạy lại trên bản sạch cho M6 ngày 10/12.
 ```
+
+## 78. [TV2 · 08/12/2026 · Antigravity] PA#4 M5 — Nối Frontend khách hàng (VNPAY Sandbox return, AuthorizedImage gallery, gỡ TestGateway PA#3)
+
+```text
+Làm cho t phần tiếp theo của t đi, lịch là ntn r
+```
+
+
+```text
+Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy rà soát và kiểm tra kỹ toàn bộ thay đổi PA#4 M5 Frontend khách hàng đang có trên nhánh `feat/pa4-tv2-m5` trước khi commit và mở PR:
+
+1. Kiểm tra logic & trường hợp biên trên tất cả file đã thêm/sửa (`paymentRedirect.js`, `PaymentReturnPage.jsx`, `customer.jsx`, `BookingDetailPage.jsx`, `BookingGalleryPage.jsx`, `PaymentResultPage.jsx`):
+   - Chuyển hướng VNPAY Sandbox (`redirectToPaymentGateway`): chỉ chấp nhận URL `https://`, chặn URL không hợp lệ, và khôi phục trạng thái nút khi trình duyệt bấm Back từ VNPAY (bfcache `pageshow`) ở cả 3 màn cọc 30%, trả 70% và thử thanh toán lại.
+   - Đường về `/thanh-toan/ket-qua` (`PaymentReturnPage.jsx`): tách query an toàn, từ chối thiếu tham số/trùng khóa, luôn xác minh qua `POST /api/payments/confirm` (không tin query chưa xác minh), thành công điều hướng `replace: true` sang `/payments/:paymentId/result`, lỗi `401` giữ nguyên đường dẫn + query qua màn đăng nhập, lỗi `400/404/409/500` báo tiếng Việt rõ.
+   - Gallery G9 (`BookingGalleryPage.jsx`): dùng `<AuthorizedImage>` có Bearer token + lazy load + revoke Blob URL, cấu trúc HTML hợp lệ (không lồng `<div>` trong `<label>`), giữ nguyên form & lỗi `409` khi reload nền.
+   - Gỡ sạch route và liên kết cổng mô phỏng PA#3 (`/test-gateway`).
+
+2. Chạy đầy đủ kiểm tra:
+   - Unit test cho `paymentRedirect.js` (URL hợp lệ/độc hại, query hợp lệ/trùng khóa/thiếu khóa/rỗng, `useResetOnPageShow`).
+   - `cd client && npm run build` (0 lỗi).
+   - Quét tĩnh đảm bảo 0 chuỗi `test-gateway`, `localhost`, `!important`; kiểm `git diff -- server/ docs/api/ mock/` trống và `git diff --check` sạch.
+   - Rà lại `brief.md` và `AI-LOG.md` đúng số mục, đúng anchor dòng, không có dữ liệu nhạy cảm.
+
+3. Nếu tất cả đều sạch và không còn lỗi nào, hãy commit tách gọn theo từng phần, push lên `origin/feat/pa4-tv2-m5` và tạo Pull Request vào `main`.
+```
