@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { apiFetch, ApiError } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
+import { AuthorizedImage } from '../../components/AuthorizedImage.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { Money } from '../../components/Money.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { BOOKING_STATUS, PAYMENT_STATUS, formatMoney } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
+import { redirectToPaymentGateway, useResetOnPageShow } from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
 
 export function BookingGalleryPage() {
@@ -15,7 +17,6 @@ export function BookingGalleryPage() {
 }
 
 function BookingGalleryContent({ code }) {
-  const navigate = useNavigate();
 
   const bookingReq = useFetch(code ? `/api/bookings/${encodeURIComponent(code)}` : null);
   const photosReq = useFetch(code ? `/api/bookings/${encodeURIComponent(code)}/photos` : null);
@@ -49,6 +50,12 @@ function BookingGalleryContent({ code }) {
   const savingRef = useRef(false);
   const payingRef = useRef(false);
   const receivingRef = useRef(false);
+
+  const resetPaying = useCallback(() => {
+    payingRef.current = false;
+    setPaying(false);
+  }, []);
+  useResetOnPageShow(resetPaying);
 
   useEffect(() => {
     if (Array.isArray(photosReq.data?.selectedIds)) {
@@ -163,13 +170,12 @@ function BookingGalleryContent({ code }) {
         method: 'POST',
         body: { kind: 'remaining' },
       });
-      navigate(res.redirectUrl);
+      redirectToPaymentGateway(res.redirectUrl);
     } catch (err) {
       setPayError(err?.message || 'Không thể tạo giao dịch thanh toán 70%, vui lòng thử lại.');
       if (err?.status === 409) {
         bookingReq.reload();
       }
-    } finally {
       payingRef.current = false;
       setPaying(false);
     }
@@ -269,7 +275,7 @@ function BookingGalleryContent({ code }) {
           </header>
 
           <AsyncState
-            loading={bookingReq.loading}
+            loading={bookingReq.loading && !booking}
             error={bookingReq.error}
             onRetry={() => {
               bookingReq.reload();
@@ -336,12 +342,12 @@ function BookingGalleryContent({ code }) {
                             const checked = selectedIds.includes(photo.id);
                             const disabled = isSelectionLocked || saving;
                             return (
-                              <label
+                              <div
                                 key={photo.id}
                                 className={`gallery-photo-card${checked ? ' is-selected' : ''}`}
                               >
-                                <img src={photo.url} alt={photo.alt} loading="lazy" />
-                                <span className="gallery-photo-meta">
+                                <AuthorizedImage src={photo.url} alt={photo.alt} loading="lazy" />
+                                <label className="gallery-photo-meta">
                                   <input
                                     type="checkbox"
                                     checked={checked}
@@ -352,8 +358,8 @@ function BookingGalleryContent({ code }) {
                                     <strong>{photo.id}</strong> ·{' '}
                                     {checked ? '✓ Đã chọn' : 'Chưa chọn'}
                                   </span>
-                                </span>
-                              </label>
+                                </label>
+                              </div>
                             );
                           })}
                         </div>
