@@ -49,14 +49,16 @@ export function BookingForm({ conversation, request, proposal, resources, busy, 
     || form.values.extraIds.includes('ex-makeup');
   const scheduledMakeup = proposal?.items.some(({ kind }) => kind === 'makeup');
   const makeupMismatch = Boolean(selected && proposal && Boolean(selectedMakeup) !== scheduledMakeup);
-  const unavailable = !proposal ? 'Cần đề xuất mới nhất được khách đồng ý trước khi tạo booking.'
-    : !packageList.length || !extras.data || extras.error ? 'Cần tải danh mục gói chụp và dịch vụ thêm.'
+  const agreementBlock = conversation.createBookingBlockedReason
+    || (!proposal ? 'Cần đề xuất mới nhất được khách đồng ý trước khi tạo booking.' : '');
+  const unavailable = agreementBlock || (
+    !packageList.length || !extras.data || extras.error ? 'Cần tải danh mục gói chụp và dịch vụ thêm.'
     : !editors.length || resources.loading || resources.error ? 'Cần có danh sách nhân viên chỉnh ảnh.'
     : busy ? 'Đang xử lý yêu cầu trong hội thoại.'
     : makeupMismatch ? (selectedMakeup
       ? 'Dịch vụ đã chọn cần có ca makeup và thợ makeup. Hãy gửi đề xuất mới để khách đồng ý.'
       : 'Dịch vụ đã chọn không có makeup. Hãy gửi đề xuất mới chỉ có ca chụp để khách đồng ý.')
-    : '';
+    : '');
 
   function change(event) {
     if (!locked) form.handleChange(event);
