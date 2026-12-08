@@ -824,3 +824,48 @@ Cap nhat theo review cua Hung
     `BACKEND.md`, `brief.md`, `AI-LOG.md`).
     - **Chưa commit, chưa push, chưa mở PR.** Trả về tóm tắt bảng kết quả từng ca nghiệm thu, `git diff --stat` và các điểm cần lưu ý (nếu có) để mình duyệt trước.
 ```
+
+
+## 76. [TV1 · 08/12/2026 · Codex] PA#4 M6 — Fail-fast startup và kiểm hạ tầng chấm sạch
+
+```text
+PR #57 đã MERGED vào `origin/main` (`ea294db`). Hãy đọc `AGENTS.md`, `server/src/start.mjs`, `server/src/config.mjs`, `server/test/security.test.mjs`, `BACKEND.md` và
+    `../ke-hoach-PA4/TV1-nen-tang-staff-superadmin.md` (mục 11.1, 11.2).
+
+    Thực hiện phần chuẩn bị **M6 (hạ tầng chấm sạch TV1) & fix fail-fast cho S2** theo đúng quy tắc `AGENTS.md`: **tuyệt đối không sửa `server/test/`, không đụng logic TV2/TV3,
+    không commit secret/`.env`, dừng lại trước khi commit/push/tạo PR để mình review diff và bằng chứng trước**.
+
+    ### 1. Đồng bộ `main` và tạo nhánh mới
+    - Chạy `git fetch origin --prune`, chuyển về `main`, `git pull origin main` (xác nhận đúng `ea294db`), rồi tạo nhánh mới `fix/pa4-tv1-m6-startup`.
+
+    ### 2. Sửa fail-fast trong `server/src/start.mjs` (không sửa test)
+    - Hiện `server/src/start.mjs` import tĩnh `./app.mjs` ở đầu file nên Node phải nạp toàn bộ Express/`pg`/`multer`/`nodemailer` và 35 module trước khi gọi
+    `assertValidStartupConfig(config)`, làm ca S2 vượt ngưỡng `2500 ms` khi CPU tải cao.
+    - Chỉnh `start.mjs` sao cho:
+      - Đọc và kiểm tra cấu hình (`readConfig()`, `assertValidStartupConfig(config)`) **trước** khi nạp `./app.mjs`.
+      - Chỉ dùng `const { createApp } = await import('./app.mjs');` sau khi cấu hình hợp lệ (chuyển `startServer` sang `async` và xử lý lỗi `try/catch` khi chạy trực tiếp).
+      - Giữ nguyên hành vi lắng nghe mọi interface (`app.listen(config.port, ...)`), thông báo lỗi chứa `JWT_SECRET`, mã thoát `1` khi thiếu/rỗng `JWT_SECRET` và không in
+      `listening`.
+
+    ### 3. Kiểm chứng trên môi trường tương đương máy chấm (M6 mục 11.1)
+    - Đo trực tiếp thời gian thoát khi thiếu `JWT_SECRET` trước/sau sửa để đối chứng.
+    - Dựng bản sao sạch (worktree hoặc export sạch không chứa `node_modules`/`.env`) và chạy trong container **`node:22-slim` giới hạn `--cpus=1 --memory=1g --pids-limit=256`** kết
+    nối mạng nội bộ tới container **`postgres:17`**:
+      1) `cd server && npm ci --ignore-scripts` (đo thời lượng).
+      2) **Ngắt mạng ngoài** (chỉ giữ mạng nội bộ tới `postgres:17`), chạy `npm test` trên DB trống: xác nhận **42/42 PASS** (gồm S2), ghi rõ exit code và thời lượng (< 5 phút).
+      3) Trên DB trống khác, chạy `npm run seed` 2 lần liên tiếp và `npm start`: xác nhận phản hồi HTTP trong 30 giây từ container/host khác qua mạng nội bộ (chứng minh bind mọi
+      interface, không chỉ `127.0.0.1`).
+    - Dọn sạch toàn bộ container, mạng Docker tạm, worktree/file kiểm tạm sau khi chạy xong.
+
+    ### 4. Cập nhật tài liệu & nhật ký
+    - Cập nhật `BACKEND.md`:
+      - **Mục 2 (How to run it):** bổ sung đúng lệnh, phiên bản, thời lượng cài/chạy/test đo được trong môi trường `node:22-slim` (1 CPU, 1 GB RAM, 256 process) + `postgres:17`
+      theo bảng mục 11.2 kế hoạch.
+      - **Mục 5 (dòng S2):** cập nhật trạng thái S2 thực chạy mới (kèm thời gian thoát khi thiếu `JWT_SECRET` và kết quả `42/42` trong suite offline).
+      - **Mục 10 (Not done):** bỏ dòng S2 fail nếu đã xanh `42/42` trên môi trường giới hạn, giữ nguyên các phần còn chờ của TV2/TV3 và M6 toàn nhóm / M7–M8.
+      - Giữ nguyên nội dung phần TV2/TV3 ở mục 5, mục 8, mục 9.
+    - Thêm **mục 76** vào `brief.md` (nguyên văn prompt này) và `AI-LOG.md` (ghi rõ thay đổi `start.mjs`, kết quả đo trước/sau, kết quả container `node:22-slim` 1 CPU/1 GB/256
+    process và anchor `brief.md#L...` chính xác).
+    - Kiểm tra `node --check server/src/start.mjs`, `git diff --check`, `git status -sb` (chỉ có `server/src/start.mjs`, `BACKEND.md`, `brief.md`, `AI-LOG.md`), rồi báo lại diff và
+    bảng kết quả để mình duyệt trước khi commit/mở PR.
+```
