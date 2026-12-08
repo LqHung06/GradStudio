@@ -1,0 +1,66 @@
+import { useEffect } from 'react';
+
+/**
+ * Validates that a gateway redirect URL is an external HTTPS URL.
+ */
+export function isSafeGatewayRedirectUrl(url) {
+  if (typeof url !== 'string' || !/^https:\/\//i.test(url.trim())) {
+    return false;
+  }
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Redirects the browser to the signed external payment gateway URL.
+ */
+export function redirectToPaymentGateway(url) {
+  if (!isSafeGatewayRedirectUrl(url)) {
+    throw new Error('Đường dẫn chuyển tới cổng thanh toán không hợp lệ.');
+  }
+  window.location.assign(url.trim());
+}
+
+/**
+ * Resets transient redirecting button state when the browser restores the page from bfcache (Back from VNPAY).
+ */
+export function useResetOnPageShow(onRestore) {
+  useEffect(() => {
+    const handlePageShow = () => {
+      onRestore();
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, [onRestore]);
+}
+
+/**
+ * Extracts raw query parameters returned by VNPAY Sandbox, detecting duplicate keys.
+ */
+export function extractVnpayReturnParams(search) {
+  const query = new URLSearchParams(search || '');
+  const params = {};
+  const seen = new Set();
+  let hasDuplicates = false;
+
+  for (const [key, value] of query.entries()) {
+    if (seen.has(key)) {
+      hasDuplicates = true;
+    }
+    seen.add(key);
+    params[key] = value;
+  }
+
+  const keys = Object.keys(params);
+  const hasRequiredKeys = Boolean(params.vnp_TxnRef && params.vnp_SecureHash);
+  return {
+    params,
+    isEmpty: keys.length === 0,
+    hasDuplicates,
+    hasRequiredKeys,
+  };
+}
