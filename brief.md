@@ -1005,3 +1005,14 @@ Mình là Minh Nhựt, TV3 của GradStudio. Hãy chạy diễn tập chấm PA4
 4. Build client/dist/ từ cùng SHA, mở preview cổng 4173 với /api trỏ tới Express và đi hết G1–G11. Mình phụ trách đối chứng G4–G6 Admin và G10: trùng lịch Mai, đề xuất cũ mất hiệu lực, tạo GS-1024 sau khi Linh đồng ý, khôi phục booking đã cọc bị trùng và đổi/hủy cập nhật đúng slot, job, nhắc lịch. Kiểm lần nữa sau khi restart Express trên cùng DB mà không seed lại. Cùng Kiệt chạy VNPAY Sandbox thật cho cọc 30% và khoản còn lại 70%, để APP_NOW trống. Với Mailpit, kiểm đúng người, giờ, mã booking, địa điểm và số thư khi chạy lại npm run reminders.
 
 5. Tổng hợp mục 5 của BACKEND.md, điền rõ bằng chứng TV3 cho R1, R2 và R7. Cập nhật mục 10 với các ca chưa đạt hoặc chưa chạy, kèm người xử lý. Ghi AI-LOG.md theo kết quả thực tế và chạy git diff --check cùng git diff -- server/test. Gửi mình bản bàn giao có SHA, lệnh, exit code, thời lượng và đường dẫn tới log hoặc ảnh đã che bí mật. Nếu vướng môi trường hay tài khoản sandbox, tiếp tục các ca còn chạy được và ghi chính xác phần đang chờ. Đưa diff để mình duyệt trước khi commit hoặc push.
+
+
+## 82. [TV2 · 09/12/2026 · Antigravity] PA#4 M6 — Chốt contract 11 (153/153) và chạy lại 2 lượt VNPAY Sandbox thật (30%/70%) với APP_NOW trống trên nền 5dfdfe5
+
+```text
+Làm ngay 2 việc đó đi
+```
+
+```text
+xong 70%
+```
