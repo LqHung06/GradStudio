@@ -2019,3 +2019,22 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Mailpit v1.31.3 nhận thư GS-1024 đúng Linh, ngày 24/10, makeup 13:00–14:00, chụp 14:00–16:00, Phòng B. Ba lượt `npm run reminders` exit 0, số thư mục tiêu 0/1/1 và lượt lặp gửi 0 thư mới. Fixture riêng theo đồng hồ thực khớp hạn API, DB và URL VNPAY cho cả hai khoản.
   - Bằng chứng đã che giá trị nhạy cảm lưu ngoài Git ở `GradStudio-TV3-M6-5466529-5YNl5c`. `git diff --check` sạch và `git diff -- server/test` trống. [CI verify của ứng viên](https://github.com/LqHung06/GradStudio/actions/runs/48252101209/job/148124747565)
 - **Commits** Ứng viên `5466529`. Diff ba file tài liệu trên `docs/pa4-tv3-m6` chờ Nhựt duyệt.
+
+
+### 82. [TV2 · 09/12/2026] PA#4 M6 — Chốt `docs/api/11-receive.md` (`153/153`) và 2 lượt VNPAY Sandbox thật (30%/70%) với `APP_NOW` trống trên `5dfdfe5`
+- **Tool:** Antigravity, Node.js, PostgreSQL 17.12, `tools/contract-check.mjs`, Google Chrome qua Vite preview (`:4173`) → Express (`:3001`), VNPAY Sandbox (`sandbox.vnpaytest.vn`).
+- **Request:** [brief.md, mục 82](brief.md#L1010) — Xử lý 2 đầu việc cuối M6 của TV2 theo review PR #62/#63: chốt lệch `GS-1019.requestedTime` ở `docs/api/11-receive.md:81` đạt `153/153` và chạy lại 2 giao dịch VNPAY Sandbox thật (30%/70%) trên nền `5dfdfe5` (`origin/main`) với `APP_NOW` để trống.
+- **Changed:**
+  - `docs/api/11-receive.md`: sửa dòng 81 `GS-1019.requestedTime` thành `null` cho khớp fixture lịch sử trong `seed.mjs` (và `05-bookings.md` nullable) + ghi rõ lý do trong `## Changes`.
+  - `BACKEND.md`: bổ sung kết quả chạy thật M6 ngày 09/12/2026 trên `5dfdfe5` (`APP_NOW` trống) tại mục 8.1 (giữ nguyên bằng chứng lịch sử trước đó bên dưới) và cập nhật mục 10.
+  - `brief.md`, `AI-LOG.md`: ghi mục 82 (`brief.md#L1010`, không chứa bí mật).
+- **Rejected:** Không sửa `server/`, `client/`, `server/test/`, `seed.mjs`, `tools/contract-check.mjs` hay `mock/`; không commit `server/.env` hoặc bất kỳ bí mật nào.
+- **Checked:**
+  - `node tools/contract-check.mjs --validate-only`: **153/153 PASS**, 0 FAIL.
+  - `node tools/contract-check.mjs --only 11-receive.md --base http://localhost:3001` (từ seed mới `gradstudio` trên PostgreSQL 17.12): **4/4 PASS** (`GS-1018` `409`, `GS-1019` `200`, `GS-1019` lặp `409`, `GS-1022` `404`), 0 FAIL.
+  - `cd client && npm run build`: **PASS** (`97 modules`, `3.30s`).
+  - Live VNPAY Sandbox thật trên `5dfdfe5` (`APP_NOW=` trống, đồng hồ thực `09/12/2026`, Google Chrome `:4173` → `sandbox.vnpaytest.vn` → `/thanh-toan/ket-qua`, thẻ test NCB `9704198526191432198`, `GS-1024`):
+    - Cọc 30% (`PAY-3`, `GS1024-PAY3-39fcf3e6`, `gateway_tx_id: 15764479`, `540.000đ`): `created_at: 2026-12-09 18:11:49+07`, `expires_at: 2026-12-09 18:26:49+07` (15 phút TTL), `confirmed_at: 2026-12-09 18:12:27.433+07` → `GS-1024` chuyển `booked / deposit_paid`, sinh 3 jobs + 1 nhắc lịch `rm-87198a0f-430`.
+    - Thanh toán 70% (`PAY-4`, `GS1024-PAY4-a0e9f00e`, `gateway_tx_id: 15764484`, `1.260.000đ`): `created_at: 2026-12-09 18:16:52+07`, `expires_at: 2026-12-09 18:31:52+07`, `confirmed_at: 2026-12-09 18:17:20.918+07` → `GS-1024` chuyển `paid_in_full` (`selection_locked_at` ghi khớp); `PUT /selection` `409`, `PATCH J-GS-1024-shoot` về `in_progress` `409`, `edit` `done` `200`, `PUT /final-link` `200`, `POST /receive` `200` → `completed / paid_in_full`.
+  - Quét bí mật = `0`, `git diff -- server/ client/ mock/ tools/` trống, `git diff --check` sạch, đã tắt sạch server nền.
+- **Commits:** Commit tách gọn (`brief.md`, `docs/api/11-receive.md`, `BACKEND.md`, `AI-LOG.md`) trên nhánh `fix/pa4-tv2-m6-contract11-vnpay` và mở PR vào `main`.
