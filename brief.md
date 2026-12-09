@@ -1016,3 +1016,19 @@ Làm ngay 2 việc đó đi
 ```text
 xong 70%
 ```
+
+## 83. [TV3 · 09/12/2026 · Codex] PA#4 M7 hồ sơ và kiểm bản nộp
+
+Mình là Lê Công Minh Nhựt (TV3, MSSV 24120211). Giúp mình hoàn thành phần M7 của GradStudio PA4 trước 15:00 ngày 11/12/2026, giờ Việt Nam.
+
+Làm trong repo GradStudio. Đọc AGENTS.md, rubric PA4 và mục 11.2–11.3 trong kế hoạch TV3. Mốc sau M6 là c8f7239. Xác nhận SHA ứng viên thực tế với Hưng và đối chiếu các thay đổi sau mốc đó trước khi dùng bằng chứng M6. Ghi nguyên văn prompt vào brief.md.
+
+1. Viết SELF_ASSESSMENT_REPORT.md cho PA4 theo mẫu Classroom. Lập đủ 10 dòng theo rubric. Mỗi dòng ghi điểm tối đa, điểm tự nhận và bằng chứng trỏ tới file, test, check trong BACKEND.md hoặc commit cụ thể. Ghi rõ phần chưa đạt hoặc chưa xác minh. Tính lại tổng và gửi Hưng dùng cho tên 24120184-24120211-24120354_<tổng>.zip.
+
+2. Rà đủ 10 mục BACKEND.md. Kiểm các dòng R1–R9 và S1–S5 có test và cách chạy từ seed mới. Đối chiếu kết quả diễn tập của Nhựt với lượt Kiệt kiểm lại contract 11 và hai giao dịch VNPAY Sandbox. Hoàn thiện mục 9 bằng link bài đăng hoặc phản hồi PO mà nhóm thực sự dựa vào, kèm quyết định tương ứng. Ghi rõ nguồn nào còn chờ xác nhận. Rà mục 10, AGENTS.md, brief.md và AI-LOG.md để hồ sơ khớp với bằng chứng.
+
+3. Giải nén zip Hưng bàn giao vào thư mục mới. Kiểm thư mục .git, SHA từ git rev-parse HEAD, lịch sử từ git log --all, hai lockfile, source, test, hồ sơ và client/dist/. Đối chiếu tổng tự chấm trong zip với tên tệp. Rà manifest, .gitignore và lịch sử Git để xác nhận node_modules, env thật và upload runtime nằm ngoài gói nộp. Từ bản giải nén, dùng DB riêng để kiểm cài đặt, seed, start và mở client/dist qua proxy /api.
+
+4. Kiểm marking.env do Kiệt bàn giao là tệp đính kèm riêng. So tên biến với server/.env.example rồi đối chứng nạp tệp và chạy VNPAY Sandbox với APP_NOW trống. Ghi tên biến và kết quả kiểm, giữ giá trị bí mật trong tệp cục bộ. Nếu chưa có zip, env hoặc link PO, hoàn thành phần kiểm được và ghi rõ đầu việc đang chờ ai.
+
+Cuối lượt, ghi kết quả thực tế vào AI-LOG.md, chạy git diff --check và git diff -- server/test. Gửi mình diff để duyệt và biên bản kiểm độc lập của TV3 gồm SHA, tên zip, tổng điểm, kết quả kiểm hai tệp, bằng chứng và các lỗi còn mở. Gửi kèm SHA đã kiểm để Hưng đối chiếu khi chốt bản nộp ở M8.
