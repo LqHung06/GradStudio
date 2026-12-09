@@ -991,3 +991,17 @@ xong 70%, làm gì tiếp
 ```text
 sửa ngay lỗi Hưng vừa đề xuất
 ```
+
+## 81. [TV3 · 09/12/2026 · Codex] PA#4 M6 diễn tập chấm trên bản tích hợp
+
+Mình là Minh Nhựt, TV3 của GradStudio. Hãy chạy diễn tập chấm PA4 M6 trên bản ứng viên đã tích hợp công việc của cả nhóm và chuẩn bị kết quả để mình bàn giao lúc 20:00 ngày 10/12/2026.
+
+1. Xác nhận SHA ứng viên trên origin/main đã cập nhật. Đọc AGENTS.md, BACKEND.md và checklist §11.1 trong ../ke-hoach-PA4/TV3-chat-booking-admin.md. Ghi prompt này nguyên văn vào brief.md. Dùng bản sao sạch, PostgreSQL 17 và thư mục upload riêng để chạy kiểm.
+
+2. Nhờ Hưng đối chứng môi trường chấm: node:22-slim, 1 CPU, 1 GB RAM, tối đa 256 process. Trong server/, chạy npm ci --ignore-scripts rồi ngắt mạng ngoài. Chạy npm test trên DB trống, giới hạn 5 phút. Dùng một DB khác để chạy seed hai lần, so dữ liệu và ID, rồi xác nhận API trả HTTP từ môi trường proxy trong 30 giây kể từ npm start.
+
+3. Chạy từng file contract 01–13 bằng node tools/contract-check.mjs --only <file.md> và từng check R1–R9, S1–S5 trong BACKEND.md. Trước mỗi file hoặc check, dừng server, seed lại rồi khởi động. Đối chiếu chênh lệch đã ghi ở docs/api/11-receive.md:81 với Kiệt. Nếu còn lệch, lưu request, kết quả mong đợi, kết quả thực tế và người xử lý.
+
+4. Build client/dist/ từ cùng SHA, mở preview cổng 4173 với /api trỏ tới Express và đi hết G1–G11. Mình phụ trách đối chứng G4–G6 Admin và G10: trùng lịch Mai, đề xuất cũ mất hiệu lực, tạo GS-1024 sau khi Linh đồng ý, khôi phục booking đã cọc bị trùng và đổi/hủy cập nhật đúng slot, job, nhắc lịch. Kiểm lần nữa sau khi restart Express trên cùng DB mà không seed lại. Cùng Kiệt chạy VNPAY Sandbox thật cho cọc 30% và khoản còn lại 70%, để APP_NOW trống. Với Mailpit, kiểm đúng người, giờ, mã booking, địa điểm và số thư khi chạy lại npm run reminders.
+
+5. Tổng hợp mục 5 của BACKEND.md, điền rõ bằng chứng TV3 cho R1, R2 và R7. Cập nhật mục 10 với các ca chưa đạt hoặc chưa chạy, kèm người xử lý. Ghi AI-LOG.md theo kết quả thực tế và chạy git diff --check cùng git diff -- server/test. Gửi mình bản bàn giao có SHA, lệnh, exit code, thời lượng và đường dẫn tới log hoặc ảnh đã che bí mật. Nếu vướng môi trường hay tài khoản sandbox, tiếp tục các ca còn chạy được và ghi chính xác phần đang chờ. Đưa diff để mình duyệt trước khi commit hoặc push.
