@@ -1955,14 +1955,14 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Commits:** Commit tách gọn (`brief.md`, `paymentRedirect` + `PaymentReturnPage` + `customer.jsx`, cập nhật `BookingDetailPage`/`BookingGalleryPage`/`PaymentResultPage`, `AI-LOG.md`) và push lên `origin/feat/pa4-tv2-m5` mở PR vào `main`.
 
 
-### 79. [TV2 · 08–09/12/2026] PA#4 M5–M6 — Chạy thật VNPAY Sandbox (30%/70%), Mailpit (R9), vá `vnpay.mjs`, 2 góp ý P2 PR #60 và cập nhật `BACKEND.md`
+### 79. [TV2 · 08–09/12/2026] PA#4 M5–M6 — Chạy thật VNPAY Sandbox (30%/70%), Mailpit (R9), 2 góp ý P2 PR #60 và cập nhật `BACKEND.md`
 - **Tool:** Antigravity (trực tiếp trên nhánh `docs/pa4-tv2-m6-payments-mailpit` tách từ `origin/main` `d262aff`).
-- **Request:** [brief.md, mục 79](brief.md#L935) — Bổ sung 2 góp ý P2 từ review PR #60 của TV1, dựng môi trường PostgreSQL 17.12 + Mailpit v1.34.1 local, chạy thật 2 lượt VNPAY Sandbox (cọc 30% + trả 70%) cùng ca hủy và nhắc lịch Mailpit trên `GS-1024`, rồi cập nhật bằng chứng (đã che bí mật) vào `BACKEND.md`.
+- **Request:** [brief.md, mục 79](brief.md#L935) — Bổ sung 2 góp ý P2 từ review PR #60 của TV1, dựng môi trường PostgreSQL 17.12 + Mailpit v1.34.1 local, chạy thật 2 lượt VNPAY Sandbox (cọc 30% + trả 70%) cùng ca hủy và nhắc lịch Mailpit trên `GS-1024`, cập nhật bằng chứng (đã che bí mật) vào `BACKEND.md`, và xử lý phản hồi review PR #62 của TV1 (giữ một đồng hồ thống nhất ở `vnpay.mjs`, sửa tham chiếu tên file trong `BACKEND.md`).
 - **Changed:**
   - `client/src/pages/customer/paymentRedirect.js`: bổ sung `!parsed.username && !parsed.password` trong `isSafeGatewayRedirectUrl` (chặn URL dạng `https://user@host`).
   - `client/src/pages/customer/PaymentReturnPage.jsx`: thêm bộ gộp request in-flight `inFlightConfirms` theo `${location.search}#${attempt}` (xóa trong `.finally`) để Vite dev `React.StrictMode` chỉ bắn 1 `POST /api/payments/confirm` mà vẫn giữ retry và luồng đăng nhập lại sau `401`.
-  - `server/src/payments/vnpay.mjs`: sửa `buildVnpayRedirectUrl` phát hiện khi `payment.expiresAt <= wallNow` (do `APP_NOW` ghim ở tháng 10/2026) thì ký `vnp_CreateDate` / `vnp_ExpireDate` theo đồng hồ thực + TTL 15 phút để VNPAY Sandbox thật không từ chối `code=15`, trong khi DB và kiểm hạn nội bộ giữ nguyên.
-  - `BACKEND.md`: cập nhật các dòng TV2 tại mục 5 (`R3`, `R4`, `R5`, `R6`, `R8`, `R9`, `S1`), viết đầy đủ mục 8 (`8.1` VNPAY Sandbox thật 30%/70% + ca hủy; `8.2` Mailpit thật R9), và cập nhật mục 10.
+  - `server/src/payments/vnpay.mjs`: revert thay đổi tách đồng hồ sau review PR #62 của TV1 để giữ `vnp_CreateDate`/`vnp_ExpireDate` luôn khớp 100% với `payment.createdAt`/`payment.expiresAt` theo `docs/api/06-payments.md` (chạy live VNPAY để trống `APP_NOW`, chỉ truyền `APP_NOW` riêng cho `npm run reminders`).
+  - `BACKEND.md`: cập nhật các dòng TV2 tại mục 5 (`R3`, `R4`, `R5` dùng đúng `gallery/routes.mjs` & `workflow.test.mjs`, `R6`, `R8`, `R9` dùng đúng `R9-reminder-reschedule.test.mjs`, `S1`), viết đầy đủ mục 8 (`8.1` VNPAY Sandbox 30%/70% + ca hủy + chính sách một đồng hồ; `8.2` Mailpit thật R9 & nêu rõ ca lỗi SMTP trên `rm-1017` queued riêng), và cập nhật mục 10.
   - `brief.md`, `AI-LOG.md`: ghi nhật ký mục 79 (không lưu bất kỳ mật khẩu DB hay khóa VNPAY thật nào).
 - **Rejected:** Không sửa `server/test/`, `docs/api/`, `seed.mjs`, `schema.sql` hay các module thuộc TV1/TV3; không commit `server/.env` hoặc bất kỳ chuỗi bí mật nào.
 - **Checked:**
