@@ -78,7 +78,7 @@ Content-Type: application/json
     },
     "extras": [{"id": "ex-makeup", "name": "Makeup"}],
     "date": "…",
-    "requestedTime": {"start": "…", "note": "…"},
+    "requestedTime": null,
     "items": [
       {
         "kind": "makeup",
@@ -151,5 +151,6 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-09: PA#4 M6 — align `GS-1019.requestedTime` in Example 2 with the seeded historical fixture (`null`, matching nullable `requestedTime` in `05-bookings.md`) so `11-receive.md` passes `4/4` from a fresh seed (`153/153` across all 13 contract files). (TV2)
 - 2026-12-03: PA#4 M2 — make file self-contained from fresh seed using Linh's seeded historical fixtures (`GS-1018` missing `finalLink` → `409`, `GS-1019` ready → `200` + repeat `409`), and clarify atomic transaction updating both booking (`completed`) and conversation (`done`). (TV2)
 - 2026-11-20: initial version: receive final photos and complete booking + conversation. (TV2)
