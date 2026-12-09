@@ -2000,3 +2000,22 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Live Mailpit v1.34.1 (`localhost:1025` / `http://localhost:8025`) trên `rm-e93923d6-22b`: trước hạn (`12:59+07`) 0 thư; đúng hạn (`13:00+07`) 1 thư tới `linh@gradstudio.test` có mã `GS-1024`, mốc giờ và `Địa điểm: Phòng B`; chạy lặp (`14:00+07`) 0 thư mới; ca riêng trên `rm-1017` queued khi SMTP tắt (`19999`) ghi `email_status=failed`.
   - Client build (`cd client && npm run build`) PASS, unit check `paymentRedirect.js` PASS, quét bí mật trong diff = 0, `git diff -- server/test/ docs/api/ mock/` trống, `git diff --check` sạch, 0 conflict markers.
 - **Commits:** Commit tách gọn + merge đồng bộ `origin/main` (`dfda3c7`, sau PR #61) và dời mục `79 → 80` trên `origin/docs/pa4-tv2-m6-payments-mailpit` (PR #62).
+
+## 81. [TV3 · 09/12/2026 · Codex] PA#4 M6 diễn tập chấm trên bản tích hợp
+
+- **Tool** Codex, Git, Docker, PostgreSQL 17, Node test runner, contract-check, Chrome qua Vite preview và Mailpit.
+- **Request** [brief.md, mục 81](brief.md#L995). Diễn tập M6 trên ứng viên chung trước buổi bàn giao lúc 20:00 ngày 10/12/2026, giờ Việt Nam.
+- **Changed**
+  - `brief.md` lưu nguyên văn prompt. `BACKEND.md` mục 5 điền R1, R2 và R7 theo lượt chạy; mục 10 ghi lệch contract và việc còn chờ theo người phụ trách.
+  - Ứng viên `5466529cad8a3fa9cf5194447bcdfc76e88d5c0c` từ `origin/main` sau PR #62. Chạy bản archive sạch trong container riêng; seed, suite và lượt HTTP/UI dùng DB tách nhau và đường dẫn upload riêng.
+- **Rejected**
+  - Contract 11. Linh gọi `POST /api/bookings/GS-1019/receive`, HTTP `200`, booking `completed`; `requestedTime` thực tế là `null`, ví dụ dòng 81 dùng object `{start, note}`. Giao Kiệt chốt contract hoặc seed cùng Hưng. Giữ nguyên contract, code và kỳ vọng đang kiểm.
+  - Workspace chưa có cấu hình merchant Sandbox. Việc xác minh HMAC cục bộ và đối chiếu TTL với `APP_NOW` trống đã chạy. Hai giao dịch Sandbox thật trên ứng viên chờ Kiệt. Môi trường chấm đã có lượt của TV3, chờ lượt đối chứng của Hưng. [Trao đổi trên GitHub](https://github.com/LqHung06/GradStudio/pull/62#issuecomment-7544136167)
+- **Checked**
+  - `npm ci --ignore-scripts --no-audit --no-fund` ở server exit 0 (4,6 giây). Sau cài, API chỉ nối mạng nội bộ. `node:22-slim` chạy Node 22.23.5, cgroup 1 CPU/1 GiB/256 process, PostgreSQL 17.12. `timeout --kill-after=5s 300s npm test` trên DB trống **42/42**, exit 0 (45,8 giây). Bốn file M3 TV3 **17/17**, exit 0 (14,0 giây).
+  - Hai lượt `npm run seed` exit 0 (829/801 ms). Hash dữ liệu nghiệp vụ 23 bảng, ID của 7 booking, 17 job và 144 ảnh cùng byte ảnh khớp. Tách hash mật khẩu có salt, đường dẫn ảnh sinh mới và dấu thời gian mặc định khỏi phép so dữ liệu nghiệp vụ. `npm start` trả `GET /api/services` **200** qua proxy sau 472 ms.
+  - `node tools/contract-check.mjs --validate-only` **153/153**, exit 0. HTTP `--only` từ seed và lần start riêng **152/153**. File 01–13 theo thứ tự **14/14, 9/9, 28/28, 9/9, 16/16, 6/6, 3/3, 29/29, 7/7, 7/7, 3/4, 16/16, 5/5**, exit 1 ở 11; 131 note về giá trị ví dụ lưu kèm. Toàn bộ 14 lượt test theo mã R1–R9/S1–S5 exit 0. S2 quét 553 commit/914 blob reachable và commit message theo các mẫu ghi trong báo cáo, không thấy marker, đường dẫn env hoặc upload runtime.
+  - `npm run build` exit 0 (2,3 giây), preview `:4173` qua Express. Chrome đi qua G1–G11 với 2 kết quả thanh toán fixture. G6 đề xuất cũ bị khóa `409`, đề xuất mới tạo `GS-1024` `201`. G10 tranh cọc, khôi phục, lặp, đổi và hủy được kiểm trên cùng DB. Khi 70% còn hạn, PATCH trả lý do việc chụp và `retryAt`. Cả ba nhãn đối soát được kiểm trong R8/S4. Restart cùng DB giữ hội thoại, booking, tiền, job, ảnh, lựa chọn, nhắc và settings. Xoay khóa phiên làm token cũ nhận `401` và UI hiện thông báo tiếng Việt. Kiểm không tràn ngang ở 360/768/1280 px trên chi tiết Admin.
+  - Mailpit v1.31.3 nhận thư GS-1024 đúng Linh, ngày 24/10, makeup 13:00–14:00, chụp 14:00–16:00, Phòng B. Ba lượt `npm run reminders` exit 0, số thư mục tiêu 0/1/1 và lượt lặp gửi 0 thư mới. Fixture riêng theo đồng hồ thực khớp hạn API, DB và URL VNPAY cho cả hai khoản.
+  - Bằng chứng đã che giá trị nhạy cảm lưu ngoài Git ở `GradStudio-TV3-M6-5466529-5YNl5c`. `git diff --check` sạch và `git diff -- server/test` trống. [CI verify của ứng viên](https://github.com/LqHung06/GradStudio/actions/runs/48252101209/job/148124747565)
+- **Commits** Ứng viên `5466529`. Diff ba file tài liệu trên `docs/pa4-tv3-m6` chờ Nhựt duyệt.
