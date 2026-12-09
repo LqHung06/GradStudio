@@ -12,7 +12,7 @@ export const ROLE_HOME = {
   superadmin: '/superadmin/admins',
 };
 
-const CUSTOMER_PREFIXES = ['/chat', '/my-bookings', '/test-gateway', '/payments', '/thanh-toan', '/notifications'];
+const CUSTOMER_PREFIXES = ['/chat', '/my-bookings', '/payments', '/thanh-toan', '/notifications'];
 
 function matchesPrefix(pathname, prefix) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
