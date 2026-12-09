@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, apiFetch } from '../../api/client.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
 import { Layout } from '../../components/Layout.jsx';
-import { extractVnpayReturnParams } from './paymentRedirect.js';
+import { createConfirmDeduper, extractVnpayReturnParams } from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
+
+const confirmPaymentOnce = createConfirmDeduper((params) =>
+  apiFetch('/api/payments/confirm', {
+    method: 'POST',
+    body: { params },
+  }),
+);
 
 export function PaymentReturnPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { token } = useAuth();
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState('verifying');
   const [errorMessage, setErrorMessage] = useState('');
@@ -32,18 +41,19 @@ export function PaymentReturnPage() {
       return undefined;
     }
 
-    const controller = new AbortController();
+    let cancelled = false;
     setStatus('verifying');
     setErrorMessage('');
     setCanRetryVerify(false);
 
-    apiFetch('/api/payments/confirm', {
-      method: 'POST',
-      body: { params: parsed.params },
-      signal: controller.signal,
+    confirmPaymentOnce({
+      sessionToken: token,
+      search: location.search,
+      attempt,
+      params: parsed.params,
     })
       .then((res) => {
-        if (controller.signal.aborted) return;
+        if (cancelled) return;
         const paymentId = res?.payment?.id;
         if (!paymentId) {
           setStatus('error');
@@ -54,7 +64,7 @@ export function PaymentReturnPage() {
         navigate(`/payments/${encodeURIComponent(paymentId)}/result`, { replace: true });
       })
       .catch((err) => {
-        if (controller.signal.aborted || err?.name === 'AbortError') return;
+        if (cancelled || err?.name === 'AbortError') return;
         if (err instanceof ApiError && err.status === 401) {
           // AuthContext handles 401 by redirecting to /sign-in with location (including query).
           return;
@@ -67,8 +77,10 @@ export function PaymentReturnPage() {
         setCanRetryVerify(!(err instanceof ApiError) || err.status >= 500);
       });
 
-    return () => controller.abort();
-  }, [location.search, attempt, navigate]);
+    return () => {
+      cancelled = true;
+    };
+  }, [location.search, attempt, token, navigate]);
 
   return (
     <Layout>

@@ -969,3 +969,25 @@ PR #59 (`b14ad11`) và PR #60 (`d262aff`) đã MERGED vào `origin/main`. Toàn 
     - Kiểm tra `git diff --check`, `git status -sb` (chỉ có `client/src/auth/AuthContext.jsx`, `BACKEND.md`, `brief.md`, `AI-LOG.md`), rồi báo lại diff và bảng kết quả để mình
     duyệt trước khi commit/mở PR.
 ```
+
+## 80. [TV2 · 08–09/12/2026 · Antigravity] PA#4 M5–M6 — Chạy thật VNPAY Sandbox (30%/70%), Mailpit (R9), bổ sung 2 góp ý P2 PR #60 và cập nhật BACKEND.md
+
+```text
+Bổ sung luôn
+```
+
+```text
+cài cho t đi, t có key r
+```
+
+```text
+[TV2 cung cấp cấu hình local PostgreSQL 17 và thông số VNPAY Sandbox (vnp_TmnCode, vnp_HashSecret — đã che) chỉ để ghi vào server/.env bị .gitignore chặn, chạy thật 2 lượt VNPAY Sandbox 30%/70% và Mailpit R9 rồi cập nhật BACKEND.md]
+```
+
+```text
+xong 70%, làm gì tiếp
+```
+
+```text
+sửa ngay lỗi Hưng vừa đề xuất
+```

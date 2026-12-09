@@ -9,7 +9,7 @@ export function isSafeGatewayRedirectUrl(url) {
   }
   try {
     const parsed = new URL(url.trim());
-    return parsed.protocol === 'https:';
+    return parsed.protocol === 'https:' && !parsed.username && !parsed.password;
   } catch {
     return false;
   }
@@ -62,5 +62,39 @@ export function extractVnpayReturnParams(search) {
     isEmpty: keys.length === 0,
     hasDuplicates,
     hasRequiredKeys,
+  };
+}
+
+/**
+ * Deduplicates in-flight payment confirm calls per active auth session, query string, and retry attempt.
+ * Scoping by session token ensures React StrictMode double-mounts share 1 POST in the same session,
+ * while logging out and back in immediately starts a fresh POST under the new session.
+ */
+export function createConfirmDeduper(fetcher) {
+  const inFlight = new Map();
+
+  return function confirmOnce({ sessionToken, search, attempt, params }) {
+    const scope = typeof sessionToken === 'string' && sessionToken.length > 0 ? sessionToken : 'anonymous';
+    const key = `${scope}\0${search || ''}\0${attempt}`;
+
+    if (inFlight.has(key)) {
+      return inFlight.get(key);
+    }
+
+    let promise;
+    try {
+      promise = Promise.resolve(fetcher(params));
+    } catch (err) {
+      return Promise.reject(err);
+    }
+
+    const tracked = promise.finally(() => {
+      if (inFlight.get(key) === tracked) {
+        inFlight.delete(key);
+      }
+    });
+
+    inFlight.set(key, tracked);
+    return tracked;
   };
 }
