@@ -1,31 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, apiFetch } from '../../api/client.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
 import { Layout } from '../../components/Layout.jsx';
-import { extractVnpayReturnParams } from './paymentRedirect.js';
+import { createConfirmDeduper, extractVnpayReturnParams } from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
 
-const inFlightConfirms = new Map();
-
-function confirmPaymentOnce(key, params) {
-  if (inFlightConfirms.has(key)) {
-    return inFlightConfirms.get(key);
-  }
-  const promise = apiFetch('/api/payments/confirm', {
+const confirmPaymentOnce = createConfirmDeduper((params) =>
+  apiFetch('/api/payments/confirm', {
     method: 'POST',
     body: { params },
-  }).finally(() => {
-    if (inFlightConfirms.get(key) === promise) {
-      inFlightConfirms.delete(key);
-    }
-  });
-  inFlightConfirms.set(key, promise);
-  return promise;
-}
+  }),
+);
 
 export function PaymentReturnPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { token } = useAuth();
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState('verifying');
   const [errorMessage, setErrorMessage] = useState('');
@@ -55,8 +46,12 @@ export function PaymentReturnPage() {
     setErrorMessage('');
     setCanRetryVerify(false);
 
-    const requestKey = `${location.search}#${attempt}`;
-    confirmPaymentOnce(requestKey, parsed.params)
+    confirmPaymentOnce({
+      sessionToken: token,
+      search: location.search,
+      attempt,
+      params: parsed.params,
+    })
       .then((res) => {
         if (cancelled) return;
         const paymentId = res?.payment?.id;
@@ -85,7 +80,7 @@ export function PaymentReturnPage() {
     return () => {
       cancelled = true;
     };
-  }, [location.search, attempt, navigate]);
+  }, [location.search, attempt, token, navigate]);
 
   return (
     <Layout>
