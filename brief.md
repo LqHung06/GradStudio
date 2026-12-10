@@ -1032,3 +1032,37 @@ Làm trong repo GradStudio. Đọc AGENTS.md, rubric PA4 và mục 11.2–11.3 t
 4. Kiểm marking.env do Kiệt bàn giao là tệp đính kèm riêng. So tên biến với server/.env.example rồi đối chứng nạp tệp và chạy VNPAY Sandbox với APP_NOW trống. Ghi tên biến và kết quả kiểm, giữ giá trị bí mật trong tệp cục bộ. Nếu chưa có zip, env hoặc link PO, hoàn thành phần kiểm được và ghi rõ đầu việc đang chờ ai.
 
 Cuối lượt, ghi kết quả thực tế vào AI-LOG.md, chạy git diff --check và git diff -- server/test. Gửi mình diff để duyệt và biên bản kiểm độc lập của TV3 gồm SHA, tên zip, tổng điểm, kết quả kiểm hai tệp, bằng chứng và các lỗi còn mở. Gửi kèm SHA đã kiểm để Hưng đối chiếu khi chốt bản nộp ở M8.
+
+## 84. [TV3 · 10/12/2026 · Codex] PA#4 — Ba xác nhận PO trước khi nộp
+
+Mình là Nhựt, TV3 của GradStudio. Hãy áp dụng ba xác nhận mới của PO cho PA4 trước khi chốt bản nộp. Đọc AGENTS.md, kiểm tra origin/main và ghi SHA thực tế. Kiệt phụ trách Payments và giao diện khách ở mục 1–2. Mình phụ trách chi tiết booking Admin ở mục 3 và kiểm tích hợp. Chốt cùng chủ sở hữu trước khi sửa file dùng chung.
+
+1. G7, G9 · R8 — Tiếp tục giao dịch đang chờ
+
+Với cùng booking và cùng đợt cọc 30% hoặc trả 70%, thực hiện kiểm tra và tạo giao dịch trong cùng transaction. Nếu có khoản pending với giờ server trước expiresAt, POST tạo mới trả 409 CONFLICT, kèm thông báo “Bạn đang có một giao dịch chờ thanh toán đến HH:MM” và details.retryAt. Điều kiện chặn áp dụng xuyên cổng. Giao dịch đang chờ giữ nguyên ID, trạng thái và hạn.
+
+Ở các màn thanh toán, hiện “Tiếp tục thanh toán” cho khoản còn hạn. Chủ booking phải tìm lại được đúng giao dịch từ server sau F5, mở tab khác hoặc quay lại sau khi mất mạng. Nút tiếp tục mở lại giao dịch cũ với cùng mã tham chiếu và hạn gửi cổng.
+
+Cho tạo lượt mới ngay khi server xác minh kết quả hủy hoặc thất bại, hoặc khi đã tới expiresAt và booking vẫn đủ điều kiện. Đóng tab hoặc mất kết nối giữ khoản ở trạng thái chờ tới khi có kết quả xác minh hoặc hết hạn. Hạn trong DB, API và URL gửi cổng phải khớp. VNPAY Sandbox hiện dùng 15 phút theo cấu hình.
+
+2. G7 · R4 — Hiện rõ tiền cọc đã nhận khi lịch bị trùng
+
+Giữ booking ở “Chờ cọc 30%” với khoản cọc đã nhận được bảo lưu. Trên Lịch chụp của tôi, chi tiết booking và trang kết quả, dùng số tiền từ dữ liệu server để hiện thông báo như “Đã nhận cọc 540.000đ nhưng lịch vừa bị trùng. Studio sẽ liên hệ để đổi giờ.”
+
+Ẩn nút cọc lại và kiểm API vẫn từ chối yêu cầu cọc thêm. Ca trùng chưa giữ slot, chưa sinh job hay nhắc lịch. Đối chứng Admin đổi sang giờ trống trên cùng mã booking và giữ nguyên số tiền cọc.
+
+3. G10 · R8 — Bổ sung ghi chú hoàn tiền ở chi tiết Admin
+
+Dùng lateCaptures[] hiện có trong chi tiết booking. Hiện nhãn “Nhận sau hạn”, số tiền và ghi chú “Studio xử lý hoàn tiền ngoài hệ thống”. Áp dụng cho cả cọc và khoản 70%. Tổng đã thanh toán của booking chỉ tính các khoản đã áp dụng. Phạm vi UI của lượt này là chi tiết booking Admin.
+
+4. Contract, kiểm thử và bàn giao
+
+Cập nhật contract trước theo AGENTS.md. Kiệt phụ trách 06-payments.md, mình rà 05-bookings.md và 10-admin-bookings.md. Ghi lý do dưới ## Changes. Khi đổi test cũ vốn tạo lượt mới để thay khoản còn hạn, dùng fixture lịch sử để giữ ca kiểm đối soát khoản cũ. Ghi ba xác nhận PO vào BACKEND.md mục 9 và gắn permalink khi có nguồn gốc.
+
+Kiểm trên đúng bản tích hợp:
+
+- Hai POST đồng thời cho từng đợt trả một 201 và một 409. Qua F5 và tab khác vẫn tiếp tục đúng giao dịch. Kiểm thêm ca cổng xác minh hủy, thất bại và ca đúng expiresAt.
+- Cọc đúng hạn nhưng trùng lịch hiển thị đúng số tiền. API từ chối cọc lại. Admin khôi phục trên cùng mã booking.
+- Khoản nhận tại hoặc sau hạn hiện đúng ở chi tiết Admin. Kết quả gửi lặp chỉ ghi một dòng đối soát. Booking và tổng tiền đã áp dụng giữ nguyên.
+
+Chạy npm test offline, contract-check từ seed riêng cho các file bị tác động và build client. Kiểm hai khoản trên VNPAY Sandbox với APP_NOW trống. Cập nhật brief.md, AI-LOG.md và bằng chứng M7 theo SHA mới. Gửi mình diff, kết quả từng ca và việc còn chờ để duyệt trước khi commit hoặc push.
