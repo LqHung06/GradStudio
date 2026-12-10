@@ -89,12 +89,13 @@ function LateCaptures({ entries }) {
       <p>Các khoản thực thu dưới đây được theo dõi riêng với tiền thanh toán của booking.</p>
       <ul className="admin-cards">
         {entries.map(({ paymentId, kind, expiresAt, lateCapture }) => {
-          const { label, amount, gatewayTransactionNo, gatewayPayDate, receivedAt } = lateCapture;
+          const { status, label, amount, gatewayTransactionNo, gatewayPayDate, receivedAt } = lateCapture;
           const paidAt = gatewayTimestamp(gatewayPayDate);
           return (
             <li key={gatewayTransactionNo}>
               <h3>{label}</h3>
               <p>{kind === 'deposit' ? 'Cọc 30%' : 'Khoản 70%'} · {paymentId}</p>
+              {status === 'received_after_expiry' && <p>Studio xử lý hoàn tiền ngoài hệ thống</p>}
               <dl className="admin-amounts">
                 <div><dt>Thực thu</dt><dd><Money amount={amount} /></dd></div>
                 <div><dt>Mã giao dịch cổng</dt><dd>{gatewayTransactionNo}</dd></div>
@@ -117,6 +118,11 @@ function BookingDetail({ code }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const booking = error?.status === 404 ? null : data?.booking;
+  const appliedTotal = {
+    unpaid: 0,
+    deposit_paid: booking?.deposit,
+    paid_in_full: booking?.price,
+  }[booking?.paymentStatus];
   const actions = data?.adminActions;
   const retryAt = actions?.paymentRetryAt;
   const editable = ['awaiting_deposit', 'booked'].includes(booking?.status);
@@ -162,6 +168,9 @@ function BookingDetail({ code }) {
         {booking && <>
           <section className="admin-card">
             <BookingSummary booking={booking} heading="h2" />
+            <dl className="admin-amounts">
+              <div><dt>Tổng đã thanh toán</dt><dd><Money amount={appliedTotal} /></dd></div>
+            </dl>
             {booking.status === 'awaiting_deposit' && booking.paymentStatus === 'deposit_paid' && (
               <p>Studio đã nhận cọc nhưng chưa giữ được chỗ. Khoản cọc vẫn gắn với booking này.</p>
             )}
