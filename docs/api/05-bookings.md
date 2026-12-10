@@ -365,10 +365,15 @@ Content-Type: application/json
 - **200 OK** returns `{booking: Booking}` to its customer and assigned staff. Admin also receives `adminActions` with `rescheduleBlockedReason`, `finalLinkBlockedReason` and `editor: {id, name} | null`. A null reason allows opening the corresponding form, subject to revalidation at write time.
 - **Errors:** inherited 401/403/500; 404 NOT_FOUND for unknown code or an existing booking outside the customer's ownership/staff assignment. An unrecognized path code is a missing resource, not a 400 field error. No 409 for a read.
 
+### Deposit received before a scheduling clash
+
+When the booking is `awaiting_deposit / deposit_paid`, the server value `booking.deposit` is the amount already received. The customer's booking list and detail display that amount with the clash notice and hide the deposit action. The payment result displays the confirmed `payment.amount` with its clash notice. G10 can recover the schedule on the same booking code. [06 Payments](06-payments.md) · [10 Admin bookings](10-admin-bookings.md#reservation-transaction-and-handoffs)
+
 ### Admin payment data for PA4 review
 
 - In Admin detail, `adminActions.rescheduleBlockedReason` gives priority to the booking or shoot restriction and otherwise reports the active payment lock. The proposed `adminActions.cancelBlockedReason` reports why cancellation is blocked. The proposed `adminActions.paymentRetryAt` reports the active attempt's `expiresAt` even when a booking or shoot restriction also applies. It is null when the payment lock ends. [G10 write response](10-admin-bookings.md#payment-lock-and-admin-read)
 - Add a top-level `lateCaptures` array next to `booking` and `adminActions` for Admin. Each entry has `paymentId`, `kind` and `expiresAt` from the attempt and its non-null `lateCapture` object from TV2. An entry preserves the payment object's `status`, `label`, `amount`, `gatewayTransactionNo`, `gatewayPayDate` and `receivedAt` inside `lateCapture`. Return `[]` when there is nothing to reconcile. Only Admin receives the array. The ordinary booking response to its customer and assigned staff is `{booking: Booking}`. The customer payment response keeps `payment.lateCapture: null`. [TV2 payment handoff at `8a6aca6`](https://github.com/LqHung06/GradStudio/blob/8a6aca606621ff6f54e0d8c79b7d68769bb82375/docs/api/06-payments.md#payment-object)
+- For an entry with `lateCapture.status: received_after_expiry`, Admin detail shows the server label **Nhận sau hạn**, the receipt amount and **Studio xử lý hoàn tiền ngoài hệ thống** for both `deposit` and `remaining`. The detail shows **Tổng đã thanh toán** as zero for `unpaid`, `booking.deposit` for `deposit_paid`, or `booking.price` for `paid_in_full`. A preserved deposit still counts after cancellation or a scheduling clash. Reconciliation entries are displayed separately. [G10 late-capture fixture](10-admin-bookings.md#payment-scenarios-after-separate-resets)
 - Kiệt to confirm the projection from payment reconciliation into booking detail and the deadline field when both locks apply. Hưng to confirm the shared README shape, including `adminActions` field names and the Admin-only projection. An older booking with no stored assignment may return `adminActions.editor: null`.
 
 ### Examples
@@ -402,6 +407,8 @@ Content-Type: application/json
 For PA4 S4, Hưng will seed `staff3` (Hà, `u-ha`, `ha@gradstudio.test`). After deposit confirmation generates the jobs for GS-1024, assign Mai and Tuấn as in the example and leave Hà unassigned. Hà receives `404 NOT_FOUND` for GS-1024. Use the shoot assignment on seeded GS-1021 as the positive control for Hà's booking read. Use Hân's GS-1023 as the positive ownership control for `customer2`. Both PA4 account fixtures are part of Hưng's setup. [PR #44 review](https://github.com/LqHung06/GradStudio/pull/44#pullrequestreview-6172368182)
 
 ## Changes
+
+- 2026-12-10 — PO clarified paid-clash messaging and Admin reimbursement. Customer views use the received deposit from the server. Admin detail uses the existing `lateCaptures[]` and shows the reimbursement note for both expired payment kinds. Compare Admin, owner and assigned Staff reads using an on-time paid clash and fresh GS-1023/GS-1017 late-capture fixtures from [10](10-admin-bookings.md#payment-scenarios-after-separate-resets). Kiệt owns the customer views and payment attempt flow in [06](06-payments.md).
 
 - 2026-12-03 — M2 payment handoff review. Propose projecting TV2's `Payment.lateCapture` into Admin booking detail with the parent attempt's ID, kind and deadline. Compare Admin, customer owner and assigned staff reads for the same booking after a verified late result. Kiệt to confirm the projection and Hưng to confirm the shared response and role visibility.
 
