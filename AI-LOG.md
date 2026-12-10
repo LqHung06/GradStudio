@@ -2059,3 +2059,23 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Rà `.gitignore` và 562 commit/921 blob reachable cùng commit message, không thấy đường dẫn env thật, `node_modules` hay upload runtime trong lịch sử đã rà, 0 marker bí mật theo các mẫu đã ghi. Xác nhận hai lockfile tracked. `git diff --check` sạch và `git diff -- server/test` trống.
   - Lưu biên bản, manifest, log và ảnh Chrome đã rà giá trị nhạy cảm ngoài Git tại `GradStudio-TV3-M7-c8f7239-WbhIUi`.
 - **Commits** Nền `c8f7239`. Diff bốn file tài liệu trên `docs/pa4-tv3-m7` chờ Nhựt duyệt.
+
+### 84. [TV3 · 10/12/2026 · Codex] PA#4 — Kiểm ba xác nhận PO trước khi nộp
+
+- **Tool** Codex, Git/GitHub, Node 22.23.5 trong `node:22-slim`, PostgreSQL 17.12, Express, Vite preview và Chrome.
+- **Request** [brief.md, mục 84](brief.md#L1036). Bổ sung tiếp tục giao dịch còn hạn, hiện cọc đã nhận khi trùng lịch và ghi chú hoàn tiền trong chi tiết booking Admin. Kiệt phụ trách 06, Payments và giao diện khách. TV3 phụ trách 05/10, chi tiết Admin và kiểm tích hợp.
+- **Changed**
+  - Ghi prompt nguyên văn. Cập nhật contract 05/10 trước khi kiểm UI và sửa code. Thêm ba quyết định vào BACKEND mục 9 và đối chứng vào hồ sơ M7.
+  - Chi tiết booking Admin hiện ghi chú “Studio xử lý hoàn tiền ngoài hệ thống” theo `received_after_expiry` cho 30% và 70%. Dòng tổng đã thanh toán lấy theo `paymentStatus` và số tiền đã chốt của booking. Từng khoản thực thu muộn nằm trong danh sách đối soát.
+- **Rejected**
+  - Pending cùng đợt còn hạn. Hai POST đồng thời vẫn trả `201/201` cho cả 30%/70% và đổi lượt cũ sang `failed`. Fixture có provider khác cũng trả `201`. Sau F5 và ở tab mới chưa có “Tiếp tục thanh toán”. Khi nhập đường dẫn đã biết ID, trang kết quả vẫn đọc được `pending` nhưng hiện “Tạo giao dịch mới”. Kiệt phụ trách sửa contract 06, transaction và UI, đồng thời dựng fixture lịch sử cho ca lượt cũ trong `gateway.test.mjs`.
+  - Cọc trùng lịch. Màn Lịch chụp của tôi thiếu số tiền trong thông báo. Chi tiết và kết quả đã hiện 540.000đ. Kiệt phụ trách bổ sung thông báo danh sách.
+  - Sandbox thật 30%/70% chờ bản sửa TV2, cấu hình merchant và `marking.env` giao riêng. Hai giao dịch Sandbox của M6 thuộc `5dfdfe5`. Permalink gốc của ba xác nhận mới chờ Hưng hoặc Kiệt. [Kết quả gửi Kiệt và Hưng](https://github.com/LqHung06/GradStudio/pull/65#issuecomment-7579451574)
+- **Checked**
+  - `git fetch --no-tags origin main` xác nhận `c8f72391c09cdcf4ea658aa32508e95ffb9a9836`. Kiểm trên export `f3c72411c48ff16bbd74e715cbc66aa4f10a0120` (PR #65 có bốn commit hồ sơ M7 trên main) với diff contract và Admin. Chưa thấy ref sửa mới từ TV2. Npm test chạy trên DB trống và mạng Docker nội bộ, **42/42** qua, exit 0, 86,4 giây.
+  - `node tools/contract-check.mjs --validate-only` **153/153** hợp lệ. HTTP qua seed riêng từng lượt, file 05 **16/16**, file 10 **7/7**. File 06 hiện hành kiểm đối chứng **6/6**. Các ví dụ của file 06 hiện hành chưa bao gồm yêu cầu pending mới. `npm run build` exit 0, 2,90 giây.
+  - Chữ ký fixture xác minh hủy (mã 24) và thất bại (mã 99) cho cả hai đợt. Lượt cũ `failed`, tạo lượt kế tiếp `201`. Đúng hạn 14:15, tạo mới `201` cho 30% và 70%. Với `APP_NOW=` trống, giờ chạy thực từ 15:03:22 đến 15:18:22 giờ Việt Nam khớp giữa DB, API và tham số gửi cổng của hai khoản. Lượt này sử dụng merchant fixture cục bộ.
+  - Admin trước sửa thiếu ghi chú và tổng đã thanh toán. Sau sửa Chrome hiện 540.000đ đối soát ở GS-1023 khi server nhận đúng 14:15 và 1.260.000đ ở GS-1017 khi nhận lúc 14:17. Gửi lặp giữ một dòng mỗi khoản. Tổng đã áp dụng lần lượt 0đ và 540.000đ. Đối chứng đủ tiền GS-1019 là 1.800.000đ. Chủ booking và Staff được gán ở GS-1017 nhận `200` với booking, không có mảng đối soát. Staff chưa có job trên GS-1023 nhận `404`.
+  - GS-1023 cọc đúng hạn nhưng trùng giữ `awaiting_deposit / deposit_paid`, số tiền 540.000đ và 0 slot/job/nhắc. Cọc lại `409 CONFLICT`. Dời vào giờ trùng `409 CLASH`, dời sang giờ trống `200` trên cùng mã, có 3 slot, 3 job, 1 nhắc. Lặp PATCH giữ nguyên số bản ghi. Cả ba màn khách đều ẩn nút cọc lại.
+  - `git diff --check` sạch. `git diff -- server/test` trống. Bằng chứng Chrome, request/response và lệnh kiểm lưu ngoài Git tại `GradStudio-TV3-PO-01e988ca`.
+- **Commits** Nền `f3c7241`. Diff trên `fix/pa4-tv3-po-20261210` chờ Nhựt duyệt.
