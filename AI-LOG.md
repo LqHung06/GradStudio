@@ -2038,3 +2038,24 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
     - Thanh toán 70% (`PAY-4`, `GS1024-PAY4-a0e9f00e`, `gateway_tx_id: 15764484`, `1.260.000đ`): `created_at: 2026-12-09 18:16:52+07`, `expires_at: 2026-12-09 18:31:52+07`, `confirmed_at: 2026-12-09 18:17:20.918+07` → `GS-1024` chuyển `paid_in_full` (`selection_locked_at` ghi khớp); `PUT /selection` `409`, `PATCH J-GS-1024-shoot` về `in_progress` `409`, `edit` `done` `200`, `PUT /final-link` `200`, `POST /receive` `200` → `completed / paid_in_full`.
   - Quét bí mật = `0`, `git diff -- server/ client/ mock/ tools/` trống, `git diff --check` sạch, đã tắt sạch server nền.
 - **Commits:** Commit tách gọn (`brief.md`, `docs/api/11-receive.md`, `BACKEND.md`, `AI-LOG.md`) trên nhánh `fix/pa4-tv2-m6-contract11-vnpay` và mở PR vào `main`.
+
+### 83. [TV3 · 09/12/2026 · Codex] PA#4 M7 tự chấm và kiểm hồ sơ
+
+- **Tool** Codex, Git/GitHub, `pdftotext`, Docker, Node 22, PostgreSQL 17, Chrome và trình đọc zip Python.
+- **Request** [brief.md, mục 83](brief.md#L1020). Lập bảng tự chấm PA4, rà BACKEND, kiểm hai tệp bàn giao và chuẩn bị biên bản trước 15:00 ngày 11/12/2026 giờ Việt Nam.
+- **Changed**
+  - Lưu prompt nguyên văn vào `brief.md`. Viết lại `SELF_ASSESSMENT_REPORT.md` theo 10 tiêu chí của rubric PA4 và bố cục báo cáo đã dùng ở PA3. Tổng tự nhận **91/100**, tên dự kiến `24120184-24120211-24120354_91.zip`.
+  - `BACKEND.md` giữ đủ 10 mục, bổ sung lệnh kiểm từ seed mới cho 14 mã, đối chiếu M6 của Nhựt với PR #64 và tổ chức mục 9 theo nguồn PO thực sự dùng. Mục 10 ghi việc chờ zip PA4, tệp env thật và permalink PO.
+  - Đã gửi Hưng yêu cầu xác nhận SHA và gửi tổng cùng tên zip dự kiến. Đã báo Kiệt điều kiện đồng hồ khi nạp marking.env. [Nhờ xác nhận nền](https://github.com/LqHung06/GradStudio/pull/64#issuecomment-7553381887) · [Bàn giao tổng và SHA](https://github.com/LqHung06/GradStudio/pull/64#issuecomment-7553836363)
+- **Rejected**
+  - Giải nén `24120184-24120211-24120354_98.zip` cho `HEAD` là `33acb6a`. Tên `_98` khớp báo cáo **PA3** trong tệp. Zip có `.git`, 339 commit qua `git log --all`, lockfile client và `client/dist/`. Thiếu lockfile/source/test server và `BACKEND.md`, nên chờ zip PA4 của Hưng để kiểm bản đóng gói.
+  - Chưa nhận `marking.env` riêng. Với `.env` thử, `POST /api/bookings/GS-1023/payments` trả `201` nhưng giữ `APP_NOW` mặc định làm URL VNPAY hết hạn `20261023141500` theo giờ thực hiện tại. Nạp thêm `APP_NOW=` trong cấu hình thử tạo hạn theo giờ thực và giữ TTL 15 phút. Chờ Kiệt làm lại bằng tệp thật với khóa Sandbox giữ cục bộ.
+  - Link PO chung `#WAD2431` có trong `FRONTEND.md`. Chưa đối chiếu được nội dung Facebook trực tiếp, permalink B2/B3/B4/BS.1 và ba phản hồi 03/12 còn chờ nhóm. Chưa có mẫu PA4 gốc trong Course documents để kiểm định dạng.
+- **Checked**
+  - `git fetch --no-tags origin main` xác nhận `c8f72391c09cdcf4ea658aa32508e95ffb9a9836`. So `c8f7239..origin/main` trống. Từ `5466529` đến `c8f7239` chỉ đổi ba file hồ sơ M6 và ví dụ contract 11. Cây server/client/checker khớp, cây ở head PR #64 khớp merge `c8f7239`. Chờ Hưng xác nhận SHA đóng gói M8.
+  - Trên export sạch `c8f7239`, `node:22-slim` Node 22.23.5, PG 17.12, 1 CPU/1 GiB/256 process. Cài server trước khi ngắt mạng ngoài, exit 0. `npm test` với DB trống **42/42**, exit 0, 49,3 giây. Kiểm tĩnh **153/153**, 13 lượt HTTP **153/153**, mỗi file seed mới, file 11 **4/4**. 131 note về giá trị ở lượt mặc định được giữ trong log.
+  - Dùng DB và upload riêng. Hai lượt `npm run seed` exit 0, 1560/1492 ms, giữ ID của 7 booking, 17 job và 144 ảnh trên 23 bảng. `npm start` qua proxy Vite nhận `200` trong 713 ms. `npm run build` client exit 0, 2,36 giây. Chrome đăng nhập Thảo `200` qua `/api` và mở danh sách hội thoại, 0 lỗi JS. Lượt này chạy từ export, còn ca chạy từ zip PA4 chờ tệp M8.
+  - Kiểm 17 tên biến trong `.env.example`. Đối chiếu tải mẫu và ghi đè đồng hồ với biến thử qua `readConfig`, không dùng giá trị merchant thật. VNPAY 30%/70% `APP_NOW` trống là bằng chứng Kiệt chạy M6 trên `5dfdfe5`, chưa tái hiện với tệp bàn giao. [Mục 82](AI-LOG.md#L2024)
+  - Rà `.gitignore` và 562 commit/921 blob reachable cùng commit message, không thấy đường dẫn env thật, `node_modules` hay upload runtime trong lịch sử đã rà, 0 marker bí mật theo các mẫu đã ghi. Xác nhận hai lockfile tracked. `git diff --check` sạch và `git diff -- server/test` trống.
+  - Lưu biên bản, manifest, log và ảnh Chrome đã rà giá trị nhạy cảm ngoài Git tại `GradStudio-TV3-M7-c8f7239-WbhIUi`.
+- **Commits** Nền `c8f7239`. Diff bốn file tài liệu trên `docs/pa4-tv3-m7` chờ Nhựt duyệt.
