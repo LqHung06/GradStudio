@@ -2079,3 +2079,12 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - GS-1023 cọc đúng hạn nhưng trùng giữ `awaiting_deposit / deposit_paid`, số tiền 540.000đ và 0 slot/job/nhắc. Cọc lại `409 CONFLICT`. Dời vào giờ trùng `409 CLASH`, dời sang giờ trống `200` trên cùng mã, có 3 slot, 3 job, 1 nhắc. Lặp PATCH giữ nguyên số bản ghi. Cả ba màn khách đều ẩn nút cọc lại.
   - `git diff --check` sạch. `git diff -- server/test` trống. Bằng chứng Chrome, request/response và lệnh kiểm lưu ngoài Git tại `GradStudio-TV3-PO-01e988ca`.
 - **Commits** Nền `f3c7241`. Diff trên `fix/pa4-tv3-po-20261210` chờ Nhựt duyệt.
+
+### 85. [TV3 · 10/12/2026 · Codex] PA#4 sửa theo review PR #66
+
+- **Tool** Codex, Git, GitHub GFM, Node.js và Vite.
+- **Request** [brief.md, mục 85](brief.md#L1070). Xử lý nhận xét của Hưng và Kiệt về bảng quyết định PO và base của PR. [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/66#issuecomment-7583664869) · [Review của Kiệt](https://github.com/LqHung06/GradStudio/pull/66#issuecomment-7584143723)
+- **Changed** Xóa dòng trống ngắt bảng trong BACKEND §9 để cả ba quyết định ngày 10/12 hiển thị thành hàng. Sau khi #65 merge tại `90085eb`, chuyển base #66 về `main` để push bản sửa kích hoạt CI `verify`.
+- **Rejected** Ghi chú hoàn tiền giữ phạm vi `received_after_expiry` theo 05/10. Kiệt triển khai phần giao dịch đang chờ và giao diện khách trong PR riêng.
+- **Checked** GitHub GFM render 3/3 quyết định ngày 10/12 trong bảng. Nội dung ba dòng khớp trước sửa. Kiểm tĩnh contract 153/153 và `npm run build` exit 0. `git diff --check` sạch, `git diff -- server/test` trống. Cây của `main` tại `90085eb` khớp nền `f3c7241` của PR.
+- **Commits** Tách bản sửa BACKEND, prompt và nhật ký thành commit riêng trên `fix/pa4-tv3-po-20261210`. [PR #66](https://github.com/LqHung06/GradStudio/pull/66)
