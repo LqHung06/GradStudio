@@ -26,6 +26,14 @@
 | 10 | Commit history | 5 | **4** | Các PR contract [#45](https://github.com/LqHung06/GradStudio/pull/45), [#46](https://github.com/LqHung06/GradStudio/pull/46), [#49](https://github.com/LqHung06/GradStudio/pull/49) và PR test [#48](https://github.com/LqHung06/GradStudio/pull/48), [#50](https://github.com/LqHung06/GradStudio/pull/50), [#52](https://github.com/LqHung06/GradStudio/pull/52), [#53](https://github.com/LqHung06/GradStudio/pull/53) theo dấu triển khai ở [#51](https://github.com/LqHung06/GradStudio/pull/51), [#55](https://github.com/LqHung06/GradStudio/pull/55) và [#56](https://github.com/LqHung06/GradStudio/pull/56). Ví dụ R9 [sửa `a8367a6`](https://github.com/LqHung06/GradStudio/commit/a8367a6) tiếp nối commit đỏ. | Chưa xác minh mọi yêu cầu assistant có commit nền tách riêng. Chờ đối chiếu `.git` và `git log --all` trong zip PA4. |
 | | **Tổng** | **100** | **91** | | |
 
+## Đối chứng bổ sung ngày 10/12
+
+Lượt bổ sung chạy từ `f3c7241` với diff TV3 chờ duyệt trên `fix/pa4-tv3-po-20261210`. Nền runtime tích hợp của nhóm trên `origin/main` là `c8f7239`. Bằng chứng M6 trong bảng gắn với SHA đã ghi ở từng dòng.
+
+- R8 và G10. Chrome qua React build, Express và PostgreSQL 17 hiển thị “Nhận sau hạn”, thực thu và ghi chú hoàn tiền cho cả 30% và 70%. Phát lại mỗi kết quả chỉ có một dòng đối soát. Tổng đã thanh toán giữ 0đ trên GS-1023 và 540.000đ trên GS-1017. Lượt kiểm dùng kết quả ký bằng khóa fixture.
+- R4. Cọc 540.000đ đã nhận khi lịch bị trùng giữ ở GS-1023. Cọc lại trả `409`. Đổi sang giờ trống trả `200`, giữ cùng mã, sinh 3 job và 1 nhắc. Chi tiết và kết quả của khách đã hiện số tiền. Kiệt bổ sung số tiền vào thông báo trong Lịch chụp của tôi.
+- R8 chờ bản tích hợp TV2. Hai POST đồng thời còn trả `201/201` và khách chưa tìm lại được giao dịch chờ từ booking sau F5 hoặc ở tab mới. Hai lượt VNPAY Sandbox với `APP_NOW=` sẽ chạy trên ứng viên có sửa TV2 và tệp chấm. [Nhật ký và bàn giao TV3](AI-LOG.md#L2063)
+
 ## Phần nhóm còn chờ khi chốt
 
 - Hưng cung cấp zip PA4 và SHA đóng gói. TV3 sẽ kiểm manifest, lịch sử, hai lockfile, `client/dist/` và chạy từ thư mục giải nén.
