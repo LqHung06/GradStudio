@@ -1066,3 +1066,7 @@ Kiểm trên đúng bản tích hợp:
 - Khoản nhận tại hoặc sau hạn hiện đúng ở chi tiết Admin. Kết quả gửi lặp chỉ ghi một dòng đối soát. Booking và tổng tiền đã áp dụng giữ nguyên.
 
 Chạy npm test offline, contract-check từ seed riêng cho các file bị tác động và build client. Kiểm hai khoản trên VNPAY Sandbox với APP_NOW trống. Cập nhật brief.md, AI-LOG.md và bằng chứng M7 theo SHA mới. Gửi mình diff, kết quả từng ca và việc còn chờ để duyệt trước khi commit hoặc push.
+
+## 85. [TV3 · 10/12/2026 · Codex] PA#4 review PR #66
+
+Hay doc review cua 2 thanh vien con lai va fix
