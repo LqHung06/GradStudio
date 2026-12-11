@@ -2001,7 +2001,7 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Client build (`cd client && npm run build`) PASS, unit check `paymentRedirect.js` PASS, quét bí mật trong diff = 0, `git diff -- server/test/ docs/api/ mock/` trống, `git diff --check` sạch, 0 conflict markers.
 - **Commits:** Commit tách gọn + merge đồng bộ `origin/main` (`dfda3c7`, sau PR #61) và dời mục `79 → 80` trên `origin/docs/pa4-tv2-m6-payments-mailpit` (PR #62).
 
-## 81. [TV3 · 09/12/2026 · Codex] PA#4 M6 diễn tập chấm trên bản tích hợp
+### 81. [TV3 · 09/12/2026 · Codex] PA#4 M6 diễn tập chấm trên bản tích hợp
 
 - **Tool** Codex, Git, Docker, PostgreSQL 17, Node test runner, contract-check, Chrome qua Vite preview và Mailpit.
 - **Request** [brief.md, mục 81](brief.md#L995). Diễn tập M6 trên ứng viên chung trước buổi bàn giao lúc 20:00 ngày 10/12/2026, giờ Việt Nam.
@@ -2088,3 +2088,33 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Ghi chú hoàn tiền giữ phạm vi `received_after_expiry` theo 05/10. Kiệt triển khai phần giao dịch đang chờ và giao diện khách trong PR riêng.
 - **Checked** GitHub GFM render 3/3 quyết định ngày 10/12 trong bảng. Nội dung ba dòng khớp trước sửa. Kiểm tĩnh contract 153/153 và `npm run build` exit 0. `git diff --check` sạch, `git diff -- server/test` trống. Cây của `main` tại `90085eb` khớp nền `f3c7241` của PR.
 - **Commits** Tách bản sửa BACKEND, prompt và nhật ký thành commit riêng trên `fix/pa4-tv3-po-20261210`. [PR #66](https://github.com/LqHung06/GradStudio/pull/66)
+
+
+### 86. [TV1 · 11/12/2026 · Antigravity] PA#4 M7 — Bổ sung 14 check độc lập BACKEND.md §5, quét ma trận API/S1/JWT và kiểm chứng APP_NOW
+
+- **Tool:** Antigravity, Git, Docker (`node:22-slim` Node **v22.23.5**, `postgres:17`, `axllent/mailpit:latest`), Node test runner và script quét ma trận tạm ngoài repo (`/tmp/gs-m7-audit/`, đã xóa sau khi chạy).
+- **Request:** [brief.md, mục 86](brief.md#L1075) — Đồng bộ `main` (`29a9240`), bổ sung 14 khối check chạy độc lập từ seed mới (`R1–R9`, `S1–S5`) vào `BACKEND.md` §5, dọn nhất quán đầu file/§5, chạy ma trận kiểm tra Validation/S1/JWT/S4 trên toàn bộ API, kiểm chứng `APP_NOW=` trong `node:22-slim` + Mailpit, chạy lại `npm test` và dừng trước commit/push/PR.
+- **Changed:**
+  - Đồng bộ `main` fast-forward tới `29a9240609e00ba18b415001b437e96e2ef9590c` và tạo nhánh `docs/pa4-tv1-m7-checks`.
+  - `BACKEND.md`: cập nhật dòng tóm tắt đầu file sang nền `29a9240`, gộp gọn đoạn mở đầu mục 5 (giữ dẫn chiếu lịch sử M5 `41/42` sang `AI-LOG.md` mục 75–76), và bổ sung đầy đủ tiểu mục **Ví dụ kiểm tra chạy độc lập từ seed mới (`R1–R9`, `S1–S5`)** gồm các cặp `HTTP/1.1` cho `R1–R9, S1, S3, S4`, các ca từ chối + ghi chú Sandbox thật cho `R8`, lệnh `sh` quét lịch sử + khởi động thiếu `JWT_SECRET` cho `S2`, và lệnh `curl` upload biên/magic/traversal cho `S5`. Giữ nguyên mục 9 (`permalink đang chờ`, không bịa URL).
+  - `AI-LOG.md`: đồng nhất cấp heading dòng 2004 (`## 81.` → `### 81.`, giữ nguyên anchor `#L2004`) và bổ sung mục 86.
+  - `brief.md`: lưu nguyên văn prompt mục 86 tại dòng 1075.
+- **Rejected / phạm vi:** Không sửa bất kỳ file nào trong `server/`, `server/test/`, `docs/api/`, `client/`, `mock/` hoặc lockfile; không viết lại lịch sử Git; không bịa permalink PO hay sandbox hosts; chưa stage/commit/push/mở PR. Trong quá trình chạy đối chứng trực tiếp 14 check đã phát hiện và sửa 3 sai khác nháp trước khi ghi vào `BACKEND.md`: (1) `PUT /api/bookings/:code/selection` trả `{bookingCode, limit, selectedIds}` chứ không phải `selection.selectedCount`; (2) `POST /api/conversations/c-linh/proposals` từ seed mới sinh ID `p-1` (không phải `p-2`); (3) `POST /api/auth/login` với `email: "' OR '1'='1"` trả `400 VALIDATION` (không phải `401`) do validate định dạng email trước truy vấn — đã bổ sung thêm ca mật khẩu `' OR '1'='1` trên email hợp lệ trả `401`.
+- **Checked:**
+  - **14/14 khối check độc lập trong `BACKEND.md` §5 (`node:22-slim` v22.23.5 + PG17, dừng server → `npm run seed` → `npm start` trước mỗi mã):** toàn bộ **14/14 PASS** (`R1–R9`, `S1–S5`), khớp status/field/message ghi trong `BACKEND.md`; riêng `S2` xác nhận quét 578 commit lịch sử không có `.env`/`marking.env` thật và chạy thiếu `JWT_SECRET` thoát `exit 1` với `Missing required JWT_SECRET environment variable.`.
+  - **Ma trận kiểm tra tự động (302 ca trên nền `29a9240`, 0 phản hồi `500`, 0 lỗ hổng thật):**
+    - JWT 5 biến thể lỗi (thiếu token, sai secret, `alg: none`, hết hạn, sửa payload) × 34 route bảo vệ: **170/170 PASS** (`401` đúng error shape).
+    - Broken JSON (`{broken-json`) trên 19 endpoint ghi JSON: **19/19 PASS** (`400` đúng error shape).
+    - Validation thiếu field/sai kiểu/vượt biên: **36/36 PASS** (`400` có `fields`) + 3 ca multipart lỗi (`missing file`, `wrong field`, `JSON body`) trả `400`.
+    - Field lạ (`role: 'superadmin'`, `amount: 1`, `staffId`/`bookingCode` lạ, unknown field settings/availability): **5/5 PASS** (từ chối hoặc bỏ qua, không lưu).
+    - Missing ID → `404` trên 19 endpoint có tham số + route không tồn tại: **20/20 PASS**.
+    - S1 SQLi (`' OR '1'='1`, `'; DROP TABLE users; --`) trên sign-in và mọi tham số query/path: **33/33 an toàn** (0 `500`, bảng `users` nguyên vẹn; lưu ý `GET /api/reviews` và `GET /api/portfolio` theo `02-catalog.md` không nhận tham số `serviceId` nên bỏ qua query lạ và trả danh sách công khai bằng truy vấn tĩnh không tham số).
+    - S4 theo bảng trang 4 rubric (`customer2`, `staff3`, `linh`, `thao`, thiếu token, cô lập danh sách): **16/16 PASS**.
+  - **Kiểm chứng `APP_NOW` trong `node:22-slim` (v22.23.5) + Mailpit:**
+    - `.env.example` + nối `APP_NOW=` cuối file (process sạch): `config.appNow === ""`, `getServerNow()` trả đồng hồ thực (`diffMs: 0`).
+    - Khi shell đã đặt sẵn `APP_NOW=2026-10-23T14:00:00+07:00`: biến shell giữ nguyên (không bị `.env` ghi đè).
+    - `npm run reminders` với `APP_NOW=` trống trên `rm-1017` đặt lại `queued` (lịch `2026-10-17`): lượt 1 `claimed=1, sent=1, failed=0` (Mailpit 1 thư); lượt 2 `claimed=0, sent=0, failed=0` (Mailpit giữ nguyên 1 thư).
+    - Rà phụ thuộc test: cả **3/3 ca `server/test/gateway.test.mjs`** (cùng helper `tv1.mjs:499` cho `jobs.test.mjs`, `tv3.mjs:85` cho `admin-bookings.test.mjs` và `reminders.test.mjs`/`R9-reminder-reschedule.test.mjs`) đều điều khiển thời gian bằng `APP_NOW`, cho thấy phương án tách đồng hồ thanh toán khỏi `APP_NOW` sẽ làm vỡ test hiện hành.
+  - **`npm test` trên DB trống trong `node:22-slim` + PG17:** **42/42 PASS**, 0 fail/skip/todo, `14,07 giây`, exit 0.
+  - Dọn sạch container tạm (`gs-m7-node`, `gs-m7-pg`, `gs-m7-mailpit`), mạng `gs-m7-net` và `/tmp/gs-m7-audit/`. `git diff --check` sạch; diff ngoài `BACKEND.md`, `brief.md`, `AI-LOG.md` trống.
+- **Commits:** Trên nền `29a9240`, nhánh `docs/pa4-tv1-m7-checks`: `8531e23` (`brief.md`, mục 86) và `535ca05` (`BACKEND.md`, bổ sung 14 khối check độc lập §5 và đồng bộ phần đầu/§5); nhật ký mục 86 và đồng nhất `### 81.` (`#L2004`) nằm trong commit tiếp theo.
