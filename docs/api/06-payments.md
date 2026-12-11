@@ -7,6 +7,7 @@
 | Method | Path | Roles |
 |---|---|---|
 | POST | `/api/bookings/:code/payments` | customer (own) |
+| GET | `/api/bookings/:code/payments` | customer (own) |
 | GET | `/api/payments/:id` | customer (own), admin |
 | POST | `/api/payments/confirm` | customer (own) |
 
@@ -66,7 +67,7 @@ Every endpoint that returns a payment returns all fields below:
 
 ## POST /api/bookings/:code/payments
 
-Starts a payment for a booking and returns a signed VNPAY Sandbox `redirectUrl`. Any overdue `pending` payment on this booking (`serverNow >= expiresAt`) is transitioned to `failed` first, and any older unexpired `pending` payment of the same `(bookingCode, kind)` is closed as `failed` (`"Đã thay thế bởi giao dịch mới"`) so locks never stick on stale attempts.
+Starts a payment for a booking and returns a signed VNPAY Sandbox `redirectUrl`. Inside the booking transaction (`FOR UPDATE`), any overdue `pending` payment on this booking (`serverNow >= expiresAt`) is transitioned to `failed` first. Per PO 10/12/2026 rule #1, at most **one** unexpired `pending` payment (`serverNow < expiresAt`) may exist per `(bookingCode, kind)` across any payment provider: if one already exists, the server refuses creating a duplicate attempt with `409 CONFLICT` (`"Bạn đang có một giao dịch chờ thanh toán đến HH:MM"` and `details: {"retryAt": payment.expiresAt}`) while keeping the existing attempt unchanged (same `id`, `gatewayRef`, `expiresAt`). A new attempt is permitted once the prior attempt expires (`serverNow >= expiresAt`) or is confirmed `failed` by the server (e.g. customer cancelled `24` or gateway declined).
 
 - **Roles:** `customer` (only for their own booking).
 - **Path parameters:** `code` (booking code, e.g. `GS-1023`, `GS-1024`).
@@ -88,7 +89,21 @@ Starts a payment for a booking and returns a signed VNPAY Sandbox `redirectUrl`.
 | 401 | `UNAUTHENTICATED` | Missing or invalid token | `{}` |
 | 403 | `FORBIDDEN` | Caller is not a `customer` | `{}` |
 | 404 | `NOT_FOUND` | Booking does not exist or belongs to another customer | `{}` |
-| 409 | `CONFLICT` | Deposit already paid (`paymentStatus` is not `unpaid`); or `"remaining"` requested before `booked`, before saving photo selection (`selectedCount >= 1`), or before all `shoot` jobs and (if the booking includes makeup) `makeup` jobs are `done` (`R6`, PO 03/12/2026 rule #1); or booking is `paid_in_full` / `cancelled` / `completed` | `{}` |
+| 409 | `CONFLICT` | An unexpired `pending` payment already exists for `(bookingCode, kind)` across any provider (`details: {"retryAt": activePayment.expiresAt}`, PO 10/12/2026 rule #1); or deposit already paid (`paymentStatus` is not `unpaid`); or `"remaining"` requested before `booked`, before saving photo selection (`selectedCount >= 1`), or before all `shoot` jobs and (if the booking includes makeup) `makeup` jobs are `done` (`R6`, PO 03/12/2026 rule #1); or booking is `paid_in_full` / `cancelled` / `completed` | `{}` |
+
+---
+
+## GET /api/bookings/:code/payments
+
+Read-only lookup for the customer's active unexpired `pending` payment on a booking so the customer UI can show **"Tiếp tục thanh toán"** and redirect back to the exact existing gateway attempt (same `id`, `gatewayRef`, `expiresAt`) after a page reload (`F5`), network drop, or opening another tab (PO 10/12/2026 rule #1).
+
+- **Roles:** `customer` (only for their own booking).
+- **Path parameters:** `code` (booking code, e.g. `GS-1023`, `GS-1024`).
+- **Query parameters:** `kind` (optional: `"deposit"` or `"remaining"`).
+- **200 OK:** `{"activePayment": Payment | null, "redirectUrl": string | null}`.
+  - When an unexpired `pending` payment (`serverNow < expiresAt`) exists for the booking (matching `kind` if provided), `activePayment` holds that payment and `redirectUrl` holds the freshly signed VNPAY Sandbox URL rebuilt from the same `gatewayRef`, `amount`, `createdAt`, and `expiresAt` (or `null` if the persisted provider is not `vnpay`).
+  - When no unexpired `pending` payment exists, returns `{"activePayment": null, "redirectUrl": null}`.
+- **Errors:** `400 VALIDATION` (invalid `kind`), `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
 ---
 
@@ -98,7 +113,8 @@ Reads a payment's authoritative status from the server (used by `/thanh-toan/ket
 
 - **Roles:** `customer` (own payment) or `admin`.
 - **Path parameters:** `id` (payment id, e.g. `PAY-1`).
-- **200 OK:** `{"payment": Payment, "booking": {"code": string, "status": string, "paymentStatus": string}}`.
+- **200 OK:** `{"payment": Payment, "booking": {"code": string, "status": string, "paymentStatus": string}, "redirectUrl": string | null}`.
+  - For the owning `customer`, when `payment.status === "pending"`, `serverNow < Date.parse(payment.expiresAt)`, and `payment.provider === "vnpay"`, `redirectUrl` holds the signed VNPAY Sandbox URL for resuming that exact attempt; otherwise `redirectUrl` is `null`.
 - **Errors:** `401`, `403`, `404 NOT_FOUND`.
 
 ---
@@ -214,11 +230,69 @@ Content-Type: application/json
     "code": "GS-1023",
     "status": "awaiting_deposit",
     "paymentStatus": "unpaid"
+  },
+  "redirectUrl": "…"
+}
+```
+
+3. Hân queries the active pending deposit for `GS-1023` (e.g. after `F5` or opening another tab) to resume `PAY-1`:
+
+```http
+GET /api/bookings/GS-1023/payments?kind=deposit
+Authorization: Bearer {{token:han}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "activePayment": {
+    "id": "PAY-1",
+    "bookingCode": "GS-1023",
+    "kind": "deposit",
+    "amount": 540000,
+    "status": "pending",
+    "provider": "vnpay",
+    "gatewayRef": "…",
+    "failureReason": null,
+    "reservationFailure": null,
+    "lateCapture": null,
+    "createdAt": "…",
+    "expiresAt": "…",
+    "receivedAt": null
+  },
+  "redirectUrl": "…"
+}
+```
+
+4. Error — Hân tries to create a second deposit payment while `PAY-1` is still pending and unexpired (PO 10/12/2026 rule #1):
+
+```http
+POST /api/bookings/GS-1023/payments
+Authorization: Bearer {{token:han}}
+Content-Type: application/json
+
+{"kind": "deposit"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{
+  "error": {
+    "code": "CONFLICT",
+    "message": "…",
+    "fields": {},
+    "details": {
+      "retryAt": "…"
+    }
   }
 }
 ```
 
-3. Error — tampered/invalid signature sent to `POST /api/payments/confirm` (rejected, booking stays `awaiting_deposit`):
+5. Error — tampered/invalid signature sent to `POST /api/payments/confirm` (rejected, booking stays `awaiting_deposit`):
 
 ```http
 POST /api/payments/confirm
@@ -253,7 +327,7 @@ Content-Type: application/json
 }
 ```
 
-4. Error — invalid `kind`:
+6. Error — invalid `kind`:
 
 ```http
 POST /api/bookings/GS-1023/payments
@@ -279,7 +353,7 @@ Content-Type: application/json
 }
 ```
 
-5. Error — Linh tries to pay for Khoa's booking (`GS-1022`):
+7. Error — Linh tries to pay for Khoa's booking (`GS-1022`):
 
 ```http
 POST /api/bookings/GS-1022/payments
@@ -303,7 +377,7 @@ Content-Type: application/json
 }
 ```
 
-6. Error — Linh tries to pay the remaining 70% for `GS-1017` before saving any photo selection (`R6`):
+8. Error — Linh tries to pay the remaining 70% for `GS-1017` before saving any photo selection (`R6`):
 
 ```http
 POST /api/bookings/GS-1017/payments
@@ -333,6 +407,7 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-11: PO 10/12/2026 rule #1 (`R8`) — enforce at most one unexpired `pending` payment per `(bookingCode, kind)` across any provider (`POST /api/bookings/:code/payments` returns `409 CONFLICT` with `"Bạn đang có một giao dịch chờ thanh toán đến HH:MM"` and `details.retryAt` instead of superseding an active attempt); add read-only `GET /api/bookings/:code/payments` and optional `redirectUrl` on `GET /api/payments/:id` so the customer can resume the exact pending attempt after `F5` or in another tab. (TV2)
 - 2026-12-03 (review fix 2): evaluate `serverReceivedAt >= expiresAt` (`received_after_expiry` / `"Nhận sau hạn"`) **before** cancelled (`received_after_cancel` / `"Nhận sau khi hủy"`) and superseded/already-settled (`received_for_superseded_attempt` / `"Thực thu lượt cũ đã bị thay thế"`), so an expired attempt already marked `failed` still surfaces `"Nhận sau hạn"` while a superseded before-expiry capture has its own distinct Admin label; add both cases to M3 test checklist. (TV2, per TV3 PR #46 follow-up review)
 - 2026-12-03 (review fix): clarify verification order (`schema/merchant/signature` 400 → `vnp_TxnRef` ownership 404 → `vnp_Amount` 400), document two-ID superseded capture handling under booking lock (`late_payment_receipts` without mutating booking/jobs/reminders), align G10 `details.retryAt` when shoot progress is primary 409 reason, and narrow M1 sandbox verification scope vs pending M3–M5 cases. (TV2, per TV1 & TV3 PR #46 review)
 - 2026-12-03: PA#4 M2 — remove PA#3 `POST /api/test-gateway/:paymentId`, add `POST /api/payments/confirm` with VNPAY Sandbox HMAC-SHA512 verification (`sandbox.vnpaytest.vn`, return `http://localhost:4173/thanh-toan/ket-qua`, 15-minute TTL verified in M1), add `provider`/`gatewayRef`/`receivedAt`/`lateCapture` (`null` for `customer`, populated for `admin` reconciliation), document PO 03/12/2026 rules (70% requires `shoot` + required `makeup` jobs `done` and saved selection, pending 70% locks `shoot`/`makeup` jobs with `details.retryAt`, server-receive-time expiry with separate `"Nhận sau hạn"` record without mutating booking), reserve historical fixture payment IDs (`PAY-1017-*`…) so first runtime payment is `PAY-1`, and make examples self-contained from fresh seed (`GS-1023`, `GS-1017`). (TV2)

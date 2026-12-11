@@ -367,6 +367,7 @@ Every request the app makes is in this table, and every row has at least one exa
 | GET | `/api/bookings` | customer (own), admin | `05-bookings.md` | G7, G10 |
 | GET | `/api/bookings/:code` | customer (own), admin, staff (assigned) | `05-bookings.md` | G7, G9, G10 |
 | POST | `/api/bookings/:code/payments` | customer (own) | `06-payments.md` | G7, G9 |
+| GET | `/api/bookings/:code/payments` | customer (own) | `06-payments.md` | G7, G9 |
 | GET | `/api/payments/:id` | customer (own), admin | `06-payments.md` | G7, G9 |
 | POST | `/api/payments/confirm` | customer (own) | `06-payments.md` | G7, G9 |
 | GET | `/api/reminders` | customer | `07-reminders.md` | G7 |
@@ -453,6 +454,7 @@ The mock does not invent other rules.
 
 ## Changes
 
+- 2026-12-11: PO 10/12/2026 rule #1 (`06-payments.md`) — register `GET /api/bookings/:code/payments` (42 endpoints) for resuming an active unexpired pending payment across reloads/tabs. (TV2, synced for CI contract-check; flag for TV1 review)
 - 2026-12-04: PA#4 M2 — register `GET /api/bookings/:code/previews/:photoId` (41 endpoints, `08-jobs.md`) and update `Photo.url` (`S4`/`S5`); add `superseded` to `Proposal.status`, document `error.details.retryAt` and Admin-only detail extensions (`createBookingBlockedReason`, `adminActions.*`, `lateCaptures[]`), list PA#4 demo aliases (`customer2`, `staff3`), and update the example runner notes to self-contained fresh-seed execution (`GS-1017`..`GS-1023`). (TV1)
 - 2026-12-03: PA#4 M2 — replace PA#3 `POST /api/test-gateway/:paymentId` with `POST /api/payments/confirm` in the endpoint table (`06-payments.md`). (TV2, approved for CI Gate 2 sync)
 - 2026-11-30: PO resubmission §§1, 4. Clarify the staff skill for makeup schedule items. The scheduling request/response fields are unchanged.
