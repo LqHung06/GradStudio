@@ -597,7 +597,7 @@ Content-Type: application/json
 
 #### R8 — Cổng thanh toán thật (các ca từ chối từ seed mới; kết quả ký thật ở mục 8.1)
 
-*Lưu ý theo rubric: bước xác minh kết quả có chữ ký hợp lệ chỉ do VNPAY Sandbox tạo ra — xem bằng chứng chạy thật ở [mục 8.1](#81-cổng-thanh-toán-vnpay-sandbox-r3-r4-r6-r8). Các ví dụ dưới đây minh họa các ca từ chối trực tiếp từ seed mới (thiếu chữ ký, giả chữ ký/số tiền, và đã gỡ route mô phỏng PA#3).*
+*Lưu ý theo rubric: bước xác minh kết quả có chữ ký hợp lệ chỉ do VNPAY Sandbox tạo ra — xem bằng chứng chạy thật ở [mục 8.1](#81-cổng-thanh-toán-vnpay-sandbox-r3-r4-r6-r8). Các ví dụ dưới đây minh họa các ca từ chối trực tiếp từ seed mới (thiếu chữ ký, giả chữ ký/số tiền, và đã gỡ route mô phỏng PA#3). Khi chạy kèm `marking.env` thật, thay `vnp_TmnCode` bằng đúng `VNP_TMN_CODE` đang cấu hình để chạm nhánh kiểm chữ ký; nếu giữ nguyên `"replace-with-tmn-code"`, máy chủ vẫn từ chối `400 VALIDATION` ở `fields.params` ngay bước kiểm mã đối tác (`"Mã đối tác thanh toán không hợp lệ"`).*
 
 ```http
 POST /api/bookings/GS-1023/payments
@@ -780,8 +780,9 @@ Content-Type: application/json
 git log --all --full-history -m --no-renames --pretty=format: --name-only \
   | grep -E '(^|/)\.env($|\.)|marking\.env' | grep -v '\.env\.example$' || true
 
-# 2. Khởi động server khi thiếu JWT_SECRET (kỳ vọng exit 1, có "JWT_SECRET", không in "listening"):
-cd server && env -u JWT_SECRET PORT=3099 DATABASE_URL="postgres://postgres:postgres@localhost:5432/gradstudio" node src/start.mjs
+# 2. Khởi động server khi thiếu JWT_SECRET từ thư mục trống không có .env (tránh process.loadEnvFile('.env') nạp lại JWT_SECRET trên máy đã tạo server/.env; kỳ vọng exit 1, có "JWT_SECRET", không in "listening"):
+START_SCRIPT="$(pwd)/server/src/start.mjs"
+(TMP_CWD="$(mktemp -d)" && trap 'rm -rf "$TMP_CWD"' EXIT && cd "$TMP_CWD" && env -u JWT_SECRET PORT=3099 DATABASE_URL="postgres://postgres:postgres@localhost:5432/gradstudio" node "$START_SCRIPT")
 # Kết quả: Missing required JWT_SECRET environment variable. (exit code 1)
 ```
 
