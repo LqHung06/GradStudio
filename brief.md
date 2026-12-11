@@ -1070,3 +1070,43 @@ Chạy npm test offline, contract-check từ seed riêng cho các file bị tác
 ## 85. [TV3 · 10/12/2026 · Codex] PA#4 review PR #66
 
 Hay doc review cua 2 thanh vien con lai va fix
+
+## 86. [TV2 · 11/12/2026 · Antigravity] PA#4 PO 10/12 — Giao dịch pending duy nhất, tiền cọc trùng lịch, Sandbox hosts, marking.env & kiểm live Chrome DevTools
+
+```text
+1. TV2 — Đặng Hoàng Tuấn Kiệt (@kikimeomeo)
+
+  1. Bàn giao riêng tệp marking.env (bắt buộc — thiếu hoặc không chạy được thì R8 bị tính chưa làm):
+      • Khai báo đúng tên biến theo server/.env.example (VNP_TMN_CODE, VNP_HASH_SECRET và thống nhất với nhóm/giảng viên về dòng APP_NOW= để chạy đồng hồ thực khi chấm R8).
+      • Tuyệt đối không commit vào Git và không bỏ vào trong .zip; gửi riêng cho bạn (TV1) để đính kèm cạnh file .zip khi nộp Classroom và gửi cho TV3 chạy đối chứng.
+  2. Bổ sung mục Sandbox hosts thực tế vào BACKEND.md §8.1:
+      • Bắt log network thật của Chromium trong một lượt thanh toán VNPAY Sandbox live (từ lúc redirect tới cổng, qua bước chọn ngân hàng NCB/OTP đến lúc quay về
+      http://localhost:4173/thanh-toan/ket-qua) để liệt kê đúng các host thật sự được gọi (gồm sandbox.vnpaytest.vn và host phụ/CDN nếu có — không suy đoán) để máy chấm mở proxy.
+  3. Hoàn tất phần sửa theo 3 xác nhận PO ngày 10/12 (đang ghi còn mở ở SELF_ASSESSMENT_REPORT.md & AI-LOG.md mục 84–85):
+      • Cập nhật docs/api/06-payments.md (## Changes trước code), sửa backend để 2 POST tạo payment đồng thời cùng đợt (30%/70%) trả một 201 và một 409 CONFLICT (Bạn đang có một
+      giao dịch chờ thanh toán đến HH:MM + details.retryAt), cho khách tìm & tiếp tục giao dịch pending từ server sau F5 hoặc ở tab khác.
+      • Bổ sung số tiền đã cọc (540.000đ) vào thông báo cọc trùng lịch trên màn Lịch chụp của tôi (client/).
+      • Giữ npm test xanh 42/42 (không làm yếu test cũ trong gateway.test.mjs; nếu cần kiểm ca lượt cũ thì tách fixture lịch sử đúng theo trao đổi với Nhựt) và chạy lại 2 lượt VNPAY
+      Sandbox thật (30%/70%) trên bản tích hợp mới.
+  4. Rà nguồn PO (BACKEND.md §9) & kiểm zip độc lập (M7–M8):
+      • Bổ sung permalink bài PO gốc (B2/B3/B4/BS.1, phản hồi 03/12 hoặc 10/12) nếu Kiệt còn lưu; không có thì giữ nguyên ghi chú chưa có permalink.
+      • Sau khi bạn đóng zip ứng viên PA#4, giải nén độc lập để kiểm cấu trúc zip (có .git/ ẩn + client/dist/ mới, 0 node_modules/.env/marking.env/uploads runtime) và xác nhận
+      marking.env khớp .env.example.
+hiện tôi đang có những thứ trên cần fix/bổ sung, hãy lập ra kế hoạch để hoàn thành
+```
+
+```text
+Làm theo cách A, đồng thời chạy các test theo góp ý nãy t đưa, chạy test đầy đủ, double check trước khi thông báo hoàn thành
+```
+
+```text
+Tôi đã bật postgresql, hãy chạy full test và contract check còn lại
+```
+
+```text
+1 -> 2
+```
+
+```text
+hãy mở dev tool chrome và chạy các bài test đi
+```
