@@ -1070,3 +1070,46 @@ Chạy npm test offline, contract-check từ seed riêng cho các file bị tác
 ## 85. [TV3 · 10/12/2026 · Codex] PA#4 review PR #66
 
 Hay doc review cua 2 thanh vien con lai va fix
+
+
+## 86. [TV1 · 11/12/2026 · Antigravity] PA#4 M7 — Bổ sung 14 check độc lập BACKEND.md §5, quét ma trận API/S1/JWT và kiểm chứng APP_NOW
+
+```text
+Đọc `AGENTS.md`, `BACKEND.md`, `SELF_ASSESSMENT_REPORT.md`, `docs/api/README.md`, `server/.env.example`, `server/src/config.mjs` và `../PA4-rubric-express-back-end.pdf` (trang 4–7 và trang 12).
+
+Tuân thủ tuyệt đối `AGENTS.md`: **không sửa `server/test/`, không sửa logic nghiệp vụ TV2/TV3, không viết lại lịch sử Git, không bịa permalink PO hay sandbox host, không commit/push/tạo PR — dừng lại trả diff và báo cáo để mình duyệt trước**.
+
+### 1. Đồng bộ `main` và tạo nhánh
+- Chạy `git fetch origin --prune`, chuyển về `main`, `git pull origin main` (xác nhận nền mới nhất `29a9240`), tạo nhánh `docs/pa4-tv1-m7-checks`.
+
+### 2. Bổ sung các khối check chạy trực tiếp vào `BACKEND.md` §5 (*Rules and checks*)
+Theo đúng yêu cầu rubric trang 5–6, máy chấm sẽ gửi từng check trong `Rules and checks` (dừng server → `npm run seed` → `npm start` trước từng check). Hiện `BACKEND.md` §5 chưa có cặp `HTTP/1.1` / `curl` / lệnh S2 mẫu.
+- Giữ nguyên bảng tổng hợp hiện có ở §5, và bổ sung ngay phần **Ví dụ kiểm tra chạy độc lập từ seed mới** cho **đủ 14 mã (`R1–R9`, `S1–S5`)**:
+  - Mỗi mã `R1–R9`, `S1`, `S3`, `S4`: viết theo dạng khối `http` giống `docs/api/` (đầy đủ request + response status/field). Nếu check cần trạng thái seed chưa có, đặt các request tạo trạng thái đó qua API ngay đầu check; **không phụ thuộc check trước**.
+  - Riêng **R8**: minh họa bằng các ca từ chối được (sai chữ ký HMAC, sai số tiền, thiếu chữ ký, gửi lặp kết quả), và **ghi chú rõ trong file** theo đúng rubric rằng bước xác minh kết quả có chữ ký hợp lệ thuộc lượt Sandbox thật ở §8.1.
+  - Riêng **S5**: viết bằng lệnh `curl` cụ thể cho 3 ca (file quá 5 MiB + 1 byte, HTML giả `photo.jpg` gửi `image/jpeg`, JPEG thật đặt tên `../../index.js`) kèm kết quả mong đợi.
+  - Riêng **S2**: viết thành khối `sh` chạy được gồm: (a) lệnh quét lịch sử mọi nhánh kiểm `.env`/secret, và (b) lệnh khởi động server thiếu `JWT_SECRET` (thoát lỗi có thông báo `JWT_SECRET`, không `listening`).
+- **Chạy kiểm chứng thực tế 100% các khối vừa viết** trên Express thật + PostgreSQL 17 tạm: **dừng server → `npm run seed` → `npm start` trước mỗi mã**, đối chiếu từng status/field trả về khớp đúng với khối ghi trong `BACKEND.md`.
+- **Dọn nhất quán tài liệu (Điểm 4):**
+  - Cập nhật dòng đầu `BACKEND.md` (đang ghi nền cũ `207f245`) và gộp gọn đoạn mở đầu §5 (đang để câu `41/42 PASS, 1 FAIL S2` của `207f245` ngay trước `42/42` của M6/M7) sao cho nhất quán với hiện trạng chốt mà không xóa bằng chứng lịch sử trong `AI-LOG.md`.
+  - Ở `BACKEND.md` §9: **giữ nguyên** ghi chú `"permalink đang chờ"` cho những bài chưa có link gốc, không tự bịa URL.
+  - Trong `AI-LOG.md`: nếu có heading `## 81.` cấp 2 bị lệch cấp so với `###`, cân nhắc đồng nhất hoặc báo rõ nếu giữ nguyên.
+
+### 3. Chạy ma trận kiểm tra tự động (read-only đối với code, không sửa file ngoài phạm vi)
+Dùng script tạm bên ngoài repo (xóa sau khi chạy) quét trên Express thật + PostgreSQL 17 tạm (seed sạch) cho 4 nhóm rủi ro máy chấm hay tự gửi:
+1. **Validation & Error shape (Tiêu chí 1):** với mọi endpoint `POST`/`PUT`/`PATCH` trong `docs/api/README.md`, gửi: (a) JSON hỏng (`{broken`) → phải trả `400`, không `500`; (b) thiếu từng field bắt buộc / sai kiểu / vượt biên → `400` có `fields` đúng shape chung; (c) field lạ không khai báo → từ chối hoặc bỏ qua, không lưu; (d) ID không tồn tại → `404`.
+2. **S1 SQLi (Tiêu chí 6):** gửi `' OR '1'='1` và `'; DROP TABLE users; --` vào sign-in và mọi tham số query search/filter/sort của mọi endpoint → xác nhận 0 phản hồi `500`, không rò dòng thừa.
+3. **JWT & 5 biến thể token lỗi (Tiêu chí 5):** trên mọi route bảo vệ, gửi: (a) không token, (b) ký bằng secret sai, (c) `alg: none`, (d) token hết hạn, (e) token sửa payload → tất cả phải trả `401`; kiểm tra thêm các ca cross-role/cross-owner theo bảng S4 của rubric trang 4 (`403`/`404`).
+- Lập bảng kết quả chi tiết: **nếu phát hiện lỗi nào ở module TV1** thì báo rõ file/dòng và đề xuất sửa (chưa tự sửa code nếu chưa rõ phạm vi, hoặc liệt kê riêng); **nếu thuộc TV2/TV3** thì ghi rõ request/response để báo chủ sở hữu xử lý, không tự sửa code TV2/TV3.
+
+### 4. Kiểm chứng `APP_NOW` trong `node:22-slim` (lấy số liệu chốt Điểm 2)
+- Trong container `node:22-slim` (Node 22, không dùng Node 20 host):
+  1) Kiểm `process.loadEnvFile` khi `server/.env` copy từ `.env.example` (có `APP_NOW=2026-10-23T14:00:00+07:00`) rồi nối `APP_NOW=` vào cuối file → xác nhận `getServerNow(readConfig())` trả đồng hồ thực.
+  2) Kiểm `npm run reminders` trên DB đã seed (với `APP_NOW=` trống ở ngày hiện tại tháng 12/2026) → xác nhận hành vi thực tế của R9 khi `APP_NOW=` trống (nhắc tháng 10 đến hạn gửi bình thường, chạy lặp không gửi trùng).
+  3) Kiểm nhanh `server/test/gateway.test.mjs` có bao nhiêu ca phụ thuộc `APP_NOW` để nhóm cân nhắc hướng A (hỏi giảng viên về `APP_NOW=` trong `marking.env`) vs hướng B (tách đồng hồ thanh toán).
+
+### 5. Nhật ký & dọn dẹp
+- Ghi **mục tiếp theo (86)** vào `brief.md` (nguyên văn prompt này) và `AI-LOG.md` (đúng anchor `brief.md#L...`).
+- Dọn sạch container PG17, uploads, script và file kiểm tạm; chạy `git diff --check`, `git status -sb` và `npm test` xác nhận còn nguyên **42/42 PASS**.
+- Trả về: (a) bảng kết quả chạy thực tế 14 check mới trong `BACKEND.md` §5, (b) báo cáo toàn bộ ma trận quét API/S1/JWT (nêu rõ mọi lỗi phát hiện nếu có), (c) kết quả kiểm `APP_NOW` trong `node:22-slim`, và (d) `git diff --stat` để mình duyệt trước khi commit/mở PR.
+```
