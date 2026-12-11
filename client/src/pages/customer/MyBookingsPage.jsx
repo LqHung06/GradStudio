@@ -135,8 +135,8 @@ export function MyBookingsPage() {
                 </dl>
 
                 {paidButClashed && (
-                  <p className="booking-warning-note">
-                    Đã nhận cọc 30% nhưng khung giờ bị trùng nên lịch chưa được giữ. Vui lòng nhắn studio để xử lý.
+                  <p className="booking-warning-note" role="alert">
+                    Đã nhận cọc 30% (<Money amount={booking.deposit} />) nhưng lịch vừa bị trùng nên chưa được giữ. Studio sẽ liên hệ để đổi giờ — bạn không cần đặt cọc lại.
                   </p>
                 )}
 

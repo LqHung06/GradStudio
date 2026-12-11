@@ -6,7 +6,7 @@ import { AuthorizedImage } from '../../components/AuthorizedImage.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { Money } from '../../components/Money.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
-import { BOOKING_STATUS, PAYMENT_STATUS, formatMoney } from '../../constants/status.js';
+import { BOOKING_STATUS, PAYMENT_STATUS, formatDateTime, formatMoney } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import { redirectToPaymentGateway, useResetOnPageShow } from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
@@ -51,10 +51,25 @@ function BookingGalleryContent({ code }) {
   const payingRef = useRef(false);
   const receivingRef = useRef(false);
 
+  const canHaveActiveRemaining = Boolean(
+    booking && booking.status === 'booked' && booking.paymentStatus === 'deposit_paid',
+  );
+  const activeRemainingReq = useFetch(
+    canHaveActiveRemaining && booking?.code
+      ? `/api/bookings/${encodeURIComponent(booking.code)}/payments?kind=remaining`
+      : null,
+  );
+  const activeRemaining = activeRemainingReq.data?.activePayment || null;
+  const activeRemainingRedirectUrl = activeRemainingReq.data?.redirectUrl || null;
+  const reloadActiveRemaining = activeRemainingReq.reload;
+
   const resetPaying = useCallback(() => {
     payingRef.current = false;
     setPaying(false);
-  }, []);
+    if (canHaveActiveRemaining) {
+      reloadActiveRemaining();
+    }
+  }, [canHaveActiveRemaining, reloadActiveRemaining]);
   useResetOnPageShow(resetPaying);
 
   useEffect(() => {
@@ -160,6 +175,20 @@ function BookingGalleryContent({ code }) {
     }
   }
 
+  function handleResumeRemaining() {
+    if (!activeRemainingRedirectUrl || payingRef.current) return;
+    payingRef.current = true;
+    setPaying(true);
+    setPayError(null);
+    try {
+      redirectToPaymentGateway(activeRemainingRedirectUrl);
+    } catch (err) {
+      setPayError(err?.message || 'Không thể tiếp tục thanh toán 70%, vui lòng thử lại.');
+      payingRef.current = false;
+      setPaying(false);
+    }
+  }
+
   async function handlePayRemaining() {
     if (!booking || payingRef.current) return;
     payingRef.current = true;
@@ -175,6 +204,7 @@ function BookingGalleryContent({ code }) {
       setPayError(err?.message || 'Không thể tạo giao dịch thanh toán 70%, vui lòng thử lại.');
       if (err?.status === 409) {
         bookingReq.reload();
+        activeRemainingReq.reload();
       }
       payingRef.current = false;
       setPaying(false);
@@ -425,17 +455,47 @@ function BookingGalleryContent({ code }) {
                           {payError}
                         </p>
                       )}
-                      <button
-                        type="button"
-                        className="button button-coral"
-                        disabled={Boolean(payRemainingReason) || paying}
-                        aria-describedby={payRemainingReason ? 'pay-remaining-reason' : undefined}
-                        onClick={handlePayRemaining}
-                      >
-                        {paying
-                          ? 'Đang chuyển tới cổng thanh toán…'
-                          : `Thanh toán 70% còn lại (${formatMoney(booking.remaining)})`}
-                      </button>
+                      {activeRemaining ? (
+                        <>
+                          <p className="booking-muted-note">
+                            Bạn đang có giao dịch <strong>{activeRemaining.id}</strong> chờ thanh toán 70% đến{' '}
+                            <time dateTime={activeRemaining.expiresAt}>
+                              {formatDateTime(activeRemaining.expiresAt)}
+                            </time>
+                            .
+                          </p>
+                          <div className="catalog-card-actions">
+                            {activeRemainingRedirectUrl && (
+                              <button
+                                type="button"
+                                className="button button-coral"
+                                disabled={paying}
+                                onClick={handleResumeRemaining}
+                              >
+                                {paying ? 'Đang chuyển tới cổng thanh toán…' : 'Tiếp tục thanh toán'}
+                              </button>
+                            )}
+                            <Link
+                              className="button button-outline"
+                              to={`/payments/${encodeURIComponent(activeRemaining.id)}/result`}
+                            >
+                              Xem trạng thái giao dịch
+                            </Link>
+                          </div>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          className="button button-coral"
+                          disabled={Boolean(payRemainingReason) || paying}
+                          aria-describedby={payRemainingReason ? 'pay-remaining-reason' : undefined}
+                          onClick={handlePayRemaining}
+                        >
+                          {paying
+                            ? 'Đang chuyển tới cổng thanh toán…'
+                            : `Thanh toán 70% còn lại (${formatMoney(booking.remaining)})`}
+                        </button>
+                      )}
                     </div>
                   )}
                 </section>

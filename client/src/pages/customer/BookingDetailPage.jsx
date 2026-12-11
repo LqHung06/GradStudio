@@ -10,6 +10,7 @@ import {
   JOB_KIND,
   PAYMENT_STATUS,
   formatDate,
+  formatDateTime,
   getStatusLabel,
 } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
@@ -22,6 +23,20 @@ export function BookingDetailPage() {
   const booking = bookingReq.data?.booking || null;
   const isNotFound = bookingReq.error?.status === 404;
 
+  const canPayDeposit =
+    booking && booking.status === 'awaiting_deposit' && booking.paymentStatus === 'unpaid';
+  const paidButClashed =
+    booking && booking.status === 'awaiting_deposit' && booking.paymentStatus === 'deposit_paid';
+
+  const activeDepositReq = useFetch(
+    canPayDeposit && booking?.code
+      ? `/api/bookings/${encodeURIComponent(booking.code)}/payments?kind=deposit`
+      : null,
+  );
+  const activeDeposit = activeDepositReq.data?.activePayment || null;
+  const activeDepositRedirectUrl = activeDepositReq.data?.redirectUrl || null;
+  const reloadActiveDeposit = activeDepositReq.reload;
+
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState(null);
   const payingRef = useRef(false);
@@ -29,8 +44,25 @@ export function BookingDetailPage() {
   const resetPaying = useCallback(() => {
     payingRef.current = false;
     setPaying(false);
-  }, []);
+    if (canPayDeposit) {
+      reloadActiveDeposit();
+    }
+  }, [canPayDeposit, reloadActiveDeposit]);
   useResetOnPageShow(resetPaying);
+
+  function handleResumeDeposit() {
+    if (!activeDepositRedirectUrl || payingRef.current) return;
+    payingRef.current = true;
+    setPaying(true);
+    setPayError(null);
+    try {
+      redirectToPaymentGateway(activeDepositRedirectUrl);
+    } catch (err) {
+      setPayError(err?.message || 'Không thể tiếp tục thanh toán cọc, vui lòng thử lại.');
+      payingRef.current = false;
+      setPaying(false);
+    }
+  }
 
   async function handleStartDeposit() {
     if (!booking || payingRef.current) return;
@@ -47,16 +79,12 @@ export function BookingDetailPage() {
       setPayError(err?.message || 'Không thể khởi tạo thanh toán cọc, vui lòng thử lại.');
       if (err?.status === 409) {
         bookingReq.reload();
+        activeDepositReq.reload();
       }
       payingRef.current = false;
       setPaying(false);
     }
   }
-
-  const canPayDeposit =
-    booking && booking.status === 'awaiting_deposit' && booking.paymentStatus === 'unpaid';
-  const paidButClashed =
-    booking && booking.status === 'awaiting_deposit' && booking.paymentStatus === 'deposit_paid';
 
   return (
     <Layout>
@@ -203,14 +231,44 @@ export function BookingDetailPage() {
                           {payError}
                         </p>
                       )}
-                      <button
-                        type="button"
-                        className="button button-coral"
-                        disabled={paying}
-                        onClick={handleStartDeposit}
-                      >
-                        {paying ? 'Đang chuyển tới cổng thanh toán…' : 'Thanh toán cọc 30%'}
-                      </button>
+                      {activeDeposit ? (
+                        <>
+                          <p className="booking-muted-note">
+                            Bạn đang có giao dịch <strong>{activeDeposit.id}</strong> chờ thanh toán đến{' '}
+                            <time dateTime={activeDeposit.expiresAt}>
+                              {formatDateTime(activeDeposit.expiresAt)}
+                            </time>
+                            .
+                          </p>
+                          <div className="catalog-card-actions">
+                            {activeDepositRedirectUrl && (
+                              <button
+                                type="button"
+                                className="button button-coral"
+                                disabled={paying}
+                                onClick={handleResumeDeposit}
+                              >
+                                {paying ? 'Đang chuyển tới cổng thanh toán…' : 'Tiếp tục thanh toán'}
+                              </button>
+                            )}
+                            <Link
+                              className="button button-outline"
+                              to={`/payments/${encodeURIComponent(activeDeposit.id)}/result`}
+                            >
+                              Xem trạng thái giao dịch
+                            </Link>
+                          </div>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          className="button button-coral"
+                          disabled={paying}
+                          onClick={handleStartDeposit}
+                        >
+                          {paying ? 'Đang chuyển tới cổng thanh toán…' : 'Thanh toán cọc 30%'}
+                        </button>
+                      )}
                     </div>
                   )}
 
