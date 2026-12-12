@@ -14,7 +14,11 @@ import {
   getStatusLabel,
 } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
-import { redirectToPaymentGateway, useResetOnPageShow } from './paymentRedirect.js';
+import {
+  redirectToPaymentGateway,
+  resumeActivePaymentFromServer,
+  useResetOnPageShow,
+} from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
 
 export function BookingDetailPage() {
@@ -50,13 +54,26 @@ export function BookingDetailPage() {
   }, [canPayDeposit, reloadActiveDeposit]);
   useResetOnPageShow(resetPaying);
 
-  function handleResumeDeposit() {
-    if (!activeDepositRedirectUrl || payingRef.current) return;
+  async function handleResumeDeposit() {
+    if (!booking || payingRef.current) return;
     payingRef.current = true;
     setPaying(true);
     setPayError(null);
     try {
-      redirectToPaymentGateway(activeDepositRedirectUrl);
+      const res = await resumeActivePaymentFromServer({
+        fetchLatest: () =>
+          apiFetch(`/api/bookings/${encodeURIComponent(booking.code)}/payments?kind=deposit`),
+        hasActiveUrl: (data) => Boolean(data?.activePayment && data?.redirectUrl),
+      });
+      if (!res.redirected) {
+        activeDepositReq.setData(res.data || { activePayment: null, redirectUrl: null });
+        bookingReq.reload();
+        setPayError(
+          'Giao dịch chờ trước đó đã hết hạn hoặc không còn hiệu lực. Bạn có thể bấm Thanh toán cọc 30% để tạo giao dịch mới.',
+        );
+        payingRef.current = false;
+        setPaying(false);
+      }
     } catch (err) {
       setPayError(err?.message || 'Không thể tiếp tục thanh toán cọc, vui lòng thử lại.');
       payingRef.current = false;

@@ -26,6 +26,23 @@ export function redirectToPaymentGateway(url) {
 }
 
 /**
+ * Re-verifies an active pending attempt with the server right before leaving the tab,
+ * preventing stale tabs kept open past `expiresAt` from redirecting to an expired gateway URL.
+ */
+export async function resumeActivePaymentFromServer({
+  fetchLatest,
+  hasActiveUrl,
+  redirect = redirectToPaymentGateway,
+}) {
+  const latest = await fetchLatest();
+  if (hasActiveUrl(latest)) {
+    redirect(latest.redirectUrl);
+    return { redirected: true, data: latest };
+  }
+  return { redirected: false, data: latest };
+}
+
+/**
  * Resets transient redirecting button state when the browser restores the page from bfcache (Back from VNPAY).
  */
 export function useResetOnPageShow(onRestore) {

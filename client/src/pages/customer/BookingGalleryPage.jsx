@@ -8,7 +8,11 @@ import { Money } from '../../components/Money.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { BOOKING_STATUS, PAYMENT_STATUS, formatDateTime, formatMoney } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
-import { redirectToPaymentGateway, useResetOnPageShow } from './paymentRedirect.js';
+import {
+  redirectToPaymentGateway,
+  resumeActivePaymentFromServer,
+  useResetOnPageShow,
+} from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
 
 export function BookingGalleryPage() {
@@ -175,13 +179,26 @@ function BookingGalleryContent({ code }) {
     }
   }
 
-  function handleResumeRemaining() {
-    if (!activeRemainingRedirectUrl || payingRef.current) return;
+  async function handleResumeRemaining() {
+    if (!booking || payingRef.current) return;
     payingRef.current = true;
     setPaying(true);
     setPayError(null);
     try {
-      redirectToPaymentGateway(activeRemainingRedirectUrl);
+      const res = await resumeActivePaymentFromServer({
+        fetchLatest: () =>
+          apiFetch(`/api/bookings/${encodeURIComponent(booking.code)}/payments?kind=remaining`),
+        hasActiveUrl: (data) => Boolean(data?.activePayment && data?.redirectUrl),
+      });
+      if (!res.redirected) {
+        activeRemainingReq.setData(res.data || { activePayment: null, redirectUrl: null });
+        bookingReq.reload();
+        setPayError(
+          'Giao dịch 70% chờ trước đó đã hết hạn hoặc không còn hiệu lực. Bạn có thể bấm để tạo giao dịch mới.',
+        );
+        payingRef.current = false;
+        setPaying(false);
+      }
     } catch (err) {
       setPayError(err?.message || 'Không thể tiếp tục thanh toán 70%, vui lòng thử lại.');
       payingRef.current = false;

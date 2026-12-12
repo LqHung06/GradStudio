@@ -12,7 +12,11 @@ import {
   formatDateTime,
 } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
-import { redirectToPaymentGateway, useResetOnPageShow } from './paymentRedirect.js';
+import {
+  redirectToPaymentGateway,
+  resumeActivePaymentFromServer,
+  useResetOnPageShow,
+} from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
 
 export function PaymentResultPage() {
@@ -33,13 +37,28 @@ export function PaymentResultPage() {
   }, []);
   useResetOnPageShow(resetRetrying);
 
-  function handleResumePending() {
-    if (!resumeRedirectUrl || retryingRef.current) return;
+  async function handleResumePending() {
+    if (!paymentId || retryingRef.current) return;
     retryingRef.current = true;
     setRetrying(true);
     setRetryError(null);
     try {
-      redirectToPaymentGateway(resumeRedirectUrl);
+      const res = await resumeActivePaymentFromServer({
+        fetchLatest: () => apiFetch(`/api/payments/${encodeURIComponent(paymentId)}`),
+        hasActiveUrl: (data) => data?.payment?.status === 'pending' && Boolean(data?.redirectUrl),
+      });
+      if (!res.redirected) {
+        if (res.data) {
+          paymentReq.setData(res.data);
+        }
+        if (res.data?.payment?.status === 'pending') {
+          setRetryError(
+            'Giao dịch này đã hết hạn trên máy chủ. Bạn có thể bấm Tạo giao dịch mới nếu booking vẫn đủ điều kiện.',
+          );
+        }
+        retryingRef.current = false;
+        setRetrying(false);
+      }
     } catch (err) {
       setRetryError(err?.message || 'Không thể tiếp tục giao dịch thanh toán, vui lòng thử lại.');
       retryingRef.current = false;

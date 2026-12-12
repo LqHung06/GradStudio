@@ -99,7 +99,7 @@ Read-only lookup for the customer's active unexpired `pending` payment on a book
 
 - **Roles:** `customer` (only for their own booking).
 - **Path parameters:** `code` (booking code, e.g. `GS-1023`, `GS-1024`).
-- **Query parameters:** `kind` (optional: `"deposit"` or `"remaining"`).
+- **Query parameters:** `kind` (optional: `"deposit"` or `"remaining"`). Empty, non-string/repeated (e.g. `?kind=deposit&kind=remaining`), or unknown values return `400 VALIDATION`.
 - **200 OK:** `{"activePayment": Payment | null, "redirectUrl": string | null}`.
   - When an unexpired `pending` payment (`serverNow < expiresAt`) exists for the booking (matching `kind` if provided), `activePayment` holds that payment and `redirectUrl` holds the freshly signed VNPAY Sandbox URL rebuilt from the same `gatewayRef`, `amount`, `createdAt`, and `expiresAt` (or `null` if the persisted provider is not `vnpay`).
   - When no unexpired `pending` payment exists, returns `{"activePayment": null, "redirectUrl": null}`.
@@ -407,6 +407,7 @@ Content-Type: application/json
 
 ## Changes
 
+- 2026-12-12: PR #68 review fixes (P2/P3) — reject repeated or empty `kind` query values on `GET /api/bookings/:code/payments` with `400 VALIDATION`; re-verify active pending attempt on server before redirecting on **"Tiếp tục thanh toán"** across all 3 customer payment screens. (TV2, per TV1 & TV3 PR #68 review)
 - 2026-12-11: PO 10/12/2026 rule #1 (`R8`) — enforce at most one unexpired `pending` payment per `(bookingCode, kind)` across any provider (`POST /api/bookings/:code/payments` returns `409 CONFLICT` with `"Bạn đang có một giao dịch chờ thanh toán đến HH:MM"` and `details.retryAt` instead of superseding an active attempt); add read-only `GET /api/bookings/:code/payments` and optional `redirectUrl` on `GET /api/payments/:id` so the customer can resume the exact pending attempt after `F5` or in another tab. (TV2)
 - 2026-12-03 (review fix 2): evaluate `serverReceivedAt >= expiresAt` (`received_after_expiry` / `"Nhận sau hạn"`) **before** cancelled (`received_after_cancel` / `"Nhận sau khi hủy"`) and superseded/already-settled (`received_for_superseded_attempt` / `"Thực thu lượt cũ đã bị thay thế"`), so an expired attempt already marked `failed` still surfaces `"Nhận sau hạn"` while a superseded before-expiry capture has its own distinct Admin label; add both cases to M3 test checklist. (TV2, per TV3 PR #46 follow-up review)
 - 2026-12-03 (review fix): clarify verification order (`schema/merchant/signature` 400 → `vnp_TxnRef` ownership 404 → `vnp_Amount` 400), document two-ID superseded capture handling under booking lock (`late_payment_receipts` without mutating booking/jobs/reminders), align G10 `details.retryAt` when shoot progress is primary 409 reason, and narrow M1 sandbox verification scope vs pending M3–M5 cases. (TV2, per TV1 & TV3 PR #46 review)

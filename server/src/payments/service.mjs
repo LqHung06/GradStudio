@@ -265,9 +265,12 @@ export async function createBookingPayment(pool, config, { bookingCode, customer
  * Read-only lookup for a customer's active unexpired pending payment on a booking (PO 10/12/2026 rule #1).
  */
 export async function getActiveBookingPayment(pool, config, { bookingCode, customerId, kind, clientIp }) {
-  const normalizedKind = kind === undefined || kind === null || kind === '' ? null : String(kind);
-  if (normalizedKind !== null && normalizedKind !== 'deposit' && normalizedKind !== 'remaining') {
-    throw validationError({ kind: 'Loại thanh toán phải là deposit hoặc remaining' });
+  let normalizedKind = null;
+  if (kind !== undefined) {
+    if (typeof kind !== 'string' || (kind !== 'deposit' && kind !== 'remaining')) {
+      throw validationError({ kind: 'Loại thanh toán phải là deposit hoặc remaining' });
+    }
+    normalizedKind = kind;
   }
 
   const { rows: bookingRows } = await pool.query(

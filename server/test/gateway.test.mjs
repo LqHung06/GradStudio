@@ -331,11 +331,18 @@ test('R8 S4 PO 10/12 single active pending payment per booking+kind blocks concu
 
   // S4 isolation & validation on GET /api/bookings/:code/payments.
   expectError(await request('linh', 'GET', '/api/bookings/GS-1023/payments', 404), 'NOT_FOUND');
+  const omittedKindQuery = await request('customer2', 'GET', '/api/bookings/GS-1023/payments', 200);
+  assert.equal(omittedKindQuery.activePayment?.id, depCreated.body.payment.id);
   const badKindQuery = expectError(
     await request('customer2', 'GET', '/api/bookings/GS-1023/payments?kind=full', 400),
     'VALIDATION',
   );
   assert.ok(badKindQuery.fields.kind);
+  const repeatedKindQuery = expectError(
+    await request('customer2', 'GET', '/api/bookings/GS-1023/payments?kind=deposit&kind=remaining', 400),
+    'VALIDATION',
+  );
+  assert.ok(repeatedKindQuery.fields.kind);
 
   // 3) Cross-provider active pending row still blocks duplicate POST with 409 CONFLICT.
   await db.query(`UPDATE payments SET provider = 'other_gateway' WHERE id = $1`, [depCreated.body.payment.id]);

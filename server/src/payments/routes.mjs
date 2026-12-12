@@ -32,7 +32,7 @@ export function createBookingPaymentsRouter(pool, config) {
     requireRole('customer'),
     async (req, res) => {
       const bookingCode = String(req.params.code || '');
-      const kind = typeof req.query.kind === 'string' ? req.query.kind : undefined;
+      const kind = Object.hasOwn(req.query, 'kind') ? req.query.kind : undefined;
       const result = await getActiveBookingPayment(pool, config, {
         bookingCode,
         customerId: req.auth.id,
