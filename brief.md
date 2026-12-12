@@ -1165,3 +1165,39 @@ Mở PR luôn ngay bây giờ
 ```text
 Sửa cái PR của tôi đi, Nhựt đã review r
 ```
+
+## 88. [TV3 · 12/12/2026 · Codex] PA#4 kiểm độc lập trước khi nộp
+
+Mình là Lê Công Minh Nhựt, TV3 GradStudio. Hãy hoàn tất phần review, tự chấm và kiểm độc lập bản nộp PA4 theo nhận xét của Hưng. Đọc AGENTS.md, kế hoạch TV3 §11.2–11.3 và trang 12 rubric. Ghi nguyên văn prompt vào brief.md.
+
+1. Review hai PR
+
+Review PR #67 trên head hiện tại. Đối chiếu 14 check R1–R9, S1–S5 trong BACKEND.md §5 với bằng chứng Hưng đã chạy từ seed riêng. Rà kết quả và phạm vi ma trận 302 ca trên SHA 29a9240. Nếu đạt, soạn nội dung Approve để mình gửi. Nếu có lỗi, ghi file, dòng, cách tái hiện và việc cần sửa.
+
+Review PR sửa PO 10/12 của Kiệt khi mở. Ưu tiên ca hai yêu cầu thanh toán đồng thời trả một 201 và một 409 có giờ hết hạn, F5 tiếp tục đúng giao dịch, cọc trùng lịch hiện đúng số tiền và Admin thấy khoản nhận sau hạn cùng ghi chú hoàn tiền. Khi hai PR được gộp, rà mục 86 đang trùng trong brief.md và AI-LOG.md để giữ đủ hai lượt bằng chứng và cập nhật liên kết.
+
+2. Chốt hồ sơ và điểm tự chấm
+
+Đối chiếu SELF_ASSESSMENT_REPORT.md với mẫu PA4 trong Course documents trên Classroom nếu có. Chốt đủ 10 dòng theo rubric, bổ sung bằng chứng PR #67 và bản sửa PO của Kiệt, kèm SHA và link cụ thể. Ghi nhận các biến thể tên tác giả Nhut/Lê Công Minh Nhựt và Tuan Kiet/Đặng Hoàng Tuấn Kiệt, giữ lịch sử Git gốc.
+
+Cập nhật BACKEND.md §9–§10 theo kết quả thực tế. Gắn permalink gốc các bài PO đã xác minh và ghi rõ nguồn nào còn thiếu. Tính lại điểm để khớp tên 24120184-24120211-24120354_<tổng>.zip.
+
+3. Kiểm độc lập zip và marking.env trên bản ứng viên cuối
+
+Giải nén zip Hưng bàn giao vào thư mục mới. Kiểm .git/, git rev-parse HEAD, git log --all, hai lockfile và client/dist/ đúng bản build. Rà manifest để xác nhận gói nộp sạch tệp rác, node_modules, upload runtime, env thật và secret.
+
+Từ bản giải nén, chạy npm ci --ignore-scripts, npm test trên DB trống, rồi npm run seed và npm start trên DB riêng. Chạy HTTP contract-check cho từng file và các check §5 từ seed mới. Ghi số ví dụ thực tế sau khi gộp bản PO. Mở client/dist/ có sẵn trong zip bằng Vite preview và kiểm /api tới Express.
+
+Nhận marking.env riêng từ Kiệt. So tên biến với server/.env.example, ghép cấu hình trong môi trường kiểm riêng và xác nhận APP_NOW= có hiệu lực. Dùng chính cấu hình đó chạy hai khoản 30% và 70% qua VNPAY Sandbox trên cùng SHA ứng viên. Lưu kết quả đã che thông tin bí mật.
+
+4. Bàn giao cho Hưng
+
+Ghi vào AI-LOG.md các lượt đã chạy thực tế. Gửi mình biên bản TV3 gồm kết luận review, SHA HEAD lấy từ zip, tên zip, tổng điểm, kết quả kiểm hai tệp và việc còn chờ ai. Nếu sửa hồ sơ làm đổi SHA hoặc tổng điểm, đối chiếu lại gói mới trước khi xác nhận bàn giao. Gửi diff và kết luận review để mình duyệt.
+
+## 89. [TV3 · 12/12/2026 · Codex] PA#4 gửi review và mở PR hồ sơ
+
+Giờ review 2 PR $humanizer:humanizer, commit mỗi file 1 commit, push, tạo PR, mô tả PR, yêu cầu thành viên liên quan review $humanizer:humanizer
+
+## 90. [TV3 · 12/12/2026 · Codex] PA#4 đồng bộ hồ sơ sau review PR #69
+
+Xem review của Hưng và Kiệt và cập nhật, resolve conflict với main, comment lại trên PR khi hoàn thành $humanizer:humanizer
