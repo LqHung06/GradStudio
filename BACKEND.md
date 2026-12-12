@@ -1,6 +1,6 @@
 # BACKEND.md — GradStudio PA#4
 
-> TV1 cập nhật ngày 08/12/2026 trên nền `207f245`: mã Express/PostgreSQL đã tích hợp M4 và kết quả nghiệm thu M5 phần TV1. Các phần TV2/TV3 và nghiệm thu toàn nhóm được chủ sở hữu chốt tại M6–M8; kết quả dưới đây không thay cho giao dịch sandbox thật hoặc lượt Mailpit.
+> Bản cập nhật ngày 11–12/12/2026 trên nền `29a9240` + PR #67/#68: tích hợp đầy đủ backend Express/PostgreSQL 17, client React M5, sửa PO 10/12 (`R4`, `R8`), bằng chứng VNPAY Sandbox + Sandbox hosts + Mailpit (§8), các khối check chạy độc lập từ seed mới (§5) và ma trận kiểm tra API/S1/JWT/S4. Các đầu việc đóng gói cuối (zip PA#4, bàn giao riêng `marking.env`, nguồn PO còn chờ) giữ tại [mục 10](#10-not-done).
 
 ## 1. Team
 
@@ -154,9 +154,7 @@ Các FK staff/editor kiểm user tồn tại; role, active, skill, ownership và
 
 ## 5. Rules and checks
 
-Kết quả TV1 ngày 08/12/2026, Node **22.23.4** + PostgreSQL **17.12**, nền `207f245`. `cd server && npm ci --ignore-scripts` thành công. `npm test` trên **DB trống**: **41/42 PASS**, 1 FAIL S2, 0 skip, **87,920711 giây** (< 5 phút). Giữ nguyên test và timeout. Các phần TV2/TV3 đã merge M4; chủ sở hữu chốt bằng chứng/check/lượt sandbox tại M6, không đánh dấu hoàn tất toàn bộ rule chỉ từ kết quả TV1.
-
-Lượt diễn tập M6 của TV3 ngày 09/12/2026 dùng bản ứng viên `5466529` từ `origin/main`, `node:22-slim` (Node 22.23.5, 1 CPU, 1 GiB, 256 process) và PostgreSQL 17.12. `npm test` trên DB trống, mạng nội bộ đạt **42/42** (45,8 giây, exit 0). Chạy riêng 4 file M3 TV3 đạt **17/17**. Mỗi check R1–R9, S1–S5 có lượt reset riêng. Kiểm tĩnh contract **153/153**, HTTP **152/153** theo status và shape. Lượt này ghi nhận sai khác của contract 11 trên `5466529` trước khi PR #64 sửa ví dụ. [Nhật ký diễn tập](AI-LOG.md#L2004)
+Trên bản tích hợp từ sau PR #58 (`ea294db` → `c8f7239` → `29a9240`), `npm test` offline trên DB trống đạt **42/42 PASS**, và sau bản sửa PO 10/12 trên PR #68 đạt **43/43 PASS** (gồm S2 sau khi sửa fail-fast ở `server/src/start.mjs`; lượt lịch sử M5 `41/42` trên nền `207f245` được giữ nguyên tại [AI-LOG.md, mục 75](AI-LOG.md#L1851) và [mục 76](AI-LOG.md#L1891)). Lượt diễn tập M6 của TV3 ngày 09/12/2026 trên `5466529` trong `node:22-slim` (Node 22.23.5, 1 CPU, 1 GiB, 256 process) + PostgreSQL 17.12 đạt **42/42** (45,8 giây, exit 0), 4 file M3 TV3 đạt **17/17**, kiểm tĩnh contract **153/153**, HTTP **152/153** (trước khi PR #64 sửa ví dụ contract 11 lên **153/153**). [Nhật ký diễn tập](AI-LOG.md#L2004)
 
 | Rule | Enforced in (`server/src/`) | Test (`server/test/`) | Requests / Commands và kết quả thực chạy |
 |---|---|---|---|
@@ -199,6 +197,727 @@ M7 TV3 kiểm lại trên `c8f7239` với PostgreSQL 17.12 và Node 22.23.5. `np
 | S5 | `node --test --test-name-pattern=S5 test/uploads.test.mjs` |
 
 Lượt S2 M7 rà 562 commit và 921 blob reachable theo các mẫu khóa riêng, token GitHub, ID AWS và JWT. Kết quả 0 mẫu khớp, 0 đường dẫn env thật, dependency hoặc upload runtime trong lịch sử đã rà. `git check-ignore` nhận đúng `server/.env`, `marking.env`, `server/uploads/`, `node_modules/` và `client/dist/`. Kiểm lại nội dung zip PA4 ở M8.
+
+### Ví dụ kiểm tra chạy độc lập từ seed mới (R1–R9, S1–S5)
+
+Mỗi mục dưới đây tự đứng độc lập sau chuỗi dừng server → `npm run seed` → `npm start` (không phụ thuộc kết quả của mục trước). Token `{{token:<name>}}` lấy từ `POST /api/auth/login` bằng các tài khoản demo ở [mục 3](#3-demo-accounts). Toàn bộ 14/14 mục đã được chạy đối chứng trực tiếp trên Express + PostgreSQL 17.12 (Node 22.23.5) ngày 11/12/2026 trên nền `29a9240`.
+
+#### R1 — Kiểm trùng nhân sự và phòng (chỉ `booked` chặn lịch, `awaiting_deposit` không chặn)
+
+```http
+POST /api/availability/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "date": "2026-10-24",
+  "items": [
+    {"kind": "makeup", "start": "09:00", "end": "10:00", "staffId": "u-mai", "roomId": null},
+    {"kind": "shoot", "start": "10:00", "end": "12:00", "staffId": "u-tuan", "roomId": "r-b"}
+  ]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "available": false,
+  "clashes": [
+    {
+      "itemIndex": 0,
+      "resource": {"id": "u-mai", "name": "Mai", "type": "staff"},
+      "busyFrom": "08:00",
+      "busyTo": "12:00",
+      "reason": "Mai bận 08:00–12:00 nên makeup 09:00–10:00 bị trùng"
+    }
+  ],
+  "suggestions": [
+    {"date": "2026-10-24", "label": "Makeup 12:00–13:00 với Mai · Chụp 13:00–15:00 với Tuấn · Phòng B", "items": ["..."]}
+  ]
+}
+```
+
+```http
+POST /api/availability/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "date": "2026-10-24",
+  "items": [
+    {"kind": "makeup", "start": "13:00", "end": "14:00", "staffId": "u-mai", "roomId": null},
+    {"kind": "shoot", "start": "14:00", "end": "16:00", "staffId": "u-tuan", "roomId": "r-b"}
+  ]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"available": true, "clashes": [], "suggestions": []}
+```
+
+```http
+POST /api/availability/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "date": "2026-10-25",
+  "items": [
+    {"kind": "makeup", "start": "13:00", "end": "14:00", "staffId": "u-mai", "roomId": null},
+    {"kind": "shoot", "start": "14:00", "end": "16:00", "staffId": "u-tuan", "roomId": "r-b"}
+  ]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"available": true, "clashes": [], "suggestions": []}
+```
+
+#### R2 — Chỉ tạo booking sau khi khách đồng ý đề xuất
+
+```http
+POST /api/conversations/c-linh/proposals
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "date": "2026-10-24",
+  "note": "Mai bận 08:00–12:00, gợi ý chiều 24/10",
+  "items": [
+    {"kind": "makeup", "start": "13:00", "end": "14:00", "staffId": "u-mai", "roomId": null},
+    {"kind": "shoot", "start": "14:00", "end": "16:00", "staffId": "u-tuan", "roomId": "r-b"}
+  ]
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"proposal": {"id": "p-1", "status": "pending", "date": "2026-10-24", "items": ["..."]}, "message": {"id": "…"}}
+```
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "conversationId": "c-linh",
+  "proposalId": "p-1",
+  "shootType": "Tốt nghiệp cá nhân",
+  "packageId": "pkg-tn-premium",
+  "extraIds": ["ex-makeup", "ex-costume"],
+  "editorId": "u-tuan"
+}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Khách chưa đồng ý giờ đề xuất này", "fields": {}, "details": null}}
+```
+
+```http
+PATCH /api/conversations/c-linh/proposals/p-1
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"decision": "accepted"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"proposal": {"id": "p-1", "status": "accepted"}, "conversation": {"id": "c-linh", "status": "scheduled"}}
+```
+
+```http
+POST /api/bookings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "conversationId": "c-linh",
+  "proposalId": "p-1",
+  "shootType": "Tốt nghiệp cá nhân",
+  "packageId": "pkg-tn-premium",
+  "extraIds": ["ex-makeup", "ex-costume"],
+  "editorId": "u-tuan"
+}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"booking": {"code": "GS-1024", "status": "awaiting_deposit", "paymentStatus": "unpaid", "price": 1800000, "deposit": 540000, "remaining": 1260000}}
+```
+
+#### R3 — Máy chủ quyết định giá và số tiền thanh toán
+
+```http
+POST /api/bookings/GS-1023/payments
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"kind": "deposit", "amount": 1000, "price": 1000}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"payment": {"id": "PAY-1", "bookingCode": "GS-1023", "kind": "deposit", "amount": 540000, "status": "pending"}, "redirectUrl": "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html?vnp_Amount=54000000&…"}
+```
+
+#### R4 — Chỉ giữ chỗ sau khi cọc được xác minh (kết quả chưa xác minh không giữ chỗ)
+
+*(Ca giữ chỗ thành công + sinh 2/3 jobs + tạo nhắc lịch sau xác minh cọc hợp lệ được chứng minh bằng `reservation.test.mjs`, `jobs.test.mjs` và lượt VNPAY Sandbox live ở [mục 8.1](#81-cổng-thanh-toán-vnpay-sandbox-r3-r4-r6-r8).)*
+
+```http
+GET /api/schedule?date=2026-10-25
+Authorization: Bearer {{token:thao}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"date": "2026-10-25", "rows": [{"resource": {"id": "u-mai", "name": "Mai", "type": "staff"}, "busy": []}]}
+```
+
+```http
+POST /api/bookings/GS-1023/payments
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"kind": "deposit"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"payment": {"id": "PAY-1", "status": "pending"}, "redirectUrl": "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html?…&vnp_TxnRef=<txnRef>&…"}
+```
+
+```http
+POST /api/payments/confirm
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{
+  "params": {
+    "vnp_TmnCode": "replace-with-tmn-code",
+    "vnp_TxnRef": "<txnRef>",
+    "vnp_Amount": "54000000",
+    "vnp_ResponseCode": "00",
+    "vnp_TransactionStatus": "00",
+    "vnp_SecureHash": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  }
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Chữ ký hoặc dữ liệu thanh toán không hợp lệ", "fields": {"params": "…"}, "details": null}}
+```
+
+```http
+GET /api/bookings/GS-1023
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"booking": {"code": "GS-1023", "status": "awaiting_deposit", "paymentStatus": "unpaid"}}
+```
+
+#### R5 — Chọn ảnh đúng chủ, đúng booking và đúng giới hạn gói (30)
+
+```http
+PUT /api/bookings/GS-1017/selection
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"photoIds": ["ph-1017-01"]}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy booking", "fields": {}, "details": null}}
+```
+
+```http
+PUT /api/bookings/GS-1017/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"photoIds": ["ph-101"]}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ", "fields": {"photoIds": "Ảnh ph-101 không thuộc booking GS-1017"}, "details": null}}
+```
+
+```http
+PUT /api/bookings/GS-1017/selection
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"photoIds": ["ph-1017-01", "ph-1017-02"]}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"bookingCode": "GS-1017", "limit": 30, "selectedIds": ["ph-1017-01", "ph-1017-02"]}
+```
+
+#### R6 — Đúng thứ tự các bước (chặn nhảy bước trả `409`)
+
+```http
+POST /api/bookings/GS-1017/payments
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"kind": "remaining"}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Vui lòng lưu lựa chọn ảnh trước khi thanh toán 70% còn lại", "fields": {}, "details": null}}
+```
+
+```http
+POST /api/bookings/GS-1018/receive
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CONFLICT", "message": "Studio chưa gửi link ảnh hoàn chỉnh cho booking này", "fields": {}, "details": null}}
+```
+
+```http
+POST /api/bookings/GS-1019/receive
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"booking": {"code": "GS-1019", "status": "completed", "paymentStatus": "paid_in_full"}}
+```
+
+#### R7 — Đổi lịch kiểm trùng R1 và hủy giải phóng tài nguyên
+
+```http
+PATCH /api/bookings/GS-1023
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "date": "2026-10-24",
+  "items": [
+    {"kind": "makeup", "start": "09:00", "end": "10:00", "staffId": "u-mai", "roomId": null},
+    {"kind": "shoot", "start": "10:00", "end": "12:00", "staffId": "u-tuan", "roomId": "r-b"}
+  ]
+}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error": {"code": "CLASH", "message": "Khung giờ có người hoặc phòng đang bận", "fields": {}, "details": {"clashes": ["..."], "suggestions": ["..."]}}}
+```
+
+```http
+POST /api/bookings/GS-1021/cancel
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"reason": "Khách yêu cầu hủy lịch chụp"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"booking": {"code": "GS-1021", "status": "cancelled"}}
+```
+
+```http
+POST /api/availability/check
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{
+  "date": "2026-10-24",
+  "items": [
+    {"kind": "makeup", "start": "09:00", "end": "10:00", "staffId": "u-mai", "roomId": null},
+    {"kind": "shoot", "start": "10:00", "end": "12:00", "staffId": "u-tuan", "roomId": "r-a"}
+  ]
+}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"available": true, "clashes": [], "suggestions": []}
+```
+
+#### R8 — Cổng thanh toán thật (các ca từ chối từ seed mới; kết quả ký thật ở mục 8.1)
+
+*Lưu ý theo rubric: bước xác minh kết quả có chữ ký hợp lệ chỉ do VNPAY Sandbox tạo ra — xem bằng chứng chạy thật ở [mục 8.1](#81-cổng-thanh-toán-vnpay-sandbox-r3-r4-r6-r8). Các ví dụ dưới đây minh họa các ca từ chối trực tiếp từ seed mới (thiếu chữ ký, giả chữ ký/số tiền, và đã gỡ route mô phỏng PA#3). Khi chạy kèm `marking.env` thật, thay `vnp_TmnCode` bằng đúng `VNP_TMN_CODE` đang cấu hình để chạm nhánh kiểm chữ ký; nếu giữ nguyên `"replace-with-tmn-code"`, máy chủ vẫn từ chối `400 VALIDATION` ở `fields.params` ngay bước kiểm mã đối tác (`"Mã đối tác thanh toán không hợp lệ"`).*
+
+```http
+POST /api/bookings/GS-1023/payments
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"kind": "deposit"}
+```
+
+```http
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{"payment": {"id": "PAY-1", "amount": 540000, "status": "pending"}, "redirectUrl": "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html?…&vnp_TxnRef=<txnRef>&…"}
+```
+
+```http
+POST /api/payments/confirm
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{
+  "params": {
+    "vnp_TmnCode": "replace-with-tmn-code",
+    "vnp_TxnRef": "<txnRef>",
+    "vnp_Amount": "54000000",
+    "vnp_ResponseCode": "00",
+    "vnp_TransactionStatus": "00"
+  }
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Chữ ký hoặc dữ liệu thanh toán không hợp lệ", "fields": {"params": "Thiếu tham số bắt buộc vnp_SecureHash"}, "details": null}}
+```
+
+```http
+POST /api/payments/confirm
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{
+  "params": {
+    "vnp_TmnCode": "replace-with-tmn-code",
+    "vnp_TxnRef": "<txnRef>",
+    "vnp_Amount": "100",
+    "vnp_ResponseCode": "00",
+    "vnp_TransactionStatus": "00",
+    "vnp_SecureHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  }
+}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Chữ ký hoặc dữ liệu thanh toán không hợp lệ", "fields": {"params": "Không thể xác minh chữ ký từ cổng thanh toán"}, "details": null}}
+```
+
+```http
+POST /api/test-gateway/PAY-1
+Authorization: Bearer {{token:customer2}}
+Content-Type: application/json
+
+{"outcome": "succeeded"}
+```
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"error": {"code": "NOT_FOUND", "message": "Không tìm thấy đường dẫn này", "fields": {}, "details": null}}
+```
+
+#### R9 — Nhắc lịch trong tài khoản và gửi e-mail SMTP không trùng
+
+```http
+GET /api/reminders
+Authorization: Bearer {{token:linh}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"reminders": [{"id": "rm-1017", "bookingCode": "GS-1017", "channels": ["email", "account"], "emailStatus": "sent"}]}
+```
+
+```http
+GET /api/reminders
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"reminders": []}
+```
+
+```sh
+# Chạy gửi nhắc lịch tới Mailpit (từ seed sạch, rm-1017 đã sent nên lặp không gửi lại; xem §8.2 cho ca gửi mới):
+cd server && npm run reminders
+# Kết quả: Dispatched reminders: claimed=0, sent=0, failed=0
+```
+
+#### S1 — Truy vấn tham số hóa & allowlist lọc/sắp xếp
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{"email": "' OR '1'='1", "password": "'; DROP TABLE users; --"}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ", "fields": {"email": "…"}, "details": null}}
+```
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{"email": "linh@gradstudio.test", "password": "' OR '1'='1"}
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{"error": {"code": "INVALID_CREDENTIALS", "message": "Email hoặc mật khẩu không đúng", "fields": {}, "details": null}}
+```
+
+```http
+GET /api/jobs?status='%20OR%20'1'%3D'1
+Authorization: Bearer {{token:tuan}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ", "fields": {"status": "…"}, "details": null}}
+```
+
+```http
+GET /api/jobs?sort='%3B%20DROP%20TABLE%20users%3B%20--
+Authorization: Bearer {{token:tuan}}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ", "fields": {"sort": "…"}, "details": null}}
+```
+
+```http
+GET /api/packages?serviceId='%20OR%20'1'%3D'1
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error": {"code": "VALIDATION", "message": "Dữ liệu chưa hợp lệ", "fields": {"serviceId": "…"}, "details": null}}
+```
+
+#### S2 — Không bí mật trong Git và dừng ngay khi thiếu `JWT_SECRET`
+
+```sh
+# 1. Rà đường dẫn .env / marking.env trên toàn bộ lịch sử mọi nhánh (kỳ vọng kết quả rỗng):
+git log --all --full-history -m --no-renames --pretty=format: --name-only \
+  | grep -E '(^|/)\.env($|\.)|marking\.env' | grep -v '\.env\.example$' || true
+
+# 2. Khởi động server khi thiếu JWT_SECRET từ thư mục trống không có .env (tránh process.loadEnvFile('.env') nạp lại JWT_SECRET trên máy đã tạo server/.env; kỳ vọng exit 1, có "JWT_SECRET", không in "listening"):
+START_SCRIPT="$(pwd)/server/src/start.mjs"
+(TMP_CWD="$(mktemp -d)" && trap 'rm -rf "$TMP_CWD"' EXIT && cd "$TMP_CWD" && env -u JWT_SECRET PORT=3099 DATABASE_URL="postgres://postgres:postgres@localhost:5432/gradstudio" node "$START_SCRIPT")
+# Kết quả: Missing required JWT_SECRET environment variable. (exit code 1)
+```
+
+#### S3 — Không mở `CORS *` hoặc phản hồi `Origin` lạ
+
+```http
+GET /api/services
+Origin: http://attacker.example
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+# Không có header Access-Control-Allow-Origin
+```
+
+```http
+OPTIONS /api/auth/me
+Origin: http://attacker.example
+Access-Control-Request-Method: GET
+```
+
+```http
+HTTP/1.1 204 No Content
+# Không có header Access-Control-Allow-Origin
+```
+
+#### S4 — Kiểm tra quyền sở hữu và vai trò (`401`/`403`/`404`)
+
+```http
+GET /api/bookings/GS-1017
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+```
+
+```http
+GET /api/conversations/c-linh
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+```
+
+```http
+GET /api/bookings/GS-1017/previews/ph-1017-01
+```
+
+```http
+HTTP/1.1 401 Unauthorized
+```
+
+```http
+GET /api/bookings/GS-1017/previews/ph-1017-01
+Authorization: Bearer {{token:customer2}}
+```
+
+```http
+HTTP/1.1 404 Not Found
+```
+
+```http
+PATCH /api/jobs/J-GS-1017-shoot
+Authorization: Bearer {{token:staff3}}
+Content-Type: application/json
+
+{"status": "in_progress"}
+```
+
+```http
+HTTP/1.1 404 Not Found
+```
+
+```http
+POST /api/bookings/GS-1017/cancel
+Authorization: Bearer {{token:linh}}
+Content-Type: application/json
+
+{"reason": "Hủy không đủ quyền"}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+```
+
+```http
+POST /api/admins
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"name": "Bad", "email": "bad@gradstudio.test", "password": "password123"}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+```
+
+```http
+PUT /api/settings
+Authorization: Bearer {{token:thao}}
+Content-Type: application/json
+
+{"openingHours": {"weekday": {"open": "08:00", "close": "20:00"}, "weekend": {"open": "08:00", "close": "20:00"}}, "reminderHoursBefore": 24}
+```
+
+```http
+HTTP/1.1 403 Forbidden
+```
+
+#### S5 — Giới hạn tải ảnh 5 MiB, kiểm magic bytes và đổi tên tệp an toàn (`curl`)
+
+```sh
+# Đăng nhập tài khoản tuan (được phân công GS-1022) để lấy $TUAN_TOKEN, chuẩn bị 3 tệp tạm:
+# (1) Quá giới hạn 1 byte (5.242.881 bytes) -> kỳ vọng 400 VALIDATION (fields.file: "Ảnh tối đa 5 MiB"), không lưu file:
+curl -sS -i -X POST http://localhost:3001/api/bookings/GS-1022/previews \
+  -H "Authorization: Bearer $TUAN_TOKEN" \
+  -F "file=@/tmp/over-5mib.jpg;type=image/jpeg"
+
+# (2) Tệp HTML giả tên photo.jpg và MIME image/jpeg -> kỳ vọng 400 VALIDATION (fields.file: "Chỉ nhận ảnh JPEG hoặc PNG"), không lưu file:
+curl -sS -i -X POST http://localhost:3001/api/bookings/GS-1022/previews \
+  -H "Authorization: Bearer $TUAN_TOKEN" \
+  -F "file=@/tmp/fake.html;filename=photo.jpg;type=image/jpeg"
+
+# (3) Tệp JPEG thật đặt tên ../../index.js -> kỳ vọng 201 Created, lưu bằng tên UUID .jpg trong UPLOAD_DIR:
+curl -sS -i -X POST http://localhost:3001/api/bookings/GS-1022/previews \
+  -H "Authorization: Bearer $TUAN_TOKEN" \
+  -F "file=@/tmp/valid.jpg;filename=../../index.js;type=image/jpeg"
+
+# Tải lại ảnh vừa upload bằng photo.url -> kỳ vọng 200 OK, Content-Type: image/jpeg, Cache-Control: private, no-store, X-Content-Type-Options: nosniff:
+curl -sS -I http://localhost:3001/api/bookings/GS-1022/previews/<photoId> \
+  -H "Authorization: Bearer $TUAN_TOKEN"
+```
 
 Bằng chứng và giới hạn M5 TV1 được ghi tại [AI-LOG.md, mục 75](AI-LOG.md#L1851) và [brief.md, mục 75](brief.md#L764); phần Checked của AI log có bảng nghiệm thu và tên test/lệnh thực chạy.
 
@@ -286,6 +1005,6 @@ Lượt M7 đối chiếu URL `#WAD2431` đã lưu và nội dung các bản t�
 Trên `c8f7239`, file 11 qua **4/4** sau PR #64. Kiệt đã ghi hai giao dịch VNPAY Sandbox thật trên `5dfdfe5` với `APP_NOW` trống. Hưng đã đối chứng seed hai lần và start qua proxy trên `1605a09`. [Lượt Sandbox TV2](#81-cổng-thanh-toán-vnpay-sandbox-r3-r4-r6-r8) · [Đối chứng TV1](https://github.com/LqHung06/GradStudio/pull/63#pullrequestreview-6258555083)
 
 - **Hưng, bản zip PA4.** Zip `24120184-24120211-24120354_98.zip` tìm thấy là PA3 tại `33acb6a`. TV3 đã giải nén để nhận diện. Việc kiểm hai lockfile, `.git`, source, test, `client/dist/`, tên tệp và cài/seed/start từ zip PA4 chờ bản đóng gói M8. Kết quả M7 hiện chạy trên export sạch `c8f7239`.
-- **Kiệt, `marking.env`.** Đã chuẩn bị tệp `marking.env` ngoài Git (`d:\Ki5\WEB\marking.env`, khớp 7 khóa trong `server/.env.example`: `APP_NOW=` trống để dùng đồng hồ thực + `PAYMENT_PROVIDER`, `PAYMENT_TTL_MINUTES`, `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_PAY_URL`, `VNP_RETURN_URL`), kiểm thử hợp nhất với `.env.example` qua `readConfig` xác nhận `appNow === ""` giữ TTL 15 phút. Sẵn sàng bàn giao riêng cho TV1/TV3 để kiểm thử độc lập trên bản đóng gói cuối (dùng `APP_NOW=2026-10-23T13:00:00+07:00` riêng khi kiểm `npm run reminders`), giữ bí mật ngoài Git và ngoài `.zip`.
+- **Kiệt, `marking.env`.** Đã chuẩn bị tệp `marking.env` ngoài Git/repo (khớp 7 khóa trong `server/.env.example`: `APP_NOW=` trống để dùng đồng hồ thực + `PAYMENT_PROVIDER`, `PAYMENT_TTL_MINUTES`, `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_PAY_URL`, `VNP_RETURN_URL`), kiểm thử hợp nhất với `.env.example` qua `readConfig` xác nhận `appNow === ""` giữ TTL 15 phút và TV3 đã đối chứng 2 lượt Sandbox live bằng `marking.env` + `APP_NOW=`. Đính kèm riêng cạnh `.zip` khi nộp Classroom (dùng `APP_NOW=2026-10-23T13:00:00+07:00` riêng khi kiểm `npm run reminders`), giữ bí mật ngoài Git và ngoài `.zip`.
 - **Hưng hoặc Kiệt, nguồn PO.** Chờ permalink gốc đã nêu ở [mục 9](#9-product-owner-decisions).
 - **Hưng, chốt M8.** Đối chiếu SHA của zip và tổng trong `SELF_ASSESSMENT_REPORT.md` trước khi nộp. TV2 và TV3 kiểm hai tệp trên đúng SHA đóng gói.
