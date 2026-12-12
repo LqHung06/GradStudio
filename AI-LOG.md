@@ -2135,3 +2135,37 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Lượt PR #68 trước review (nền `29a9240`): `npm test` **43/43 PASS** (`34,8s`), `contract-check --validate-only` **155/155 PASS** (`42/42` endpoints), HTTP `06` **8/8** / `10` **7/7** / `11` **4/4**, `vite build` 0 lỗi, TV1 review trên `node:22-slim` PASS **43/43** (`24,30s`) + probe cạnh tranh/S4; Chrome DevTools live VNPAY Sandbox + `APP_NOW=` trống đạt `GS-1023` (`PAY-1`, `540.000đ`) & `GS-1017` (`PAY-2`, `1.260.000đ`) cùng 3 Sandbox hosts (`sandbox.vnpaytest.vn`, `fonts.googleapis.com`, `fonts.gstatic.com`, 0 console error trên `localhost`).
   - Lượt sau sync `origin/main` (PR #67) + sửa P2/P3 trên PR #68: kiểm lại `contract-check --validate-only`, `cd client && npm run build`, `git diff --check`, rà bí mật và full `cd server && npm test` trước khi push cập nhật PR #68.
 - **Commits** Nhánh `feat/pa4-tv2-po-20261210` (nền `29a9240`, tách `2e991bc`, `c9f39d6`, `89612f4`, `c6512ff`) + commit merge `origin/main` (PR #67) và commit sửa review P2/P3 + sync mục `87` đẩy tiếp lên PR #68.
+
+### 88. [TV3 · 12/12/2026 · Codex] PA#4 kiểm độc lập trước khi nộp
+
+- **Tool** Codex, Git/GitHub, pdftotext, Docker, Node 22.23.5, PostgreSQL 17.12, Mailpit, Chrome qua Vite preview và VNPAY Sandbox.
+- **Request** [brief.md, mục 88](brief.md#L1169). Review #67 và #68, đối chiếu điểm và hồ sơ, kiểm zip và `marking.env` trên cùng SHA khi có gói nộp.
+- **Changed** Viết đánh giá hai PR theo đúng head, cập nhật BACKEND §9–§10, làm mới bằng chứng mười dòng tự chấm và tính tổng 92/100. Ghi các biến thể tên tác giả theo lịch sử Git. Chuẩn bị bản ghép nhật ký với 86 của Hưng, 87 của Kiệt và 88 của Nhựt để đối chiếu khi hai PR được gộp.
+- **Rejected**
+  - Trên `c6512ff`, lúc cọc hết hạn, API tìm lượt chờ trả `null` và POST mới trả `201`. Tab đã mở trước hạn vẫn hiện “Tiếp tục thanh toán” và gửi hoạt động điều hướng đến URL hết hạn. Nạp lại page mới hiện nút trả cọc. Route giao dịch chờ còn trả `200` khi query `kind` lặp. Kiệt xử lý hai ca này trong #68.
+  - Nhựt xác nhận chưa có zip PA4. Zip `24120184-24120211-24120354_98.zip` là bản PA3 ở `33acb6a`. Chưa có SHA HEAD từ zip PA4, chưa nghiệm thu `client/dist/` có sẵn trong gói hoặc lượt chạy bằng đúng SHA chốt. Chưa có mẫu Classroom và permalink từng phản hồi PO. `#WAD2431` là URL nhóm lưu, không truy cập được nội dung qua công cụ đối chiếu.
+- **Checked**
+  - #67 tại `504211b1e3b158561cb2e56bbafdcbf29959a8ca`, trên nền `29a9240609e00ba18b415001b437e96e2ef9590c`. Diff gồm ba tài liệu. Chạy lại từ seed riêng trước từng mục §5, **14/14** đạt (42 cặp HTTP, ca S2 thiếu secret, nhóm HTTP upload S5 và lượt nhắc R9). Ma trận Hưng ghi `170 + 19 + 39 + 5 + 20 + 33 + 16 = 302` trên nền cũ. Đã đối chiếu phạm vi và tổng, còn dữ liệu từng request ma trận nằm ngoài repo. CI `verify` success. [PR #67](https://github.com/LqHung06/GradStudio/pull/67) · [CI](https://github.com/LqHung06/GradStudio/actions/runs/48830217963/job/150142273593)
+  - #68 tại `c6512fff13ad29a0b4be7ac30f7b37d314cbc4a0`. `npm ci --ignore-scripts` server exit 0, `npm test` trên DB trống và mạng Docker nội bộ **43/43** qua, exit 0, 85,0 giây. Kiểm tĩnh **155/155**, chạy từ seed riêng 01–13 **155/155**, 42 endpoint. File 06 **8/8**, 10 **7/7**, 11 **4/4**. Ghép runtime #68 với các check §5 của #67 để chạy lại **14/14**. React build exit 0, 2,31 giây. `GET /api/services` qua proxy Vite trả Express `200` sau 470 ms ở lượt Sandbox đạt. [PR #68](https://github.com/LqHung06/GradStudio/pull/68) · [CI](https://github.com/LqHung06/GradStudio/actions/runs/48829620646/job/150140155021)
+  - Hai POST đồng thời mỗi đợt trả `201/409`, `retryAt` đúng `expiresAt`. F5, tab mới, trang kết quả dùng lại đúng ID, mã tham chiếu và hạn. Cọc trùng 540.000đ hiện ở danh sách, chi tiết và kết quả, cọc lại `409`, Admin dời cùng GS-1023 `200` và sinh 3 job, 1 nhắc một lần. Đối soát cọc nhận đúng thời điểm hết hạn và sau hạn của 70% hiện ghi chú hoàn tiền, chỉ Admin nhận mảng đối soát. Gửi lặp giữ một dòng, tổng áp dụng lần lượt 0đ và 540.000đ.
+  - Tệp `marking.env` có bảy biến thuộc mẫu. Cấu hình ghép dùng đồng hồ thực và TTL 15 phút. Chạy live ở `c6512ff` ngày 12/12 giờ Việt Nam, GS-1023 cọc 540.000đ và GS-1017 trả 1.260.000đ đều xác minh `200`, `succeeded`. Hết hạn lần lượt 13:50:13 và 13:50:24. Có ảnh trang kết quả cục bộ và log đã che dữ liệu trong `GradStudio-PA4-TV3-Audit-767441fc`.
+  - Kiểm 952 blob reachable không gặp giá trị Sandbox của tệp được bàn giao. Rà đường dẫn mọi nhánh, hai lockfile có trong Git, `marking.env` nằm trong ignore. `git diff --check` sạch và `git diff -- server/test` trống.
+- **Commits** Nền docs `29a9240`, nhánh `docs/pa4-tv3-final-audit`. Diff và hai kết luận review chờ Nhựt duyệt.
+
+### 89. [TV3 · 12/12/2026 · Codex] PA#4 gửi review và mở PR hồ sơ
+
+- **Tool** Codex, Git, GitHub và skill humanizer.
+- **Request** [brief.md, mục 89](brief.md#L1197). Gửi review cho #67 và #68, tách một commit mỗi file, push và mở PR hồ sơ để Hưng và Kiệt rà.
+- **Changed** Gửi Approve cho `504211b` và Request changes cho `c6512ff`. Mở PR hồ sơ #69. Đồng bộ về `main` tại `5f60933` sau khi #67 merge, giữ mục 86 của Hưng và cập nhật link 88/89 của TV3. [Review #67](https://github.com/LqHung06/GradStudio/pull/67#pullrequestreview-6311480849) · [Review #68](https://github.com/LqHung06/GradStudio/pull/68#pullrequestreview-6311483885)
+- **Rejected** #68 còn lỗi CTA tiếp tục mở URL đã hết hạn khi tab để mở. Query `kind` lặp đang trả `200`. Hưng đóng gói ứng viên sau khi chốt các PR và Kiệt cập nhật các ca còn mở.
+- **Checked** Đối chiếu head GitHub đúng với các SHA đã kiểm ở mục 88. So diff hồ sơ với patch đã rà, `git diff --check` sạch và `git diff -- server/test` trống.
+- **Commits** Bốn file hồ sơ được tách thành bốn commit trên `docs/pa4-tv3-final-audit`.
+
+### 90. [TV3 · 12/12/2026 · Codex] PA#4 đồng bộ hồ sơ sau review PR #69
+
+- **Tool** Codex, Git, Node.js, GitHub và skill humanizer.
+- **Request** [brief.md, mục 90](brief.md#L1201). Cập nhật theo review của Hưng và Kiệt, xử lý xung đột với main và phản hồi trên PR. [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/69#pullrequestreview-6311527122) · [Nhận xét của Kiệt](https://github.com/LqHung06/GradStudio/pull/69#issuecomment-7647153309)
+- **Changed** Đồng bộ theo `0f66981` sau khi #68 merge, giữ 14 check ở BACKEND §5 và bằng chứng Sandbox ở §8. Giữ mục 86 và 87, nối tiếp 88–90, tính lại các anchor và đổi link bằng chứng đã có trong repo sang link tương đối. Bảng tự chấm giữ 92/100.
+- **Checked** Lượt Sandbox thật dùng `c6512ff`. Ở lượt review `73c3a5d`, Chrome qua bốn ca bấm tiếp tục khi tab đã hết hạn, API trả `400` với `kind` lặp/rỗng và `200` khi bỏ query, PostgreSQL 17 qua 43/43 test. Cây `server/`, `client/` và contract của `0f66981` khớp head đã review. Lượt đồng bộ hồ sơ có kiểm tĩnh 155/155, anchor trỏ đúng mục và `git diff --check` sạch. Diff riêng của PR đối với `server/test` trống. [Review #68](https://github.com/LqHung06/GradStudio/pull/68#pullrequestreview-6311601635)
+- **Rejected** Hai lỗi review #68 đã đóng. Còn chờ Hưng đóng gói và kiểm lại trên SHA lấy từ zip. Permalink gốc của các phản hồi PO và mẫu Classroom còn thiếu.
+- **Commits** Bốn file hồ sơ trên `docs/pa4-tv3-final-audit`, mỗi file một commit. [PR #69](https://github.com/LqHung06/GradStudio/pull/69)
