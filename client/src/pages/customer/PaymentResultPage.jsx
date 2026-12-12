@@ -12,7 +12,11 @@ import {
   formatDateTime,
 } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
-import { redirectToPaymentGateway, useResetOnPageShow } from './paymentRedirect.js';
+import {
+  redirectToPaymentGateway,
+  resumeActivePaymentFromServer,
+  useResetOnPageShow,
+} from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
 
 export function PaymentResultPage() {
@@ -20,6 +24,7 @@ export function PaymentResultPage() {
   const paymentReq = useFetch(paymentId ? `/api/payments/${encodeURIComponent(paymentId)}` : null);
   const payment = paymentReq.data?.payment || null;
   const booking = paymentReq.data?.booking || null;
+  const resumeRedirectUrl = paymentReq.data?.redirectUrl || null;
   const isNotFound = paymentReq.error?.status === 404;
 
   const [retrying, setRetrying] = useState(false);
@@ -31,6 +36,35 @@ export function PaymentResultPage() {
     setRetrying(false);
   }, []);
   useResetOnPageShow(resetRetrying);
+
+  async function handleResumePending() {
+    if (!paymentId || retryingRef.current) return;
+    retryingRef.current = true;
+    setRetrying(true);
+    setRetryError(null);
+    try {
+      const res = await resumeActivePaymentFromServer({
+        fetchLatest: () => apiFetch(`/api/payments/${encodeURIComponent(paymentId)}`),
+        hasActiveUrl: (data) => data?.payment?.status === 'pending' && Boolean(data?.redirectUrl),
+      });
+      if (!res.redirected) {
+        if (res.data) {
+          paymentReq.setData(res.data);
+        }
+        if (res.data?.payment?.status === 'pending') {
+          setRetryError(
+            'Giao dịch này đã hết hạn trên máy chủ. Bạn có thể bấm Tạo giao dịch mới nếu booking vẫn đủ điều kiện.',
+          );
+        }
+        retryingRef.current = false;
+        setRetrying(false);
+      }
+    } catch (err) {
+      setRetryError(err?.message || 'Không thể tiếp tục giao dịch thanh toán, vui lòng thử lại.');
+      retryingRef.current = false;
+      setRetrying(false);
+    }
+  }
 
   async function handleRetryPayment() {
     if (!payment || !booking || retryingRef.current) return;
@@ -45,6 +79,9 @@ export function PaymentResultPage() {
       redirectToPaymentGateway(res.redirectUrl);
     } catch (err) {
       setRetryError(err?.message || 'Không thể tạo giao dịch mới, vui lòng thử lại.');
+      if (err?.status === 409) {
+        paymentReq.reload();
+      }
       retryingRef.current = false;
       setRetrying(false);
     }
@@ -372,7 +409,17 @@ export function PaymentResultPage() {
                       >
                         Làm mới trạng thái
                       </button>
-                      {canRetryPending && (
+                      {canRetryPending && resumeRedirectUrl && (
+                        <button
+                          type="button"
+                          className="button button-coral"
+                          disabled={retrying}
+                          onClick={handleResumePending}
+                        >
+                          {retrying ? 'Đang chuyển tới cổng thanh toán…' : 'Tiếp tục thanh toán'}
+                        </button>
+                      )}
+                      {canRetryPending && !resumeRedirectUrl && (
                         <button
                           type="button"
                           className="button button-coral"

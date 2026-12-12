@@ -217,7 +217,15 @@ test('R8 two-ID expired-then-replaced, superseded before-expiry, and post-cancel
   assert.equal(adminA.payment.lateCapture?.status, 'received_after_expiry');
   assert.equal(adminA.payment.lateCapture?.label, 'Nhận sau hạn');
 
-  // Case B: Attempt B superseded by C (still before B's 14:15 deadline), C settles on time, then B capture arrives before 14:15.
+  // Case B: Historical superseded attempt B (marked failed before its 14:15 deadline), C settles on time,
+  // then B capture arrives before 14:15 -> still records "Thực thu lượt cũ đã bị thay thế" without duplicating side effects.
+  await db.query(
+    `UPDATE payments
+     SET status = 'failed',
+         failure_reason = 'Đã thay thế bởi giao dịch mới'
+     WHERE id = $1`,
+    [attemptB.payment.id],
+  );
   const attemptC = await request('customer2', 'POST', '/api/bookings/GS-1023/payments', 201, {
     kind: 'deposit',
   });
@@ -272,4 +280,137 @@ test('R8 two-ID expired-then-replaced, superseded before-expiry, and post-cancel
   const adminCancel = await request('thao', 'GET', `/api/payments/${attemptCancel.payment.id}`, 200);
   assert.equal(adminCancel.payment.lateCapture?.status, 'received_after_cancel');
   assert.equal(adminCancel.payment.lateCapture?.label, 'Nhận sau khi hủy');
+});
+
+test('R8 S4 PO 10/12 single active pending payment per booking+kind blocks concurrent POST with 409 retryAt and supports resume across reload/tabs', async (t) => {
+  const { db, rawRequest, request, merchant, gatewaySecret } = await startTv2Test(t, { appNow: defaultAppNow });
+
+  // 1) Concurrent 30% deposit POSTs on GS-1023: exactly one 201 and one 409 CONFLICT with HH:MM + details.retryAt.
+  const [depA, depB] = await Promise.all([
+    rawRequest('customer2', 'POST', '/api/bookings/GS-1023/payments', { kind: 'deposit' }),
+    rawRequest('customer2', 'POST', '/api/bookings/GS-1023/payments', { kind: 'deposit' }),
+  ]);
+  const depResponses = [depA, depB];
+  const depCreated = depResponses.find((r) => r.status === 201);
+  const depConflict = depResponses.find((r) => r.status === 409);
+  assert.ok(depCreated, `Expected one 201, got ${depResponses.map((r) => r.status).join(', ')}`);
+  assert.ok(depConflict, `Expected one 409, got ${depResponses.map((r) => r.status).join(', ')}`);
+
+  const depErr = expectError(depConflict.body, 'CONFLICT');
+  assert.equal(depErr.message, 'Bạn đang có một giao dịch chờ thanh toán đến 14:15');
+  assert.equal(depErr.details?.retryAt, depCreated.body.payment.expiresAt);
+
+  // Existing pending attempt remains untouched (only 1 pending row in DB).
+  const { rows: pendingDepRows } = await db.query(
+    `SELECT id, gateway_ref, expires_at FROM payments
+     WHERE booking_code = 'GS-1023' AND kind = 'deposit' AND status = 'pending'`,
+  );
+  assert.equal(pendingDepRows.length, 1);
+  assert.equal(pendingDepRows[0].id, depCreated.body.payment.id);
+  assert.equal(pendingDepRows[0].gateway_ref, depCreated.body.payment.gatewayRef);
+
+  // 2) Resume lookup via GET /api/bookings/:code/payments and GET /api/payments/:id (same gatewayRef & expiresAt).
+  const createdUrl = new URL(depCreated.body.redirectUrl);
+  const resumed = await request('customer2', 'GET', '/api/bookings/GS-1023/payments?kind=deposit', 200);
+  assert.equal(resumed.activePayment?.id, depCreated.body.payment.id);
+  assert.equal(resumed.activePayment?.gatewayRef, depCreated.body.payment.gatewayRef);
+  assert.equal(resumed.activePayment?.expiresAt, depCreated.body.payment.expiresAt);
+  assert.ok(resumed.redirectUrl);
+  const resumedUrl = new URL(resumed.redirectUrl);
+  assert.equal(resumedUrl.searchParams.get('vnp_TxnRef'), createdUrl.searchParams.get('vnp_TxnRef'));
+  assert.equal(resumedUrl.searchParams.get('vnp_ExpireDate'), createdUrl.searchParams.get('vnp_ExpireDate'));
+
+  const detailCustomer = await request('customer2', 'GET', `/api/payments/${depCreated.body.payment.id}`, 200);
+  assert.ok(detailCustomer.redirectUrl);
+  const detailUrl = new URL(detailCustomer.redirectUrl);
+  assert.equal(detailUrl.searchParams.get('vnp_TxnRef'), createdUrl.searchParams.get('vnp_TxnRef'));
+  assert.equal(detailUrl.searchParams.get('vnp_ExpireDate'), createdUrl.searchParams.get('vnp_ExpireDate'));
+
+  const detailAdmin = await request('thao', 'GET', `/api/payments/${depCreated.body.payment.id}`, 200);
+  assert.equal(detailAdmin.redirectUrl, null);
+
+  // S4 isolation & validation on GET /api/bookings/:code/payments.
+  expectError(await request('linh', 'GET', '/api/bookings/GS-1023/payments', 404), 'NOT_FOUND');
+  const omittedKindQuery = await request('customer2', 'GET', '/api/bookings/GS-1023/payments', 200);
+  assert.equal(omittedKindQuery.activePayment?.id, depCreated.body.payment.id);
+  const badKindQuery = expectError(
+    await request('customer2', 'GET', '/api/bookings/GS-1023/payments?kind=full', 400),
+    'VALIDATION',
+  );
+  assert.ok(badKindQuery.fields.kind);
+  const repeatedKindQuery = expectError(
+    await request('customer2', 'GET', '/api/bookings/GS-1023/payments?kind=deposit&kind=remaining', 400),
+    'VALIDATION',
+  );
+  assert.ok(repeatedKindQuery.fields.kind);
+
+  // 3) Cross-provider active pending row still blocks duplicate POST with 409 CONFLICT.
+  await db.query(`UPDATE payments SET provider = 'other_gateway' WHERE id = $1`, [depCreated.body.payment.id]);
+  const crossProviderErr = expectError(
+    await request('customer2', 'POST', '/api/bookings/GS-1023/payments', 409, { kind: 'deposit' }),
+    'CONFLICT',
+  );
+  assert.equal(crossProviderErr.message, 'Bạn đang có một giao dịch chờ thanh toán đến 14:15');
+  assert.equal(crossProviderErr.details?.retryAt, depCreated.body.payment.expiresAt);
+  await db.query(`UPDATE payments SET provider = 'vnpay' WHERE id = $1`, [depCreated.body.payment.id]);
+
+  // 4) After server-verified cancel (24), active lookup is null and a new POST succeeds (201).
+  await request(
+    'customer2',
+    'POST',
+    '/api/payments/confirm',
+    200,
+    signedVnpayParams(depCreated.body.payment, merchant, gatewaySecret, {
+      vnp_ResponseCode: '24',
+      vnp_TransactionStatus: '02',
+      vnp_TransactionNo: '91000041',
+    }),
+  );
+  const afterCancelLookup = await request('customer2', 'GET', '/api/bookings/GS-1023/payments?kind=deposit', 200);
+  assert.equal(afterCancelLookup.activePayment, null);
+  assert.equal(afterCancelLookup.redirectUrl, null);
+  const afterCancelDetail = await request('customer2', 'GET', `/api/payments/${depCreated.body.payment.id}`, 200);
+  assert.equal(afterCancelDetail.redirectUrl, null);
+
+  const afterCancelNew = await request('customer2', 'POST', '/api/bookings/GS-1023/payments', 201, {
+    kind: 'deposit',
+  });
+  assert.notEqual(afterCancelNew.payment.id, depCreated.body.payment.id);
+
+  // 5) After expiry (expires_at <= now), active lookup is null and a new POST transitions expired row to failed and returns 201.
+  await db.query(`UPDATE payments SET expires_at = '2026-10-23T14:00:00+07:00' WHERE id = $1`, [
+    afterCancelNew.payment.id,
+  ]);
+  const expiredLookup = await request('customer2', 'GET', '/api/bookings/GS-1023/payments?kind=deposit', 200);
+  assert.equal(expiredLookup.activePayment, null);
+  assert.equal(expiredLookup.redirectUrl, null);
+
+  const afterExpiryNew = await request('customer2', 'POST', '/api/bookings/GS-1023/payments', 201, {
+    kind: 'deposit',
+  });
+  assert.notEqual(afterExpiryNew.payment.id, afterCancelNew.payment.id);
+  const { rows: [expiredRow] } = await db.query('SELECT status FROM payments WHERE id = $1', [
+    afterCancelNew.payment.id,
+  ]);
+  assert.equal(expiredRow.status, 'failed');
+
+  // 6) Concurrent 70% remaining POSTs on GS-1017: one 201 and one 409 CONFLICT with HH:MM + details.retryAt.
+  await request('linh', 'PUT', '/api/bookings/GS-1017/selection', 200, { photoIds: ['ph-1017-01'] });
+  const [remA, remB] = await Promise.all([
+    rawRequest('linh', 'POST', '/api/bookings/GS-1017/payments', { kind: 'remaining' }),
+    rawRequest('linh', 'POST', '/api/bookings/GS-1017/payments', { kind: 'remaining' }),
+  ]);
+  const remResponses = [remA, remB];
+  const remCreated = remResponses.find((r) => r.status === 201);
+  const remConflict = remResponses.find((r) => r.status === 409);
+  assert.ok(remCreated, `Expected one 201, got ${remResponses.map((r) => r.status).join(', ')}`);
+  assert.ok(remConflict, `Expected one 409, got ${remResponses.map((r) => r.status).join(', ')}`);
+
+  const remErr = expectError(remConflict.body, 'CONFLICT');
+  assert.equal(remErr.message, 'Bạn đang có một giao dịch chờ thanh toán đến 14:15');
+  assert.equal(remErr.details?.retryAt, remCreated.body.payment.expiresAt);
+
+  const resumedRem = await request('linh', 'GET', '/api/bookings/GS-1017/payments?kind=remaining', 200);
+  assert.equal(resumedRem.activePayment?.id, remCreated.body.payment.id);
+  assert.ok(resumedRem.redirectUrl);
 });

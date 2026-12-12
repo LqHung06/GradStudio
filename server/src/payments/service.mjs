@@ -202,7 +202,7 @@ export async function createBookingPayment(pool, config, { bookingCode, customer
       }
     }
 
-    // Close overdue pending attempts on this booking first, then supersede older pending attempts of same kind.
+    // Close overdue pending attempts on this booking first, then enforce at most one unexpired pending attempt per (booking, kind) across any provider (PO 10/12/2026 rule #1).
     await client.query(
       `UPDATE payments
        SET status = 'failed',
@@ -210,13 +210,27 @@ export async function createBookingPayment(pool, config, { bookingCode, customer
        WHERE booking_code = $1 AND status = 'pending' AND expires_at <= $2`,
       [booking.code, now],
     );
-    await client.query(
-      `UPDATE payments
-       SET status = 'failed',
-           failure_reason = 'Đã thay thế bởi giao dịch mới'
-       WHERE booking_code = $1 AND kind = $2 AND status = 'pending'`,
-      [booking.code, kind],
+    const { rows: activeRows } = await client.query(
+      `SELECT id, expires_at
+       FROM payments
+       WHERE booking_code = $1
+         AND kind = $2
+         AND status = 'pending'
+         AND expires_at > $3
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [booking.code, kind, now],
     );
+    if (activeRows.length > 0) {
+      const retryAt = formatIsoPlus07(activeRows[0].expires_at);
+      const hhmm = retryAt.slice(11, 16);
+      throw new AppError(
+        409,
+        'CONFLICT',
+        `Bạn đang có một giao dịch chờ thanh toán đến ${hhmm}`,
+        { details: { retryAt } },
+      );
+    }
 
     // Serialize sequential runtime IDs (PAY-1, PAY-2...) without colliding with PAY-1017-* fixtures.
     await client.query(`SELECT pg_advisory_xact_lock(hashtext('gradstudio_payment_id_seq'))`);
@@ -248,9 +262,63 @@ export async function createBookingPayment(pool, config, { bookingCode, customer
 }
 
 /**
- * Fetches authoritative payment status; exposes lateCapture only to admin callers.
+ * Read-only lookup for a customer's active unexpired pending payment on a booking (PO 10/12/2026 rule #1).
  */
-export async function getPaymentById(pool, { paymentId, user }) {
+export async function getActiveBookingPayment(pool, config, { bookingCode, customerId, kind, clientIp }) {
+  let normalizedKind = null;
+  if (kind !== undefined) {
+    if (typeof kind !== 'string' || (kind !== 'deposit' && kind !== 'remaining')) {
+      throw validationError({ kind: 'Loại thanh toán phải là deposit hoặc remaining' });
+    }
+    normalizedKind = kind;
+  }
+
+  const { rows: bookingRows } = await pool.query(
+    'SELECT code, customer_id FROM bookings WHERE code = $1',
+    [bookingCode],
+  );
+  const booking = bookingRows[0];
+  if (!booking || booking.customer_id !== customerId) {
+    throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
+  }
+
+  const now = getServerNow(config);
+  const params = [booking.code, now];
+  let kindClause = '';
+  if (normalizedKind) {
+    params.push(normalizedKind);
+    kindClause = `AND kind = $${params.length}`;
+  }
+
+  const { rows } = await pool.query(
+    `SELECT *
+     FROM payments
+     WHERE booking_code = $1
+       AND status = 'pending'
+       AND expires_at > $2
+       ${kindClause}
+     ORDER BY created_at DESC
+     LIMIT 1`,
+    params,
+  );
+  const row = rows[0];
+  if (!row) {
+    return { activePayment: null, redirectUrl: null };
+  }
+
+  const activePayment = formatPayment(row, { includeLateCapture: false });
+  const redirectUrl = row.provider === 'vnpay'
+    ? buildVnpayRedirectUrl({ payment: activePayment, config, clientIp })
+    : null;
+
+  return { activePayment, redirectUrl };
+}
+
+/**
+ * Fetches authoritative payment status; exposes lateCapture only to admin callers
+ * and redirectUrl only to the owning customer for an unexpired pending VNPAY attempt.
+ */
+export async function getPaymentById(pool, config, { paymentId, user, clientIp }) {
   const { rows } = await pool.query(
     `SELECT
        p.*,
@@ -282,13 +350,25 @@ export async function getPaymentById(pool, { paymentId, user }) {
     receipt = receiptRows[0] ?? null;
   }
 
+  const payment = formatPayment(row, { includeLateCapture: user.role === 'admin', receipt });
+  const now = getServerNow(config);
+  const isResumablePending =
+    user.role === 'customer' &&
+    row.status === 'pending' &&
+    row.provider === 'vnpay' &&
+    new Date(row.expires_at).getTime() > now.getTime();
+  const redirectUrl = isResumablePending
+    ? buildVnpayRedirectUrl({ payment, config, clientIp })
+    : null;
+
   return {
-    payment: formatPayment(row, { includeLateCapture: user.role === 'admin', receipt }),
+    payment,
     booking: {
       code: row.booking_code,
       status: row.booking_status,
       paymentStatus: row.booking_payment_status,
     },
+    redirectUrl,
   };
 }
 

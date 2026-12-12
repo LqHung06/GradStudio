@@ -6,6 +6,7 @@ import { asPlainObject } from '../validation.mjs';
 import {
   confirmVnpayPayment,
   createBookingPayment,
+  getActiveBookingPayment,
   getPaymentById,
 } from './service.mjs';
 
@@ -23,10 +24,28 @@ function extractClientIp(req) {
  */
 export function createBookingPaymentsRouter(pool, config) {
   const router = express.Router({ mergeParams: true });
+  const authGuard = requireAuth(pool, config);
+
+  router.get(
+    '/:code/payments',
+    authGuard,
+    requireRole('customer'),
+    async (req, res) => {
+      const bookingCode = String(req.params.code || '');
+      const kind = Object.hasOwn(req.query, 'kind') ? req.query.kind : undefined;
+      const result = await getActiveBookingPayment(pool, config, {
+        bookingCode,
+        customerId: req.auth.id,
+        kind,
+        clientIp: extractClientIp(req),
+      });
+      res.status(200).json(result);
+    },
+  );
 
   router.post(
     '/:code/payments',
-    requireAuth(pool, config),
+    authGuard,
     requireRole('customer'),
     async (req, res) => {
       const bookingCode = String(req.params.code || '');
@@ -76,9 +95,10 @@ export function createPaymentsRouter(pool, config) {
     requireRole('customer', 'admin'),
     async (req, res) => {
       const paymentId = String(req.params.id || '');
-      const result = await getPaymentById(pool, {
+      const result = await getPaymentById(pool, config, {
         paymentId,
         user: req.auth,
+        clientIp: extractClientIp(req),
       });
       res.status(200).json(result);
     },

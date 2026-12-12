@@ -258,7 +258,7 @@ export async function startTv2Test(t, { appNow = defaultAppNow, env = {} } = {})
 
   const baseUrl = `http://127.0.0.1:${port}`;
 
-  async function request(as, method, path, expectedStatus, body) {
+  async function rawRequest(as, method, path, body) {
     const headers = {};
     if (as) {
       assert.ok(tokens[as], `Missing TV2 test account ${as}`);
@@ -275,9 +275,14 @@ export async function startTv2Test(t, { appNow = defaultAppNow, env = {} } = {})
       signal: AbortSignal.timeout(10_000),
     });
     const raw = await response.text();
-    assert.equal(response.status, expectedStatus, `${subject} -> ${raw}`);
-    assert.match(response.headers.get('content-type') ?? '', /^application\/json\b/i, subject);
-    return JSON.parse(raw);
+    assert.match(response.headers.get('content-type') ?? '', /^application\/json\b/i, `${subject} -> ${raw}`);
+    return { status: response.status, body: JSON.parse(raw), raw, subject };
+  }
+
+  async function request(as, method, path, expectedStatus, body) {
+    const { status, body: parsed, raw, subject } = await rawRequest(as, method, path, body);
+    assert.equal(status, expectedStatus, `${subject} -> ${raw}`);
+    return parsed;
   }
 
   return {
@@ -286,6 +291,7 @@ export async function startTv2Test(t, { appNow = defaultAppNow, env = {} } = {})
     uploadDir,
     merchant,
     gatewaySecret,
+    rawRequest,
     request,
   };
 }
