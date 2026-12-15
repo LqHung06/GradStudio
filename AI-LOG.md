@@ -2200,3 +2200,12 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - 30 ca tại 320 và 640 CSS px không tràn ngang. Thử riêng CSS zoom 200% trên viewport 320px gây tràn ở cả 5 mẫu trên main và bản sửa. Chưa kiểm zoom thật của trình duyệt hoặc trình đọc màn hình thực.
   - Backend không đổi. npm test đạt 43/43, contract-check 13 file seed riêng đạt 155/155 theo status và shape. Chưa diễn tập lại toàn bộ G1–G11 hoặc Sandbox live trong lượt này. git diff --check sạch, client/dist vẫn ignored.
 - **Commits** Nền main `67f9eae`, nhánh `fix/pa4-tv1-ui-a11y`. `949be79` (brief.md), `28ed3ad` (7 file client). Mục 92 được ghi trong commit nhật ký riêng. Chưa push hoặc đóng ZIP mới.
+
+#### Tiếp mục 92 — Chốt hồ sơ sau PR #71
+
+- **Tool** Codex, Git, GitHub CLI, Node.js 22, Vite và Python zipfile.
+- **Request** [Các yêu cầu tiếp theo và khung 7 phần](brief.md#L1225). Đồng bộ báo cáo tự chấm theo góp ý của Kiệt và đóng lại gói nộp 92 điểm.
+- **Changed** PR #71 đã merge vào main. Báo cáo dẫn bằng chứng giao diện mục 92, cập nhật các mốc 45–92 và PR #45–#71, phân biệt lần kiểm giao diện với lần diễn tập G1–G11 trước đó.
+- **Rejected** Giữ nguyên điểm từng tiêu chí và lịch sử Git. Không tính lượt kiểm giao diện là một lượt thanh toán Sandbox mới.
+- **Checked** Tổng 10 tiêu chí là 92/100. Đã đối chiếu các mốc trong báo cáo với hai nhật ký. Build lại bằng `npm ci --offline` và `npm run build` trên Node 22, nội dung 47 file dist khớp bản sau merge.
+- **Commits** Nhật ký sửa giao diện ở `a73479c`. [PR #71](https://github.com/LqHung06/GradStudio/pull/71) đã merge tại `25101ff`, [CI trên main](https://github.com/LqHung06/GradStudio/actions/runs/49581393049) đạt. Ba tài liệu chốt gói được cập nhật cục bộ sau commit này.
