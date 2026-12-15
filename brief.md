@@ -1221,3 +1221,33 @@ Bạn hãy tiến hành sửa cả 4 lỗi P1 và P2 theo khung prompt vừa đ�
 ```text
 Bạn tạm commit giúp tôi nhé, khoan hẳn push
 ```
+
+#### Tiếp mục 92 — Review, merge và chốt hồ sơ PA#4
+
+**Yêu cầu nguyên văn theo thứ tự thực hiện**
+
+```text
+Bạn hãy push nhánh fix/pa4-tv1-ui-a11y và tạo PR vào main, ghi rõ 4 lỗi đã sửa cùng kết quả kiểm thử, tag Kiệt và Nhựt review giúp tôi nhé. Chờ CI xanh rồi báo lại, chưa merge hay đóng ZIP mới.
+```
+
+```text
+Bạn hãy kiểm tra lại PR #71 xem Kiệt và Nhựt đã approve chưa, có góp ý nào cần tôi xử lý không nhé. Nếu cả hai đã duyệt và CI vẫn xanh thì merge giúp tôi, chưa đóng ZIP mới nhé.
+```
+
+```text
+Nhựt đã đồng ý approve rồi nhé mà không trên PR, ổn thì bạn tiến hành Merge và đóng gói thành zip đè lên file 92 điểm zip cũ giúp tôi  nhé
+```
+
+```text
+Bạn hãy cập nhật SELF_ASSESSMENT_REPORT.md theo góp ý của Kiệt cho khớp với mục 92 và PR #71, giữ nguyên điểm 92/100, sau đó đóng gói lại ZIP giúp tôi nhé, nhớ phần ghi prompt phải theo thiết kế bạn đề xuất nhé
+```
+
+**Khung prompt 7 phần cho lượt cập nhật hồ sơ** (diễn giải yêu cầu cuối)
+
+1. **Bối cảnh** — PR #71 đã merge vào main tại `25101ff`. Kiệt đề nghị cập nhật các mốc trong báo cáo tự chấm.
+2. **Mục tiêu** — Đồng bộ báo cáo với mục 92 và PR #71, giữ 92/100 và thay bản ZIP cũ.
+3. **Phạm vi** — Chỉ cập nhật `SELF_ASSESSMENT_REPORT.md`, `brief.md`, `AI-LOG.md` và gói nộp.
+4. **Ràng buộc** — Giữ nguyên điểm từng tiêu chí, mã nguồn và lịch sử Git. Giữ `marking.env` bên ngoài ZIP. Không đưa thư mục phụ thuộc, tệp môi trường thật hoặc ảnh tải lên vào gói.
+5. **Thực hiện** — Dẫn đúng bằng chứng cho PR #70 và #71, cập nhật phạm vi mục 45–92 và PR #45–#71. Đóng gói thư mục GradStudio gồm cả `.git/` và `client/dist/` đã build.
+6. **Kiểm chứng** — Cộng lại 10 tiêu chí, kiểm tra liên kết, giải nén thử, đối chiếu nội dung với thư mục làm việc, kiểm CRC và tính toàn vẹn Git trước khi thay ZIP.
+7. **Bàn giao** — Trả đường dẫn gói nộp, kết quả kiểm tra, trạng thái Git và các giới hạn còn lại.
