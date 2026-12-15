@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
@@ -13,16 +14,47 @@ const allRoutes = [
   ...adminRoutes,
   ...staffRoutes,
   ...superadminRoutes,
+  { path: '*', element: <NotFoundPage /> },
 ];
+
+// Use the matched route pattern, never IDs or payment parameters from the URL.
+const pageTitles = {
+  '/packages/:id': 'Chi tiết gói chụp',
+  '/sign-in': 'Đăng nhập',
+  '/chat': 'Chat tư vấn',
+  '/my-bookings': 'Lịch chụp của tôi',
+  '/my-bookings/:code': 'Chi tiết lịch chụp',
+  '/my-bookings/:code/gallery': 'Chọn ảnh để chỉnh',
+  '/thanh-toan/ket-qua': 'Xác minh thanh toán',
+  '/payments/:paymentId/result': 'Kết quả thanh toán',
+  '/notifications': 'Thông báo và nhắc lịch',
+  '/admin/conversations': 'Hội thoại khách hàng',
+  '/admin/conversations/:id': 'Chi tiết hội thoại',
+  '/admin/bookings': 'Quản lý booking',
+  '/admin/bookings/:code': 'Chi tiết booking',
+  '/staff/jobs': 'Việc của tôi',
+  '/staff/jobs/:id': 'Chi tiết công việc',
+  '/superadmin/admins': 'Tài khoản Admin',
+  '/superadmin/settings': 'Cài đặt hệ thống',
+  '*': 'Không tìm thấy trang',
+};
+
+function TitledPage({ path, children }) {
+  useEffect(() => {
+    const title = pageTitles[path];
+    document.title = title ? `${title} · GradStudio` : 'GradStudio — Dịch vụ & đặt lịch chụp ảnh';
+  }, [path]);
+
+  return children;
+}
 
 export function App() {
   return (
     <AuthProvider>
       <Routes>
-        {allRoutes.map((route) => (
-          <Route key={route.path} path={route.path} element={route.element} />
+        {allRoutes.map(({ path, element }) => (
+          <Route key={path} path={path} element={<TitledPage path={path}>{element}</TitledPage>} />
         ))}
-        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </AuthProvider>
   );

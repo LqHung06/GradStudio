@@ -71,7 +71,6 @@
 .booking-card-heading .status{font-weight:700}
 .chat-launcher{transition:transform var(--motion-fast) var(--ease-smooth),box-shadow var(--motion-fast) ease,background-color var(--motion-fast) ease}
 .chat-panel{animation:frame-enter var(--motion-normal) var(--ease-smooth)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .service-art{overflow:hidden}
 .service-photo,.gallery-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform var(--motion-slow) var(--ease-smooth)}
 .service-photo{z-index:0}.service-art span{z-index:1}

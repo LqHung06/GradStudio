@@ -20,6 +20,7 @@ export function FormField({
   const controlProps = {
     id: name,
     name,
+    required: required || undefined,
     'aria-invalid': error ? 'true' : undefined,
     'aria-describedby': describedBy,
   };

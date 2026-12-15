@@ -1211,3 +1211,13 @@ Vậy theo B3 nhé , và tôi bạn nghĩ Self_assessment có thể chấm là 9
 ```text
 tôi check chỉ có các file như vayak thôi, bạn hãy check và sửa SELF-ASESSment giống với các PA trước nhé, nếu không ràng buộc gì quá rõ ràng
 ```
+
+## 92. [TV1 · 15/12/2026 · Codex] PA#4 — Sửa bốn lỗi giao diện sau audit Chrome
+
+```text
+Bạn hãy tiến hành sửa cả 4 lỗi P1 và P2 theo khung prompt vừa đề xuất trên nhánh riêng từ main, kiểm thử lại Chrome ở 3 kích thước và báo cáo kết quả trước khi commit/push nhé, chưa đóng ZIP mới., thực hiện theo khung prompt nhé
+```
+
+```text
+Bạn tạm commit giúp tôi nhé, khoan hẳn push
+```
