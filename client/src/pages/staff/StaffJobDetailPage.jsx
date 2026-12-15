@@ -346,6 +346,7 @@ export function StaffJobDetailPage() {
                     onChange={handleStatusChange}
                     disabled={isStatusLocked || statusForm.submitting}
                   >
+                    <option value="" disabled hidden>Chọn trạng thái</option>
                     <option value="todo">{JOB_STATUS.todo}</option>
                     <option value="in_progress">{JOB_STATUS.in_progress}</option>
                     <option value="done">{JOB_STATUS.done}</option>

@@ -413,10 +413,13 @@ html{
   scroll-behavior:auto
 }
 
-*,*::before,*::after{
-  animation:none;
-  transition:none
-}}
+/* Keep this override stronger than component selectors in later stylesheets. */
+#root, #root *, #root *::before, #root *::after {
+  animation: none;
+  transition: none;
+  scroll-behavior: auto;
+}
+}
 
 .input-label{
   display:block;
