@@ -1292,3 +1292,9 @@ commit moi  file 1 commit
 ```text
 Tao PR voi ten Le Cong Minh Nhut, email github, mo ta PR, yeu cau review $humanizer:humanizer
 ```
+
+#### Sửa theo review của Kiệt trên PR #72
+
+```text
+Hãy đọc review của thành viên 2 và fix lỗi.
+```
