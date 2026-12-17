@@ -1251,3 +1251,19 @@ Bạn hãy cập nhật SELF_ASSESSMENT_REPORT.md theo góp ý của Kiệt cho 
 5. **Thực hiện** — Dẫn đúng bằng chứng cho PR #70 và #71, cập nhật phạm vi mục 45–92 và PR #45–#71. Đóng gói thư mục GradStudio gồm cả `.git/` và `client/dist/` đã build.
 6. **Kiểm chứng** — Cộng lại 10 tiêu chí, kiểm tra liên kết, giải nén thử, đối chiếu nội dung với thư mục làm việc, kiểm CRC và tính toàn vẹn Git trước khi thay ZIP.
 7. **Bàn giao** — Trả đường dẫn gói nộp, kết quả kiểm tra, trạng thái Git và các giới hạn còn lại.
+
+## PA#5
+
+### 93. [TV2 · 17/12/2026 · Antigravity] PA#5 P5-02 — Đối chiếu AI-LOG.md qua các mốc PA#2–PA#4
+
+```text
+Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy thực hiện và rà soát trọn vẹn Mốc M0 — đầu việc P5-02 (Đối chiếu AI-LOG.md qua các mốc PA#2–PA#4) theo đúng kế hoạch trong ke-hoach-PA5/TV2-test-ai-log-dong-goi.md trên nền origin/main (aa92db2):
+
+1. Tạo nhánh mới `docs/pa5-tv2-p5-02` từ `origin/main` (`aa92db2`), giữ nguyên các file code/test/contract và không chỉnh `HARNESS.md` (tránh xung đột với PR #72 của TV3).
+2. Quét và đối chiếu lại trực tiếp `AI-LOG.md` và `brief.md` của 3 bản ZIP nộp thực tế đang đặt tại `d:\Ki5\WEB\` (`24120184-24120211-24120354_97.zip` PA#2, `_98.zip` PA#3, `_92.zip` PA#4) với `origin/main`:
+   - Lập bảng đầy đủ: mốc, tệp lưu, SHA `HEAD`, số dòng/số mục, tác giả Git từng mốc (tách rõ TV1/TV2/TV3 và ghi nhận các biến thể tên/email), tình trạng đối chiếu từng dòng (nêu rõ 2 dòng khác của PA#2 tại commit `2be3286` và xác nhận PA#3/PA#4 khớp 100% prefix).
+   - Đối chiếu `Changed` và `Rejected` với `git diff` thật cho các mục tiêu biểu sẽ đưa vào Self-review/HARNESS PA#5 (PA#3 mục 26 & 29–30 [`84a9c34`, `879f2b6`, `7437699`], PA#4 mục 69 [`7eb74c9`], mục 70–71 [`8e97ad5` → `a8367a6`], mục 88 [`73c3a5d`], mục 92 [`28ed3ad`]).
+   - Ghi nhận rõ không có sai lệch sự thật cần viết lại mục cũ; giữ nguyên 100% nội dung PA#2–PA#4 đã nộp.
+3. Nối nguyên văn prompt này vào `brief.md` (dưới `## PA#5`) và ghi mục `P5-02` đầy đủ (`Tool`, `Request`, `Changed`, `Rejected`, `Checked`, `Commits` + bảng đối chiếu) vào `AI-LOG.md` (dưới `## PA#5`), kiểm tra mọi đường dẫn/anchor/SHA và chạy `git diff --check`, `git diff -- server/ client/ docs/api/ HARNESS.md` trống.
+4. Commit tách từng file (1 commit `brief.md`, 1 commit `AI-LOG.md` với đúng author `Đặng Hoàng Tuấn Kiệt <24120354@student.hcmus.edu.vn>`), push lên `origin/docs/pa5-tv2-p5-02` và mở Pull Request vào `main` mời TV1 (`@LqHung06`) review và TV3 (`@lecongminhnhut`) tham chiếu.
+```
