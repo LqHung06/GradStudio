@@ -2220,3 +2220,12 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Không suy lý do riêng cho lần tạo rules PA2 từ tiêu đề commit. Giữ hai dòng sửa payload ngày 23/11 vì hai commit có cùng bản rules cha trên hai nhánh. Dùng `aa92db2` làm nền tạm theo kế hoạch, chờ xác nhận P5-01 riêng của Hưng.
 - **Checked** `git ls-remote` xác nhận GitHub `main` trùng `origin/main` và checkout ban đầu. Hai lệnh `git log --follow` trả cùng 11 commit. Đã đối chiếu thứ tự, tác giả, ngày, 14 SHA dẫn trong tài liệu và 16 đoạn dòng nguồn với Git. `git diff --check` sạch, `git diff -- server/test` trống. Lượt này kiểm tài liệu và lịch sử.
 - **Commits** `92329942dab5b88887fff2c8ed0e2fd943b9c66c` ghi prompt, `f40ac2eb509e142c24a8190a5735fc08da208981` thêm mục 4. Mục nhật ký này có commit riêng.
+
+#### P5-03 · Sửa theo review TV2 (17/12/2026)
+
+- **Tool** Codex, Git, Node.js và GitHub.
+- **Request** Đọc review của Kiệt trên PR #72 và sửa lỗi timeline bỏ sót commit merge. [Review TV2](https://github.com/LqHung06/GradStudio/pull/72#pullrequestreview-6391125464)
+- **Changed** Thêm mốc QA12 ngày 28/11/2026 cho `d0ff80a73575b4a03def1fac17a729ef42750376` vào `HARNESS.md`. Ghi thay đổi ở dòng 49 và 231, dẫn nguồn AI-LOG PA3 §42 và bổ sung lệnh kiểm lịch sử có merge.
+- **Rejected** Bỏ cách dùng số commit từ `--follow` làm tổng số lần đổi rules. Chỉ tính merge có diff `AGENTS.md` so với các parent trong lượt `--full-history -c`.
+- **Checked** Trên `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d`, `--follow` trả 11 commit và kiểm lịch sử đầy đủ trả 12 lần đổi. Đã so hai blob cha trùng nhau với blob sau merge, đọc diff QA12 và đối chiếu 12 dòng cùng 20 lượt dẫn dòng nguồn. `git diff --check` sạch, diff `server/test` trống.
+- **Commits** `27718e7e2c85abbd266ebca7df407bbc8ee2bd6d` ghi prompt, `7a4e1011b3c367fa5712518fa71c3bfb1c25ee95` sửa timeline. Mục nhật ký này có commit riêng.
