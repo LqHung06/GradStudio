@@ -2209,3 +2209,14 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Giữ nguyên điểm từng tiêu chí và lịch sử Git. Không tính lượt kiểm giao diện là một lượt thanh toán Sandbox mới.
 - **Checked** Tổng 10 tiêu chí là 92/100. Đã đối chiếu các mốc trong báo cáo với hai nhật ký. Build lại bằng `npm ci --offline` và `npm run build` trên Node 22, nội dung 47 file dist khớp bản sau merge.
 - **Commits** Nhật ký sửa giao diện ở `a73479c`. [PR #71](https://github.com/LqHung06/GradStudio/pull/71) đã merge tại `25101ff`, [CI trên main](https://github.com/LqHung06/GradStudio/actions/runs/49581393049) đạt. Ba tài liệu chốt gói được cập nhật cục bộ sau commit này.
+
+## PA#5
+
+### P5-03 · [TV3 · 17/12/2026 · Codex] Timeline AGENTS.md
+
+- **Tool** Codex, Git, `pdftotext` và Node.js.
+- **Request** Lập bản nháp mục 4 của `HARNESS.md` cho Kiệt review. Nhựt yêu cầu commit từng file, tạo PR và mời review trong các lượt tiếp theo. [Prompt P5-03](brief.md#p5-03--tv3--17122026--codex-timeline-agentsmd)
+- **Changed** Thêm timeline PA5 gồm 11 dòng theo lịch sử `AGENTS.md` trên `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d`. Mỗi dòng có ngày, tác giả, SHA, thay đổi và nguồn lý do nếu tìm được. Đối chiếu `6b5b394` với PA3 §16, `879f2b6` với §29–30 và CI `7437699`, `c7cc6ea` với brief và AI-LOG §50.
+- **Rejected** Không suy lý do riêng cho lần tạo rules PA2 từ tiêu đề commit. Giữ hai dòng sửa payload ngày 23/11 vì hai commit có cùng bản rules cha trên hai nhánh. Dùng `aa92db2` làm nền tạm theo kế hoạch, chờ xác nhận P5-01 riêng của Hưng.
+- **Checked** `git ls-remote` xác nhận GitHub `main` trùng `origin/main` và checkout ban đầu. Hai lệnh `git log --follow` trả cùng 11 commit. Đã đối chiếu thứ tự, tác giả, ngày, 14 SHA dẫn trong tài liệu và 16 đoạn dòng nguồn với Git. `git diff --check` sạch, `git diff -- server/test` trống. Lượt này kiểm tài liệu và lịch sử.
+- **Commits** `92329942dab5b88887fff2c8ed0e2fd943b9c66c` ghi prompt, `f40ac2eb509e142c24a8190a5735fc08da208981` thêm mục 4. Mục nhật ký này có commit riêng.
