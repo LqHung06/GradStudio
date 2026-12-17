@@ -1254,6 +1254,51 @@ Bạn hãy cập nhật SELF_ASSESSMENT_REPORT.md theo góp ý của Kiệt cho 
 
 ## PA#5
 
+### P5-03 · [TV3 · 17/12/2026 · Codex] Timeline AGENTS.md
+
+```text
+Thực hiện P5-03 cho GradStudio, hạn 21:00 ngày 17/12/2026, giờ Việt Nam. Tôi là TV3 Nhựt. TV2 Kiệt review. Dùng SHA nền <SHA_PA5> Hưng bàn giao. Đọc mục P5-03 trong ke-hoach-PA5/TV3-harness-minh-chung-tu-cham.md và yêu cầu Rules file timeline trong rubric PA5.
+
+Mục tiêu là làm một bản nháp cho mục 4 của HARNESS.md, có một dòng cho mỗi lần thay đổi AGENTS.md từ lúc tạo file đến SHA nền. Tra cứu Git và trả bản nháp Markdown trong chat.
+
+1. Lấy lịch sử file và đọc từng diff.
+
+   git -C GradStudio log --follow --format="%H | %as | %an | %s" "<SHA_PA5>" -- AGENTS.md
+   git -C GradStudio log --follow -p "<SHA_PA5>" -- AGENTS.md
+
+   Nếu SHA nền là aa92db2, lượt rà trước thấy 11 commit qua --follow, bắt đầu từ 384b437. Dùng con số đó để đối chiếu và lấy kết quả thực tế trên SHA Hưng giao làm nguồn.
+
+2. Đi theo ngày cũ đến mới. Với mỗi lần sửa, ghi ngày, tác giả, SHA đầy đủ và nội dung quy tắc được thêm, đổi hoặc bỏ. Nêu phần trước và sau nếu cần để thấy thay đổi cụ thể. Mở diff để xác nhận nội dung thay đổi, kể cả khi tiêu đề commit chỉ nói về nhật ký hoặc setup.
+
+3. Tìm lý do có nguồn cho từng dòng từ AI-LOG.md, brief.md, sự cố hoặc quyết định nhóm. Ưu tiên kiểm hai mối liên hệ này trực tiếp.
+   - 6b5b394 đổi payload ví dụ trả lời proposal từ status sang decision. Đối chiếu diff và mục [TV3] 16 ở phần PA3 của AI-LOG.md.
+   - 879f2b6 thêm test ID nhắc lịch vào lệnh shared regression. Đối chiếu mục [TV2] 29, mục [TV1] 30 và commit CI 7437699.
+   - Kiểm thêm c7cc6ea để mô tả lần rules chuyển sang nền Express/PostgreSQL. Ghi lý do theo tài liệu setup nếu nguồn cho thấy đây là quyết định của nhóm.
+
+4. So số dòng timeline với danh sách commit ở bước 1. Khi thiếu lý do, giữ dòng thay đổi đã xác minh và ghi rõ nguồn còn thiếu. Kiểm riêng hai dòng liên kết với AI-LOG để Kiệt có thể mở cả diff lẫn mục nhật ký.
+
+Trả một bảng theo mẫu:
+| Ngày | Mốc | Tác giả | SHA | Quy tắc thêm, sửa hoặc bỏ | Lý do và nguồn đối chứng |
+
+Sau bảng, ghi SHA nền, tổng số dòng, hai liên kết rules → AI-LOG đã kiểm và các dòng Kiệt cần xem thêm. Bản nháp phải đủ cụ thể để đưa vào HARNESS.md ở P5-12.
+```
+
+Yêu cầu tiếp theo
+
+```text
+commit moi  file 1 commit
+```
+
+```text
+Tao PR voi ten Le Cong Minh Nhut, email github, mo ta PR, yeu cau review $humanizer:humanizer
+```
+
+#### Sửa theo review của Kiệt trên PR #72
+
+```text
+Hãy đọc review của thành viên 2 và fix lỗi.
+```
+
 ### 93. [TV2 · 17/12/2026 · Antigravity] PA#5 P5-02 — Đối chiếu AI-LOG.md qua các mốc PA#2–PA#4
 
 ```text
