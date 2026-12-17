@@ -2209,3 +2209,41 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Giữ nguyên điểm từng tiêu chí và lịch sử Git. Không tính lượt kiểm giao diện là một lượt thanh toán Sandbox mới.
 - **Checked** Tổng 10 tiêu chí là 92/100. Đã đối chiếu các mốc trong báo cáo với hai nhật ký. Build lại bằng `npm ci --offline` và `npm run build` trên Node 22, nội dung 47 file dist khớp bản sau merge.
 - **Commits** Nhật ký sửa giao diện ở `a73479c`. [PR #71](https://github.com/LqHung06/GradStudio/pull/71) đã merge tại `25101ff`, [CI trên main](https://github.com/LqHung06/GradStudio/actions/runs/49581393049) đạt. Ba tài liệu chốt gói được cập nhật cục bộ sau commit này.
+
+## PA#5
+
+### 93. [TV2 · 17/12/2026 · Antigravity] PA#5 P5-02 — Đối chiếu `AI-LOG.md` qua các mốc PA#2–PA#4
+
+- **Tool** Antigravity, Git, Python (`zipfile`, `difflib`) và Node.js.
+- **Request** [brief.md, mục 93](brief.md#L1257). Thực hiện Mốc M0 (`P5-02`): đối chiếu trực tiếp `AI-LOG.md` và `brief.md` trong 3 bản ZIP đã nộp (PA#2, PA#3, PA#4) với nền `origin/main` (`aa92db2e11a7`), tách thống kê tác giả theo thành viên và đối chiếu `Changed`/`Rejected` của các mục trọng tâm với `git diff` thật để TV1 review và TV3 dùng cho `P5-09`/`P5-12`.
+- **Changed**
+  - [brief.md](brief.md#L1257): nối nguyên văn prompt `P5-02` dưới `## PA#5` (mục `93`).
+  - [AI-LOG.md](AI-LOG.md): nối mục `93` kèm hai bảng đối chiếu chi tiết bên dưới; giữ nguyên 100% nội dung các mục PA#2–PA#4 đã nộp, không chỉnh `HARNESS.md`, `server/`, `client/`, `docs/api/`.
+- **Rejected**
+  - Không sửa đè hay viết lại bất kỳ mục PA#2–PA#4 nào; chỉ ghi chú minh bạch thay đổi vệ sinh link ở `2be3286` (2 dòng trong phần PA#2). Không gộp hay rewrite biến thể tên tác giả cũ trong lịch sử Git. Không chỉnh `HARNESS.md` trong nhánh này để tránh xung đột với PR #72 (`P5-03`) của TV3.
+
+#### Bảng 1 — Đối chiếu `AI-LOG.md` và `brief.md` qua 3 bản ZIP nộp thực tế so với `origin/main` (`aa92db2`)
+
+| Mốc | Bản ZIP nộp (lưu ngoài repo) | SHA `HEAD` trong ZIP | Số dòng & mục `AI-LOG.md` | Phân bổ mục theo thành viên | Tác giả Git trong mốc (tổng `607` commits) | Tình trạng đối chiếu với `main` (`aa92db2`, `2.211` dòng) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **PA#2** | `24120184-24120211-24120354_97.zip` | `e6b1a7d4e381` (`24` commits) | `283` dòng · `24` mục `###` (`1`–`25`, kèm `## 21`) | Chưa gắn nhãn TV (`24` mục) | TV1 Hưng (`12`), TV3 Nhựt (`7`), TV2 Kiệt (`5`) | **Khớp 281/283 dòng**, chỉ khác **2 dòng** do commit `2be3286` (28/11, giai đoạn PA#3): dòng `198` gỡ đường dẫn cục bộ `file:///...` thành tên file inline code; dòng `252` đổi dấu nghiêng `*...*` → `_..._`. Không có mục nào bị xóa hay đổi sự thật. |
+| **PA#3** | `24120184-24120211-24120354_98.zip` | `2526dc5c8893` (`342` commits từ `e6b1a7d`) | `1.241` dòng · thêm `44` mục `###` (`1`–`44`) | TV1 `19`, TV2 `10`, TV3 `14`, chung `1` | TV3 Nhựt (`169`), TV1 Hưng (`99`), TV2 Kiệt (`74`) | **Khớp 100% từng dòng (`1.241/1.241`)** sau chuẩn hóa LF (`EXACT_PREFIX_OF_MAIN`). |
+| **PA#4** | `24120184-24120211-24120354_92.zip` | `aa92db2e11a7` (`241` commits từ `2526dc5`) | `2.211` dòng · thêm `48` mục `###` (`45`–`92` + `#### Tiếp mục 92`) | TV1 `19`, TV2 `11`, TV3 `18` | TV3 Nhựt (`95`), TV1 Hưng (`77`), TV2 Kiệt (`69`) | **Khớp 100% từng dòng (`2.211/2.211`)** với `origin/main`. |
+
+- **Ghi chú `brief.md` & biến thể tác giả:** `brief.md` PA#2 (`2.917` dòng) và PA#3 (`3.587` dòng) còn lưu nguyên văn trong từng bản ZIP và lịch sử Git; `brief.md` hiện tại (`1.253` dòng trên `aa92db2`) lưu nguyên văn prompt PA#4 từ mục `45` đến mục `92`. Trong `607` commits có các biến thể tên/email trước khi đồng nhất `git config` (`Nhut` / `Lê Công Minh Nhựt` với `lecongminhnhut6533@gmail.com` & `24120211@student.hcmus.edu.vn`; `Tuan Kiet` / `Đặng Hoàng Tuấn Kiệt` với `tkit2609@gmail.com` & `24120354@student.hcmus.edu.vn`; `Lê Quốc Hưng` với `hungj2020@gmail.com` & `24120184@student.hcmus.edu.vn`), đều giữ nguyên lịch sử gốc.
+
+#### Bảng 2 — Đối chiếu `Changed` / `Rejected` với `git diff` thật cho các ca đưa vào Self-review & `HARNESS.md`
+
+| Mốc & Mục `AI-LOG.md` | Chủ thể phát hiện / sửa | Nội dung lỗi & kiểm tra bắt lỗi | SHA đã đối chiếu trong Git |
+| --- | --- | --- | --- |
+| **PA#3 · Mục 26 & 29–30** ([§26](AI-LOG.md#L844), [§29](AI-LOG.md#L910), [§30](AI-LOG.md#L930)) | TV3 phát hiện → TV2 sửa → TV1 đưa vào CI | `mock/lib/reminders.mjs` sinh ID theo `db.reminders.length + 1` gây trùng `rm-4` khi hủy booking xóa nhắc `queued`. Sửa bằng `nextReminderId` lấy `max(rm-<n>) + 1`, thêm 5 ca `node:test`, đồng bộ vào `AGENTS.md` và CI Gate 3. | Sửa: `84a9c34` · Test: `tools/tv2-reminders-id.test.mjs` (`c5dead9`, `31f9f13`, `b3378f9`) · Rules & CI: `879f2b6`, `7437699` |
+| **PA#4 · Mục 69** ([§69](AI-LOG.md#L1759)) | Review PR #55 → TV1 sửa | Mốc nhận `POST /api/payments/confirm` ban đầu đọc sau `authGuard` (chờ truy vấn DB) có thể làm lệch ranh giới `expiresAt`. Chuyển sang ghi `req.confirmReceivedAt` ngay đầu route trước auth. | `7eb74c9` |
+| **PA#4 · Mục 70–71** ([§70](AI-LOG.md#L1778), [§71](AI-LOG.md#L1794)) | Test đỏ R9 → TV2 sửa | Khi Admin đổi lịch trong lúc reminder cũ vừa được claim trước bước gửi SMTP, thư cũ vẫn có thể gửi đi. Commit test đỏ `R9-reminder-reschedule.test.mjs` trước rồi sửa `reminders/service.mjs` & `dispatch.mjs` hủy claim cũ. | Test đỏ: `8e97ad5` → Sửa xanh: `a8367a6` |
+| **PA#4 · Mục 88** ([§88](AI-LOG.md#L2139)) | TV3 review PR #68 → TV2 sửa | (1) Nút *Tiếp tục thanh toán* khi tab mở quá hạn không kiểm lại server trước khi redirect; (2) `?kind` lặp/rỗng không trả `400 VALIDATION`. Sửa cả 3 màn khách, `payments/routes.mjs`, `service.mjs` và bổ sung test. | `73c3a5d` |
+| **PA#4 · Mục 92** ([§92](AI-LOG.md#L2191)) | Nu HTML Checker → TV1 sửa | Sau khi truyền `required` từ `FormField.jsx`, Nu HTML Checker báo 9 lỗi trên `<select required>` ở `StaffJobDetailPage.jsx` thiếu `<option value="">` đầu tiên. Thêm `<option value="" disabled hidden>` → 0 lỗi trên 90 DOM. | `28ed3ad` |
+
+- **Checked**
+  - Mở đọc trực tiếp cả 3 bản ZIP nộp thực tế (`_97.zip`, `_98.zip`, `_92.zip`), xác nhận `HEAD` từng ZIP và so sánh từng dòng với `origin/main` (`aa92db2`).
+  - Đối chiếu `git show --stat` và `git log --shortlog` cho toàn bộ SHA và tác giả nêu trên; xác nhận mọi đường dẫn và anchor `#L...` trỏ đúng mục.
+  - `git diff --check` sạch; `git diff origin/main -- server/ client/ docs/api/ HARNESS.md` trống; không có đường dẫn cá nhân hay giá trị bí mật nào trong diff.
+- **Commits** Nền `origin/main` (`aa92db2`), nhánh `docs/pa5-tv2-p5-02` (chờ TV1 xác nhận bàn giao `P5-01` chính thức): `b417bf8` (`brief.md`, mục `93`); mục nhật ký này nằm trong commit riêng tiếp theo trên cùng nhánh.
