@@ -11875,3 +11875,731 @@ Kiểm tra review của Nhựt trên PR nhé
 ````text
 Tôi duyệt cả 5 đề xuất trên. Bạn hãy xử lý lỗi xuống dòng Windows, kiểm chứng RED/GREEN, cập nhật mục 95, commit và push lên PR #75, mời Nhựt review lại. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
 ````
+
+<a id="p5-07-tv1-97"></a>
+
+### 97. [TV1 · 18/12/2026 · OpenAI Codex] PA#5 P5-07 — Đồng bộ CI với lệnh local
+
+Các lượt dưới đây tách lời TV1 và khung do Codex đề xuất. Thời gian theo giờ Việt Nam, số dòng tham chiếu phiên làm việc. Lượt xin quyền mạng chỉ trích câu hỏi và câu trả lời.
+
+#### Phase 3.1
+
+<a id="p5-07-turn-2452"></a>
+
+##### TV1 · 18/12/2026 19:38 · dòng 2452
+
+````text
+Tôi duyệt kết quả Phase 2.6A. Bạn hãy soạn prompt P5-07 Phase 3.1 — Khảo sát CI hiện tại theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ khảo sát local read-only. Cho tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-07-turn-2455"></a>
+
+##### Codex · khung được duyệt · 18/12/2026 19:38 · dòng 2455
+
+````text
+# GradStudio PA#5 — TV1 — P5-07 — Phase 3.1
+# Khảo sát CI hiện tại — LOCAL READ-ONLY
+
+## 1. Role
+Đóng vai Senior DevOps Engineer kiêm CI/CD Reviewer.
+Hỗ trợ TV1 Lê Quốc Hưng đánh giá GitHub Actions hiện tại
+và xác định khoảng cách với yêu cầu rubric PA#5.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- P5-04: Chưa xác minh lại trạng thái merge.
+- P5-05 Phase 2.5C.1: WAITING FOR OWNERSHIP.
+- P5-05 Phase 2.6A: Đã được TV1 duyệt.
+- P5-06: TV2 Kiệt phụ trách HTTP tests và build.
+- P5-07 phụ thuộc P5-05 và P5-06, hiện chỉ khảo sát trước.
+
+Stack mục tiêu:
+- Node.js 22, PostgreSQL 17.
+- Prettier 3.10.3, printWidth=120.
+- ESLint 10.17.0, --max-warnings=0.
+- Express HTTP tests và Vite production build.
+
+Đọc AGENTS.md, rubric PA5, kế hoạch TV1–TV3,
+workflow hiện tại và evidence P5-04/P5-05 liên quan.
+
+## 3. Objective
+Xác định hiện trạng CI, các gate cần giữ, thay thế
+hoặc bổ sung, rủi ro và điều kiện triển khai Phase 3.2.
+
+Chưa thiết kế YAML hoàn chỉnh hoặc chỉnh sửa workflow.
+
+## 4. Tasks
+
+### 4.1. Preflight
+- Kiểm tra branch, HEAD, git status và Git index.
+- Liệt kê workflow hiện có và lịch sử Git local liên quan.
+- Phân biệt trạng thái local với remote chưa xác minh.
+
+### 4.2. Khảo sát GitHub Actions
+- Rà .github/workflows/, trigger push/pull_request,
+  jobs, steps, runner, permissions và concurrency.
+- Kiểm tra Node version, action versions, dependency
+  caching, npm ci và cách truyền biến môi trường.
+- Phân tích điều kiện fail, exit code, continue-on-error,
+  timeout và khả năng bỏ sót gate khi có lỗi.
+- Xác định các bước legacy PA#3, mock và repo hygiene.
+
+### 4.3. Đối chiếu với ứng dụng hiện tại
+- Rà package.json, lockfile, server/test/README.md,
+  cấu hình database và hướng dẫn chạy sạch P5-04.
+- Đối chiếu cấu hình thử nghiệm đã duyệt của P5-05.
+- Xác định yêu cầu PostgreSQL service, health check,
+  DATABASE_URL, JWT_SECRET, UPLOAD_DIR và test isolation.
+- Kiểm tra dependency giữa install, formatter,
+  lint, HTTP tests và production build.
+- Không nhầm npm scripts trong experiment với scripts
+  đã tích hợp vào repository chính.
+
+### 4.4. Đối chiếu rubric PA#5
+- Xác định yêu cầu bắt buộc về CI trên mỗi push,
+  lệnh local tương ứng và khả năng gate thất bại.
+- Phân biệt yêu cầu rubric với lựa chọn kỹ thuật nhóm.
+- Rà yêu cầu minh chứng RED/GREEN, commit SHA,
+  Actions run, checks/ci-runs.png và HARNESS.md.
+- Xác định trách nhiệm bàn giao cho Kiệt và Nhựt.
+
+### 4.5. Đánh giá và đề xuất sơ bộ
+- Phân loại từng gate hiện tại:
+  KEEP / REPLACE / ADD / NEEDS REVIEW.
+- Đánh giá phương án giữ hoặc tách gate legacy.
+- Đề xuất sơ bộ kiến trúc CI, thứ tự thực thi,
+  dependency giữa jobs và chiến lược xử lý lỗi.
+- Đánh giá rủi ro bảo mật secret, database,
+  quyền GitHub Actions và dependency cache.
+- Xác định nội dung cần tra cứu tài liệu chính thức
+  tại Phase 3.2 và điều kiện trước khi tích hợp.
+
+## 5. Constraints
+- LOCAL READ-ONLY, không thay đổi bất kỳ file nào.
+- Không tạo workflow, thư mục, evidence hoặc bản nháp.
+- Không Internet, GitHub API, GitHub CLI hoặc Docker.
+- Không npm install, npm ci, npx, lint, formatter,
+  test, build hoặc thực thi workflow.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không sửa repository, experiment, snapshot,
+  evidence P5-04/P5-05 hoặc nhật ký.
+- Không git add, commit, push, fetch, pull,
+  checkout, merge, rebase hoặc tạo branch.
+- Không tự cấp số AI-LOG.
+- Không tự chuyển sang Phase 3.2.
+
+## 6. Acceptance Criteria
+- Có bảng hiện trạng workflow và các gate.
+- Xác định rõ khoảng cách với rubric PA5.
+- Phân biệt gate legacy và gate mục tiêu.
+- Có phân tích dependency, bảo mật và rủi ro.
+- Có đề xuất sơ bộ và điều kiện tích hợp.
+- Không tuyên bố CI PASS khi chưa thực thi.
+- Git status và Git index trước/sau không đổi.
+- Giữ nguyên P5-05 WAITING FOR OWNERSHIP.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD và integrity trước/sau.
+2. Bảng workflow, trigger, runtime và gate hiện tại.
+3. Bảng KEEP / REPLACE / ADD / NEEDS REVIEW.
+4. Đối chiếu rubric với hiện trạng CI.
+5. Đề xuất sơ bộ kiến trúc CI PA#5.
+6. Rủi ro High/Medium/Low và phương án xử lý.
+7. Dependency P5-05, P5-06 và nội dung bàn giao.
+8. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+   Checked và Human decision, chỉ trong báo cáo.
+9. Các quyết định cần TV1 duyệt trước Phase 3.2.
+
+DỪNG để TV1 review.
+Không chỉnh sửa file hoặc triển khai phase tiếp theo.
+````
+
+<a id="p5-07-turn-2462"></a>
+
+##### TV1 · 18/12/2026 19:39 · dòng 2462
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-07 Phase 3.1 theo đúng khung 7 phần, chỉ khảo sát local read-only, không chỉnh sửa file. Hoàn tất thì dừng báo cáo ngắn gọn để tôi review trước khi chuyển sang Phase 3.2 nhé.
+````
+
+#### Phase 3.2
+
+<a id="p5-07-turn-2496"></a>
+
+##### TV1 · 18/12/2026 19:39 · dòng 2496
+
+````text
+Tôi duyệt kết quả Phase 3.1 và approve toàn bộ 7 Option A. Bạn hãy soạn prompt P5-07 Phase 3.2 theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ thiết kế CI và tra cứu tài liệu chính thức. Cho tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-07-turn-2499"></a>
+
+##### Codex · khung được duyệt · 18/12/2026 19:40 · dòng 2499
+
+````text
+# GradStudio PA#5 — TV1 — P5-07 — Phase 3.2
+# Thiết kế CI và tra cứu tài liệu chính thức
+# DESIGN ONLY — NO FILE CHANGES
+
+## 1. Role
+Đóng vai Senior DevOps Engineer kiêm CI/CD Reviewer.
+Hỗ trợ TV1 Lê Quốc Hưng thiết kế GitHub Actions
+cho GradStudio, đáp ứng rubric PA#5 và đồng bộ
+với môi trường chạy local.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Phase 3.1 đã được TV1 APPROVE.
+- P5-05 Phase 2.5C.1 đang WAITING FOR OWNERSHIP.
+- P5-06 do Kiệt phụ trách, chưa xác minh hoàn tất.
+- P5-07 phụ thuộc P5-05 và P5-06.
+- Hiện chỉ thiết kế trước, chưa tích hợp workflow.
+
+Các quyết định đã duyệt:
+- Node.js 22, PostgreSQL 17.
+- Prettier 3.10.3, printWidth=120.
+- ESLint 10.17.0, --max-warnings=0.
+- CI chạy trên mọi push và PR vào main.
+- Tách các job độc lập.
+- Giữ contract validation và repo hygiene.
+- Rà riêng các gate mock legacy PA#3.
+- Permissions tối thiểu, timeout rõ ràng.
+
+Đọc AGENTS.md, rubric PA5, kế hoạch TV1–TV3,
+workflow hiện tại và evidence P5-04/P5-05 liên quan.
+
+## 3. Objective
+Thiết kế kiến trúc CI có khả năng tái lập,
+phát hiện vi phạm thực tế, bảo đảm test isolation
+và cung cấp minh chứng RED/GREEN cho PA#5.
+
+Chuẩn bị cơ sở kỹ thuật để duyệt Phase 3.3
+soạn workflow YAML thử nghiệm ngoài repository.
+
+## 4. Tasks
+
+### 4.1. Preflight
+- Kiểm tra branch, HEAD, git status và Git index.
+- Đối chiếu workflow, npm scripts, lockfile,
+  test helpers và cấu hình thử nghiệm hiện có.
+- Phân biệt trạng thái local với GitHub chưa xác minh.
+
+### 4.2. Tra cứu tài liệu chính thức
+Chỉ sử dụng nguồn chính thức:
+- GitHub Actions Documentation.
+- Repository chính thức actions/checkout,
+  actions/setup-node và actions/upload-artifact
+  nếu cần.
+- Node.js, npm và PostgreSQL Documentation.
+- Prettier, ESLint Documentation khi liên quan.
+
+Xác minh:
+- Phiên bản action được hỗ trợ và tương thích.
+- Push, pull_request, permissions và concurrency.
+- PostgreSQL service container và health check.
+- npm cache cho hai lockfile.
+- Exit code, job failure và timeout.
+- Artifact, log và nguyên tắc bảo mật.
+
+Dẫn link trực tiếp đến tài liệu cho từng quyết định.
+Không sử dụng blog hoặc suy đoán phiên bản.
+
+### 4.3. Thiết kế kiến trúc CI
+Đánh giá và đề xuất cấu trúc:
+
+1. Formatter — server và client.
+2. ESLint — server và client.
+3. Express HTTP tests — PostgreSQL 17.
+4. Client production build.
+5. Contract validation và repo hygiene.
+
+Với mỗi job, xác định:
+- Runner, trigger, dependency và timeout.
+- Checkout, Node setup và cache.
+- Package cần cài và lệnh thực thi.
+- Biến môi trường và service cần thiết.
+- Điều kiện PASS/FAIL và evidence cần lưu.
+
+So sánh job độc lập với matrix nếu phù hợp.
+Tránh việc một gate thất bại che khuất các gate khác.
+Không dùng continue-on-error cho gate bắt buộc.
+
+### 4.4. Đồng bộ lệnh local và CI
+Đối chiếu các lệnh mục tiêu:
+
+npm --prefix server ci --ignore-scripts
+npm --prefix client ci
+npm --prefix server run format:check
+npm --prefix client run format:check
+npm --prefix server run lint
+npm --prefix client run lint
+npm --prefix server test
+npm --prefix client run build
+
+- Xác định job nào cần từng lệnh.
+- Không cài dependency dư thừa nếu không cần.
+- Không cache node_modules thay cho npm ci.
+- Phân biệt scripts trong experiment với scripts
+  đã tích hợp trên repository chính.
+
+### 4.5. PostgreSQL và bảo mật
+- Thiết kế PostgreSQL 17 service riêng cho HTTP tests.
+- Xác định health check, DATABASE_URL,
+  schema isolation và cleanup.
+- Đối chiếu cơ chế JWT_SECRET, UPLOAD_DIR
+  trong test helpers P5-04/P5-06.
+- Không sử dụng database demo, marking.env,
+  credential thật hoặc dịch vụ thanh toán thật.
+- Đề xuất permissions tối thiểu và phương án
+  bảo vệ log, artifact, secret và pull request.
+- Đánh giá action pinning theo version hoặc SHA.
+
+### 4.6. Gate legacy và RED/GREEN
+- Đánh giá từng gate mock PA#3, contract validation,
+  business rules và repo hygiene.
+- Đề xuất KEEP / REPLACE / REMOVE / SEPARATE
+  kèm lý do và ảnh hưởng.
+- Mở rộng phương án repo hygiene cho server.
+- Thiết kế cách chứng minh gate RED/GREEN thật,
+  liên kết commit SHA và Actions run.
+- Xác định evidence bàn giao cho Nhựt tại P5-08,
+  P5-12 và Kiệt tại P5-10.
+- Phân biệt yêu cầu rubric với lựa chọn kỹ thuật nhóm.
+- Không tự quyết định loại bỏ gate legacy.
+
+## 5. Constraints
+- Chỉ đọc local và tra cứu tài liệu chính thức.
+- Không tạo hoặc chỉnh sửa bất kỳ file nào.
+- Không tạo workflow YAML, bản nháp hoặc evidence mới.
+- Không truy cập repository GitHub của nhóm,
+  Actions run, PR hoặc sử dụng GitHub CLI.
+- Không Docker, npm install, npm ci, npx,
+  formatter, lint, test hoặc build.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không sửa repo, experiment, snapshot, AI-LOG.md,
+  brief.md hoặc AGENTS.md.
+- Không git add, commit, push, fetch, pull,
+  checkout, merge, rebase hoặc tạo branch.
+- Không tự cấp số AI-LOG.
+- Không tự chuyển sang Phase 3.3.
+
+## 6. Acceptance Criteria
+- Có kiến trúc CI và bảng job cụ thể.
+- Có nguồn tài liệu chính thức cho quyết định kỹ thuật.
+- Có phương án Node 22, PostgreSQL 17 và npm cache.
+- Có lệnh local tương ứng cho từng gate.
+- Có phân tích bảo mật, failure handling và legacy.
+- Có kế hoạch RED/GREEN và bàn giao evidence.
+- Xác định điều kiện tích hợp P5-05/P5-06.
+- Không tuyên bố workflow PASS khi chưa chạy.
+- Repository và Git index không thay đổi.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Preflight và trạng thái repository.
+2. Bảng công cụ, phiên bản và nguồn chính thức.
+3. Sơ đồ kiến trúc CI đề xuất.
+4. Bảng jobs, commands, cache, timeout và PASS/FAIL.
+5. Thiết kế PostgreSQL service và bảo mật.
+6. Phương án xử lý gate legacy.
+7. Kế hoạch RED/GREEN và evidence bàn giao.
+8. Dependency, rủi ro và điều kiện tích hợp.
+9. AI-LOG đề xuất gồm Accepted, Changed, Rejected,
+   Checked và Human decision, chỉ trong báo cáo.
+10. Các quyết định cần TV1 duyệt trước Phase 3.3.
+
+DỪNG để TV1 review.
+Không tạo YAML hoặc triển khai phase tiếp theo.
+````
+
+<a id="p5-07-turn-2506"></a>
+
+##### TV1 · 18/12/2026 19:40 · dòng 2506
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-07 Phase 3.2 theo đúng khung 7 phần, chỉ thiết kế CI và tra cứu tài liệu chính thức, chưa chỉnh sửa file. Hoàn tất thì dừng báo cáo ngắn gọn để tôi review trước khi chuyển sang Phase 3.3 nhé., Kiệt và Nhựt đã xác nhận rồi nhé có thể triển khai
+````
+
+<a id="p5-07-turn-2567"></a>
+
+##### TV1 · 18/12/2026 19:42 · dòng 2567
+
+````text
+Tôi duyệt Phase 3.2 và toàn bộ 7 Option A. Kiệt và Nhựt đã xác nhận đầy đủ ownership và nghiệp vụ. Bạn tiếp tục triển khai P5-05 Phase 2.5C.1 trên experiment cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn nhé.
+````
+
+#### Phase 3.3
+
+<a id="p5-07-turn-3858"></a>
+
+##### TV1 · 18/12/2026 20:55 · dòng 3858
+
+````text
+Trong lúc chờ Nhựt review PR #75, bạn hãy soạn prompt P5-07 Phase 3.3 theo khung 7 phần, ngắn gọn nhưng đầy đủ để tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-07-turn-3863"></a>
+
+##### Codex · khung được duyệt · 18/12/2026 20:56 · dòng 3863
+
+````text
+# GradStudio PA#5 — TV1 — P5-07 — Phase 3.3
+# CI Implementation — ISOLATED EXPERIMENT
+
+## 1. Role
+Đóng vai Senior DevOps Engineer kiêm CI/CD Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng triển khai thử nghiệm GitHub
+Actions CI cho GradStudio PA#5.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- P5-04 PR #74 đã merge.
+- P5-05 PR #75 đã mở, CI PASS, chờ Nhựt review.
+- HEAD P5-05 dự kiến: 5a73cdf.
+- Phase 3.1 và 3.2 đã APPROVE toàn bộ 7 Option A.
+- Formatter và ESLint hai package đã GREEN.
+- HTTP 43/43, regression 21/21, UI 17/17 PASS.
+- P5-06 thuộc phạm vi phối hợp với TV2 Kiệt.
+
+Đọc AGENTS.md, kế hoạch TV1, rubric PA5, workflow
+hiện tại và các quyết định Phase 3.1–3.2 trước khi làm.
+
+## 3. Objective
+Xây dựng workflow CI thử nghiệm theo thiết kế đã duyệt,
+đồng bộ các gate local với GitHub Actions và chuẩn bị
+tích hợp sau khi P5-05 đủ điều kiện.
+
+## 4. Tasks
+
+### 4.1. Preflight
+- Kiểm tra trạng thái PR #75, HEAD và git status.
+- Kiểm tra tiến độ P5-06 và thay đổi liên quan.
+- Xác minh baseline chứa đầy đủ cấu hình P5-05.
+- Tạo WORK_ROOT và bản sao cô lập ngoài repository.
+- Bảo toàn workflow gốc làm bản đối chứng.
+
+### 4.2. Triển khai workflow thử nghiệm
+Chỉ sửa .github/workflows/ci.yml trên experiment.
+
+Áp dụng thiết kế Phase 3.2 đã duyệt:
+- Trigger push và pull_request vào main.
+- Node.js 22 và PostgreSQL 17 service container.
+- Health check PostgreSQL trước khi chạy test.
+- Cài dependency từ lockfile theo từng package.
+- Server npm ci --ignore-scripts.
+- Client npm ci.
+- Formatter check Server/Client.
+- ESLint Server/Client.
+- HTTP tests Express với database test riêng.
+- Production build React/Vite.
+- Giữ các gate contract, hygiene và legacy phù hợp
+  theo quyết định Phase 3.2.
+
+Cấu hình permissions tối thiểu, timeout, cache và
+concurrency theo thiết kế đã duyệt.
+Không bỏ gate hiện hữu khi chưa có căn cứ.
+
+### 4.3. Kiểm chứng workflow
+- Kiểm tra cú pháp YAML và actionlint nếu có sẵn.
+- Đối chiếu phiên bản action với tài liệu chính thức.
+- Kiểm tra working-directory, dependency, thứ tự gate,
+  biến môi trường và PostgreSQL readiness.
+- Mô phỏng các lệnh CI bằng Docker cô lập.
+- Chạy Formatter, ESLint, HTTP tests và build.
+- Kiểm tra các gate được giữ lại từ workflow cũ.
+
+### 4.4. Kiểm chứng RED/GREEN
+- Tạo vi phạm định dạng và lint có chủ đích trên
+  bản sao phụ, lần lượt kiểm tra từng gate.
+- Xác nhận lệnh trả exit code khác 0 khi có vi phạm.
+- Khôi phục từ bản sạch và xác nhận GREEN.
+- Không sửa hoặc làm yếu test/assertion hiện hữu.
+- Phân biệt mô phỏng local với GitHub Actions thực tế.
+
+### 4.5. Evidence và phương án tích hợp
+Lưu ngoài repo tại:
+- PA5/P5-07/evidence/phase-3.3/
+- PA5/P5-07/snapshots/phase-3.3/
+
+Lưu workflow gốc, workflow đề xuất, diff, prompt,
+phê duyệt, log, exit code và SHA256SUMS.
+
+Đánh giá dependency với P5-05 và P5-06.
+Đề xuất phương án tích hợp chính thức ở Phase 3.4.
+Dọn tài nguyên Docker thuộc phiên.
+
+## 5. Constraints
+- Chỉ triển khai trên experiment cô lập.
+- Không sửa repository chính hoặc nhánh PR #75.
+- Không sửa source, test, fixture, package hoặc lockfile.
+- Ngoại lệ duy nhất là vi phạm tạm trên bản sao phụ
+  phục vụ RED/GREEN.
+- Không eslint-disable, continue-on-error hoặc nới gate.
+- Không sử dụng secret thật, marking.env hoặc VNPAY thật.
+- Không thay đổi GitHub Settings hoặc branch protection.
+- Chỉ đọc GitHub và tài liệu chính thức khi cần.
+- Không sửa brief.md, AI-LOG.md hoặc AGENTS.md.
+- Không git add, commit, push, merge hoặc mở PR.
+- Không tự cấp số AI-LOG hoặc chuyển phase.
+
+## 6. Acceptance Criteria
+- Có workflow CI thử nghiệm và diff rõ ràng.
+- Cú pháp YAML hợp lệ, không có lỗi cấu hình đã biết.
+- Formatter và ESLint cả hai package GREEN.
+- HTTP suite PASS và production build PASS.
+- Có bằng chứng RED/GREEN thực tế trên bản sao phụ.
+- Không làm mất gate cũ ngoài quyết định đã duyệt.
+- Repo chính và evidence cũ nguyên vẹn.
+- Không tuyên bố GitHub Actions PASS khi chưa chạy thật.
+- Có điều kiện tích hợp cụ thể cho Phase 3.4.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Trạng thái PR #75, P5-06 và baseline.
+2. Bảng so sánh workflow cũ và mới.
+3. Cấu trúc jobs, steps và các gate đề xuất.
+4. Kết quả YAML, actionlint và mô phỏng local.
+5. Bằng chứng RED/GREEN.
+6. Rủi ro, dependency và giới hạn kiểm chứng.
+7. Evidence, snapshot và cleanup.
+8. AI-LOG đề xuất, chưa ghi file.
+9. Kết luận READY / PARTIAL / BLOCKED.
+10. Các quyết định cần TV1 duyệt trước Phase 3.4.
+
+DỪNG để TV1 review.
+Không tự tích hợp hoặc mở PR.
+````
+
+<a id="p5-07-turn-3870"></a>
+
+##### TV1 · 18/12/2026 21:00 · dòng 3870
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-07 Phase 3.3 theo đúng khung 7 phần, chỉ trên experiment cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước Phase 3.4 nhé.
+````
+
+<a id="p5-07-turn-3927"></a>
+
+##### Codex hỏi · TV1 trả lời · 18/12/2026 21:01 · dòng 3927
+
+````text
+Cache local thiếu gói để chạy npm ci hoàn toàn offline. Bạn có cho phép hai container tạm tải đúng các gói trong lockfile từ registry.npmjs.org để kiểm chứng cài sạch không? Các bước còn lại vẫn chạy cô lập.
+Cho phép riêng npm ci theo lockfile
+````
+
+#### Phase 3.4 · Kiểm tra bàn giao P5-06
+
+<a id="p5-07-turn-4227"></a>
+
+##### TV1 · 18/12/2026 22:51 · dòng 4227
+
+````text
+Tôi duyệt kết quả Phase 3.3 và approve toàn bộ 5 Option A. Bạn hãy soạn prompt P5-07 Phase 3.4 theo khung 7 phần, có điều kiện chờ PR #75 merge và Kiệt bàn giao P5-06. Cho tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-07-turn-4230"></a>
+
+##### Codex · khung được duyệt · 18/12/2026 22:51 · dòng 4230
+
+````text
+# GradStudio PA#5 — TV1 — P5-07 — Phase 3.4
+# CI Integration & PR Preparation — DEPENDENCY GATED
+
+## 1. Role
+Đóng vai Senior DevOps Engineer kiêm Integration Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng tích hợp GitHub Actions CI
+cho GradStudio PA#5.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- P5-04 PR #74 đã merge.
+- P5-05 PR #75 đã xử lý lỗi LF, CI PASS,
+  đang chờ Nhựt review lại.
+- P5-06 thuộc TV2 Kiệt, đang chờ bàn giao.
+- Phase 3.3 đã APPROVE toàn bộ 5 Option A.
+- Workflow thử nghiệm:
+  PA5/P5-07/evidence/phase-3.3/proposed.yml
+- Snapshot:
+  PA5/P5-07/snapshots/phase-3.3/
+
+Kết quả Phase 3.3:
+- 5 nhóm job, 7 lượt thực thi.
+- Formatter và ESLint RED/GREEN 4/4.
+- HTTP 43/43, contract 155/155.
+- Mock compatibility 112/112, legacy 52/52.
+- Production build PASS.
+- Chưa chạy workflow mới trên GitHub Actions thực tế.
+
+Đọc AGENTS.md, rubric PA5, kế hoạch TV1, TV2,
+evidence Phase 3.3 và workflow hiện tại.
+
+## 3. Objective
+Tích hợp workflow CI đã kiểm chứng vào main mới nhất
+thông qua nhánh riêng, bảo toàn các gate hiện hữu,
+chuẩn bị diff và nội dung PR để TV1 phê duyệt.
+
+## 4. Tasks
+
+### 4.1. Dependency Gate — Kiểm tra trước khi tích hợp
+Chỉ khảo sát trạng thái GitHub và local trước.
+
+Điều kiện 1 — P5-05:
+- PR #75 đã MERGED vào main.
+- Xác minh merge SHA và CI.
+- Kiểm tra cấu hình Formatter, ESLint và .gitattributes
+  đã có trên main.
+
+Điều kiện 2 — P5-06:
+- Kiệt đã bàn giao kết quả HTTP tests và client build.
+- Có SHA kiểm chứng, runtime, lệnh chạy, output
+  và bằng chứng RED/GREEN của test R9 theo kế hoạch.
+- Đối chiếu bàn giao qua GitHub hoặc bằng chứng
+  được TV1 cung cấp.
+- Không mặc định Kiệt phải mở PR nếu P5-06
+  chỉ bàn giao kết quả kiểm chứng.
+
+Nếu thiếu một trong hai điều kiện:
+- Báo cáo WAITING FOR DEPENDENCIES.
+- Nêu rõ nội dung còn thiếu.
+- Dừng trước khi tạo branch hoặc chỉnh sửa file.
+- Không tự merge PR #75.
+
+### 4.2. Chuẩn bị repository
+Chỉ thực hiện khi đủ hai điều kiện:
+- Git fetch origin, kiểm tra HEAD và working tree.
+- Đồng bộ main bằng fast-forward only.
+- Tạo nhánh chore/pa5-tv1-p5-07-ci.
+- Xác minh checksum evidence và snapshot Phase 3.3.
+- So sánh workflow hiện tại với baseline thử nghiệm.
+- Kiểm tra branch protection và required checks
+  ở chế độ read-only, đặc biệt job verify cũ.
+
+### 4.3. Tích hợp workflow
+Chỉ sửa .github/workflows/ci.yml.
+
+Áp dụng thiết kế Phase 3.3:
+- Push mọi branch và pull_request vào main.
+- Node.js 22 và PostgreSQL 17 service.
+- Formatter matrix Server/Client.
+- ESLint matrix Server/Client.
+- Express HTTP tests.
+- Client production build.
+- Contract, hygiene và legacy PA3.
+- Giữ permissions tối thiểu, timeout, cache,
+  fail-fast: false và action SHA đã xác minh.
+- Đối chiếu lệnh test/build với bàn giao P5-06.
+
+Không xóa gate hoặc đổi required check khi chưa duyệt.
+Nếu phát hiện nguy cơ chặn merge do tên job verify,
+đề xuất cách tương thích trước khi tiếp tục.
+
+### 4.4. Kiểm chứng tích hợp
+- Kiểm tra YAML, Bash, ShellCheck và actionlint
+  nếu công cụ có sẵn.
+- Kiểm tra triggers, matrix, permissions, cache,
+  PostgreSQL readiness và exit code.
+- Mô phỏng workflow trên bản sao cô lập.
+- Chạy bốn gate Formatter/ESLint, HTTP tests,
+  build, contract, hygiene và legacy.
+- Đối chiếu RED/GREEN với evidence Phase 3.3.
+- Kiểm tra git diff --check và giới hạn file thay đổi.
+- Phân biệt local simulation với GitHub Actions thật.
+
+### 4.5. Nhật ký và chuẩn bị PR
+- Kiểm tra số mục mới nhất trong brief.md và AI-LOG.md.
+- Chỉ cập nhật nhật ký nếu TV1 và Kiệt đã chốt số.
+- Nếu chưa chốt, lưu nháp ngoài repo.
+- Tổng hợp prompt và kết quả P5-07 trung thực.
+- Chuẩn bị commit dự kiến, tiêu đề PR,
+  nội dung PR và checklist reviewer.
+- Đề xuất reviewer theo kế hoạch nhóm.
+- Chuẩn bị phương án xác minh Actions thật
+  và bằng chứng RED/GREEN sau khi được phép push.
+
+### 4.6. Evidence và cleanup
+Lưu ngoài repo:
+- PA5/P5-07/evidence/phase-3.4/
+- PA5/P5-07/snapshots/phase-3.4/
+
+Lưu baseline, workflow diff, kết quả kiểm chứng,
+exit code và SHA256SUMS riêng.
+
+Dọn tài nguyên thử nghiệm thuộc phiên.
+Giữ working tree để TV1 review diff cuối.
+
+## 5. Constraints
+- Không tích hợp khi thiếu dependency.
+- Không sửa trực tiếp main hoặc nhánh thành viên khác.
+- Không sửa application source, test, fixture,
+  package.json, lockfile hoặc cấu hình Formatter/Lint.
+- Không sửa AGENTS.md hoặc GitHub Settings.
+- Không thay đổi branch protection hoặc required checks.
+- Không continue-on-error cho gate bắt buộc.
+- Không sử dụng credential, database hoặc VNPAY thật.
+- Bảo toàn evidence và snapshot cũ.
+- Không tự cấp số AI-LOG.
+- Không git add, commit, push, merge hoặc mở PR.
+- Không tự chuyển phase.
+
+## 6. Acceptance Criteria
+- PR #75 đã merge và P5-06 đã bàn giao hợp lệ.
+- Workflow tích hợp trên main mới nhất qua nhánh riêng.
+- Đủ 5 nhóm job và 7 lượt thực thi.
+- Các gate local đạt kết quả mong đợi.
+- Không làm mất gate legacy hoặc gây xung đột
+  required checks chưa xử lý.
+- Không thay đổi source hoặc test ngoài phạm vi.
+- Evidence và checksum hợp lệ.
+- Có diff và nội dung PR sẵn sàng review.
+- Không tuyên bố CI mới PASS trước khi chạy thật.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Bảng trạng thái dependency P5-05 và P5-06.
+2. Branch, HEAD và baseline.
+3. Required checks và nguy cơ chặn merge.
+4. Diff workflow trước/sau.
+5. Kết quả kiểm chứng các gate.
+6. Trạng thái nhật ký và evidence.
+7. Commit và nội dung PR dự kiến.
+8. Kết luận:
+   - WAITING FOR DEPENDENCIES
+   - READY FOR PR
+   - PARTIAL
+   - BLOCKED
+9. Các quyết định cần TV1 duyệt tiếp theo.
+
+DỪNG để TV1 review.
+Chưa commit, push, mở PR hoặc merge.
+````
+
+<a id="p5-07-turn-4237"></a>
+
+##### TV1 · 18/12/2026 22:51 · dòng 4237
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-07 Phase 3.4 theo đúng khung 7 phần, kiểm tra PR #75 và bàn giao P5-06 của Kiệt trước. Nếu chưa đủ điều kiện thì dừng báo cáo ngắn gọn, chưa commit, push hay mở PR nhé.
+````
+
+<a id="p5-07-turn-4359"></a>
+
+##### TV1 · 18/12/2026 23:01 · dòng 4359
+
+````text
+Tôi duyệt cả 3 đề xuất trên. Bạn hãy kiểm tra lại bàn giao P5-06 của Kiệt, nếu đủ điều kiện thì tiếp tục P5-07 Phase 3.4 theo prompt đã duyệt. Xong dừng báo cáo ngắn gọn, chưa commit, push hay mở PR nhé.
+````
+
+##### TV1 · Tiếp tục Phase 3.4
+
+````text
+Tôi duyệt cả 3 bộ nháp A1, A2 và A3. Bạn hãy kiểm tra lại bàn giao P5-06 của Kiệt, nếu đủ điều kiện thì tiếp tục P5-07 Phase 3.4 theo prompt đã duyệt. Xong dừng báo cáo ngắn gọn, chưa commit, push hay mở PR nhé.
+````
+
+##### TV1 · Duyệt tích hợp nhật ký và mở PR
+
+````text
+Tôi duyệt kết quả Phase 3.4 và cả 3 đề xuất trên. Đã thống nhất mục 97 với Kiệt. Bạn hãy tích hợp nhật ký, commit, push và mở PR P5-07 mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
+````
