@@ -7,6 +7,8 @@ import { formatDate, getStatusLabel, JOB_KIND, JOB_STATUS } from '../../constant
 import { useFetch } from '../../hooks/useFetch.js';
 import '../../styles/staff-jobs.css';
 
+const EMPTY_JOBS = Object.freeze([]);
+
 const FILTER_OPTIONS = [
   { value: '', label: 'Tất cả' },
   { value: 'todo', label: JOB_STATUS.todo },
@@ -45,7 +47,7 @@ export function StaffJobsPage() {
     : '/api/jobs';
 
   const { data, error, loading, reload } = useFetch(endpoint);
-  const jobs = data?.jobs || [];
+  const jobs = data?.jobs || EMPTY_JOBS;
   const groups = useMemo(() => groupJobsByDate(jobs), [jobs]);
 
   const handleFilterChange = (nextStatus) => {

@@ -48,7 +48,7 @@ function createAuthHeaders(token, extra = {}) {
 }
 
 async function parseErrorResponse(res, skipUnauthorized, requestToken) {
-  let data = null;
+  let data;
   try {
     data = await res.json();
   } catch {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiFetch, ApiError } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
@@ -12,6 +12,30 @@ import { CONVERSATION_STATUS } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useForm } from '../../hooks/useForm.js';
 import '../../styles/customer-pages.css';
+
+const EMPTY_LIST = Object.freeze([]);
+
+function validateRequest(v) {
+  const errs = {};
+  if (!v.packageId) errs.packageId = 'Vui lòng chọn gói chụp.';
+  if (!v.shootType.trim()) errs.shootType = 'Vui lòng chọn hoặc nhập loại chụp.';
+  if (!v.preferredDate) {
+    errs.preferredDate = 'Vui lòng chọn ngày mong muốn.';
+  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(v.preferredDate)) {
+    errs.preferredDate = 'Ngày không đúng định dạng YYYY-MM-DD.';
+  }
+  if (!v.preferredTime) {
+    errs.preferredTime = 'Vui lòng chọn giờ mong muốn.';
+  } else if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.preferredTime)) {
+    errs.preferredTime = 'Giờ không đúng định dạng HH:mm.';
+  }
+  if (!v.text.trim()) {
+    errs.text = 'Vui lòng nhập lời nhắn kèm yêu cầu.';
+  } else if (v.text.length > 1000) {
+    errs.text = 'Lời nhắn tối đa 1000 ký tự.';
+  }
+  return errs;
+}
 
 function mapRequestServerFields(fields) {
   const mapped = {};
@@ -31,9 +55,9 @@ export function CustomerChatPage() {
   const packagesReq = useFetch('/api/packages');
   const extrasReq = useFetch('/api/extras');
 
-  const conversations = conversationsReq.data?.conversations || [];
-  const services = servicesReq.data?.services || [];
-  const packages = packagesReq.data?.packages || [];
+  const conversations = conversationsReq.data?.conversations || EMPTY_LIST;
+  const services = servicesReq.data?.services || EMPTY_LIST;
+  const packages = packagesReq.data?.packages || EMPTY_LIST;
   const extras = extrasReq.data?.extras || [];
 
   const [selectedId, setSelectedId] = useState('');
@@ -123,27 +147,7 @@ export function CustomerChatPage() {
       extraIds: [],
       text: '',
     },
-    validate: (v) => {
-      const errs = {};
-      if (!v.packageId) errs.packageId = 'Vui lòng chọn gói chụp.';
-      if (!v.shootType.trim()) errs.shootType = 'Vui lòng chọn hoặc nhập loại chụp.';
-      if (!v.preferredDate) {
-        errs.preferredDate = 'Vui lòng chọn ngày mong muốn.';
-      } else if (!/^\d{4}-\d{2}-\d{2}$/.test(v.preferredDate)) {
-        errs.preferredDate = 'Ngày không đúng định dạng YYYY-MM-DD.';
-      }
-      if (!v.preferredTime) {
-        errs.preferredTime = 'Vui lòng chọn giờ mong muốn.';
-      } else if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.preferredTime)) {
-        errs.preferredTime = 'Giờ không đúng định dạng HH:mm.';
-      }
-      if (!v.text.trim()) {
-        errs.text = 'Vui lòng nhập lời nhắn kèm yêu cầu.';
-      } else if (v.text.length > 1000) {
-        errs.text = 'Lời nhắn tối đa 1000 ký tự.';
-      }
-      return errs;
-    },
+    validate: validateRequest,
     onSubmit: async (v, { reset, setServerErrors }) => {
       if (!selectedId) return;
       setRequestSuccess(null);
@@ -207,28 +211,37 @@ export function CustomerChatPage() {
     },
   });
 
+  const { values: { packageId, shootType }, setFieldValue } = requestForm;
+  // Leave explicitly cleared fields empty for required-field validation.
+  const cleared = useRef({ packageId: false, shootType: false });
+
+  function handleSelectionChange(event) {
+    const { name, value } = event.target;
+    cleared.current[name] = value === '';
+    requestForm.handleChange(event);
+  }
+
   useEffect(() => {
-    if (packages.length === 0) return;
-    const chosen = packages.find((p) => p.id === requestForm.values.packageId) || packages[0];
-    if (!requestForm.values.packageId && chosen) {
-      requestForm.setFieldValue('packageId', chosen.id);
+    if (!packageId && !cleared.current.packageId && packages.length > 0) {
+      setFieldValue('packageId', packages[0].id);
     }
-  }, [packages]);
+  }, [packages, packageId, setFieldValue]);
 
   const shootTypeChoices = useMemo(() => {
-    const chosenPkg = packages.find((p) => p.id === requestForm.values.packageId);
+    const chosenPkg = packages.find((p) => p.id === packageId);
     const chosenService = chosenPkg ? services.find((s) => s.id === chosenPkg.serviceId) : null;
     if (chosenService?.shootTypes?.length) {
       return chosenService.shootTypes;
     }
     return allShootTypes;
-  }, [allShootTypes, packages, requestForm.values.packageId, services]);
+  }, [allShootTypes, packages, packageId, services]);
 
   useEffect(() => {
-    if (shootTypeChoices.length > 0 && !shootTypeChoices.includes(requestForm.values.shootType)) {
-      requestForm.setFieldValue('shootType', shootTypeChoices[0]);
+    if (!shootType && cleared.current.shootType) return;
+    if (shootTypeChoices.length > 0 && !shootTypeChoices.includes(shootType)) {
+      setFieldValue('shootType', shootTypeChoices[0]);
     }
-  }, [shootTypeChoices]);
+  }, [shootTypeChoices, shootType, setFieldValue]);
 
   function toggleExtra(extraId) {
     const current = requestForm.values.extraIds || [];
@@ -502,7 +515,7 @@ export function CustomerChatPage() {
                         <select
                           {...controlProps}
                           value={requestForm.values.packageId}
-                          onChange={requestForm.handleChange}
+                          onChange={handleSelectionChange}
                         >
                           <option value="">-- Chọn gói chụp --</option>
                           {packages.map((pkg) => (
@@ -525,7 +538,7 @@ export function CustomerChatPage() {
                           <select
                             {...controlProps}
                             value={requestForm.values.shootType}
-                            onChange={requestForm.handleChange}
+                            onChange={handleSelectionChange}
                           >
                             <option value="">-- Chọn loại chụp --</option>
                             {shootTypeChoices.map((st) => (
@@ -539,7 +552,7 @@ export function CustomerChatPage() {
                             {...controlProps}
                             type="text"
                             value={requestForm.values.shootType}
-                            onChange={requestForm.handleChange}
+                            onChange={handleSelectionChange}
                           />
                         )
                       }

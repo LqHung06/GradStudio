@@ -141,7 +141,7 @@ function BookingDetail({ code }) {
       return result.booking;
     } catch (error) {
       if (error.status === 409 && error.details?.retryAt) {
-        throw new Error(`${error.message} Khóa thanh toán hết lúc ${formatDateTime(error.details.retryAt)}.`);
+        throw new Error(`${error.message} Khóa thanh toán hết lúc ${formatDateTime(error.details.retryAt)}.`, { cause: error });
       }
       throw error;
     } finally {

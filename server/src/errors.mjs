@@ -25,7 +25,11 @@ export function notFoundHandler(_req, res) {
   });
 }
 
-export function errorHandler(err, _req, res, _next) {
+export function errorHandler(err, _req, res, next) {
+  if (res.headersSent) {
+    return next(err);
+  }
+
   if (err instanceof AppError) {
     res.status(err.status).json({
       error: {
