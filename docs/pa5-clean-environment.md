@@ -12,7 +12,7 @@ Tham chiếu trong repository: [Project rules](../AGENTS.md) · [Backend](../BAC
 
 ### Phần A — Thiết lập, kiểm thử, build và smoke tích hợp
 
-Thực hiện từ thư mục gốc repository `GradStudio/` bằng **file script Bash độc lập** (ví dụ lưu ra `/tmp/gs-clean-run.sh` và chạy `bash /tmp/gs-clean-run.sh`; **không** dán trực tiếp `set -euo pipefail` vào terminal tương tác để tránh làm đóng shell khi có lỗi). Yêu cầu sẵn trên host: `bash` >= 4.4, `git`, Docker Engine đang hoạt động, `tar`, `grep` và GNU coreutils (gồm `mktemp`, `chmod`, `wc`, `sha256sum`); không giả định host cài sẵn Node.js 22 hoặc PostgreSQL.
+Thực hiện từ thư mục gốc repository `GradStudio/` bằng **file script Bash độc lập** (ví dụ lưu ra `/tmp/gs-clean-run.sh` và chạy `bash /tmp/gs-clean-run.sh`; **không** dán trực tiếp `set -euo pipefail` vào terminal tương tác để tránh làm đóng shell khi có lỗi). Yêu cầu sẵn trên host: `bash` >= 4.4, `git`, Docker Engine đang hoạt động, `tar`, `grep` và GNU coreutils (gồm `mktemp`, `chmod`, `wc`, `sha256sum`, `realpath`); không giả định host cài sẵn Node.js 22 hoặc PostgreSQL.
 
 Thư mục phiên `${WORK_ROOT}` được tách làm hai phần: `${WORK_ROOT}/session-ids.env` (`chmod 600`, nằm **ngoài** mount của container) lưu ID tài nguyên không nhạy cảm để Phần B cleanup dùng lại nếu Phần A lỗi giữa chừng; toàn bộ tệp build/test được gắn vào `${WORK_ROOT}/work` (ánh xạ `/work` trong container):
 
@@ -21,11 +21,14 @@ Thư mục phiên `${WORK_ROOT}` được tách làm hai phần: `${WORK_ROOT}/s
 set -euo pipefail
 
 # 1. Xác nhận tham số phiên, Docker daemon và tạo WORK_ROOT bằng mktemp -d
-TARGET_SHA="aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d"   # hoặc SHA ứng viên muốn kiểm
-if [ -z "${TARGET_SHA}" ]; then
-  echo "Thiếu TARGET_SHA" >&2
+# Chỉ dùng baseline khi người chạy không đặt TARGET_SHA.
+candidate="${TARGET_SHA-aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d}"
+if [[ ! "$candidate" =~ ^[0-9a-fA-F]{4,40}$ ]] ||
+   ! TARGET_SHA="$(git rev-parse --verify --quiet --end-of-options "${candidate}^{commit}")"; then
+  echo "TARGET_SHA phải là SHA của một commit có trong repo local, đầy đủ hoặc rút gọn duy nhất." >&2
   exit 1
 fi
+echo "TARGET_SHA=${TARGET_SHA}"
 if ! docker info >/dev/null; then
   echo "Docker daemon không khả dụng" >&2
   exit 1
@@ -336,12 +339,25 @@ if [ -d "${WORK_SUBDIR}" ] && [ ! -L "${WORK_SUBDIR}" ] && [ -O "${WORK_SUBDIR}"
       echo "Từ chối thư mục lưu log là symlink: ${LOG_BACKUP_DIR}" >&2
       exit 1
     fi
-    mkdir -p "${LOG_BACKUP_DIR}"
-    chmod 700 "${LOG_BACKUP_DIR}"
+    # Kiểm tra cả thư mục cha là symlink và đích chưa tồn tại trước khi tạo.
+    WORK_REAL="$(realpath -e -- "$WORK_ROOT")"
+    LOG_BACKUP_DIR="$(realpath -m -- "$LOG_BACKUP_DIR")"
+    case "$LOG_BACKUP_DIR" in
+      "$WORK_REAL"|"$WORK_REAL"/*)
+        echo "PRESERVE_LOG_DIR phải nằm ngoài WORK_ROOT. Giữ lại $SESSION_META" >&2
+        exit 1 ;;
+    esac
+    mkdir -p -- "$LOG_BACKUP_DIR"
+    LOG_REAL="$(realpath -e -- "$LOG_BACKUP_DIR")"
+    if [ "$LOG_REAL" != "$LOG_BACKUP_DIR" ]; then
+      echo "Đường dẫn lưu log đã thay đổi. Giữ lại $SESSION_META" >&2
+      exit 1
+    fi
     if [ ! -d "${LOG_BACKUP_DIR}" ] || [ ! -O "${LOG_BACKUP_DIR}" ]; then
       echo "Không xác minh được thư mục lưu log: ${LOG_BACKUP_DIR}" >&2
       exit 1
     fi
+    chmod 700 -- "$LOG_BACKUP_DIR"
     cp -p -- "${LOG_FILES[@]}" "${LOG_BACKUP_DIR}/"
     (
       cd "${LOG_BACKUP_DIR}"
@@ -435,7 +451,7 @@ echo "CLEANUP_OK RUN_ID=${RUN_ID}"
 - **SHA lịch sử đã kiểm chứng:** `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` (thực hiện ngày `17/12/2026`, UTC+7).
 - **Phân biệt SHA:**
   - `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` là SHA mã nguồn được đo kiểm tại `P5-04`.
-  - Khi thành viên khác tái lập trên commit mới hơn, truyền `TARGET_SHA` đúng commit ứng viên cần kiểm.
+  - Nếu bỏ qua `TARGET_SHA`, Phần A dùng baseline trên. Để kiểm tra commit ứng viên, chạy `TARGET_SHA=82443b2 bash /tmp/gs-clean-run.sh` (thay `82443b2` bằng SHA cần kiểm). Đối chiếu dòng `TARGET_SHA=` in SHA đầy đủ trước khi export. Giá trị rỗng, mơ hồ hoặc không trỏ tới commit sẽ làm script dừng.
   - Lượt chốt nộp cuối tại `P5-17` bắt buộc chạy lại toàn bộ gates trên checkout sạch của tag `final`, không thay bằng kết quả `P5-04`.
 - **Phạm vi đã kiểm chứng ở `P5-04`:** Cài từ lockfile, HTTP tests (`server/test/`), production build (`client/`), seed idempotency x2, Express + Vite preview proxy (`GET /`, `GET /api/services`), luồng Admin đổi lịch `GS-1021` + tính `expectedSendAt` + Mailpit 3 mốc `APP_NOW`, cleanup có kiểm kê.
 - **Ngoài phạm vi `P5-04`:** Formatter/linter (`P5-05`), đồng bộ GitHub Actions CI (`P5-07`), VNPAY Sandbox thật với `marking.env`, browser E2E đầy đủ.
@@ -675,7 +691,7 @@ Chèn hai khối Bash dưới đây và các thao tác ở bước 2–3 vào cu
 
 Thực hiện đúng trình tự an toàn để xử lý cả lượt chạy thành công lẫn lỗi giữa chừng, bảo toàn bằng chứng trước khi xóa và không đụng container dự án khác:
 1. Rà sạch credential/password/token trong toàn bộ log bổ sung (nếu có).
-2. Sao chép các tệp `*.log` trong `${WORK_ROOT}/work` ra ngoài (mặc định `PRESERVE_LOG_DIR` hoặc `/tmp/${RUN_ID}-logs`, kiểm `! -L`, `-O`) và xác nhận `sha256sum -c SHA256SUMS.precleanup` (nếu lỗi copy/checksum -> dừng xóa ngay).
+2. Sao chép các tệp `*.log` trong `${WORK_ROOT}/work` ra ngoài (mặc định `/tmp/${RUN_ID}-logs`). Nếu đặt `PRESERVE_LOG_DIR`, dùng thư mục riêng thuộc người chạy, không phải symlink. Phần B từ chối đường dẫn thực trùng hoặc nằm dưới `WORK_ROOT` trước khi sao chép. Sao lưu xong, script chạy `sha256sum -c SHA256SUMS.precleanup`. Nếu sao chép hoặc kiểm tra thất bại, script dừng trước khi xóa.
 3. Dừng tiến trình Express & Vite trong container app (`SIGTERM`).
 4. Nếu Phần A dừng giữa chừng, gọi lại Phần B với đối số `/tmp/gs-clean.XXXXXX`. Parser chỉ đọc các khóa cho phép từ `${WORK_ROOT}/session-ids.env` (file `0600` tách biệt ngoài mount `${WORK_ROOT}/work`, **không** dùng `source`/`.`/`eval`), xác thực đường dẫn khớp chính xác `^/tmp/gs-clean\.[A-Za-z0-9]{6}$`, non-symlink và thuộc UID hiện tại (`[ -O ... ]`).
 5. Kiểm tra Docker daemon sẵn sàng (`docker info`), xác minh từng container (`${MAILPIT_CONTAINER}`, `${PG_CONTAINER}`) và network (`${NET_EGRESS}`, `${NET_INTERNAL}`) mang đúng nhãn `gradstudio.session=${RUN_ID}` (phân biệt không tồn tại với lỗi Docker daemon), suy ra volume `${RUN_ID}-pgdata` từ `RUN_ID` đã xác minh kể cả khi container PG đã bị xóa, kiểm tra nhãn phiên và bảo đảm volume không còn container tham chiếu, rồi mới xóa đích danh từng tài nguyên; không dùng `|| true` che lỗi xóa ở tài nguyên bắt buộc phải sạch và **tuyệt đối không** dùng `docker system prune`, `docker volume prune`, `docker network prune`, `docker container prune` hay wildcard chưa kiểm chứng.
@@ -716,10 +732,10 @@ Thực hiện đúng trình tự an toàn để xử lý cả lượt chạy th�
   - `npm --prefix server test` offline trên `gs_test`: `43/43 PASS` (`0` fail/cancelled/skipped/todo, `36.49s`), `gs_demo` `0` bảng.
   - `npm --prefix client run build` offline: `Vite v7.3.7`, `97` modules, `47` tệp, `3/3` asset hợp lệ, `exit 0`.
   - `npm --prefix server run seed` x2 trên `gs_demo`: `23/23` bảng khớp dòng & PK, `144/144` ảnh hợp lệ.
-  - Smoke Express (`3001`) + Vite preview (`4173 --strictPort`): `200`, JSON/HTML khớp; Admin đổi lịch `GS-1021` (`200`); `expectedSendAt` khớp DB; Mailpit `APP_NOW` 3 mốc `0 → 1 → 0`; tổng kết Phase 1.4 đạt `40 PASS / 1 NOT RUN / 0 FAIL`; cleanup hoàn tất, repo gốc sạch.
+  - Smoke Express (`3001`) + Vite preview (`4173 --strictPort`): `200`, JSON/HTML khớp; Admin đổi lịch `GS-1021` (`200`); `expectedSendAt` khớp DB; Mailpit qua ba mốc `APP_NOW` ghi nhận số thư mới từng lượt `0 → 1 → 0`, tổng thư trong hộp `0 → 1 → 1`; tổng kết Phase 1.4 đạt `40 PASS / 1 NOT RUN / 0 FAIL`; cleanup hoàn tất, repo gốc sạch.
 - **Giới hạn & cảnh báo (phân biệt bước trong Quick Start vs bước kiểm chứng bổ sung Phase 1.2–1.4):**
   - *Trong Quick Start:* gồm export vào `${WORK_ROOT}/work`, PostgreSQL 17, `npm ci`, `esbuild` offline, `npm test` trên `gs_test`, `npm run build`, `seed` x2 trên `gs_demo`, smoke Express + Vite preview (`/` và `/api/services`) và cleanup tách biệt an toàn.
-  - *Kiểm chứng bổ sung đã chạy riêng ở Phase 1.2–1.4 (không nằm trong Quick Start tối giản):* đối chiếu `324/324` Git blob hash, `npm ls --offline` trước/sau, `23` bảng PK hash & `144` PNG `storage_key` check, đổi lịch `GS-1021` qua API Admin, tính độc lập `expectedSendAt`, Mailpit + `APP_NOW` 3 mốc (`0 → 1 → 0`), và bộ manifest `SHA256SUMS`.
+  - *Kiểm chứng bổ sung đã chạy riêng ở Phase 1.2–1.4 (không nằm trong Quick Start tối giản):* đối chiếu `324/324` Git blob hash, `npm ls --offline` trước/sau, `23` bảng PK hash & `144` PNG `storage_key` check, đổi lịch `GS-1021` qua API Admin, tính độc lập `expectedSendAt`, Mailpit + `APP_NOW` 3 mốc (thư mới từng lượt `0 → 1 → 0`, tổng thư `0 → 1 → 1`), và bộ manifest `SHA256SUMS`.
   - *Trạng thái chưa kiểm / giới hạn:* `GET /api/reminders` phiên `u-bao` = `NOT RUN`; smoke HTTP chưa thay thế browser E2E; chưa chạy VNPAY Sandbox thật với `marking.env`; chưa xử lý `2 high` (`server`) và `1 critical` (`client`) từ lockfile hiện hữu; chưa thay thế `P5-06`, `P5-13` và lượt chạy trên `final` (`P5-17`).
   - Chuỗi lệnh *Quick Start* vừa chỉnh ở Phase 1.5D (chạy bằng script Bash độc lập, cô lập `${WORK_ROOT}/work`, parser metadata không thực thi shell, nhãn phiên `gradstudio.session`, `pg_isready` TCP, `AbortSignal.timeout`, Mailpit `body.total === 0` và cleanup giữ metadata khi lỗi) mới được **kiểm tra tĩnh**, chưa chạy lại end-to-end thành một script duy nhất (chờ `P5-13`).
 - **Phạm vi bàn giao dự kiến *(trạng thái chờ xác nhận từ thành viên nhận)*:**
@@ -744,6 +760,6 @@ Thực hiện đúng trình tự an toàn để xử lý cả lượt chạy th�
 | **Smoke** | `npm --prefix server run seed` | Nạp dữ liệu demo + 144 PNG vào `gs_demo` (chạy 2 lần kiểm idempotency) | Đã kiểm chứng (`exit 0` x2) |
 | **Smoke** | `npm --prefix server start` | Khởi động Express API (`3001`, dùng `gs_demo`) | Đã kiểm chứng (`365 ms` ready) |
 | **Smoke** | `npm --prefix client run preview -- --port 4173 --strictPort --host 127.0.0.1` | Phục vụ `client/dist/` và proxy `/api` sang Express | Đã kiểm chứng (`7 ms` ready) |
-| **Smoke** | `npm --prefix server run reminders` | Chạy dispatcher gửi email nhắc lịch qua Mailpit nội bộ | Đã kiểm chứng (`0 → 1 → 0`) |
+| **Smoke** | `npm --prefix server run reminders` | Chạy dispatcher gửi email nhắc lịch qua Mailpit nội bộ | Thư mới từng lượt `0 → 1 → 0`, tổng thư `0 → 1 → 1` |
 | **Cleanup** | `docker rm -f` / `docker volume rm` / `docker network rm` / `rm -rf` | Dọn chính xác tài nguyên của phiên chạy | Đã dọn phiên Phase 1.4. Named volume và thao tác chạy lại ở Phase 1.5D mới kiểm tra tĩnh |
 | **Gate (PA5 sắp tới)** | `format:check`, `lint`, `.github/workflows/ci.yml` PA5 | Kiểm định dạng, lint (`P5-05`) & đồng bộ CI (`P5-07`) | **Chưa triển khai ở `P5-04`** |
