@@ -7625,3 +7625,4243 @@ Bạn review comment của Nhựt và tiến hành solve nhé
 ````text
 Commit và push lên PR #74, yêu cầu Nhựt review lại, chưa merge
 ````
+
+<a id="p5-05-tv1-95"></a>
+
+### 95. [TV1 · 17–18/12/2026 · OpenAI Codex] PA#5 P5-05 — Formatter và ESLint
+
+[Nhật ký mục 95](AI-LOG.md#p5-05-tv1-95). A là yêu cầu của TV1, B là rà soát bổ sung, C là chỉ thị thực thi và D là phần prompt do Codex đề xuất. Các lượt theo thứ tự hội thoại. Đã bỏ khoảng trắng cuối dòng và liên kết đến thư mục ngoài repo. Các đề xuất chỉ phản ánh kế hoạch tại thời điểm trao đổi.
+
+<a id="p5-05-src-831"></a>
+
+#### 2.1 · 17/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt các đề xuất trên. Bạn hãy soạn prompt P5-05 Phase 2.1 — Khảo sát hiện trạng Formatter & Lint theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ khảo sát ở local. Cho tôi review prompt trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-834"></a>
+
+#### 2.1 · 17/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.1
+# Khảo sát hiện trạng Formatter & Lint — LOCAL READ-ONLY
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality Reviewer.
+Hỗ trợ TV1 Lê Quốc Hưng khảo sát hiện trạng định dạng
+và chất lượng mã nguồn GradStudio trước khi triển khai
+Formatter và Lint cho PA#5.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Baseline: aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d
+- Branch hiện tại: chore/pa5-tv1-p5-04-clean-env
+- P5-04 đã hoàn thành Phase 1.5D.
+- P5-04 Phase 1.5E.1 đang WAITING FOR M0.
+- Node.js 22, PostgreSQL 17, HTTP tests và Vite build
+  đã được kiểm chứng tại P5-04.
+- TV2 Kiệt và TV3 Nhựt đang thực hiện M0 độc lập.
+- P5-05 phụ thuộc P5-04, hiện chỉ khảo sát trước tại local.
+
+Đọc AGENTS.md, kế hoạch TV1, rubric PA5 và các file
+cấu hình liên quan trước khi phân tích.
+
+## 3. Objective
+Xác định hiện trạng Formatter & Lint, phạm vi mã nguồn
+cần kiểm tra, khả năng tương thích và rủi ro khi áp dụng.
+Cung cấp cơ sở kỹ thuật để TV1 duyệt phương án Phase 2.2.
+
+## 4. Tasks
+
+4.1. Khảo sát repository
+- Kiểm tra branch, HEAD, working tree và baseline.
+- Rà package.json, package-lock.json, npm scripts,
+  cấu hình ESLint, Prettier, EditorConfig, .gitignore
+  và workflow CI hiện tại.
+- Phân biệt dependency trực tiếp và dependency gián tiếp.
+
+4.2. Thống kê phạm vi mã nguồn
+- Thống kê số file và số dòng theo JS, JSX, MJS,
+  CSS, JSON và các định dạng liên quan.
+- Phân nhóm client/src, server/src, server/test,
+  file cấu hình, tools và mock legacy.
+- Xác định file generated, vendor, build artifacts
+  và các thư mục nên loại trừ khỏi gate.
+- Ưu tiên thống kê từ git ls-files.
+
+4.3. Khảo sát coding conventions
+- Phân tích quy ước indentation, quotes, semicolon,
+  trailing comma, line length và line endings.
+- Kiểm tra ESM, JSX, React Hooks, Node.js globals,
+  browser globals và node:test.
+- Xác định dấu hiệu lỗi lint tiềm ẩn và phạm vi
+  ảnh hưởng tới code thuộc TV1, TV2, TV3.
+- Không suy diễn số lỗi lint khi chưa chạy công cụ.
+
+4.4. Đối chiếu rubric và đề xuất sơ bộ
+- Xác định yêu cầu bắt buộc của rubric PA5 đối với
+  formatter check, lint, CI và bằng chứng RED/GREEN.
+- Đánh giá sơ bộ Prettier và ESLint Flat Config
+  cho kiến trúc hai package hiện tại.
+- Đề xuất phạm vi gate, cấu trúc cấu hình,
+  lệnh npm dự kiến và phương án hạn chế diff lớn.
+- Phân biệt yêu cầu rubric với lựa chọn kỹ thuật của nhóm.
+
+4.5. Đánh giá rủi ro
+- Xung đột dependency, lockfile và Node.js 22.
+- Ảnh hưởng đến npm ci --ignore-scripts của server.
+- Thay đổi ngoài phạm vi ownership hoặc hành vi ứng dụng.
+- Xung đột với P5-04, P5-06 và P5-07.
+- Rủi ro cấu hình lint quá rộng hoặc loại trừ quá mức.
+
+## 5. Constraints
+- LOCAL READ-ONLY, không thay đổi bất kỳ file nào.
+- Không tạo branch, thư mục hoặc bản nháp mới.
+- Không npm install, npm ci, npx, npm audit hoặc Docker.
+- Không chạy Prettier, ESLint, test, build hoặc auto-fix.
+- Không truy cập Internet hoặc GitHub.
+- Không sửa package.json, lockfile, source, test,
+  CI, AGENTS.md, brief.md hoặc AI-LOG.md.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không đụng tới tài liệu và evidence P5-04.
+- Không git add, commit, push, fetch, pull, checkout,
+  merge, rebase hoặc mở PR.
+- Không tự cấp số mục AI-LOG.
+- Không tự chuyển sang Phase 2.2.
+
+## 6. Acceptance Criteria
+- Có số liệu thống kê thực tế, truy xuất được nguồn.
+- Xác định rõ công cụ và cấu hình hiện có hoặc còn thiếu.
+- Có bảng phạm vi đề xuất Include/Exclude kèm lý do.
+- Có phân tích khả năng tương thích và rủi ro.
+- Phân biệt kết quả quan sát, nhận định và đề xuất.
+- Không tuyên bố Formatter/Lint PASS hoặc FAIL khi chưa chạy.
+- Git status trước và sau không thay đổi.
+- Bảo toàn trạng thái P5-04 WAITING FOR M0.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD và git status trước/sau.
+2. Bảng hiện trạng dependencies, scripts và cấu hình.
+3. Thống kê file/LOC theo package và loại file.
+4. Bảng coding conventions hiện tại.
+5. Bảng Include/Exclude đề xuất kèm lý do.
+6. Đối chiếu rubric với hiện trạng và phần còn thiếu.
+7. Đề xuất sơ bộ công cụ, cấu hình và npm scripts.
+8. Rủi ro theo mức High/Medium/Low và phương án xử lý.
+9. Đề xuất nội dung AI-LOG gồm Accepted, Changed,
+   Rejected, Checked và Human decision, chỉ trong báo cáo.
+10. Các quyết định cần TV1 duyệt trước Phase 2.2.
+
+DỪNG để TV1 review và phê duyệt.
+Không tự cài đặt, chỉnh sửa file hoặc triển khai phase tiếp theo.
+````
+
+<a id="p5-05-src-841"></a>
+
+#### 2.1 · 17/12/2026 · C · TV1 gửi trực tiếp prompt khảo sát
+
+````text
+\# GradStudio PA#5 — TV1 — P5-05 — Phase 2.1\
+\# Khảo sát hiện trạng Formatter & Lint — LOCAL READ-ONLY\
+\
+\## 1. Role\
+Đóng vai Senior Software Engineer kiêm Code Quality Reviewer.\
+Hỗ trợ TV1 Lê Quốc Hưng khảo sát hiện trạng định dạng\
+và chất lượng mã nguồn GradStudio trước khi triển khai\
+Formatter và Lint cho PA#5.\
+\
+\## 2. Context\
+\- Repository: PA5/GradStudio/\
+\- Baseline: aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d\
+\- Branch hiện tại: chore/pa5-tv1-p5-04-clean-env\
+\- P5-04 đã hoàn thành Phase 1.5D.\
+\- P5-04 Phase 1.5E.1 đang WAITING FOR M0.\
+\- Node.js 22, PostgreSQL 17, HTTP tests và Vite build\
+&#x20; đã được kiểm chứng tại P5-04.\
+\- TV2 Kiệt và TV3 Nhựt đang thực hiện M0 độc lập.\
+\- P5-05 phụ thuộc P5-04, hiện chỉ khảo sát trước tại local.\
+\
+Đọc AGENTS.md, kế hoạch TV1, rubric PA5 và các file\
+cấu hình liên quan trước khi phân tích.\
+\
+\## 3. Objective\
+Xác định hiện trạng Formatter & Lint, phạm vi mã nguồn\
+cần kiểm tra, khả năng tương thích và rủi ro khi áp dụng.\
+Cung cấp cơ sở kỹ thuật để TV1 duyệt phương án Phase 2.2.\
+\
+\## 4. Tasks\
+\
+4.1. Khảo sát repository\
+\- Kiểm tra branch, HEAD, working tree và baseline.\
+\- Rà package.json, package-lock.json, npm scripts,\
+&#x20; cấu hình ESLint, Prettier, EditorConfig, .gitignore\
+&#x20; và workflow CI hiện tại.\
+\- Phân biệt dependency trực tiếp và dependency gián tiếp.\
+\
+4.2. Thống kê phạm vi mã nguồn\
+\- Thống kê số file và số dòng theo JS, JSX, MJS,\
+&#x20; CSS, JSON và các định dạng liên quan.\
+\- Phân nhóm client/src, server/src, server/test,\
+&#x20; file cấu hình, tools và mock legacy.\
+\- Xác định file generated, vendor, build artifacts\
+&#x20; và các thư mục nên loại trừ khỏi gate.\
+\- Ưu tiên thống kê từ git ls-files.\
+\
+4.3. Khảo sát coding conventions\
+\- Phân tích quy ước indentation, quotes, semicolon,\
+&#x20; trailing comma, line length và line endings.\
+\- Kiểm tra ESM, JSX, React Hooks, Node.js globals,\
+&#x20; browser globals và node:test.\
+\- Xác định dấu hiệu lỗi lint tiềm ẩn và phạm vi\
+&#x20; ảnh hưởng tới code thuộc TV1, TV2, TV3.\
+\- Không suy diễn số lỗi lint khi chưa chạy công cụ.\
+\
+4.4. Đối chiếu rubric và đề xuất sơ bộ\
+\- Xác định yêu cầu bắt buộc của rubric PA5 đối với\
+&#x20; formatter check, lint, CI và bằng chứng RED/GREEN.\
+\- Đánh giá sơ bộ Prettier và ESLint Flat Config\
+&#x20; cho kiến trúc hai package hiện tại.\
+\- Đề xuất phạm vi gate, cấu trúc cấu hình,\
+&#x20; lệnh npm dự kiến và phương án hạn chế diff lớn.\
+\- Phân biệt yêu cầu rubric với lựa chọn kỹ thuật của nhóm.\
+\
+4.5. Đánh giá rủi ro\
+\- Xung đột dependency, lockfile và Node.js 22.\
+\- Ảnh hưởng đến npm ci --ignore-scripts của server.\
+\- Thay đổi ngoài phạm vi ownership hoặc hành vi ứng dụng.\
+\- Xung đột với P5-04, P5-06 và P5-07.\
+\- Rủi ro cấu hình lint quá rộng hoặc loại trừ quá mức.\
+\
+\## 5. Constraints\
+\- LOCAL READ-ONLY, không thay đổi bất kỳ file nào.\
+\- Không tạo branch, thư mục hoặc bản nháp mới.\
+\- Không npm install, npm ci, npx, npm audit hoặc Docker.\
+\- Không chạy Prettier, ESLint, test, build hoặc auto-fix.\
+\- Không truy cập Internet hoặc GitHub.\
+\- Không sửa package.json, lockfile, source, test,\
+&#x20; CI, AGENTS.md, brief.md hoặc AI-LOG.md.\
+\- Không đọc .env thật, marking.env hoặc credential.\
+\- Không đụng tới tài liệu và evidence P5-04.\
+\- Không git add, commit, push, fetch, pull, checkout,\
+&#x20; merge, rebase hoặc mở PR.\
+\- Không tự cấp số mục AI-LOG.\
+\- Không tự chuyển sang Phase 2.2.\
+\
+\## 6. Acceptance Criteria\
+\- Có số liệu thống kê thực tế, truy xuất được nguồn.\
+\- Xác định rõ công cụ và cấu hình hiện có hoặc còn thiếu.\
+\- Có bảng phạm vi đề xuất Include/Exclude kèm lý do.\
+\- Có phân tích khả năng tương thích và rủi ro.\
+\- Phân biệt kết quả quan sát, nhận định và đề xuất.\
+\- Không tuyên bố Formatter/Lint PASS hoặc FAIL khi chưa chạy.\
+\- Git status trước và sau không thay đổi.\
+\- Bảo toàn trạng thái P5-04 WAITING FOR M0.\
+\
+\## 7. Output\
+Báo cáo ngắn gọn bằng tiếng Việt:\
+\
+1\. Branch, HEAD và git status trước/sau.\
+2\. Bảng hiện trạng dependencies, scripts và cấu hình.\
+3\. Thống kê file/LOC theo package và loại file.\
+4\. Bảng coding conventions hiện tại.\
+5\. Bảng Include/Exclude đề xuất kèm lý do.\
+6\. Đối chiếu rubric với hiện trạng và phần còn thiếu.\
+7\. Đề xuất sơ bộ công cụ, cấu hình và npm scripts.\
+8\. Rủi ro theo mức High/Medium/Low và phương án xử lý.\
+9\. Đề xuất nội dung AI-LOG gồm Accepted, Changed,\
+&#x20;  Rejected, Checked và Human decision, chỉ trong báo cáo.\
+10\. Các quyết định cần TV1 duyệt trước Phase 2.2.\
+\
+DỪNG để TV1 review và phê duyệt.\
+Không tự cài đặt, chỉnh sửa file hoặc triển khai phase tiếp theo.
+````
+
+<a id="p5-05-src-882"></a>
+
+#### 2.2 · 17/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt , cac quyết định phê duyệt tôi appove toàn bộ option A nhé
+````
+
+<a id="p5-05-src-887"></a>
+
+#### 2.2 · 17/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.2
+# Thiết kế cấu hình Formatter & Lint — DESIGN ONLY
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality Reviewer.
+Hỗ trợ TV1 Lê Quốc Hưng thiết kế cấu hình Formatter và Lint
+phù hợp với GradStudio, rubric PA5 và quy trình CI dự kiến.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Baseline: aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d
+- P5-04 Phase 1.5E.1 đang WAITING FOR M0.
+- Phase 2.1 đã được TV1 APPROVE toàn bộ 6 quyết định.
+- Runtime đã kiểm chứng: Node v22.23.5, npm 10.9.9.
+- Client: React 19, Vite 7, JS/JSX, ESM.
+- Server: Express 5, MJS, ESM, node:test.
+- Hai package độc lập, lockfileVersion 3.
+- Phạm vi khảo sát: 101 file ESLint (15.380 LOC),
+  116 file Prettier (25.189 LOC).
+
+Phương án TV1 đã duyệt:
+- Prettier + ESLint Flat Config.
+- Prettier config chung tại root.
+- ESLint config và devDependencies riêng từng package.
+- Thử nghiệm printWidth 100 và 120 ở Phase 2.3.
+
+## 3. Objective
+Thiết kế cấu hình kỹ thuật chi tiết, xác minh compatibility
+và chuẩn bị phương án thử nghiệm trên bản export sạch
+ở Phase 2.3, chưa thực hiện cài đặt hoặc chỉnh sửa file.
+
+## 4. Tasks
+
+4.1. Xác minh phiên bản và compatibility
+- Tra cứu tài liệu chính thức và npm registry cho:
+  prettier, eslint, @eslint/js, globals,
+  eslint-plugin-react-hooks, eslint-plugin-react,
+  eslint-config-prettier nếu cần.
+- Kiểm tra phiên bản stable, engines.node,
+  peerDependencies, ESM, JSX và install scripts.
+- Đánh giá khả năng tương thích Node 22.23.5,
+  React 19 và npm ci --ignore-scripts của server.
+- Đề xuất phiên bản cụ thể kèm URL nguồn chính thức.
+- Không mặc định phiên bản mới nhất là phù hợp nhất.
+
+4.2. Thiết kế Prettier
+- Đề xuất .prettierrc.json dùng chung tại root.
+- Giữ semi=true, singleQuote=true, tabWidth=2,
+  useTabs=false, endOfLine=lf.
+- Đánh giá trailingComma và jsxSingleQuote.
+- Chuẩn bị hai phương án printWidth 100 và 120.
+- Thiết kế phạm vi include/exclude và kiểm tra cách
+  phân giải config/ignore khi chạy từ từng package.
+
+4.3. Thiết kế ESLint Flat Config
+- Client: JS/JSX, React, Hooks và browser globals.
+- Vite config: Node globals, ESM.
+- Server: MJS, Node globals, Express và node:test.
+- Đề xuất cấu hình eslint.config.mjs cho từng package.
+- Phân loại rules theo error/warn/off kèm lý do.
+- Đánh giá no-undef, no-unused-vars, no-unreachable,
+  no-empty, react/jsx-uses-vars, rules-of-hooks
+  và exhaustive-deps.
+- Đánh giá tác động của --max-warnings=0.
+- Không vô hiệu hóa rule chỉ để đạt kết quả xanh.
+
+4.4. Thiết kế npm scripts
+Đề xuất đoạn cấu hình bổ sung vào package.json để chạy:
+- npm --prefix client run format:check
+- npm --prefix server run format:check
+- npm --prefix client run lint
+- npm --prefix server run lint
+
+Giữ nguyên scripts hiện hữu và bảo đảm mỗi gate có
+khả năng trả exit code khác 0 khi có vi phạm.
+
+4.5. Chuẩn bị kế hoạch thử nghiệm Phase 2.3
+- Sử dụng bản export sạch ngoài repository.
+- Cài dependency thử nghiệm trong môi trường cô lập.
+- So sánh printWidth 100 và 120.
+- Thống kê số file bị ảnh hưởng, diff và lỗi theo rule.
+- Thiết kế kiểm chứng RED/GREEN độc lập từng gate.
+- Dự kiến cách lưu evidence, version và exit code.
+- Phân biệt bằng chứng thử nghiệm local với SHA commit
+  và CI run chính thức cần bổ sung sau này.
+
+## 5. Constraints
+- DESIGN ONLY, repository và filesystem read-only.
+- Cho phép Internet chỉ để tra cứu tài liệu chính thức
+  và package metadata công khai, không gửi source dự án.
+- Không npm install, npm ci, npx, npm audit hoặc Docker.
+- Không chạy Prettier, ESLint, test, build hoặc auto-fix.
+- Không tạo thư mục, file cấu hình hoặc bản nháp.
+- Không sửa source, test, package.json, lockfile, CI,
+  AGENTS.md, brief.md hoặc AI-LOG.md.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không thay đổi tài liệu và evidence P5-04.
+- Không thao tác GitHub hoặc thay đổi trạng thái Git.
+- Không tự cấp số AI-LOG.
+- Không tự chuyển sang Phase 2.3.
+
+## 6. Acceptance Criteria
+- Có bảng phiên bản đề xuất và nguồn xác minh.
+- Có cấu hình Prettier và ESLint hoàn chỉnh dạng đề xuất.
+- Có npm scripts và danh sách devDependencies dự kiến.
+- Có giải trình lựa chọn rules và phạm vi loại trừ.
+- Có kế hoạch kiểm chứng cài sạch, RED/GREEN
+  và kiểm soát diff tại Phase 2.3.
+- Phân biệt compatibility theo metadata với runtime
+  compatibility chưa được kiểm chứng.
+- Git status trước và sau không thay đổi.
+
+## 7. Output
+Báo cáo bằng tiếng Việt, trình bày:
+
+1. Trạng thái Git trước/sau.
+2. Bảng package, version, engines, peerDependencies,
+   install scripts và nguồn tham chiếu.
+3. Cấu trúc file cấu hình dự kiến.
+4. Nội dung .prettierrc.json và phương án ignore.
+5. Nội dung client/server eslint.config.mjs.
+6. DevDependencies và npm scripts đề xuất.
+7. Bảng lint rules, severity và lý do lựa chọn.
+8. Rủi ro, giới hạn và kế hoạch thử nghiệm Phase 2.3.
+9. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+   Checked, Human decision, chỉ trong báo cáo.
+10. Các quyết định cần TV1 phê duyệt trước Phase 2.3.
+
+DỪNG để TV1 review.
+Không cài đặt, chỉnh sửa file hoặc triển khai phase tiếp theo.
+````
+
+<a id="p5-05-src-894"></a>
+
+#### 2.2 · 17/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.2 theo đúng khung 7 phần, chỉ thiết kế và tra cứu tài liệu chính thức, chưa cài đặt hay chỉnh sửa file. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.3 nhé.
+````
+
+<a id="p5-05-src-950"></a>
+
+#### 2.3A · 17/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.2 và approve toàn bộ Option A. Bạn hãy soạn prompt P5-05 Phase 2.3A theo khung 7 phần, ngắn gọn nhưng đầy đủ để tôi review trước, chưa thực thi nhé, đồng thời rà soát trên repo hiện tại nhé có 2 PR đã đc merge
+````
+
+<a id="p5-05-src-996"></a>
+
+#### 2.3A · 17/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.3A
+# Chuẩn bị baseline và môi trường thử nghiệm cô lập
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm DevOps Reviewer.
+Hỗ trợ TV1 Lê Quốc Hưng chuẩn bị môi trường thử nghiệm
+Prettier và ESLint trên bản export sạch ngoài repository.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Branch local: chore/pa5-tv1-p5-04-clean-env
+- Historical baseline:
+  aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d
+- GitHub main gần nhất đã khảo sát:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- PR #72 P5-03 đã merge, PR #73 P5-02 cần kiểm tra lại.
+- P5-04 Phase 1.5E.1 đang WAITING FOR M0.
+- Phase 2.1 và 2.2 đã được TV1 APPROVE toàn bộ Option A.
+- Phương án đã duyệt: Prettier 3.10.3, ESLint 10.17.0,
+  @eslint/js 10.0.1, globals 17.15.0,
+  eslint-plugin-react-hooks 7.1.1.
+- Runtime mục tiêu: Node v22.23.5, npm 10.9.9.
+- Phase này chỉ chuẩn bị môi trường, chưa cài dependency.
+
+Đọc AGENTS.md và kế hoạch TV1 trước khi thực hiện.
+
+## 3. Objective
+Xác định SHA thử nghiệm hiện hành, tạo bản export sạch
+cô lập và chuẩn bị cấu trúc lưu evidence, prompts,
+analysis, drafts cho P5-05 mà không sửa GradStudio/.
+
+## 4. Tasks
+
+4.1. Kiểm tra Git và GitHub
+- Ghi nhận branch, HEAD, git status -sb và staged diff.
+- Cho phép git fetch origin để cập nhật remote-tracking refs.
+- Kiểm tra PR #72, #73 và origin/main mới nhất.
+- So sánh historical baseline với origin/main.
+- Nếu chỉ thay đổi tài liệu không ảnh hưởng P5-05,
+  sử dụng SHA mới nhất đã xác minh làm TARGET_SHA.
+- Nếu source, test, package, lockfile, cấu hình hoặc CI
+  thay đổi có thể ảnh hưởng thiết kế, dừng báo cáo TV1.
+- Không tự cập nhật trạng thái nghiệm thu M0.
+
+4.2. Chuẩn bị thư mục ngoài repository
+
+Tạo nếu chưa tồn tại:
+
+PA5/P5-05/
+├── prompts/
+├── drafts/
+├── analysis/
+└── evidence/
+    └── phase-2.3A/
+
+- Kiểm tra đường dẫn thực tế và ownership trước khi tạo.
+- Không ghi đè tài liệu hoặc evidence hiện có.
+- Lưu prompt nguyên văn Phase 2.3A nếu có nguồn xác thực.
+- Với Phase 2.1–2.2, chỉ lưu khi truy xuất được nguyên văn.
+- Phân biệt USER_INPUT và prompt do assistant đề xuất.
+- Không tự cấp số mục AI-LOG.
+
+4.3. Tạo bản export sạch
+- Tạo WORK_ROOT bằng mktemp -d trong /tmp/gs-p5-05.XXXXXX.
+- Sinh RUN_ID duy nhất từ hậu tố ngẫu nhiên.
+- Dùng git archive TARGET_SHA để export vào WORK_ROOT/app.
+- Không sao chép .git, node_modules, dist, uploads,
+  file môi trường thật hoặc file untracked.
+- Đối chiếu danh sách file với git ls-tree của TARGET_SHA.
+- Kiểm tra Git blob hash từng file export thông thường,
+  xử lý rõ trường hợp symlink/submodule nếu có.
+- Ghi SHA256 ban đầu của client/server package.json
+  và package-lock.json.
+- Xác nhận không có artifact hoặc credential ngoài dự kiến.
+
+4.4. Kiểm tra môi trường Docker
+- Kiểm tra Docker daemon và image Node 22 đã có local.
+- Ưu tiên image Node v22.23.5 đã dùng ở P5-04,
+  xác minh bằng image ID và phiên bản thực tế.
+- Nếu cần tải image, chỉ sử dụng nguồn Docker chính thức
+  và phiên bản Node đã duyệt.
+- Dùng container tạm --rm, --network none và UID/GID host
+  để kiểm tra node --version, npm --version.
+- Nếu mount export để xác minh, chỉ mount read-only.
+- Không tạo PostgreSQL, Mailpit, volume hoặc mở cổng host.
+- Chưa tạo mạng egress phục vụ cài dependency.
+- Nếu runtime khác phiên bản mục tiêu, dừng báo cáo.
+
+4.5. Lưu bằng chứng và bảo toàn môi trường
+- Lưu log thật vào PA5/P5-05/evidence/phase-2.3A/:
+  01-git-preflight.log
+  02-baseline-diff.log
+  03-export-integrity.log
+  04-runtime-verification.log
+  05-phase23a-summary.log
+  SHA256SUMS
+- Ghi version, TARGET_SHA, RUN_ID, WORK_ROOT,
+  số file, hash, kết quả và exit code thực tế.
+- Không ghi credential, token hoặc dữ liệu nhạy cảm.
+- Kiểm tra sha256sum -c SHA256SUMS.
+- Nếu thành công, giữ bản export sạch cho Phase 2.3B,
+  không giữ container đang chạy.
+- Nếu thất bại, bảo toàn log rồi dọn đúng tài nguyên
+  tạm của phiên sau khi xác minh ownership.
+- Không xóa bất kỳ tài nguyên nào của dự án khác.
+
+## 5. Constraints
+- Chỉ được ghi vào PA5/P5-05/ và WORK_ROOT vừa tạo.
+- Ngoại lệ Git duy nhất là git fetch origin đã cho phép.
+- Không sửa bất kỳ file nào trong working tree GradStudio/.
+- Không thay đổi branch, index hoặc HEAD.
+- Không sửa P5-04, drafts hay evidence của P5-04.
+- Không npm install, npm ci, npx, npm audit.
+- Không tạo cấu hình Prettier, ESLint hoặc sửa lockfile.
+- Không chạy formatter, lint, test, build hoặc auto-fix.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không git add, commit, push, pull, merge, rebase,
+  checkout, reset hoặc mở/review PR trên GitHub.
+- Không docker prune hoặc cleanup bằng wildcard.
+- Không tự chuyển sang Phase 2.3B.
+
+## 6. Acceptance Criteria
+- Xác nhận TARGET_SHA và phân tích diff với baseline cũ.
+- Nội dung export khớp hoàn toàn SHA đã chọn.
+- Không có node_modules, dist hoặc runtime artifact cũ.
+- Node v22.23.5 và npm 10.9.9 được kiểm tra thực tế
+  trong container cô lập.
+- Không còn container của phiên đang chạy sau kiểm tra.
+- Evidence có exit code thật và SHA256SUMS hợp lệ.
+- Working tree, index, branch và HEAD local giữ nguyên.
+- Phân biệt rõ PASS, FAIL, NOT RUN.
+- Chưa thực hiện bất kỳ bước cài đặt nào của Phase 2.3B.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD, origin/main và git status trước/sau.
+2. Trạng thái PR #72, #73 và ảnh hưởng đến P5-05.
+3. Historical baseline, TARGET_SHA và lý do lựa chọn.
+4. Cấu trúc thư mục P5-05 đã tạo.
+5. Bảng kiểm export, blob hash và package hashes.
+6. Docker image ID, Node/npm version và exit code.
+7. Danh sách evidence và kết quả SHA256SUMS.
+8. WORK_ROOT cần giữ cho Phase 2.3B và trạng thái cleanup.
+9. Nguồn prompt đã lưu, nguồn còn thiếu và đề xuất AI-LOG.
+10. Kết luận READY hoặc NOT READY cho Phase 2.3B,
+    kèm các quyết định cần TV1 duyệt.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự động cài dependency hoặc triển khai phase tiếp theo.
+````
+
+<a id="p5-05-src-1003"></a>
+
+#### 2.3A · 17/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.3A theo đúng khung 7 phần, kiểm tra lại PR #73 trước khi chọn baseline. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.3B nhé.
+````
+
+<a id="p5-05-src-1070"></a>
+
+#### 2.3B · 17/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.3A và approve toàn bộ Option A. Bạn hãy soạn prompt P5-05 Phase 2.3B theo khung 7 phần, ngắn gọn nhưng đầy đủ để tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-1073"></a>
+
+#### 2.3B · 17/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.3B
+# Cài dependency và thiết lập Formatter & Lint trên bản thử nghiệm
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm DevOps Reviewer.
+Hỗ trợ TV1 Lê Quốc Hưng triển khai thử nghiệm cấu hình
+Prettier và ESLint đã duyệt tại Phase 2.2 trong môi trường
+Docker cô lập, bảo toàn repository và bản export đối chứng.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Historical baseline: aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d
+- Experimental baseline:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.3A đã được TV1 APPROVE.
+- RUN_ID: gs-p5-05-Fhgttx
+- WORK_ROOT: /tmp/gs-p5-05.Fhgttx
+- Export đối chứng: ${WORK_ROOT}/app
+- Evidence: PA5/P5-05/evidence/phase-2.3A/
+- Docker image ID:
+  sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+- Node v22.23.5, npm 10.9.9.
+- P5-04 đang WAITING FOR M0, không thuộc phạm vi này.
+
+Đọc AGENTS.md, kết quả Phase 2.2 và evidence Phase 2.3A
+trước khi thực hiện.
+
+## 3. Objective
+Tạo bản thử nghiệm riêng, cài chính xác các devDependencies
+đã duyệt, thiết lập cấu hình Formatter & Lint cho hai package,
+phân tích thay đổi dependency và lockfile, chuẩn bị cho
+clean install và chạy gate tại Phase 2.3C.
+
+## 4. Tasks
+
+4.1. Preflight và bảo toàn baseline
+- Kiểm tra branch, HEAD, git status, index repository gốc.
+- Xác minh SHA256SUMS Phase 2.3A, 324 Git blob hashes,
+  4 package hashes và Docker image ID.
+- Kiểm tra WORK_ROOT, ownership và symlink.
+- Nếu bản export bị mất hoặc sai integrity, dừng báo cáo.
+- Tạo ${WORK_ROOT}/experiment bằng bản sao độc lập
+  từ ${WORK_ROOT}/app, không dùng hardlink.
+- Không mount bản đối chứng với quyền ghi.
+- Tạo PA5/P5-05/evidence/phase-2.3B/ ngoài repository.
+
+4.2. Cài devDependencies trên experiment
+Sử dụng Docker image đã xác minh, UID/GID host,
+HOME và npm cache riêng, không dùng ~/.npmrc của host.
+
+Cài bằng npm install --save-dev --save-exact,
+giữ nguyên dependencies và scripts hiện hữu.
+
+Server:
+- prettier@3.10.3
+- eslint@10.17.0
+- @eslint/js@10.0.1
+- globals@17.15.0
+
+Client:
+- Bốn package tương tự server.
+- eslint-plugin-react-hooks@7.1.1
+
+Yêu cầu:
+- Server sử dụng --ignore-scripts.
+- Client giữ cơ chế cài bình thường đã chốt tại P5-04.
+- Chỉ sử dụng npm registry chính thức.
+- Dùng mạng egress tạm có session label riêng.
+- Ngắt egress ngay sau khi hoàn thành cài đặt,
+  kể cả khi có lỗi.
+- Không dùng --force, --legacy-peer-deps hoặc npm audit fix.
+- Nếu version, peer dependencies hoặc engines xung đột,
+  lưu lỗi và dừng, không tự thay phiên bản.
+
+4.3. Thiết lập cấu hình đã duyệt tại Phase 2.2
+Chỉ tạo/sửa trong ${WORK_ROOT}/experiment:
+
+- .prettierrc.json
+- .prettierignore
+- client/eslint.config.mjs
+- server/eslint.config.mjs
+- client/package.json và package-lock.json
+- server/package.json và package-lock.json
+
+Áp dụng:
+- Prettier: semi=true, singleQuote=true,
+  jsxSingleQuote=false, tabWidth=2, useTabs=false,
+  trailingComma=all, endOfLine=lf.
+- printWidth=100 làm ứng viên ban đầu, chưa chốt
+  trước khi so sánh với 120 tại Phase 2.3D.
+- ESLint Flat Config dùng @eslint/js recommended.
+- Browser globals cho client/src, nodeBuiltin cho
+  Vite config, ESLint config, server/src và server/test.
+- Bật JSX parser, rules-of-hooks=error,
+  exhaustive-deps=warn, --max-warnings=0.
+- Bổ sung format:check và lint cho từng package
+  theo thiết kế Phase 2.2.
+- Phạm vi dự kiến 118 file Prettier, 103 file ESLint.
+- Không thêm rule suppression hoặc auto-fix.
+
+4.4. Kiểm tra dependency và phạm vi thay đổi
+Sau khi ngắt egress, sử dụng --network none:
+
+- Kiểm tra npm ls --depth=0 --offline từng package.
+- Đối chiếu exact versions, peer dependencies,
+  lockfileVersion và hasInstallScript.
+- Thống kê package mới, bị thay đổi hoặc bị loại bỏ.
+- Phân biệt dependency trực tiếp và gián tiếp.
+- Kiểm tra thay đổi ngoài dự kiến của dependency cũ.
+- So sánh experiment với export gốc, loại node_modules
+  và cache khỏi thống kê source diff.
+- Chỉ chấp nhận 8 file cấu hình/package dự kiến.
+- Xác nhận toàn bộ source, test, CI, tài liệu và các file
+  ngoài phạm vi khớp baseline.
+- Kiểm tra cú pháp JSON và MJS bằng phương pháp tĩnh.
+- Chưa thực thi Prettier hoặc ESLint.
+
+4.5. Lưu evidence và cleanup
+Lưu log thực tế vào evidence/phase-2.3B/:
+
+06-preflight.log
+07-experiment-integrity.log
+08-server-dev-install.log
+09-client-dev-install.log
+10-dependency-lockfile-analysis.log
+11-config-validation.log
+12-phase23b-summary.log
+SHA256SUMS
+
+- Ghi lệnh, version, exit code, diff stat và SHA256.
+- Ghi nhận vulnerability đúng output thực tế,
+  không tự sửa dependency.
+- Không lưu token, credential hoặc npm config nhạy cảm.
+- Lưu nguồn prompt và phê duyệt Phase 2.3B nguyên văn
+  vào PA5/P5-05/prompts/ nếu truy xuất được.
+- Kiểm tra sha256sum -c SHA256SUMS cho cả 2.3A và 2.3B.
+- Dọn container và network tạm đúng session ownership.
+- Nếu thành công, giữ app và experiment cho Phase 2.3C.
+- Nếu lỗi, bảo toàn evidence và app đối chứng,
+  dọn tài nguyên tạm thuộc Phase 2.3B sau khi xác minh.
+
+## 5. Constraints
+- Chỉ ghi vào PA5/P5-05/ và vùng thử nghiệm được duyệt
+  trong WORK_ROOT.
+- Không sửa ${WORK_ROOT}/app hoặc repository GradStudio/.
+- Không sửa source, test, AGENTS.md, HARNESS.md,
+  brief.md, AI-LOG.md hoặc workflow CI.
+- Không thay đổi evidence Phase 2.3A và hồ sơ P5-04.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không git fetch, add, commit, push, pull, checkout,
+  merge, rebase, reset hoặc thao tác GitHub.
+- Không chạy npm ci, formatter, lint, test, build,
+  seed, reminders hoặc auto-fix trong Phase 2.3B.
+- Không tạo PostgreSQL, Mailpit hoặc publish cổng host.
+- Không docker prune, không tự cấp số AI-LOG.
+- Không tự chuyển sang Phase 2.3C.
+
+## 6. Acceptance Criteria
+- Bản đối chứng 324/324 blob hash được bảo toàn.
+- Docker runtime đúng Node v22.23.5 và npm 10.9.9.
+- Cài thành công 4 server và 5 client devDependencies
+  mới đúng phiên bản, không có peer conflict chưa xử lý.
+- Có đủ 4 file cấu hình mới và 4 package/lockfile
+  được cập nhật trong experiment.
+- Không có source hoặc test diff ngoài phạm vi.
+- npm ls offline và kiểm tra cú pháp cấu hình đạt yêu cầu.
+- Phân tích rõ lockfile diff và install scripts mới.
+- Không còn egress hoặc container tạm tồn dư.
+- Evidence checksum hợp lệ, repository gốc không đổi.
+- Không tuyên bố clean install hoặc gate runtime PASS
+  khi chưa thực thi.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD, git status và preflight integrity.
+2. WORK_ROOT, app đối chứng và experiment.
+3. Bảng package/version thực tế, install exit code.
+4. Bảng dependency, peer, install scripts và lockfile diff.
+5. Danh sách 8 file thay đổi và nội dung cấu hình chính.
+6. Kết quả npm ls offline, syntax check và source integrity.
+7. Vulnerability, rủi ro và sai lệch nếu có.
+8. Evidence, SHA256SUMS và cleanup verification.
+9. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+   Checked và Human decision, chưa ghi nhật ký chính thức.
+10. Kết luận READY hoặc NOT READY cho Phase 2.3C
+    và các quyết định cần TV1 phê duyệt.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự triển khai Phase 2.3C.
+````
+
+<a id="p5-05-src-1474"></a>
+
+#### 2.3B · 17/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt Phase 2.3B đã soạn trước đó. Bạn hãy triển khai theo đúng khung 7 phần trên bản experiment cô lập, giữ nguyên repo chính và bản đối chứng. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.3C nhé.
+````
+
+<a id="p5-05-src-1563"></a>
+
+#### 2.3C · 17/12/2026 · A · TV1 yêu cầu soạn · bản đầu, chưa chạy, được thay sau 2.3R
+
+````text
+Tôi duyệt kết quả Phase 2.3B và approve toàn bộ Option A. Bạn hãy soạn prompt P5-05 Phase 2.3C theo khung 7 phần, ngắn gọn nhưng đầy đủ để tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-1566"></a>
+
+#### 2.3C · 17/12/2026 · D · Codex đề xuất · bản đầu, chưa chạy, được thay sau 2.3R
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.3C
+# Clean Installation & Initial Formatter/Lint Validation
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality Reviewer.
+Hỗ trợ TV1 Lê Quốc Hưng kiểm chứng khả năng cài sạch
+và chạy thực tế Formatter & Lint trên môi trường thử nghiệm
+cô lập, bảo toàn toàn bộ bằng chứng RED/GREEN ban đầu.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Experimental baseline:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- WORK_ROOT: /tmp/gs-p5-05.Fhgttx
+- Bản đối chứng: ${WORK_ROOT}/app
+- Bản cấu hình thử nghiệm: ${WORK_ROOT}/experiment
+- Evidence: PA5/P5-05/evidence/phase-2.3A và phase-2.3B
+- Docker image ID:
+  sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+- Node v22.23.5, npm 10.9.9.
+- Phase 2.3B đã được TV1 APPROVE toàn bộ Option A.
+- Prettier 3.10.3, ESLint 10.17.0, @eslint/js 10.0.1,
+  globals 17.15.0, eslint-plugin-react-hooks 7.1.1.
+- printWidth=100, --max-warnings=0.
+- Phạm vi dự kiến: 118 file Prettier, 103 file ESLint.
+- Experiment có 8 file cấu hình/package thay đổi hợp lệ.
+
+Đọc AGENTS.md, cấu hình experiment và evidence Phase
+2.3A–2.3B trước khi thực hiện.
+
+## 3. Objective
+Kiểm chứng npm ci từ lockfile mới, chạy độc lập bốn gate,
+thu thập số liệu thực tế về lỗi định dạng và lint,
+phân biệt lỗi môi trường/cấu hình với vi phạm source.
+Chưa sửa bất kỳ lỗi nào trong phase này.
+
+## 4. Tasks
+
+4.1. Preflight và tạo clean-check
+- Kiểm tra branch, HEAD, git status, index repository gốc.
+- Xác minh SHA256SUMS Phase 2.3A và 2.3B.
+- Kiểm 324 Git blob hash bản app và SHA256 của
+  8 file cấu hình/package trong experiment.
+- Xác nhận 320 file còn lại không đổi.
+- Kiểm tra WORK_ROOT, ownership, symlink và Docker image ID.
+- Tạo ${WORK_ROOT}/clean-check từ experiment bằng bản sao
+  độc lập, không hardlink, không chứa node_modules, dist,
+  cache, uploads hoặc file môi trường thật.
+- Kiểm tra integrity trước khi cài đặt.
+- Tạo PA5/P5-05/evidence/phase-2.3C/ ngoài repo.
+- Nếu preflight sai, dừng và báo cáo.
+
+4.2. Clean installation
+- Dùng Docker image đã xác minh, UID/GID host,
+  HOME và npm cache riêng, npm registry chính thức.
+- Chỉ mount clean-check với quyền ghi.
+- Mở network egress tạm có label riêng cho bước npm ci.
+
+Chạy tại gốc clean-check:
+  npm --prefix server ci --ignore-scripts
+  npm --prefix client ci
+
+- Ghi log, thời gian, số package, vulnerability và exit code.
+- Gỡ egress ngay sau cài đặt, kể cả khi lỗi.
+- Không dùng --force, --legacy-peer-deps hoặc npm audit fix.
+- Xác minh lockfile và package.json không bị thay đổi.
+- Chạy npm ls --depth=0 và --all offline cho cả hai package.
+- Nếu clean install hoặc dependency integrity thất bại,
+  bảo toàn evidence và dừng trước khi chạy gate.
+
+4.3. Chạy bốn gate độc lập
+Sử dụng Docker --network none, filesystem read-only,
+mount clean-check read-only và vùng tạm riêng nếu cần.
+
+Chạy đúng bốn lệnh từ gốc clean-check:
+
+  npm --prefix server run format:check
+  npm --prefix client run format:check
+  npm --prefix server run lint
+  npm --prefix client run lint
+
+- Chạy đủ bốn gate kể cả khi một gate trả exit code 1.
+- Ghi riêng stdout, stderr, thời gian và exit code từng gate.
+- Không dùng || true để che lỗi.
+- Phân biệt exit code:
+  0 = PASS.
+  1 = Có vi phạm định dạng/lint nếu output xác nhận.
+  2 hoặc lỗi khác = cần phân tích cấu hình/runtime.
+- Không coi mọi exit code khác 0 là bằng chứng RED hợp lệ.
+- Xác minh phiên bản Prettier và ESLint thực tế.
+- Kiểm tra phạm vi file thực sự được công cụ xử lý.
+
+4.4. Thu thập và phân loại kết quả
+- Formatter: tổng file kiểm tra, file cần format,
+  tỷ lệ ảnh hưởng theo package, thư mục và extension.
+- ESLint: tổng file, file có vi phạm, số errors,
+  warnings, rule ID và vị trí file:line:column.
+- Xuất báo cáo ESLint JSON bổ sung bằng cùng cấu hình,
+  phạm vi và --max-warnings=0 để thống kê chính xác.
+- Phân biệt lỗi có thể auto-fix và lỗi cần review thủ công.
+- Kiểm tra riêng JSX, React Hooks, Node globals,
+  browser globals và server/test.
+- Phân nhóm ownership TV1/TV2/TV3 theo AGENTS.md,
+  đánh dấu unresolved nếu chưa xác định.
+- Ghi nhận các file có ảnh hưởng lớn.
+- Chỉ thống kê và phân tích, không thay đổi source.
+
+4.5. Lưu evidence và hậu kiểm
+Lưu tại PA5/P5-05/evidence/phase-2.3C/:
+
+13-preflight.log
+14-clean-check-integrity.log
+15-server-ci.log
+16-client-ci.log
+17-offline-dependencies.log
+18-server-format-check.log
+19-client-format-check.log
+20-server-lint.log
+21-client-lint.log
+22-server-lint.json
+23-client-lint.json
+24-gate-analysis.log
+25-phase23c-summary.log
+SHA256SUMS
+
+- Ghi lệnh, version, exit code, kết quả và SHA256 thực tế.
+- Không lưu credential, token hoặc dữ liệu nhạy cảm.
+- Lưu prompt và phê duyệt Phase 2.3C nguyên văn
+  vào PA5/P5-05/prompts/ nếu có nguồn xác thực.
+- Hậu kiểm toàn bộ source, test, config, lockfile
+  trước/sau khi chạy gate, loại node_modules khỏi diff.
+- Kiểm tra SHA256SUMS của cả Phase 2.3A, 2.3B và 2.3C.
+- Xác nhận không còn container/network tạm của phiên.
+- Giữ app, experiment và clean-check nếu hoàn thành khảo sát
+  để phục vụ Phase 2.3D, kể cả khi gate phát hiện vi phạm.
+- Nếu lỗi hạ tầng, lưu evidence rồi cleanup đúng tài nguyên
+  Phase 2.3C sau khi xác minh ownership.
+
+## 5. Constraints
+- Chỉ ghi vào PA5/P5-05/ và clean-check thuộc WORK_ROOT.
+- Giữ nguyên repository chính, app và experiment.
+- Không sửa source, test, config, lockfile hoặc npm scripts.
+- Không prettier --write, eslint --fix hoặc auto-fix.
+- Không thêm eslint-disable, prettier-ignore, thay rule,
+  hạ severity, nới phạm vi ignore hoặc bỏ file để gate xanh.
+- Không thay printWidth=100 trong phase này.
+- Không npm install bổ sung hoặc npm audit fix.
+- Không chạy HTTP tests, build, seed, reminders.
+- Không tạo PostgreSQL, Mailpit hoặc publish cổng host.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không thay đổi evidence của phase trước.
+- Không git add, commit, push, fetch, pull, merge,
+  rebase, checkout hoặc thao tác GitHub.
+- Không ghi brief.md, AI-LOG.md hoặc tự cấp số nhật ký.
+- Không docker prune.
+- Không tự chuyển sang Phase 2.3D.
+
+## 6. Acceptance Criteria
+- Baseline, experiment và repository chính được bảo toàn.
+- Clean-check được tạo độc lập, đúng integrity.
+- npm ci cả hai package có kết quả và exit code thật.
+- Dependency tree và phiên bản được xác minh offline.
+- Nếu cài sạch thành công, chạy đủ bốn gate độc lập.
+- Có số liệu Formatter và ESLint thực tế theo từng package.
+- Có evidence JSON và danh sách lỗi truy xuất được.
+- Phân biệt PASS, FAIL do vi phạm, ERROR do môi trường
+  hoặc cấu hình và NOT RUN.
+- Không yêu cầu cả bốn gate phải xanh để nghiệm thu
+  phase khảo sát ban đầu.
+- Không chỉnh sửa source hoặc làm yếu gate.
+- Evidence checksum hợp lệ và cleanup được xác minh.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Git status, baseline và preflight integrity.
+2. Kết quả npm ci và dependency verification.
+3. Bảng tổng hợp 4 gate gồm command, số file,
+   thời gian, exit code và nguyên nhân.
+4. Thống kê Prettier theo client/server, extension
+   và tỷ lệ file cần định dạng.
+5. Thống kê ESLint theo rule, error/warning, file,
+   khả năng auto-fix và ownership.
+6. Top 10 file/rule có ảnh hưởng lớn nhất nếu có.
+7. Phân biệt vấn đề cấu hình với vấn đề source.
+8. Evidence, SHA256SUMS, cleanup và hậu kiểm integrity.
+9. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+   Checked và Human decision, chỉ trong báo cáo.
+10. Kết luận READY hoặc NOT READY cho Phase 2.3D
+    và các quyết định cần TV1 phê duyệt.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự sửa lỗi hoặc triển khai phase tiếp theo.
+````
+
+<a id="p5-05-src-1579"></a>
+
+#### 2.3R · 18/12/2026 · B · TV1 yêu cầu rà soát
+
+````text
+Rà soát phần công việc tiếp theo tôi cần làm nhé
+````
+
+<a id="p5-05-src-1622"></a>
+
+#### 2.3R · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả rà soát và approve toàn bộ Option A. Bạn hãy soạn prompt P5-05 Phase 2.3R theo khung 7 phần, ngắn gọn nhưng đầy đủ, bảo toàn evidence cũ và repo chính. Cho tôi review prompt trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-1625"></a>
+
+#### 2.3R · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.3R
+# Khôi phục và xác minh môi trường thử nghiệm Formatter & Lint
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality Reviewer.
+Hỗ trợ TV1 Lê Quốc Hưng khôi phục môi trường thử nghiệm
+P5-05 và xác minh tính tương đương với Phase 2.3A–2.3B.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Baseline thử nghiệm:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- P5-04: PR #74 đang chờ Nhựt review tại lần kiểm tra gần nhất.
+- Phase 2.1, 2.2, 2.3A và 2.3B đã được TV1 duyệt.
+- Môi trường /tmp/gs-p5-05.Fhgttx không còn tồn tại.
+- Evidence và checksum Phase 2.3A–2.3B vẫn còn hợp lệ.
+
+Cấu hình đã duyệt:
+- Node.js v22.23.5, npm 10.9.9.
+- Prettier 3.10.3.
+- ESLint 10.17.0.
+- @eslint/js 10.0.1.
+- globals 17.15.0.
+- eslint-plugin-react-hooks 7.1.1.
+
+Đọc AGENTS.md, kế hoạch TV1, prompt và evidence thực tế
+Phase 2.3A–2.3B trước khi thực hiện.
+Ưu tiên dữ liệu gốc nếu phát hiện thông tin khác biệt.
+
+## 3. Objective
+Khôi phục bản đối chứng và experiment trong môi trường
+cô lập, xác minh khả năng tái lập kết quả Phase 2.3B,
+đồng thời tạo bản sao phục hồi phục vụ Phase 2.3C.
+
+Giữ nguyên repository chính và toàn bộ evidence cũ.
+
+## 4. Tasks
+
+### 4.1. Preflight
+- Ghi nhận branch, HEAD và git status trước khi chạy.
+- Xác minh baseline tồn tại và kiểm tra SHA256SUMS
+  của Phase 2.3A và 2.3B.
+- Xác minh Docker image ID, Node và npm theo evidence cũ.
+- Kiểm tra đủ nguồn để tái tạo cấu hình đã duyệt.
+- Nếu thiếu dữ liệu thiết yếu, dừng báo cáo.
+
+### 4.2. Khôi phục bản đối chứng
+- Tạo thư mục tạm riêng, không ghi đè thư mục cũ.
+- Export đúng baseline bằng git archive.
+- Tạo app/ làm bản đối chứng và experiment/ làm bản thử.
+- Xác minh toàn vẹn 324 file theo phương pháp Phase 2.3A.
+- Giữ app/ nguyên trạng trong suốt quá trình.
+
+### 4.3. Tái tạo experiment
+- Sử dụng đúng Docker image và quy trình Phase 2.3B.
+- Tái tạo 4 file cấu hình và 4 file package/lockfile
+  theo nguồn đã lưu.
+- Cài đúng phiên bản devDependencies đã duyệt bằng
+  --save-dev --save-exact --strict-peer-deps --engine-strict.
+- Server sử dụng --ignore-scripts.
+- Client giữ lifecycle scripts theo Phase 2.3B.
+- Chỉ cho phép Internet trong bước cài dependency.
+- Ngắt egress ngay sau khi cài đặt.
+- Không sử dụng .npmrc hoặc node_modules của host.
+
+### 4.4. Xác minh tính tương đương
+- Kiểm tra npm ls, dependency tree, peer dependencies,
+  engines và tính hợp lệ của cấu hình.
+- Đối chiếu SHA-256 của cả 8 file với
+  evidence/phase-2.3B/11-config-validation.log.
+- Xác minh phạm vi dự kiến:
+  320 file giữ nguyên, 4 file sửa, 4 file mới, 0 file xóa.
+- Kiểm tra dependency cũ và lifecycle scripts phát sinh.
+- Nếu hash khác, phân tích nguyên nhân và ghi nhận
+  dependency drift nếu có bằng chứng.
+- Không tự sửa lockfile để ép khớp checksum.
+- Nếu chưa tương đương, dừng trước Phase 2.3C.
+
+### 4.5. Lưu bản sao và bằng chứng
+- Lưu evidence mới tại:
+  PA5/P5-05/evidence/phase-2.3R/
+- Lưu bản sao 8 file theo đúng cấu trúc tương đối tại:
+  PA5/P5-05/snapshots/phase-2.3R/
+- Tạo SHA256SUMS riêng cho evidence và snapshot,
+  kiểm tra lại sau khi lưu.
+- Ghi baseline SHA, Docker image ID, phiên bản công cụ,
+  lệnh thực tế, exit code và đường dẫn môi trường mới.
+- Lưu prompt thực thi theo quy ước P5-05 hiện có.
+- Không lưu node_modules, credential, npm cache hoặc
+  dữ liệu nhạy cảm.
+- Không ghi đè bất kỳ evidence hoặc snapshot có sẵn nào.
+
+## 5. Constraints
+- Chỉ thao tác trên môi trường thử nghiệm cô lập và
+  các thư mục lưu trữ ngoài repository đã nêu.
+- Không sửa repository chính hoặc bản đối chứng.
+- Không thay đổi evidence Phase 2.3A–2.3B và P5-04.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không chạy npm ci, npm audit fix, Prettier, ESLint,
+  format:write, auto-fix, test hoặc build.
+- Không tự nâng phiên bản hoặc thay đổi rule đã duyệt.
+- Không chỉnh brief.md, AI-LOG.md hoặc tự cấp số mục.
+- Không git add, commit, push, fetch, pull, checkout,
+  merge, rebase, tạo branch hoặc mở PR.
+- Không tác động PR #74.
+- Dọn container và network do phase này tạo sau khi chạy.
+- Nếu thành công, giữ app/ và experiment/ cho Phase 2.3C.
+- Nếu thất bại, bảo toàn log chẩn đoán và chỉ cleanup
+  tài nguyên tạm do phase này tạo.
+- Không tự chuyển sang Phase 2.3C.
+
+## 6. Acceptance Criteria
+- SHA256SUMS cũ kiểm tra thành công trước và sau.
+- Baseline và runtime đúng với Phase 2.3A–2.3B.
+- Bản đối chứng toàn vẹn 324/324 file.
+- DevDependencies đúng phiên bản, không có lỗi
+  dependency tree hoặc peer dependency.
+- Phạm vi thay đổi đúng 8 file đã duyệt.
+- SHA-256 khớp 8/8 file để công nhận tương đương.
+- Snapshot và evidence mới có checksum hợp lệ.
+- Repository chính và git status trước/sau không đổi.
+- Không còn container/network tạm của Phase 2.3R.
+- Không tuyên bố Formatter/Lint PASS khi chưa chạy.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD và git status trước/sau.
+2. Kết quả kiểm tra evidence cũ và môi trường Docker.
+3. Kết quả khôi phục app/ và experiment/.
+4. Bảng đối chiếu 8 file gồm đường dẫn, hash cũ,
+   hash mới và MATCH/MISMATCH.
+5. Kết quả dependency, lockfile và cảnh báo phát sinh.
+6. Đường dẫn experiment, snapshot, evidence và checksum.
+7. Kết quả cleanup và danh sách thao tác chưa thực hiện.
+8. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+   Checked và Human decision, chỉ trong báo cáo.
+9. Kết luận theo một trong ba trạng thái:
+   - RESTORED — VERIFIED
+   - RESTORED — DRIFT DETECTED
+   - BLOCKED
+10. Các quyết định cần TV1 duyệt trước Phase 2.3C.
+
+DỪNG để TV1 review và phê duyệt.
+Không tự thực thi Phase 2.3C.
+````
+
+<a id="p5-05-src-1632"></a>
+
+#### 2.3R · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.3R theo đúng khung 7 phần, bảo toàn evidence cũ và repo chính. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.3C nhé.
+````
+
+<a id="p5-05-src-1709"></a>
+
+#### 2.3C · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt có điều kiện kết quả Phase 2.3R và approve toàn bộ Option A. Bạn hãy soạn prompt P5-05 Phase 2.3C theo khung 7 phần, ngắn gọn nhưng đầy đủ để tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-1712"></a>
+
+#### 2.3C · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.3C
+# Clean Install & Baseline Gate Measurement
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality
+và DevOps Reviewer.
+
+Hỗ trợ TV1 Lê Quốc Hưng kiểm chứng khả năng cài đặt
+sạch và đo hiện trạng Formatter & Lint của GradStudio
+trong môi trường Docker cô lập.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.3R đã được TV1 APPROVE có điều kiện.
+- Snapshot được duyệt:
+  PA5/P5-05/snapshots/phase-2.3R/
+- Evidence cũ:
+  PA5/P5-05/evidence/phase-2.3A/
+  PA5/P5-05/evidence/phase-2.3B/
+  PA5/P5-05/evidence/phase-2.3R/
+
+Runtime và dependency đã duyệt:
+- Node.js v22.23.5, npm 10.9.9.
+- Prettier 3.10.3, ESLint 10.17.0.
+- @eslint/js 10.0.1, globals 17.15.0.
+- eslint-plugin-react-hooks 7.1.1.
+- printWidth=100 là ứng viên ban đầu.
+
+TV1 đã chấp nhận dependency drift tại Phase 2.3R:
+- minimatch 11.0.13 → 11.0.18.
+- @isaacs/nonrecursive-glob-match 1.1.0 → 1.1.9.
+
+Đọc AGENTS.md, kế hoạch TV1, prompt và evidence
+Phase 2.3B–2.3R trước khi thực hiện.
+
+## 3. Objective
+- Xác minh khả năng tái lập môi trường từ snapshot
+  đã duyệt bằng npm ci.
+- Chạy thực tế 4 gate Formatter & Lint.
+- Đo số lượng file cần format, lỗi và cảnh báo lint.
+- Phân loại nguyên nhân và phạm vi ảnh hưởng.
+- Cung cấp dữ liệu cho Phase 2.3D và Phase 2.4.
+
+Chưa sửa lỗi hoặc thay đổi cấu hình.
+
+## 4. Tasks
+
+### 4.1. Preflight và dựng môi trường
+- Ghi nhận branch, HEAD, git status và Git index.
+- Kiểm tra SHA256SUMS của evidence cũ và snapshot.
+- Xác minh Docker image ID theo Phase 2.3R,
+  Node.js và npm đúng phiên bản.
+- Tạo WORK_ROOT riêng bằng mktemp.
+- Export baseline bằng git archive vào app/.
+- Xác minh 324/324 Git blobs.
+- Tạo clean-check/ độc lập từ app/, không hardlink.
+- Khôi phục đúng 8 file từ snapshot Phase 2.3R.
+- Kiểm tra hash 8/8 và phạm vi 320 file giữ nguyên,
+  4 file sửa, 4 file mới, 0 file xóa.
+
+Nếu preflight không đạt, dừng và báo cáo.
+
+### 4.2. Clean install
+Sử dụng Docker image đã xác minh, UID/GID host,
+HOME và npm cache riêng, không dùng ~/.npmrc host.
+
+Chạy trên clean-check/:
+
+- Server:
+  npm --prefix server ci --ignore-scripts
+
+- Client:
+  npm --prefix client ci
+
+Yêu cầu:
+- Chỉ sử dụng npm registry chính thức.
+- Chỉ mở egress tạm trong bước npm ci.
+- Ngắt egress ngay sau cài đặt, kể cả khi lỗi.
+- Không chạy npm install hoặc tái tạo lockfile.
+- Ghi log, exit code và cảnh báo vulnerability.
+- Kiểm tra npm ls --depth=0 --offline và
+  npm ls --all --offline cho từng package.
+- Xác minh lại phiên bản dependency và hash 8 file.
+
+Nếu npm ci hoặc dependency verification thất bại,
+lưu bằng chứng, cleanup và dừng trước khi chạy gate.
+
+### 4.3. Chạy 4 gate thực tế
+
+Sử dụng Docker --network none, chạy độc lập:
+
+1. npm --prefix server run format:check
+2. npm --prefix client run format:check
+3. npm --prefix server run lint
+4. npm --prefix client run lint
+
+Yêu cầu:
+- Chạy nguyên bản npm scripts đã duyệt.
+- Thu thập stdout, stderr và exit code riêng.
+- Không để một gate phát hiện vi phạm thông thường
+  ngăn các gate còn lại được chạy.
+- Không làm mất exit code qua tee, pipeline hoặc !.
+- Phân biệt vi phạm source với lỗi cấu hình,
+  parsing, dependency hoặc runtime.
+- Nếu cần, chạy thêm lệnh chẩn đoán read-only bằng
+  binary local với cùng cấu hình và phạm vi.
+- Không sử dụng npx có khả năng tải package.
+- Không format --write, --fix hoặc suppression.
+
+### 4.4. Phân tích kết quả
+
+Formatter:
+- Tổng file được kiểm tra thực tế.
+- Số file đạt và cần định dạng theo package.
+- Phân nhóm JS, JSX, MJS, CSS, JSON, HTML.
+- Đối chiếu phạm vi dự kiến 118 file.
+- Thống kê theo ownership TV1, TV2, TV3 và shared.
+
+ESLint:
+- Tổng file được kiểm tra thực tế.
+- Tổng errors, warnings, fatal errors.
+- Thống kê theo rule và package.
+- Phân biệt lỗi source, React Hooks, globals,
+  parser và cấu hình.
+- Đối chiếu phạm vi dự kiến 103 file.
+- Ghi nhận tác động của --max-warnings=0.
+
+Không suy diễn số liệu khi công cụ không cung cấp.
+Không coi lỗi cấu hình là bằng chứng RED hợp lệ.
+Không tự động coi kết quả baseline là đã hoàn thành
+yêu cầu RED/GREEN của rubric.
+
+### 4.5. Evidence và cleanup
+
+Lưu ngoài repository tại:
+PA5/P5-05/evidence/phase-2.3C/
+
+Bao gồm:
+- Preflight và export integrity.
+- Server/client npm ci.
+- Dependency verification.
+- Output và exit code riêng của 4 gate.
+- Kết quả chẩn đoán có cấu trúc nếu cần.
+- Tổng hợp thống kê, ownership và source integrity.
+- SHA256SUMS và kết quả kiểm tra checksum.
+
+Lưu prompt và phê duyệt nguyên văn theo quy ước
+PA5/P5-05/prompts/.
+
+Kiểm tra lại:
+- Evidence và snapshot cũ không thay đổi.
+- app/ vẫn khớp 324 Git blobs.
+- clean-check/ không thay đổi source, cấu hình
+  hoặc lockfile ngoài node_modules.
+- Repository chính và Git index không đổi.
+
+Dọn container và network do phase này tạo.
+Nếu kiểm chứng môi trường thành công, giữ app/
+và clean-check/ cho Phase 2.3D, kể cả khi gate
+phát hiện vi phạm source thông thường.
+Nếu lỗi hạ tầng nghiêm trọng, bảo toàn log và
+cleanup đúng tài nguyên thuộc phiên.
+
+## 5. Constraints
+- Chỉ thao tác trong WORK_ROOT cô lập và thư mục
+  P5-05 ngoài repository đã được phép.
+- Không sửa repo chính, app/ hoặc snapshot gốc.
+- Không sửa source, test, rule, scripts và lockfile.
+- Không đổi printWidth hoặc thử printWidth=120.
+- Không npm audit fix, npm install, --force,
+  --legacy-peer-deps hoặc nâng phiên bản.
+- Không chạy test, build, seed hoặc reminders.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không sửa brief.md, AI-LOG.md, AGENTS.md và CI.
+- Không tác động PR #74 hoặc các PR khác.
+- Không git add, commit, push, fetch, pull, checkout,
+  merge, rebase hoặc tạo branch.
+- Không tự cấp số mục AI-LOG.
+- Không tự chuyển sang Phase 2.3D.
+
+## 6. Acceptance Criteria
+- Baseline 324/324 Git blobs hợp lệ.
+- Snapshot Phase 2.3R khớp 8/8 trước và sau.
+- npm ci server và client exit 0.
+- Dependency tree hợp lệ, không có drift mới.
+- Bốn gate được chạy với exit code thực tế nếu
+  môi trường và cấu hình cho phép.
+- Có thống kê Formatter và ESLint truy xuất được.
+- Phân biệt rõ lỗi source và lỗi công cụ.
+- Không sửa lỗi để tạo kết quả GREEN giả.
+- Evidence và checksum hợp lệ.
+- Repository chính, snapshot và evidence cũ nguyên vẹn.
+- Không còn container/network tạm.
+
+Gate phát hiện vi phạm source không đồng nghĩa
+Phase 2.3C thất bại nếu việc đo lường hợp lệ.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD, git status và preflight.
+2. WORK_ROOT, baseline và snapshot integrity.
+3. Kết quả npm ci, dependency và vulnerability.
+4. Bảng 4 gate gồm command, exit code, trạng thái
+   và nguyên nhân.
+5. Thống kê Formatter theo package và loại file.
+6. Thống kê ESLint theo rule, errors và warnings.
+7. Phạm vi ảnh hưởng TV1, TV2, TV3 và shared.
+8. Rủi ro và đề xuất xử lý theo mức ưu tiên.
+9. Evidence, checksum, cleanup và source integrity.
+10. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+    Checked và Human decision, chỉ trong báo cáo.
+11. Kết luận theo một trong các trạng thái:
+    - BASELINE MEASURED — ALL GREEN
+    - BASELINE MEASURED — VIOLATIONS FOUND
+    - PARTIAL — CONFIGURATION ISSUE
+    - BLOCKED — ENVIRONMENT ISSUE
+12. Các quyết định cần TV1 duyệt trước Phase 2.3D.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự sửa lỗi hoặc triển khai phase tiếp theo.
+````
+
+<a id="p5-05-src-1721"></a>
+
+#### 2.3C · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.3C theo đúng khung 7 phần, bảo toàn repo chính và snapshot Phase 2.3R. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.3D nhé.
+````
+
+<a id="p5-05-src-1813"></a>
+
+#### 2.3D · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.3C và approve toàn bộ 6 Option A. Bạn hãy soạn prompt P5-05 Phase 2.3D — So sánh Prettier printWidth 100 và 120 theo khung 7 phần, ngắn gọn nhưng đầy đủ để tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-1816"></a>
+
+#### 2.3D · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.3D
+# So sánh Prettier printWidth 100 và 120
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality Reviewer.
+Hỗ trợ TV1 Lê Quốc Hưng lựa chọn cấu hình Prettier
+phù hợp với GradStudio, cân bằng khả năng đọc,
+quy mô thay đổi và rủi ro xung đột Git.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.3R và 2.3C đã được TV1 duyệt.
+- WORK_ROOT: /tmp/gs-p5-05-23c.hy43kc6d/
+- app/: Bản đối chứng.
+- clean-check/: Bản đã cài sạch tại Phase 2.3C.
+- Snapshot: PA5/P5-05/snapshots/phase-2.3R/
+- Node.js v22.23.5, npm 10.9.9.
+- Prettier 3.10.3.
+
+Kết quả baseline Phase 2.3C:
+- Prettier: 118 file, 84 file cần format.
+- Server: 41/54 file cần format.
+- Client: 43/64 file cần format.
+- ESLint: 103 file, 3 errors, 7 warnings.
+- Không có fatal error hoặc lỗi môi trường.
+
+Đọc AGENTS.md, kế hoạch TV1 và evidence Phase 2.3R–2.3C
+trước khi thực hiện.
+
+## 3. Objective
+So sánh khách quan printWidth=100 và printWidth=120
+trên cùng baseline, cùng phiên bản Prettier và cùng
+phạm vi 118 file.
+
+Đề xuất phương án phù hợp để TV1 phê duyệt trước
+Phase 2.4. Chưa áp dụng vào repository chính.
+
+## 4. Tasks
+
+### 4.1. Preflight
+- Ghi nhận branch, HEAD, git status và Git index.
+- Kiểm tra checksum evidence cũ và snapshot 8/8.
+- Xác minh app/ khớp 324 Git blobs.
+- Xác minh clean-check/ khớp baseline và snapshot.
+- Kiểm tra Docker image, Node, npm và Prettier
+  đúng phiên bản Phase 2.3C.
+- Nếu môi trường bị mất hoặc sai integrity,
+  dừng báo cáo, không tự cài đặt lại.
+
+### 4.2. Tạo hai bản thử nghiệm cô lập
+Tạo hai thư mục độc lập từ clean-check/:
+
+- width-100/
+- width-120/
+
+Yêu cầu:
+- Không sử dụng hardlink cho file có thể bị ghi.
+- Không ghi đè thư mục đã tồn tại.
+- Giữ nguyên toàn bộ cấu hình đã duyệt.
+- Chỉ thay đổi printWidth thành 120 ở width-120/.
+- Xác minh hai bản có đầu vào tương đương,
+  ngoại trừ giá trị printWidth.
+- Sử dụng binary Prettier local đã cài tại Phase 2.3C.
+- Chạy Docker --network none trong toàn bộ thử nghiệm.
+
+### 4.3. Đo lường từng phương án
+Thực hiện độc lập cho width-100 và width-120:
+
+1. Chạy format:check trước khi định dạng.
+2. Chạy Prettier --write trên đúng phạm vi
+   npm scripts đã duyệt của server và client.
+3. Thống kê diff so với đầu vào chưa format.
+4. Chạy lại format:check.
+5. Ghi nhận checksum sau lần format đầu tiên.
+6. Chạy Prettier --write lần hai và đối chiếu checksum
+   để kiểm chứng idempotency.
+
+Thu thập stdout, stderr và exit code từng bước.
+Chỉ cho phép --write trong hai bản thử nghiệm.
+
+### 4.4. So sánh kết quả
+Lập bảng so sánh hai phương án theo:
+
+- Tổng file được kiểm tra và cần format.
+- Số file thực tế thay đổi.
+- Số dòng thêm, xóa và tổng churn (added + deleted).
+- Số liệu theo server/client và loại file.
+- Phạm vi ảnh hưởng TV1, TV2, TV3 và shared.
+- Số file test bị thay đổi.
+- Top 10 file có diff lớn nhất.
+- Số file và dòng khác biệt trực tiếp giữa hai phương án.
+- Kết quả format:check sau định dạng.
+- Tính ổn định khi format lần hai.
+
+Dùng git diff --no-index hoặc phương pháp tương đương.
+Phân biệt exit code 1 do có diff với lỗi thực thi.
+Loại node_modules, cache, evidence và thay đổi
+printWidth có chủ đích khỏi thống kê format diff.
+
+Đối chiếu width-100 với baseline 84/118 file
+của Phase 2.3C. Nếu khác, phân tích nguyên nhân.
+
+### 4.5. Đánh giá chất lượng và rủi ro
+- Review một số diff tiêu biểu của JSX, JS, MJS,
+  CSS, React component và HTTP test.
+- Đánh giá khả năng đọc, mức độ xuống dòng,
+  biểu thức dài và JSX lồng nhau.
+- Đánh giá rủi ro merge conflict theo ownership.
+- Kiểm tra file ngoài phạm vi không bị thay đổi.
+- Phân biệt thay đổi định dạng với dấu hiệu
+  thay đổi có thể ảnh hưởng hành vi.
+- Không khẳng định tương đương hành vi ứng dụng
+  khi chưa chạy test và build.
+- Không mặc định phương án ít diff hơn là tốt hơn.
+
+### 4.6. Evidence và cleanup
+Lưu bằng chứng ngoài repository tại:
+
+PA5/P5-05/evidence/phase-2.3D/
+
+Bao gồm:
+- Preflight và integrity.
+- Log từng phương án, lệnh và exit code.
+- Diff stat, numstat và danh sách file thay đổi.
+- Bảng so sánh tổng hợp và ownership.
+- Kết quả idempotency.
+- SHA256SUMS và kiểm tra checksum.
+
+Lưu prompt và phê duyệt nguyên văn theo quy ước P5-05.
+
+Xác minh app/, clean-check/, snapshot, evidence cũ,
+repository chính và Git index không thay đổi.
+
+Dọn container tạm thuộc phase.
+Nếu thành công, giữ hai bản thử nghiệm để TV1 review.
+Nếu lỗi, bảo toàn evidence và cleanup đúng phạm vi.
+
+## 5. Constraints
+- Chỉ ghi trong hai bản thử nghiệm và thư mục
+  lưu trữ P5-05 được phép.
+- Không sửa repository chính, app/ hoặc clean-check/.
+- Không thay đổi snapshot và evidence cũ.
+- Không Internet, npm install, npm ci hoặc npx tải package.
+- Không thay đổi dependency, lockfile hoặc npm scripts.
+- Không thay đổi các lựa chọn Prettier khác.
+- Không chạy ESLint, ESLint --fix hoặc sửa 3 errors
+  và 7 warnings của Phase 2.3C.
+- Không sửa thủ công source hoặc test.
+- Không chạy test, build, seed hoặc reminders.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không sửa AGENTS.md, brief.md, AI-LOG.md hoặc CI.
+- Không tác động PR #74 hay các PR khác.
+- Không git add, commit, push, fetch, pull, checkout,
+  merge, rebase hoặc tạo branch.
+- Không tự cấp số AI-LOG.
+- Không tự chuyển sang Phase 2.4.
+
+## 6. Acceptance Criteria
+- Baseline, snapshot và evidence cũ được bảo toàn.
+- Hai phương án có đầu vào tương đương.
+- Cùng phiên bản Prettier và phạm vi 118 file.
+- Có số liệu diff thực tế của cả hai phương án.
+- Có thống kê theo package, loại file và ownership.
+- format:check sau định dạng exit 0 cho cả hai package
+  ở từng phương án hoặc giải thích rõ nguyên nhân lỗi.
+- Kiểm chứng idempotency bằng checksum.
+- Không thay đổi file ngoài phạm vi định dạng.
+- Có đề xuất dựa trên số liệu và review khả năng đọc.
+- Evidence mới có checksum hợp lệ.
+- Repository chính và Git index không đổi.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD, git status và preflight.
+2. Môi trường và tính tương đương của hai bản thử.
+3. Bảng so sánh tổng thể width-100 và width-120.
+4. Thống kê diff theo package và loại file.
+5. Thống kê ownership và file test bị ảnh hưởng.
+6. Top 10 file có diff lớn nhất.
+7. Một số ví dụ diff tiêu biểu và nhận xét khả năng đọc.
+8. Kết quả format:check và idempotency.
+9. Rủi ro merge conflict và đề xuất phối hợp thành viên.
+10. Evidence, checksum, cleanup và integrity.
+11. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+    Checked và Human decision, chỉ trong báo cáo.
+12. Khuyến nghị một trong ba phương án:
+    - RECOMMEND WIDTH 100
+    - RECOMMEND WIDTH 120
+    - INCONCLUSIVE — NEED HUMAN REVIEW
+13. Các quyết định cần TV1 duyệt trước Phase 2.4.
+
+DỪNG để TV1 review và lựa chọn printWidth.
+Không tự áp dụng cấu hình vào repo chính.
+Không tự triển khai Phase 2.4.
+````
+
+<a id="p5-05-src-1825"></a>
+
+#### 2.3D · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.3D theo đúng khung 7 phần, chỉ thử nghiệm trên hai bản sao cô lập, bảo toàn repo chính và evidence cũ. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.4 nhé.
+````
+
+<a id="p5-05-src-1911"></a>
+
+#### 2.4A · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.3D và approve toàn bộ 7 Option A, chốt printWidth=120. Bạn hãy soạn prompt P5-05 Phase 2.4A theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ khảo sát local read-only. Cho tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-1914"></a>
+
+#### 2.4A · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.4A
+# Rà soát Formatter, CSS, HTTP tests và ownership
+# LOCAL READ-ONLY
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality
+Reviewer, hỗ trợ TV1 Lê Quốc Hưng đánh giá phạm vi
+áp dụng Prettier và rủi ro tích hợp GradStudio PA#5.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.3D đã được TV1 APPROVE.
+- TV1 đã chốt printWidth=120.
+- Prettier 3.10.3.
+- Snapshot: PA5/P5-05/snapshots/phase-2.3R/
+- Evidence: PA5/P5-05/evidence/phase-2.3D/
+- WORK_ROOT: /tmp/gs-p5-05-23c.hy43kc6d/
+
+Kết quả Width 120:
+- 118 file kiểm tra, 78 file cần format.
+- Tổng diff: +11.641/-8.121, churn 19.762 dòng.
+- CSS: 9 file, churn 15.566 dòng.
+- client/src/styles.css: churn 7.744 dòng.
+- HTTP tests và support: 17 file, churn 735 dòng.
+- Format check và idempotency đã đạt.
+- ESLint còn 3 errors, 7 warnings, dành cho Phase 2.4B.
+
+Đọc AGENTS.md, kế hoạch TV1–TV3, rubric PA5,
+cấu hình và evidence liên quan trước khi phân tích.
+
+## 3. Objective
+Xác định phạm vi Formatter hợp lý, nguồn gốc các file CSS,
+ownership và nguy cơ xung đột với công việc TV2, TV3.
+
+Cung cấp cơ sở để TV1 quyết định phạm vi chính thức
+trước khi khắc phục và tích hợp P5-05.
+
+## 4. Tasks
+
+### 4.1. Preflight và integrity
+- Kiểm tra branch, HEAD, git status và Git index.
+- Xác minh checksum evidence 2.3C, 2.3D và snapshot 2.3R.
+- Kiểm tra trạng thái WORK_ROOT và các bản thử nghiệm.
+- Phân biệt baseline thử nghiệm với repo hiện tại.
+- Nếu thư mục tạm không còn, tiếp tục phân tích từ
+  evidence và Git objects hiện có, ghi rõ giới hạn.
+- Không tự dựng lại môi trường.
+
+### 4.2. Rà soát phạm vi Formatter
+- Đối chiếu danh sách 118 file với npm scripts,
+  .prettierignore và cấu hình đã duyệt.
+- Phân loại source, test, config, CSS, generated,
+  vendor, legacy và file chưa rõ trạng thái.
+- Xác định file nên INCLUDE, EXCLUDE hoặc NEEDS REVIEW.
+- Đối chiếu yêu cầu rubric với lựa chọn kỹ thuật nhóm.
+- Không đề xuất loại file chỉ vì diff lớn.
+
+### 4.3. Điều tra CSS
+Tập trung vào client/src/styles.css và các CSS
+có churn lớn tại Phase 2.3D.
+
+- Rà import graph từ index.html, main.jsx,
+  App.jsx, component, CSS @import và Vite config.
+- Kiểm tra tham chiếu trực tiếp, gián tiếp,
+  dynamic import và đường dẫn liên quan.
+- Rà lịch sử Git local để xác định nguồn gốc,
+  quá trình tách CSS và dấu hiệu legacy/generated.
+- So sánh nội dung styles.css với styles/*.css,
+  nhận diện phần trùng lặp và khác biệt đáng chú ý.
+- Phân loại ACTIVE, LEGACY CANDIDATE, GENERATED
+  hoặc UNCONFIRMED kèm bằng chứng và độ tin cậy.
+- Không kết luận file không sử dụng chỉ vì
+  không tìm thấy import trực tiếp.
+- Ước tính tác động diff nếu giữ hoặc loại file
+  dựa trên số liệu 2.3D, không chạy lại formatter.
+
+### 4.4. Rà HTTP tests và ownership
+- Thống kê 17 file test/support bị ảnh hưởng.
+- Review diff tiêu biểu giữa clean-check và width-120
+  nếu hai bản còn nguyên vẹn.
+- Xác định thay đổi có nguy cơ ảnh hưởng assertion,
+  test fixture, chuỗi, snapshot hoặc hành vi kiểm thử.
+- Đối chiếu phạm vi P5-06 của Kiệt.
+- Giữ test trong phạm vi Formatter và Lint
+  theo quyết định TV1 đã duyệt.
+- Không xác nhận tương đương hành vi khi chưa chạy test.
+
+### 4.5. Phân tích ownership và xung đột
+- Đối chiếu AGENTS.md, kế hoạch thành viên,
+  cấu trúc module và lịch sử Git local.
+- Thống kê file và churn theo TV1, TV2, TV3,
+  shared và chưa xác định.
+- Phân biệt ownership chính thức với suy luận.
+- Xác định các file cần Kiệt hoặc Nhựt xác nhận.
+- Rà nguy cơ xung đột với P5-06, P5-07
+  và các công việc song song theo kế hoạch.
+- Không suy diễn trạng thái remote từ Git local.
+
+### 4.6. Đề xuất phương án tích hợp
+So sánh tối thiểu ba phương án:
+
+A. Giữ toàn bộ phạm vi 118 file.
+B. Giữ CSS active, loại legacy/generated nếu
+   có đủ bằng chứng và được TV1 duyệt.
+C. Giữ phạm vi đầy đủ nhưng tách commit CSS,
+   source và test để giảm khó khăn khi review.
+
+Với mỗi phương án, đánh giá:
+- Số file, churn dự kiến và phạm vi ownership.
+- Mức đáp ứng rubric và khả năng kiểm chứng.
+- Rủi ro conflict, review và bảo trì.
+- Ưu điểm, hạn chế và điều kiện áp dụng.
+
+Đề xuất phương án phù hợp nhất và soạn nháp
+tin nhắn riêng cho Kiệt, Nhựt để xác nhận phạm vi.
+Không tự gửi tin nhắn.
+
+## 5. Constraints
+- LOCAL READ-ONLY, không thay đổi bất kỳ file nào.
+- Không tạo thư mục, evidence, snapshot hoặc bản nháp.
+- Không sửa repo, WORK_ROOT hoặc evidence cũ.
+- Không Internet, GitHub hoặc Docker.
+- Không npm install, npm ci, npx hoặc npm audit.
+- Không chạy Prettier, ESLint, test, build hoặc auto-fix.
+- Không sửa source, CSS, test, cấu hình, lockfile,
+  .prettierignore, AGENTS.md, brief.md hoặc AI-LOG.md.
+- Không xóa hoặc di chuyển file legacy.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không git add, commit, push, fetch, pull, checkout,
+  merge, rebase hoặc tạo branch.
+- Không tự cấp số AI-LOG.
+- Không xử lý 3 ESLint errors và 7 warnings.
+- Không tự chuyển sang Phase 2.4B.
+
+## 6. Acceptance Criteria
+- Có số liệu truy xuất được từ evidence hoặc Git local.
+- Làm rõ phạm vi 118 file và 78 file cần format.
+- Có kết luận hoặc giới hạn xác minh về styles.css.
+- Có bảng INCLUDE/EXCLUDE/NEEDS REVIEW kèm lý do.
+- Có đánh giá tác động tới 17 file test/support.
+- Có ownership và nguy cơ conflict theo thành viên.
+- Có so sánh phương án tích hợp dựa trên số liệu.
+- Phân biệt quan sát, suy luận và đề xuất.
+- Không tuyên bố test/build PASS khi chưa chạy.
+- Repository, snapshot và evidence không thay đổi.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD, git status trước/sau và integrity.
+2. Bảng phạm vi Formatter hiện tại.
+3. Kết quả điều tra styles.css và CSS liên quan.
+4. Bảng INCLUDE/EXCLUDE/NEEDS REVIEW.
+5. Thống kê và rủi ro HTTP tests, fixtures, support.
+6. Bảng ownership và nguy cơ conflict TV1–TV3.
+7. So sánh ba phương án tích hợp, gồm số liệu diff.
+8. Khuyến nghị phạm vi Formatter và cách tách commit.
+9. Tin nhắn dự thảo riêng cho Kiệt và Nhựt.
+10. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+    Checked và Human decision, chỉ trong báo cáo.
+11. Các quyết định cần TV1 và thành viên xác nhận
+    trước khi triển khai các phase tiếp theo.
+
+DỪNG để TV1 review và phê duyệt.
+Không tự sửa file, gửi tin nhắn hoặc triển khai Phase 2.4B.
+````
+
+<a id="p5-05-src-1921"></a>
+
+#### 2.4A · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.4A theo đúng khung 7 phần, chỉ khảo sát local read-only, bảo toàn repo chính và evidence cũ. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.4B nhé.
+````
+
+<a id="p5-05-src-1978"></a>
+
+#### 2.4B · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.4A và approve toàn bộ 7 Option A. Bạn hãy soạn prompt P5-05 Phase 2.4B theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ khảo sát local read-only. Cho tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-1981"></a>
+
+#### 2.4B · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.4B
+# Phân tích 3 ESLint errors và 7 warnings
+# LOCAL READ-ONLY
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality
+Reviewer, có kinh nghiệm Express, React Hooks,
+ESLint Flat Config và regression testing.
+
+Hỗ trợ TV1 Lê Quốc Hưng xác định nguyên nhân và
+phương án khắc phục các vi phạm ESLint của GradStudio.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.4A đã được TV1 APPROVE.
+- Prettier 3.10.3, printWidth=120 đã chốt.
+- ESLint 10.17.0, @eslint/js 10.0.1.
+- eslint-plugin-react-hooks 7.1.1.
+- Snapshot: PA5/P5-05/snapshots/phase-2.3R/
+- Evidence: PA5/P5-05/evidence/phase-2.3C/
+- WORK_ROOT: /tmp/gs-p5-05-23c.hy43kc6d/
+
+Baseline ESLint đã kiểm chứng:
+- 103 file kiểm tra.
+- Server: 1 error.
+- Client: 2 errors, 7 warnings.
+- Fatal errors: 0.
+- --max-warnings=0.
+
+Các quyết định đã duyệt:
+- Giữ HTTP tests và support trong phạm vi gate.
+- Dự kiến loại CSS tổng hợp sau xác nhận của nhóm.
+- Tách commit Formatter, ESLint và sửa lỗi.
+- Chưa sửa source thuộc TV2, TV3 khi chưa xác nhận.
+
+Đọc AGENTS.md, kế hoạch TV1–TV3, rubric PA5,
+cấu hình ESLint và evidence liên quan trước khi phân tích.
+
+## 3. Objective
+Xác định nguyên nhân gốc của từng vi phạm ESLint,
+phân biệt lỗi logic, cảnh báo tiềm ẩn và vấn đề cấu hình.
+
+Đề xuất phương án sửa tối thiểu, bảo toàn hành vi
+ứng dụng và cung cấp cơ sở để TV1 duyệt Phase 2.4C.
+
+## 4. Tasks
+
+### 4.1. Preflight và xác minh baseline
+- Kiểm tra branch, HEAD, git status và Git index.
+- Xác minh checksum evidence 2.3C, 2.3D và snapshot 2.3R.
+- Đọc ESLint JSON và output thực tế Phase 2.3C.
+- Đối chiếu đúng 3 errors, 7 warnings, 0 fatal errors.
+- Rà cấu hình ESLint, phạm vi file và rule hiện hành.
+- Phân biệt baseline thử nghiệm với source hiện tại.
+- Nếu thư mục tạm không còn, sử dụng evidence và
+  Git objects hiện có, ghi rõ giới hạn phân tích.
+
+### 4.2. Phân tích Server — 1 error
+
+server/src/errors.mjs:28
+Rule: no-unused-vars
+Biến: _next
+
+- Rà errorHandler và cách đăng ký middleware trong app.
+- Xác định vai trò chữ ký bốn tham số của Express.
+- Kiểm tra quy ước tham số không sử dụng hiện tại.
+- So sánh các phương án xử lý bằng source hoặc
+  cấu hình rule có phạm vi giới hạn.
+- Đánh giá nguy cơ làm yếu rule và ảnh hưởng rubric.
+- Không đề xuất xóa tham số làm thay đổi cơ chế
+  nhận diện error-handling middleware.
+
+### 4.3. Phân tích Client — 2 errors
+
+A. client/src/api/client.js:51
+Rule: no-useless-assignment
+
+- Rà luồng gán và sử dụng biến data.
+- Phân tích response JSON, response rỗng, lỗi parse,
+  HTTP error và cơ chế xử lý lỗi API.
+- Đề xuất thay đổi tối thiểu để loại bỏ phép gán dư
+  mà vẫn bảo toàn kết quả và xử lý ngoại lệ.
+
+B. client/src/pages/admin/AdminBookingDetailPage.jsx:144
+Rule: preserve-caught-error
+
+- Rà luồng try/catch và nguyên nhân ném lỗi mới.
+- Đánh giá phương án giữ nguyên lỗi gốc hoặc dùng cause.
+- Kiểm tra ảnh hưởng tới thông báo UI, mã lỗi,
+  dữ liệu nhạy cảm và khả năng tương thích.
+- Xác định nội dung cần TV3 Nhựt xác nhận.
+
+### 4.4. Phân tích React Hooks — 7 warnings
+
+A. CustomerChatPage.jsx — 6 warnings
+- Dòng 34, 35, 36: conversations, services, packages.
+- Dòng 216, 231: dependency requestForm.
+
+B. StaffJobsPage.jsx — 1 warning
+- Dòng 48: jobs.
+
+Đối với từng cảnh báo:
+- Đọc đầy đủ component và custom hooks liên quan,
+  đặc biệt useForm, useFetch, useEffect và useMemo.
+- Xác định nguồn dữ liệu, identity của object/array,
+  dependency và chu kỳ render.
+- Phân tích stale closure, render loop, gọi API lặp,
+  reset form hoặc mất dữ liệu người dùng.
+- So sánh phương án phù hợp như stable fallback,
+  useMemo, useCallback, destructuring dependency
+  hoặc điều chỉnh logic effect khi có căn cứ.
+- Kiểm tra tính ổn định của callback trước khi
+  đề xuất thêm dependency.
+- Không mặc định thêm toàn bộ requestForm vào
+  dependency array là phương án an toàn.
+- Xác định cảnh báo có chung nguyên nhân để tránh
+  sửa lặp hoặc thay đổi quá mức.
+
+### 4.5. Đề xuất phương án khắc phục
+Với mỗi lỗi hoặc nhóm cảnh báo, cung cấp:
+- File, dòng, rule, severity và ownership.
+- Nguyên nhân gốc và bằng chứng từ source.
+- Phương án khuyến nghị và phương án thay thế.
+- Đoạn code minh họa ngắn trước/sau nếu cần,
+  chỉ trình bày trong báo cáo.
+- Rủi ro thay đổi hành vi theo High/Medium/Low.
+- Kiểm thử hồi quy cần thực hiện sau khi sửa.
+- Quyết định cần TV1, TV2 hoặc TV3 xác nhận.
+
+Ưu tiên sửa nguyên nhân gốc, thay đổi tối thiểu
+và giữ nguyên mức nghiêm ngặt của gate.
+
+### 4.6. Đối chiếu rubric và chuẩn bị Phase 2.4C
+- Đánh giá phương án sửa source và điều chỉnh rule
+  theo yêu cầu gate có khả năng phát hiện vi phạm.
+- Xác định trường hợp ngoại lệ cấu hình có căn cứ,
+  phạm vi áp dụng và yêu cầu ghi nhận lý do.
+- Đề xuất thứ tự sửa theo ownership và mức rủi ro.
+- Lập ma trận regression test dự kiến cho backend,
+  API client, admin booking, customer chat và staff jobs.
+- Đề xuất cách kiểm chứng ESLint RED/GREEN thực tế
+  trong phase sau, chưa thực thi.
+- Soạn nháp nội dung trao đổi kỹ thuật với Kiệt
+  và Nhựt nếu cần, không tự gửi.
+
+## 5. Constraints
+- LOCAL READ-ONLY, không thay đổi bất kỳ file nào.
+- Không tạo thư mục, evidence hoặc bản nháp mới.
+- Không sửa repo, WORK_ROOT, snapshot hoặc evidence cũ.
+- Không Internet, GitHub hoặc Docker.
+- Không npm install, npm ci, npx hoặc npm audit.
+- Không chạy ESLint, Prettier, test, build hoặc auto-fix.
+- Không thực thi mã ứng dụng.
+- Không sửa source, test, dependency, lockfile,
+  ESLint config, AGENTS.md, brief.md hoặc AI-LOG.md.
+- Không tắt rule, thêm eslint-disable hoặc nới
+  --max-warnings=0 để đạt GREEN.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không git add, commit, push, fetch, pull, checkout,
+  merge, rebase hoặc tạo branch.
+- Không tự cấp số AI-LOG.
+- Không tự chuyển sang Phase 2.4C.
+
+## 6. Acceptance Criteria
+- Đối chiếu đầy đủ 3 errors và 7 warnings.
+- Có nguyên nhân và bằng chứng source cho từng nhóm.
+- Phân biệt lỗi thực tế với rủi ro chưa kiểm chứng.
+- Bảo toàn chữ ký Express error middleware.
+- Có phân tích dependency identity và React Hooks.
+- Có phương án sửa tối thiểu, ownership và regression test.
+- Không đề xuất làm yếu gate thiếu căn cứ.
+- Không tuyên bố lỗi đã được sửa hoặc gate PASS.
+- Repository, snapshot và evidence trước/sau không đổi.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD, git status và integrity.
+2. Bảng tổng hợp đầy đủ 10 vi phạm ESLint.
+3. Phân tích server errorHandler.
+4. Phân tích hai lỗi JavaScript/React client.
+5. Phân tích bảy cảnh báo React Hooks.
+6. Bảng phương án sửa, rủi ro và code minh họa.
+7. Ownership và nội dung cần Kiệt, Nhựt xác nhận.
+8. Ma trận regression test và kế hoạch RED/GREEN.
+9. Đánh giá mức đáp ứng rubric của phương án đề xuất.
+10. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+    Checked và Human decision, chỉ trong báo cáo.
+11. Các quyết định cần TV1 duyệt trước Phase 2.4C.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự sửa lỗi, gửi tin nhắn hoặc chuyển phase.
+````
+
+<a id="p5-05-src-1988"></a>
+
+#### 2.4B · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.4B theo đúng khung 7 phần, chỉ khảo sát local read-only, bảo toàn repo chính và evidence cũ. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.4C nhé.
+````
+
+<a id="p5-05-src-2034"></a>
+
+#### 2.4C · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.4B và approve toàn bộ 8 Option A. Bạn hãy soạn prompt P5-05 Phase 2.4C theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ lập kế hoạch local read-only. Cho tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-2037"></a>
+
+#### 2.4C · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.4C
+# Chốt kế hoạch triển khai Formatter, ESLint và RED/GREEN
+# LOCAL READ-ONLY — PLANNING ONLY
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Tech Lead,
+Code Quality Reviewer và CI/CD Reviewer.
+
+Hỗ trợ TV1 Lê Quốc Hưng xây dựng kế hoạch triển khai
+P5-05 có thể kiểm chứng, hạn chế regression và xung đột
+Git, đáp ứng rubric GradStudio PA#5.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline thử nghiệm:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Snapshot: PA5/P5-05/snapshots/phase-2.3R/
+- Evidence: PA5/P5-05/evidence/
+- WORK_ROOT: /tmp/gs-p5-05-23c.hy43kc6d/
+- Phase 2.4A và 2.4B đã được TV1 APPROVE.
+- Node.js v22.23.5, npm 10.9.9.
+- Prettier 3.10.3, printWidth=120 đã chốt.
+- ESLint 10.17.0, @eslint/js 10.0.1.
+- globals 17.15.0, eslint-plugin-react-hooks 7.1.1.
+
+Kết quả đã kiểm chứng:
+- Formatter: 118 file, 78 file cần format.
+- Width 120: churn 19.762 dòng.
+- Nếu loại CSS tổng hợp: dự kiến 117 file kiểm tra,
+  77 file cần format, churn 12.018 dòng.
+- HTTP tests/support: 17 file, churn 735 dòng.
+- ESLint: 103 file, 3 errors, 7 warnings.
+- Clean install, format check sau định dạng và
+  idempotency đã được kiểm chứng trên experiment.
+
+Các quyết định TV1 đã duyệt:
+- Giữ printWidth=120.
+- Dự kiến loại riêng client/src/styles.css khỏi
+  Formatter sau khi nhóm xác nhận, không xóa file.
+- Giữ đầy đủ HTTP tests và support trong gate.
+- Tách commit cấu hình, source, CSS và test.
+- Giữ ESLint recommended, React Hooks rules
+  và --max-warnings=0.
+- Không sửa source TV2, TV3 khi chưa được xác nhận.
+- Chỉ tích hợp repository sau khi P5-04 hoàn tất
+  và baseline tích hợp được xác minh.
+
+Đọc AGENTS.md, kế hoạch TV1–TV3, rubric PA5,
+prompt và evidence thực tế các phase trước.
+
+## 3. Objective
+Tổng hợp kết quả Phase 2.1–2.4B thành kế hoạch
+triển khai P5-05 có thứ tự, dependency, ownership,
+human gates, acceptance criteria và rollback rõ ràng.
+
+Xác định công việc TV1 có thể thực hiện độc lập,
+công việc cần chờ thành viên và bằng chứng cần lưu
+trước khi chuyển sang Phase 2.5.
+
+## 4. Tasks
+
+### 4.1. Preflight và đối chiếu hiện trạng
+- Kiểm tra branch, HEAD, git status và Git index.
+- Xác minh checksum evidence 2.3C, 2.3D,
+  snapshot 2.3R và trạng thái WORK_ROOT.
+- Đối chiếu baseline thử nghiệm với source local.
+- Rà dependency giữa P5-04, P5-05, P5-06,
+  P5-07, P5-08, P5-10 và P5-12.
+- Phân biệt trạng thái đã xác minh với trạng thái
+  GitHub chưa kiểm tra.
+- Nếu thiếu môi trường tạm, lập phương án phục hồi,
+  không tự khôi phục.
+
+### 4.2. Chốt kế hoạch Formatter
+- Xác định cấu hình printWidth=120 và phạm vi gate.
+- Lập phương án kiểm chứng ngoại lệ styles.css
+  sau khi có xác nhận của nhóm.
+- Giữ phương án dự phòng 118 file nếu ngoại lệ
+  chưa được chấp thuận.
+- Phân nhóm format source/config, CSS và test.
+- Xác định thứ tự áp dụng để hạn chế conflict.
+- Lập kế hoạch kiểm chứng format:check trước/sau,
+  idempotency và source integrity.
+- Không thay đổi assertion hoặc logic nghiệp vụ.
+
+### 4.3. Chốt kế hoạch xử lý ESLint
+Lập kế hoạch sửa tối thiểu cho 5 nhóm đã duyệt:
+
+G1 — Express errorHandler:
+- Giữ bốn tham số, thử nghiệm res.headersSent
+  và next(err), có regression test tương ứng.
+
+G2 — API client:
+- Bỏ giá trị khởi tạo null dư của biến data.
+
+G3 — Admin booking:
+- Bổ sung { cause: error }, giữ nguyên UI và
+  xử lý 409, CLASH sau khi Nhựt xác nhận.
+
+G4 — Stable fallback:
+- Dùng array fallback ổn định cho StaffJobsPage
+  và CustomerChatPage theo ownership.
+
+G5 — Request form:
+- Ổn định validation, tách dependency cụ thể,
+  bảo toàn thao tác chọn package và shootType.
+- Chờ Kiệt xác nhận nghiệp vụ trước khi sửa.
+- Ưu tiên không thay đổi useForm dùng chung.
+
+Với từng nhóm, ghi rõ file, owner, thứ tự,
+điều kiện bắt đầu, rủi ro, kiểm thử và rollback.
+Không tắt rule hoặc suppression để đạt GREEN.
+
+### 4.4. Thiết kế các bước Phase 2.5
+Đề xuất phân chia Phase 2.5 thành các bước nhỏ,
+có thể review độc lập và hạn chế khâu trung gian
+không cần thiết.
+
+Phân biệt:
+- Khôi phục/dựng experiment từ snapshot đã duyệt.
+- Áp dụng cấu hình và kiểm chứng phạm vi Formatter.
+- Sửa lỗi thuộc TV1.
+- Sửa lỗi TV2, TV3 sau xác nhận.
+- Format trên bản sao cô lập.
+- Regression test và clean install cuối.
+- Kiểm chứng RED/GREEN và tổng hợp evidence.
+
+Xác định bước nào có thể chạy song song với việc
+chờ Kiệt, Nhựt và bước nào bắt buộc phải chờ.
+
+Mỗi bước cần input, output, acceptance criteria,
+điều kiện dừng và phạm vi cleanup.
+
+### 4.5. Kế hoạch regression test
+Tổng hợp ma trận 20 trường hợp Phase 2.4B,
+phân biệt kiểm thử tự động và kiểm tra thủ công.
+
+Bao gồm:
+- Express error middleware và HTTP error response.
+- API client, JSON fallback, 401 và token handling.
+- Admin booking, retryAt, CLASH và submit lock.
+- Customer chat, package, shootType, validation,
+  render và gửi yêu cầu.
+- Staff jobs, filter, loading, empty và error.
+- HTTP tests trên PostgreSQL 17 tách biệt.
+- React production build và kiểm tra giao diện
+  liên quan nếu cần.
+
+Xác định tiêu chí PASS/FAIL và bằng chứng cần lưu.
+Không dùng build PASS để kết luận mọi luồng UI PASS.
+
+### 4.6. Kế hoạch RED/GREEN và Git history
+Đối chiếu rubric PA5, đề xuất cách chứng minh
+Formatter và ESLint thực sự có khả năng thất bại.
+
+- Phân biệt evidence thử nghiệm với SHA/run
+  chính thức trong Git history.
+- Thiết kế trình tự RED → sửa → GREEN có thể
+  truy xuất, không tạo bằng chứng giả.
+- Đề xuất commit riêng cho Formatter và ESLint.
+- Phân tách package.json và lockfile sao cho
+  từng commit cấu hình có thể cài đặt độc lập.
+- Tách commit format source, CSS và test.
+- Phân biệt thay đổi định dạng với sửa logic.
+- Xác định thời điểm chạy npm ci, format:check,
+  lint, HTTP tests và build.
+- Dự kiến cách bàn giao SHA, output và CI run
+  cho Nhựt tại P5-08/P5-12.
+- Không mặc định CI hiện tại đã chạy gate PA5.
+- Không thực hiện bất kỳ thao tác Git ghi nào.
+
+### 4.7. Ownership và human gates
+- Lập bảng TV1 có thể làm ngay, cần Kiệt xác nhận,
+  cần Nhựt xác nhận và cần cả nhóm thống nhất.
+- Phân biệt phê duyệt của TV1 với xác nhận thực tế
+  từ TV2, TV3.
+- Kiểm tra nguy cơ conflict với P5-06.
+- Xác định điều kiện đồng bộ main và tạo branch
+  P5-05 ở phase tích hợp sau này.
+- Đề xuất nội dung bàn giao, evidence và nhật ký
+  cần chuẩn bị cho Kiệt và Nhựt.
+- Không tự cấp số AI-LOG hoặc giả định thành viên
+  đã phê duyệt khi chưa có bằng chứng.
+
+## 5. Constraints
+- LOCAL READ-ONLY — chỉ lập kế hoạch.
+- Không tạo hoặc chỉnh sửa bất kỳ file nào.
+- Không tạo experiment, evidence hoặc bản nháp mới.
+- Không thay đổi WORK_ROOT, snapshot và evidence cũ.
+- Không Internet, GitHub hoặc Docker.
+- Không npm install, npm ci, npx hoặc npm audit.
+- Không chạy Prettier, ESLint, test, build,
+  auto-fix hoặc mã ứng dụng.
+- Không sửa source, CSS, test, dependency, lockfile,
+  cấu hình, CI, AGENTS.md, brief.md hoặc AI-LOG.md.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không git add, commit, push, fetch, pull, checkout,
+  merge, rebase hoặc tạo branch.
+- Không gửi tin nhắn cho thành viên.
+- Không tự triển khai Phase 2.5.
+
+## 6. Acceptance Criteria
+- Có kế hoạch triển khai khả thi và đúng thứ tự.
+- Bao phủ đầy đủ Formatter và 10 vi phạm ESLint.
+- Xác định phạm vi ownership và human gates.
+- Có phương án xử lý CSS tổng hợp và HTTP tests.
+- Có regression matrix và điều kiện nghiệm thu.
+- Có kế hoạch RED/GREEN gắn với commit và rubric.
+- Có phương án tách dependency, lockfile và commit.
+- Phân biệt việc có thể làm ngay với việc phải chờ.
+- Có rollback và điều kiện dừng khi phát hiện lỗi.
+- Không tuyên bố kết quả chưa thực thi.
+- Repository, snapshot và evidence không thay đổi.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Preflight, branch, HEAD và integrity trước/sau.
+2. Tổng hợp quyết định đã duyệt và vấn đề còn mở.
+3. Bảng phạm vi Formatter chính thức đề xuất.
+4. Bảng kế hoạch xử lý 5 nhóm ESLint.
+5. Lộ trình Phase 2.5 theo từng bước, dependency,
+   acceptance criteria và điều kiện dừng.
+6. Ma trận regression test và bằng chứng cần lưu.
+7. Kế hoạch RED/GREEN đối chiếu rubric.
+8. Bảng commit dự kiến, file liên quan và mục đích.
+9. Ownership, human gates và công việc có thể
+   thực hiện trong lúc chờ thành viên.
+10. Rủi ro, rollback và phương án dự phòng.
+11. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+    Checked và Human decision, chỉ trong báo cáo.
+12. Các quyết định TV1 cần duyệt trước Phase 2.5.
+
+DỪNG để TV1 review và phê duyệt.
+Không tự tạo file, chỉnh sửa hoặc triển khai Phase 2.5.
+````
+
+<a id="p5-05-src-2044"></a>
+
+#### 2.4C · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.4C theo đúng khung 7 phần, chỉ lập kế hoạch local read-only, bảo toàn repo chính và evidence cũ. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.5 nhé.
+````
+
+<a id="p5-05-src-2075"></a>
+
+#### 2.5A · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.4C và approve toàn bộ 9 Option A. Bạn hãy soạn prompt P5-05 Phase 2.5A theo khung 7 phần, ngắn gọn nhưng đầy đủ, bảo toàn repo chính, snapshot và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-2078"></a>
+
+#### 2.5A · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.5A
+# Dựng experiment, chuẩn hóa cấu hình và kiểm chứng RED
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm DevOps và
+Code Quality Reviewer.
+
+Hỗ trợ TV1 Lê Quốc Hưng chuẩn bị môi trường triển khai
+P5-05, kiểm chứng khả năng cài đặt độc lập của từng
+gate và lưu bằng chứng baseline RED thực tế.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.4C và toàn bộ 9 Option A đã được TV1 duyệt.
+- WORK_ROOT cũ: /tmp/gs-p5-05-23c.hy43kc6d/
+- Snapshot: PA5/P5-05/snapshots/phase-2.3R/
+- Evidence: PA5/P5-05/evidence/
+
+Công cụ đã chốt:
+- Node.js v22.23.5, npm 10.9.9.
+- Prettier 3.10.3, printWidth=120.
+- ESLint 10.17.0, @eslint/js 10.0.1.
+- globals 17.15.0.
+- eslint-plugin-react-hooks 7.1.1.
+- Giữ --max-warnings=0 và ESLint recommended.
+
+Baseline đã kiểm chứng:
+- Width 120: 118 file kiểm tra, 78 file cần format.
+- ESLint: 103 file, 3 errors, 7 warnings.
+- Snapshot 2.3R vẫn chứa printWidth=100.
+- Tạm giữ phạm vi 118 file trong khi chờ nhóm
+  xác nhận ngoại lệ client/src/styles.css.
+- Chưa được phép sửa source TV1, TV2 hoặc TV3.
+
+Đọc AGENTS.md, kế hoạch TV1, rubric PA5, prompt
+và evidence liên quan trước khi thực hiện.
+
+## 3. Objective
+Tạo hai trạng thái experiment độc lập để mô phỏng
+lịch sử commit cấu hình Formatter và ESLint:
+
+A. Formatter-only: Chỉ bổ sung Prettier.
+B. Full-gates: Prettier và ESLint đầy đủ.
+
+Xác minh clean install, dependency, phạm vi gate,
+baseline RED và khả năng tái lập của từng trạng thái.
+
+Chuẩn bị đầu vào ổn định cho Phase 2.5B.
+
+## 4. Tasks
+
+### 4.1. Preflight và integrity
+- Ghi nhận branch, HEAD, git status và Git index.
+- Xác minh baseline SHA và Docker image ID
+  theo evidence Phase 2.3R.
+- Xác minh Node.js, npm và checksum evidence cũ.
+- Kiểm tra snapshot 2.3R đủ 8/8 hash.
+- Kiểm tra app/, clean-check/, width-100/,
+  width-120/ và tính toàn vẹn nếu còn tồn tại.
+- Nếu môi trường tạm cũ bị mất nhưng baseline,
+  snapshot và evidence vẫn hợp lệ, có thể dựng
+  experiment mới từ nguồn đã duyệt.
+- Nếu nguồn thiết yếu sai integrity, dừng báo cáo.
+
+### 4.2. Dựng môi trường cô lập mới
+Tạo WORK_ROOT mới bằng mktemp, gồm:
+
+- app/             Bản đối chứng.
+- formatter-only/  Trạng thái cấu hình Prettier.
+- full-gates/      Trạng thái cấu hình đầy đủ.
+
+Yêu cầu:
+- Export baseline bằng git archive.
+- Xác minh 324/324 Git blobs.
+- Tạo các bản sao độc lập, không hardlink.
+- Không ghi đè môi trường cũ.
+- Không sao chép node_modules hoặc npm cache host.
+- Sử dụng Docker image đã xác minh, UID/GID host,
+  HOME và npm cache riêng.
+
+### 4.3. Trạng thái A — Formatter-only
+Từ baseline gốc:
+
+- Tạo .prettierrc.json với printWidth=120,
+  giữ nguyên các lựa chọn Prettier khác.
+- Giữ .prettierignore theo snapshot đã duyệt.
+- Bổ sung prettier@3.10.3 chính xác vào
+  devDependencies của server và client.
+- Bổ sung npm script format:check từng package.
+- Chưa thêm ESLint, plugin hoặc eslint.config.mjs.
+- Không tham chiếu eslint.config.mjs khi file
+  chưa tồn tại trong trạng thái này.
+- Tạo lockfile bằng npm, không chỉnh sửa thủ công.
+- Giữ nguyên dependencies và scripts hiện hữu.
+
+Sử dụng npm install --save-dev --save-exact
+--strict-peer-deps --engine-strict khi cần.
+Server sử dụng --ignore-scripts.
+Client giữ lifecycle scripts đã duyệt.
+
+Kiểm chứng:
+- npm ci độc lập cho server và client.
+- npm ls --depth=0 --offline và npm ls --all --offline.
+- Kiểm tra dependency cũ, lockfile và install scripts.
+- Chạy format:check hai package offline.
+- Xác định số file thực tế và nguyên nhân RED.
+- Không tính lỗi thiếu file hoặc lỗi cấu hình
+  là bằng chứng RED hợp lệ.
+
+### 4.4. Trạng thái B — Full-gates
+Từ baseline gốc, khôi phục đúng 8 file snapshot 2.3R.
+
+- Xác minh hash 8/8 trước khi điều chỉnh.
+- Chỉ thay printWidth từ 100 thành 120.
+- Đối chiếu cấu hình với width-120/ nếu còn tồn tại.
+- Giữ nguyên dependency, lockfile, ESLint rules,
+  npm scripts và phạm vi gate đã duyệt.
+- Không tự nâng phiên bản hoặc phân giải lại
+  lockfile đầy đủ khi snapshot vẫn hợp lệ.
+
+Chạy clean install:
+- npm --prefix server ci --ignore-scripts
+- npm --prefix client ci
+
+Xác minh dependency tree offline, sau đó chạy
+độc lập bốn gate bằng Docker --network none:
+
+1. npm --prefix server run format:check
+2. npm --prefix client run format:check
+3. npm --prefix server run lint
+4. npm --prefix client run lint
+
+Đối chiếu với kết quả dự kiến:
+- Formatter: server 38/54, client 40/64 file
+  cần format với Width 120.
+- ESLint: server 1 error.
+- ESLint: client 2 errors, 7 warnings.
+- Tổng 103 file lint, 0 fatal errors.
+
+Nếu sai lệch, phân tích và báo cáo theo bằng chứng.
+Không sửa source hoặc cấu hình để ép khớp kết quả.
+
+### 4.5. Kiểm chứng khả năng tách commit
+- So sánh app/ → formatter-only/ → full-gates/.
+- Thống kê file mới, file sửa và diff từng trạng thái.
+- Xác minh Formatter-only có thể cài và chạy
+  độc lập trước khi ESLint được thêm.
+- Xác minh Full-gates bổ sung ESLint mà không
+  làm mất Formatter hoặc dependency hiện hữu.
+- Kiểm tra lockfile có thể tái lập bằng npm ci.
+- Phân biệt dependency trực tiếp và gián tiếp.
+- Xác nhận phạm vi file khác nhau do hai file
+  eslint.config.mjs chưa tồn tại ở trạng thái A.
+- Không tạo commit thật trong phase này.
+
+### 4.6. Evidence, snapshot và cleanup
+Lưu ngoài repository tại:
+
+PA5/P5-05/evidence/phase-2.5A/
+PA5/P5-05/snapshots/phase-2.5A/formatter-only/
+PA5/P5-05/snapshots/phase-2.5A/full-gates/
+
+Lưu:
+- Preflight, runtime và source integrity.
+- Lệnh thực tế, stdout, stderr và exit code.
+- Dependency tree, lockfile analysis và vulnerability.
+- Kết quả từng gate RED và nguyên nhân.
+- Diff stat, danh sách file và checksum.
+- Snapshot cấu hình/package/lockfile của hai trạng thái.
+- SHA256SUMS riêng cho evidence và từng snapshot.
+- Prompt, phê duyệt Phase 2.5A và các prompt
+  Phase 2.4A–2.4C còn thiếu nếu truy xuất được
+  nguyên văn theo quy ước P5-05.
+
+Không ghi đè evidence, snapshot hoặc prompt cũ.
+Không tự tái dựng nội dung nếu thiếu nguồn thật.
+
+Chỉ mở egress tạm trong bước cài dependency,
+sử dụng npm registry chính thức và ngắt ngay sau cài.
+Mọi gate và kiểm tra sau cài chạy offline.
+
+Dọn container/network do phase này tạo.
+Nếu thành công, giữ ba bản thử nghiệm mới cho phase sau.
+Nếu lỗi hạ tầng, bảo toàn log chẩn đoán và cleanup
+đúng tài nguyên thuộc phiên.
+
+## 5. Constraints
+- Chỉ ghi trong WORK_ROOT mới và các thư mục
+  P5-05 ngoài repository được duyệt.
+- Không sửa repository chính hoặc app/ đối chứng.
+- Không thay đổi WORK_ROOT cũ, snapshot 2.3R
+  và toàn bộ evidence trước đó.
+- Không sửa source, CSS, test hoặc logic ứng dụng.
+- Không áp dụng ngoại lệ styles.css khi chưa có
+  xác nhận của nhóm.
+- Không Prettier --write, ESLint --fix hoặc suppression.
+- Không tắt rule hoặc nới --max-warnings=0.
+- Không npm audit fix, --force hoặc --legacy-peer-deps.
+- Không chạy HTTP tests, build, seed hoặc reminders.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không sử dụng ~/.npmrc hoặc npm cache host.
+- Không lưu token, secret hoặc node_modules
+  vào evidence và snapshot.
+- Không sửa brief.md, AI-LOG.md, AGENTS.md hoặc CI.
+- Không truy cập GitHub hoặc tác động PR #74.
+- Không git add, commit, push, fetch, pull,
+  checkout, merge, rebase hoặc tạo branch.
+- Không tự cấp số AI-LOG.
+- Không tự chuyển sang Phase 2.5B.
+
+## 6. Acceptance Criteria
+- Baseline 324/324 Git blobs hợp lệ.
+- Evidence và snapshot cũ được bảo toàn.
+- Hai trạng thái experiment độc lập, đúng phạm vi.
+- printWidth=120 được áp dụng chính xác.
+- npm ci server và client thành công ở cả hai
+  trạng thái, tổng cộng 4 lần clean install.
+- Dependency tree hợp lệ, không có drift ngoài duyệt.
+- Formatter-only chạy được hai gate Formatter.
+- Full-gates chạy được bốn gate Formatter và ESLint.
+- RED phát sinh từ vi phạm thực tế, không do lỗi
+  cấu hình, thiếu file hoặc môi trường.
+- Có số liệu giải thích mọi sai lệch baseline.
+- Source và test không thay đổi.
+- Snapshot mới và evidence có checksum hợp lệ.
+- Repository chính và Git index không đổi.
+- Không còn container/network tạm tồn dư.
+
+Gate trả exit code 1 do vi phạm đã xác minh
+là kết quả RED hợp lệ của phase này.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD, git status và preflight.
+2. WORK_ROOT mới và integrity các bản thử nghiệm.
+3. Bảng so sánh Formatter-only và Full-gates.
+4. Kết quả 4 lần npm ci và dependency verification.
+5. Bảng 6 lượt chạy gate gồm command, exit code,
+   số vi phạm và nguyên nhân RED.
+6. Đối chiếu baseline Phase 2.3C–2.3D.
+7. Phân tích dependency, lockfile và vulnerability.
+8. Diff từng trạng thái và khả năng tách commit.
+9. Evidence, snapshots, checksum và cleanup.
+10. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+    Checked và Human decision, chỉ trong báo cáo.
+11. Kết luận theo một trong các trạng thái:
+    - READY — RED BASELINE VERIFIED
+    - PARTIAL — BASELINE DRIFT
+    - BLOCKED — CONFIGURATION ISSUE
+    - BLOCKED — ENVIRONMENT ISSUE
+12. Các quyết định cần TV1 duyệt trước Phase 2.5B.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự sửa lỗi hoặc triển khai Phase 2.5B.
+````
+
+<a id="p5-05-src-2085"></a>
+
+#### 2.5A · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.5A theo đúng khung 7 phần, chỉ thực hiện trên experiment cô lập, bảo toàn repo chính, snapshot và evidence cũ. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.5B nhé.
+````
+
+<a id="p5-05-src-2207"></a>
+
+#### 2.5B · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.5A và approve toàn bộ 8 Option A. Bạn hãy soạn prompt P5-05 Phase 2.5B — Khắc phục E02, W07 và E01 thuộc TV1 theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ triển khai trên bản sao experiment cô lập, có kiểm thử hồi quy cho Express middleware, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-2210"></a>
+
+#### 2.5B · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.5B
+# Khắc phục E02, W07 và E01 trên experiment cô lập
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality
+và Regression Test Reviewer.
+
+Hỗ trợ TV1 Lê Quốc Hưng khắc phục ba vi phạm ESLint
+thuộc phạm vi TV1, bảo toàn hành vi ứng dụng và
+kiểm chứng kết quả bằng bằng chứng RED/GREEN thực tế.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.5A đã được TV1 APPROVE.
+- WORK_ROOT Phase 2.5A:
+  /tmp/gs-p5-05-25a.35yfg005/
+- Experiment nguồn: full-gates/
+- Snapshot: PA5/P5-05/snapshots/phase-2.5A/full-gates/
+- Evidence: PA5/P5-05/evidence/phase-2.5A/
+
+Runtime và cấu hình:
+- Node.js v22.23.5, npm 10.9.9.
+- Prettier 3.10.3, printWidth=120.
+- ESLint 10.17.0, @eslint/js 10.0.1.
+- eslint-plugin-react-hooks 7.1.1.
+- Giữ --max-warnings=0 và recommended rules.
+
+Baseline RED đã kiểm chứng:
+- Formatter: 78/118 file cần format.
+- Server ESLint: 1 error, 0 warnings.
+- Client ESLint: 2 errors, 7 warnings.
+- Tổng 103 file lint, 0 fatal errors.
+
+Phạm vi được duyệt:
+- E02: client/src/api/client.js
+- W07: client/src/pages/staff/StaffJobsPage.jsx
+- E01: server/src/errors.mjs
+
+E03 và W01–W06 thuộc phần phối hợp TV2, TV3,
+chưa được phép chỉnh sửa trong phase này.
+
+Đọc AGENTS.md, kế hoạch TV1, kết quả Phase 2.4B,
+2.4C và evidence Phase 2.5A trước khi thực hiện.
+
+## 3. Objective
+Khắc phục tối thiểu ba vi phạm E02, W07 và E01
+trên bản sao độc lập của full-gates/.
+
+Mục tiêu sau triển khai:
+- Server ESLint: 0 errors, 0 warnings.
+- Client ESLint: 1 error, 6 warnings còn lại.
+- Không phát sinh vi phạm ESLint mới.
+- Có kiểm thử hồi quy RED/GREEN cho Express middleware.
+- Không thay đổi source ngoài phạm vi được duyệt.
+
+## 4. Tasks
+
+### 4.1. Preflight và dựng experiment
+- Ghi nhận branch, HEAD, git status và Git index.
+- Xác minh checksum evidence và snapshot Phase 2.5A.
+- Kiểm tra app/, formatter-only/ và full-gates/.
+- Xác minh Docker image ID, Node, npm và dependency.
+- Tạo WORK_ROOT mới bằng mktemp.
+- Tạo tv1-fixes/ độc lập từ full-gates/,
+  không dùng hardlink hoặc symlink tới source gốc.
+- Không ghi đè experiment cũ.
+- Nếu full-gates/ bị mất, chỉ khôi phục từ baseline
+  và snapshot đã duyệt khi xác minh đủ integrity.
+- Nếu nguồn thiết yếu sai checksum, dừng báo cáo.
+- Chạy lại ESLint hai package để xác minh baseline RED
+  trước khi sửa, lưu output và exit code.
+
+### 4.2. Khắc phục E02 — API client
+File: client/src/api/client.js
+Rule: no-useless-assignment
+
+- Rà lại hàm parseErrorResponse.
+- Bỏ giá trị khởi tạo null dư của biến data.
+- Giữ nguyên cấu trúc try/catch và fallback.
+- Không thay đổi ApiError, token handling,
+  HTTP 401, JSON parsing hoặc fetchAuthorizedBlob.
+- Review diff và chạy lại client lint offline.
+- Nếu khả thi, kiểm chứng bằng test cô lập với
+  response giả lập JSON hợp lệ, JSON lỗi và body rỗng,
+  không gọi API thật hoặc sử dụng credential.
+
+Kỳ vọng: Client còn 1 error, 7 warnings.
+
+### 4.3. Khắc phục W07 — StaffJobsPage
+File: client/src/pages/staff/StaffJobsPage.jsx
+Rule: react-hooks/exhaustive-deps
+
+- Thay array fallback tạo mới mỗi render bằng
+  hằng EMPTY_JOBS ổn định ở module scope.
+- Ưu tiên Object.freeze([]) nếu không có mutation.
+- Giữ nguyên useFetch, useMemo, endpoint,
+  filter trạng thái và groupJobsByDate.
+- Không refactor diện rộng.
+- Review diff và chạy lại client lint offline.
+- Đánh giá tĩnh khả năng bảo toàn loading, empty,
+  error, filter và nhóm công việc theo ngày.
+- Ghi rõ những hành vi UI chưa kiểm chứng runtime.
+
+Kỳ vọng: Client còn 1 error, 6 warnings.
+
+### 4.4. Khắc phục E01 — Express errorHandler
+File: server/src/errors.mjs
+Rule: no-unused-vars
+
+Áp dụng Test-first RED → GREEN.
+
+Bước A — Regression test RED:
+- Tạo test chẩn đoán độc lập bằng node:test và
+  node:assert/strict trong thư mục diagnostic
+  riêng thuộc WORK_ROOT mới, ngoài phạm vi gate.
+- Import errorHandler thật của experiment.
+- Sử dụng mock response và next có kiểm soát.
+- Chạy test trên code chưa sửa.
+- Xác minh ca headersSent=true thất bại đúng
+  nguyên nhân hành vi hiện tại.
+- Lưu log và exit code RED trước khi sửa.
+- Nếu test không thất bại đúng nguyên nhân,
+  dừng riêng E01 và báo cáo.
+
+Bước B — Sửa middleware:
+- Giữ chữ ký bốn tham số.
+- Đổi _next thành next.
+- Bổ sung xử lý:
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+- Giữ nguyên các nhánh AppError, malformed JSON,
+  lỗi 500 và định dạng response hiện hữu.
+- Không thay đổi notFoundHandler.
+- Không thêm suppression hoặc chỉnh ESLint rule.
+
+Bước C — Regression test GREEN:
+Chạy lại đúng test đã dùng ở bước RED, xác minh:
+- errorHandler.length === 4.
+- headersSent=true gọi next(err) đúng một lần,
+  giữ nguyên đối tượng lỗi, không ghi response mới.
+- AppError giữ status, code, message, fields, details.
+- Malformed JSON trả HTTP 400 VALIDATION.
+- Unexpected error trả HTTP 500 SERVER_ERROR,
+  không lộ stack hoặc thông tin nhạy cảm.
+- Các nhánh xử lý bình thường không gọi next thừa.
+
+Lưu log GREEN, số test và exit code.
+Đối chiếu checksum test trước và sau khi sửa.
+Chạy lại server lint offline.
+
+Kỳ vọng: Server 0 errors, 0 warnings.
+
+### 4.5. Kiểm chứng tổng thể
+- Chạy ESLint cả server và client offline.
+- Thu thập JSON, stdout, stderr và exit code.
+- Đối chiếu từng rule và vị trí vi phạm với baseline.
+- Xác minh chỉ E02, W07 và E01 được giải quyết.
+- Xác minh E03 và W01–W06 vẫn được ghi nhận.
+- Phân biệt exit code 1 do 7 vi phạm còn lại
+  với lỗi cấu hình hoặc runtime.
+- Chạy Prettier --check read-only có giới hạn
+  trên đúng ba file source được sửa.
+- Ghi nhận thay đổi về tình trạng định dạng,
+  không tự chạy Prettier --write.
+- Kiểm tra diff stat và diff chi tiết từng file.
+- Xác minh package.json, lockfile, cấu hình,
+  test hiện hữu và source khác không thay đổi.
+- Không coi test middleware cô lập là kết quả
+  thay thế toàn bộ HTTP tests hoặc UI regression.
+
+### 4.6. Evidence, snapshot và cleanup
+Lưu ngoài repository tại:
+
+PA5/P5-05/evidence/phase-2.5B/
+PA5/P5-05/snapshots/phase-2.5B/tv1-fixes/
+
+Lưu:
+- Preflight và integrity.
+- Baseline lint trước khi sửa.
+- Lint sau từng nhóm E02, W07, E01.
+- Source test chẩn đoán và log RED/GREEN.
+- Kết quả lint cuối và Prettier check giới hạn.
+- Diff từng file và danh sách thay đổi.
+- Snapshot ba file source sau sửa, giữ đường dẫn
+  tương đối và tham chiếu snapshot nền Phase 2.5A.
+- SHA256SUMS cho evidence và snapshot mới.
+- Prompt và phê duyệt nguyên văn theo quy ước P5-05.
+
+Không ghi đè evidence hoặc snapshot cũ.
+Không lưu node_modules, credential hoặc npm cache.
+
+Sử dụng Docker --network none trong quá trình
+kiểm chứng nếu dependency đã có đầy đủ.
+Nếu cần cài lại do mất experiment, chỉ sử dụng
+npm ci từ lockfile đã duyệt với egress tạm,
+ngắt ngay sau cài và ghi nhận rõ.
+
+Dọn container/network thuộc phiên.
+Nếu thành công, giữ experiment mới cho Phase 2.5C.
+Nếu lỗi, bảo toàn log chẩn đoán và cleanup đúng
+phạm vi tài nguyên do phase này tạo.
+
+## 5. Constraints
+- Chỉ chỉnh source trong tv1-fixes/ mới,
+  giới hạn đúng ba file E02, W07 và E01.
+- Test chẩn đoán chỉ tạo ngoài cây source experiment.
+- Không sửa repo chính, experiment cũ, snapshot
+  hoặc evidence của các phase trước.
+- Không sửa source TV2, TV3 hoặc useForm.js.
+- Không sửa HTTP tests, fixture hoặc assertion hiện hữu.
+- Không sửa dependency, lockfile, ESLint config,
+  Prettier config hoặc npm scripts.
+- Không áp dụng ngoại lệ styles.css.
+- Không format diện rộng, Prettier --write,
+  ESLint --fix, eslint-disable hoặc nới rule.
+- Không chạy npm install, npm audit fix,
+  --force hoặc --legacy-peer-deps.
+- Không chạy toàn bộ HTTP tests, production build,
+  PostgreSQL, seed, reminders hoặc Mailpit.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không sửa brief.md, AI-LOG.md, AGENTS.md hoặc CI.
+- Không truy cập GitHub hoặc tác động PR #74.
+- Không git add, commit, push, fetch, pull, checkout,
+  merge, rebase hoặc tạo branch.
+- Không tự cấp số AI-LOG.
+- Không tự chuyển sang Phase 2.5C.
+
+## 6. Acceptance Criteria
+- Baseline RED khớp kết quả Phase 2.5A.
+- Chỉ ba file source được phép bị thay đổi.
+- E02, W07 và E01 được giải quyết đúng nguyên nhân.
+- Express middleware giữ chữ ký bốn tham số.
+- Có regression test RED trước và GREEN sau sửa,
+  sử dụng cùng nội dung test.
+- Server lint exit 0, không errors hoặc warnings.
+- Client lint exit 1 đúng 1 error và 6 warnings
+  còn lại thuộc TV2, TV3.
+- Không phát sinh vi phạm ESLint mới.
+- Không thay đổi dependency, config hoặc HTTP tests.
+- Có kết quả Prettier check giới hạn ba file.
+- Evidence và snapshot mới có checksum hợp lệ.
+- Repo chính, Git index và evidence cũ nguyên vẹn.
+- Không còn container/network tạm tồn dư.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD, git status và preflight integrity.
+2. WORK_ROOT, experiment và dependency verification.
+3. Bảng ESLint trước/sau từng bước E02, W07, E01.
+4. Diff và giải thích thay đổi của ba file.
+5. Bảng regression test Express RED/GREEN,
+   assertion, số test và exit code thực tế.
+6. Kết quả kiểm chứng API client và StaffJobsPage,
+   phân biệt kiểm tra tĩnh với runtime.
+7. Danh sách chính xác 7 vi phạm còn lại.
+8. Prettier check và phạm vi source integrity.
+9. Evidence, snapshot, checksum và cleanup.
+10. Rủi ro còn lại và nội dung cần Kiệt, Nhựt xác nhận.
+11. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+    Checked và Human decision, chỉ trong báo cáo.
+12. Kết luận theo một trong các trạng thái:
+    - READY — TV1 FIXES VERIFIED
+    - PARTIAL — REGRESSION OR LINT ISSUE
+    - BLOCKED — ENVIRONMENT ISSUE
+13. Các quyết định cần TV1 duyệt trước Phase 2.5C.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự xử lý vi phạm TV2, TV3 hoặc chuyển phase.
+````
+
+<a id="p5-05-src-2217"></a>
+
+#### 2.5B · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.5B theo đúng khung 7 phần, chỉ sửa trên experiment cô lập, bảo toàn repo chính và evidence cũ. Hoàn tất thì dừng báo cáo để tôi review trước khi chuyển sang Phase 2.5C nhé.
+````
+
+<a id="p5-05-src-2307"></a>
+
+#### 2.5C.1 · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.5B và approve toàn bộ 8 Option A. Bạn hãy soạn prompt P5-05 Phase 2.5C.1 theo khung 7 phần, có điều kiện xác nhận ownership của Kiệt và Nhựt, chỉ trên experiment cô lập. Cho tôi review trước, chưa thực thi nhé.
+````
+
+<a id="p5-05-src-2310"></a>
+
+#### 2.5C.1 · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.5C.1
+# Khắc phục 7 vi phạm ESLint thuộc TV2 và TV3
+# ISOLATED EXPERIMENT — OWNERSHIP GATED
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm React,
+Code Quality và Regression Test Reviewer.
+
+Hỗ trợ TV1 Lê Quốc Hưng xử lý các vi phạm ESLint
+còn lại theo đúng ownership, bảo toàn hành vi
+ứng dụng và bằng chứng kiểm chứng PA#5.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline:
+  ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.5B đã được TV1 APPROVE.
+- WORK_ROOT Phase 2.5B:
+  /tmp/gs-p5-05-25b.n4tgp5fg/
+- Experiment nguồn: tv1-fixes/
+- Snapshot nền:
+  PA5/P5-05/snapshots/phase-2.5A/full-gates/
+  PA5/P5-05/snapshots/phase-2.5B/tv1-fixes/
+- Evidence: PA5/P5-05/evidence/phase-2.5B/
+
+Cấu hình đã duyệt:
+- Node.js v22.23.5, npm 10.9.9.
+- Prettier 3.10.3, printWidth=120.
+- ESLint 10.17.0, @eslint/js 10.0.1.
+- eslint-plugin-react-hooks 7.1.1.
+- Giữ recommended rules và --max-warnings=0.
+
+Baseline sau Phase 2.5B:
+- Server: 0 errors, 0 warnings.
+- Client: 1 error, 6 warnings.
+- E01, E02 và W07 thuộc TV1 đã được xử lý.
+- Express regression: 6/6 PASS.
+- API client regression: 9/9 PASS.
+
+Phạm vi còn lại:
+- TV2 Kiệt: W01–W06 tại CustomerChatPage.jsx.
+- TV3 Nhựt: E03 tại AdminBookingDetailPage.jsx.
+
+Đọc AGENTS.md, kế hoạch thành viên, kết quả
+Phase 2.4B–2.4C và evidence 2.5B trước khi thực hiện.
+
+## 3. Objective
+Khắc phục tối thiểu các vi phạm ESLint đã được
+thành viên tương ứng xác nhận, hướng tới:
+- Server ESLint: 0 errors, 0 warnings.
+- Client ESLint: 0 errors, 0 warnings.
+- Không phát sinh vi phạm mới.
+- Không làm thay đổi hành vi nghiệp vụ ngoài duyệt.
+
+Chỉ triển khai trên bản sao experiment cô lập.
+Chưa format diện rộng hoặc tích hợp repository.
+
+## 4. Tasks
+
+### 4.1. Kiểm tra ownership — Human gate bắt buộc
+Trước khi chỉnh sửa, kiểm tra xác nhận thực tế
+do TV1 cung cấp trong phiên làm việc.
+
+TV2 — Kiệt:
+- Đồng ý cho xử lý W01–W06 trong CustomerChatPage.jsx.
+- Xác nhận hành vi khi người dùng chủ động chọn
+  giá trị rỗng của packageId hoặc shootType.
+- Xác nhận khi đổi package có giữ shootType
+  hiện tại nếu vẫn hợp lệ hay không.
+- Xác nhận phạm vi thay đổi logic form được phép.
+
+TV3 — Nhựt:
+- Đồng ý cho xử lý E03 trong AdminBookingDetailPage.jsx.
+- Đồng ý bổ sung cause vào Error mới khi gặp
+  HTTP 409 có retryAt, giữ nguyên thông báo UI.
+
+Quy tắc:
+- Chỉ xử lý phần đã được xác nhận rõ ràng.
+- Nếu chỉ một thành viên xác nhận, triển khai
+  độc lập phần tương ứng.
+- Nếu Kiệt chỉ duyệt stable fallback nhưng chưa
+  chốt nghiệp vụ, chỉ xử lý W01–W04 nếu được phép.
+- Nếu cả hai chưa xác nhận, chỉ thực hiện preflight
+  read-only rồi dừng báo cáo WAITING FOR OWNERSHIP.
+- Không suy diễn sự đồng ý từ im lặng hoặc
+  từ việc TV1 duyệt phương án kỹ thuật.
+- Không tự liên hệ hoặc gửi tin nhắn cho thành viên.
+
+### 4.2. Preflight và dựng experiment
+- Ghi nhận branch, HEAD, git status và Git index.
+- Xác minh checksum evidence, snapshot 2.5A–2.5B.
+- Kiểm tra tính toàn vẹn ba file TV1 đã sửa.
+- Xác minh Docker image, runtime và dependency.
+- Khi đủ điều kiện ownership, tạo WORK_ROOT mới
+  bằng mktemp và bản sao team-fixes/ từ tv1-fixes/.
+- Không hardlink hoặc symlink tới source gốc.
+- Nếu experiment cũ bị mất, chỉ khôi phục từ
+  baseline + snapshot 2.5A + snapshot 2.5B
+  sau khi xác minh integrity đầy đủ.
+- Chạy lại ESLint offline để đối chiếu baseline
+  0 server errors và 7 vi phạm client.
+- Nếu baseline sai lệch, dừng trước khi sửa.
+
+### 4.3. Xử lý E03 — TV3 Nhựt
+Chỉ thực hiện khi có xác nhận tương ứng.
+
+File:
+client/src/pages/admin/AdminBookingDetailPage.jsx
+
+Rule: preserve-caught-error.
+
+- Rà lại nhánh xử lý HTTP 409 có retryAt.
+- Bổ sung { cause: error } vào Error mới.
+- Giữ nguyên message, formatDateTime, retryAt
+  và điều kiện xử lý hiện hữu.
+- Không thay đổi nhánh throw error còn lại.
+- Bảo toàn xử lý CLASH, submit lock và finally.
+- Không hiển thị cause hoặc stack trace lên UI.
+- Review diff và chạy lại client lint offline.
+- Nếu khả thi, kiểm chứng cô lập các trường hợp
+  409 có retryAt, CLASH và lỗi thông thường.
+
+### 4.4. Xử lý W01–W04 — TV2 Kiệt
+Chỉ thực hiện khi có xác nhận tương ứng.
+
+File:
+client/src/pages/customer/CustomerChatPage.jsx
+
+Rule: react-hooks/exhaustive-deps.
+
+- Tạo stable fallback EMPTY_LIST tại module scope,
+  ưu tiên Object.freeze([]) sau khi xác minh
+  không có mutation trực tiếp.
+- Áp dụng cho conversations, services và packages.
+- Giữ nguyên useFetch, endpoint, dữ liệu trả về
+  và nghiệp vụ lựa chọn hội thoại.
+- Không tự mở rộng sang extras khi không cần thiết.
+- Review diff và chạy lại client lint offline.
+
+### 4.5. Xử lý W05–W06 — Request form của TV2
+Chỉ thực hiện sau khi Kiệt xác nhận nghiệp vụ.
+
+- Đọc lại toàn bộ requestForm, useForm, useFetch,
+  useEffect và useMemo liên quan.
+- Ổn định hàm validation nếu không phụ thuộc
+  state hoặc props thay đổi.
+- Tách packageId, shootType và setFieldValue
+  thành dependency cụ thể khi phù hợp.
+- Bảo toàn thông báo validation và dữ liệu đã nhập.
+- Phân biệt khởi tạo mặc định với lựa chọn chủ động.
+- Giữ nguyên hành vi packageId từ URL.
+- Xử lý thay đổi package và shootType theo đúng
+  nghiệp vụ được Kiệt xác nhận.
+- Không thêm toàn bộ requestForm vào dependency
+  một cách máy móc.
+- Không sửa useForm.js hoặc useFetch.js dùng chung.
+- Không tạo render loop, reset form ngoài dự kiến,
+  mất submit error hoặc gọi API lặp.
+- Nếu không thể xử lý an toàn trong phạm vi file,
+  dừng riêng nhóm W05–W06 và báo cáo.
+- Review diff và chạy lại client lint offline.
+
+### 4.6. Kiểm chứng tổng thể
+- Chạy ESLint server và client offline.
+- Lưu JSON, stdout, stderr và exit code thực tế.
+- Đối chiếu từng vi phạm với baseline Phase 2.5B.
+- Xác minh không phát sinh lỗi hoặc warning mới.
+- Xác minh ba file TV1 giữ nguyên checksum.
+- Chạy lại test chẩn đoán Express 6 ca và
+  API client 9 ca từ Phase 2.5B, không sửa test.
+- Chạy Prettier --check read-only giới hạn
+  các file vừa được phép sửa.
+- Review diff stat và diff chi tiết.
+- Phân biệt kiểm chứng tĩnh với UI runtime.
+- Ghi rõ các regression UI còn chờ Phase 2.5D.
+
+Kỳ vọng tùy phạm vi được phép:
+
+- Chỉ E03: client 0 errors, 6 warnings.
+- Chỉ W01–W04: client 1 error, 2 warnings.
+- Chỉ W01–W06: client 1 error, 0 warnings.
+- E03 + W01–W04: client 0 errors, 2 warnings.
+- Đầy đủ 7 vi phạm: client 0 errors, 0 warnings.
+
+Server luôn phải giữ 0 errors, 0 warnings.
+Không nới rule để đạt các kết quả trên.
+
+### 4.7. Evidence, snapshot và cleanup
+Khi có triển khai được phép, lưu ngoài repository:
+
+PA5/P5-05/evidence/phase-2.5C.1/
+PA5/P5-05/snapshots/phase-2.5C.1/team-fixes/
+
+Bao gồm:
+- Preflight và trạng thái xác nhận ownership.
+- Phạm vi được phép, đã thực hiện và còn chờ.
+- Baseline lint và kết quả sau từng nhóm.
+- Diff chi tiết từng file.
+- Kết quả regression và Prettier check giới hạn.
+- Snapshot chỉ gồm các file thực tế đã sửa,
+  giữ đường dẫn tương đối và tham chiếu snapshot nền.
+- SHA256SUMS riêng cho evidence và snapshot.
+- Prompt và phê duyệt nguyên văn theo quy ước P5-05.
+
+Không ghi đè dữ liệu cũ hoặc tự dựng bằng chứng
+xác nhận của thành viên.
+
+Ưu tiên Docker --network none.
+Nếu phải khôi phục dependency do mất experiment,
+chỉ dùng npm ci từ lockfile đã duyệt, mở egress
+tạm khi cần và ngắt ngay sau cài.
+
+Cleanup container/network thuộc phiên.
+Giữ experiment mới nếu kiểm chứng thành công.
+Nếu lỗi, bảo toàn log và cleanup đúng phạm vi.
+
+## 5. Constraints
+- Chỉ chỉnh tối đa hai file source được duyệt
+  trong team-fixes/ mới.
+- Không sửa repo chính, experiment cũ, snapshot
+  hoặc evidence của các phase trước.
+- Không sửa source khi chưa có xác nhận ownership.
+- Không sửa ba file TV1, useForm.js, useFetch.js,
+  HTTP tests, fixture hoặc assertion hiện hữu.
+- Không sửa dependency, lockfile hoặc cấu hình.
+- Không áp dụng ngoại lệ styles.css.
+- Không Prettier --write, ESLint --fix,
+  eslint-disable hoặc nới --max-warnings=0.
+- Không npm install, npm audit fix, --force
+  hoặc --legacy-peer-deps.
+- Không chạy toàn bộ HTTP tests, production build,
+  PostgreSQL, seed, reminders hoặc Mailpit.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không sửa brief.md, AI-LOG.md, AGENTS.md hoặc CI.
+- Không truy cập GitHub hoặc gửi tin nhắn.
+- Không git add, commit, push, fetch, pull, checkout,
+  merge, rebase hoặc tạo branch.
+- Không tự cấp số AI-LOG.
+- Không tự chuyển sang Phase 2.5C.2.
+
+## 6. Acceptance Criteria
+- Có xác nhận ownership cho từng phần được sửa.
+- Baseline ESLint khớp Phase 2.5B.
+- Không vượt quá hai file source được phép.
+- Giải quyết đúng các vi phạm thuộc phạm vi duyệt.
+- Không phát sinh ESLint error hoặc warning mới.
+- Server giữ trạng thái lint GREEN.
+- Client còn đúng các vi phạm chưa được phép sửa.
+- Ba file TV1 và cấu hình giữ nguyên checksum.
+- Regression Express 6/6 và API client 9/9
+  nếu đã triển khai thay đổi.
+- Có đánh giá rủi ro React Hooks và hành vi UI.
+- Không tuyên bố UI PASS khi chưa kiểm chứng.
+- Evidence và snapshot mới hợp lệ nếu có.
+- Repository chính và dữ liệu cũ không thay đổi.
+- Không còn container/network tạm tồn dư.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+
+1. Branch, HEAD, git status và integrity.
+2. Bảng ownership: APPROVED/PENDING theo thành viên.
+3. WORK_ROOT, experiment và dependency verification.
+4. Bảng ESLint trước/sau từng nhóm E03, W01–W06.
+5. Diff và giải thích thay đổi từng file.
+6. Phân tích bảo toàn hành vi React Hooks,
+   booking 409, CLASH và submit lock.
+7. Kết quả regression, Prettier và source integrity.
+8. Vi phạm còn lại, giới hạn kiểm chứng và rủi ro.
+9. Evidence, snapshot, checksum và cleanup.
+10. Đề xuất AI-LOG gồm Accepted, Changed, Rejected,
+    Checked và Human decision, chỉ trong báo cáo.
+11. Kết luận theo một trong các trạng thái:
+    - READY — ALL LINT GATES GREEN
+    - PARTIAL — APPROVED SCOPE VERIFIED
+    - WAITING FOR OWNERSHIP
+    - BLOCKED — REGRESSION OR ENVIRONMENT ISSUE
+12. Các quyết định cần TV1 duyệt trước Phase 2.5C.2.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự format diện rộng hoặc chuyển phase.
+````
+
+<a id="p5-05-src-2317"></a>
+
+#### 2.5C.1 · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.5C.1 theo đúng khung 7 phần, kiểm tra xác nhận ownership của Kiệt và Nhựt trước, chỉ sửa trên experiment cô lập. Xong dừng báo cáo để tôi review trước khi chuyển sang Phase 2.5C.2 nhé.
+````
+
+<a id="p5-05-src-2339"></a>
+
+#### 2.6A · 18/12/2026 · B · TV1 yêu cầu rà soát
+
+````text
+Trong lúc chờ Kiệt và Nhựt xác nhận ownership, bạn hãy rà soát xem tôi có thể triển khai tiếp phần nào của TV1 theo kế hoạch ở local, chưa commit, push hay mở PR nhé.
+````
+
+<a id="p5-05-src-2363"></a>
+
+#### 2.6A · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả rà soát và approve toàn bộ 7 Option A. Bạn hãy soạn prompt P5-05 Phase 2.6A theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ lưu bản nháp ngoài repo, chưa cấp số AI-LOG. Cho tôi review trước, chưa thực thi nhé. (ỏ các lần phản hồi sau: Tôi thấy bạn trả lời dài quá, trả lời gọn những tôi vẫn nắm nội dung là đc nhé)
+````
+
+<a id="p5-05-src-2366"></a>
+
+#### 2.6A · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.6A
+# Tổng hợp nhật ký và evidence nháp ngoài repository
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Documentation
+Reviewer, hỗ trợ TV1 Lê Quốc Hưng chuẩn bị hồ sơ
+P5-05 trung thực, đầy đủ và truy xuất được theo rubric.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Hồ sơ ngoài repo: PA5/P5-05/
+- Baseline: ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.1–2.5B đã được TV1 duyệt.
+- Phase 2.5C.1 đang WAITING FOR OWNERSHIP.
+- Phase 2.6A được phép thực hiện trước để tổng hợp
+  những công việc đã hoàn thành.
+- Chưa thống nhất số mục AI-LOG với Kiệt.
+
+Đọc AGENTS.md, rubric PA5, kế hoạch TV1,
+brief.md, AI-LOG.md và hồ sơ P5-05 hiện có.
+
+## 3. Objective
+Chuẩn bị bản nháp brief, AI-LOG, Human gates và
+evidence index từ Phase 2.1 đến trạng thái 2.5C.1,
+phục vụ hoàn thiện nhật ký chính thức tại Phase 2.6B.
+
+## 4. Tasks
+
+### 4.1. Kiểm kê và xác minh
+- Kiểm tra branch, HEAD, git status và Git index.
+- Kiểm kê 36 file prompt đã lưu, đối chiếu nguồn
+  và SHA-256 hiện có.
+- Xác minh checksum evidence và snapshot các phase.
+- Bổ sung nguồn prompt 2.5C.1 và 2.6A nếu truy xuất
+  được nguyên văn, không tự tái dựng nội dung.
+- Liệt kê dữ liệu thiếu hoặc sai lệch nếu có.
+
+### 4.2. Soạn bốn bản nháp
+Chỉ lưu tại PA5/P5-05/drafts/:
+
+1. brief-draft-P5-05.md
+   - Prompt thực tế theo trình tự thời gian.
+   - Phân biệt yêu cầu, đề xuất và phê duyệt.
+   - Giữ nguyên văn prompt theo quy ước dự án.
+
+2. AI-LOG-draft-P5-05.md
+   - Tuân thủ cấu trúc nhật ký hiện hành.
+   - Gồm Tool, Request, Accepted, Changed,
+     Rejected, Checked, Commits và Human decision
+     theo yêu cầu rubric và template thực tế.
+   - Ghi rõ chưa có commit P5-05 chính thức.
+
+3. human-gates-draft-P5-05.md
+   - Tổng hợp quyết định TV1 đã duyệt, lý do,
+     bằng chứng, ownership và nội dung còn chờ.
+   - Chuẩn bị bàn giao Kiệt cho P5-10.
+
+4. evidence-index-P5-05.md
+   - Ánh xạ phase, lệnh, kết quả, exit code,
+     checksum và đường dẫn bằng chứng tương đối.
+   - Phân biệt experiment với Git/CI chính thức.
+
+### 4.3. Các nội dung bắt buộc ghi nhận
+- Sự cố mất experiment và dependency drift 2.3R.
+- Quyết định printWidth=120.
+- Ngoại lệ styles.css vẫn chờ xác nhận nhóm.
+- Formatter-only và Full-gates tại 2.5A.
+- Baseline RED: 3 errors, 7 warnings.
+- Ba thay đổi TV1 tại 2.5B.
+- Express regression RED 5/6 → GREEN 6/6.
+- API client regression 9/9 trước và sau.
+- Server lint GREEN, client còn 1 error, 6 warnings.
+- Cảnh báo vulnerability chưa xử lý.
+- Phase 2.5C.1 WAITING FOR OWNERSHIP.
+- Các kiểm thử, commit và CI chưa thực hiện.
+
+### 4.4. Review chéo
+- Đối chiếu bốn bản nháp với evidence thực tế.
+- Kiểm tra tính nhất quán số liệu và đường dẫn.
+- Phân biệt kết quả đã chạy với kế hoạch tương lai.
+- Loại bỏ thông tin nhạy cảm, không làm sai lệch
+  nguồn prompt hoặc bằng chứng lịch sử.
+
+## 5. Constraints
+- Chỉ ghi tại PA5/P5-05/drafts/ và bổ sung nguồn
+  prompt còn thiếu tại PA5/P5-05/prompts/.
+- Không ghi đè prompt, evidence hoặc snapshot cũ.
+- Không sửa bất kỳ file nào trong GradStudio/.
+- Không tự cấp số AI-LOG, dùng [P5-05 — DRAFT].
+- Không giả lập SHA, kết quả test hoặc phê duyệt.
+- Không Internet, GitHub, Docker, npm, test, build.
+- Không đọc .env thật, marking.env hoặc credential.
+- Không git add, commit, push, fetch, pull,
+  checkout, merge, rebase hoặc mở PR.
+- Giữ nguyên trạng thái WAITING FOR OWNERSHIP.
+- Không tự chuyển sang Phase 2.6B hoặc P5-07.
+
+## 6. Acceptance Criteria
+- Có đủ bốn bản nháp ngoài repository.
+- Prompt và số liệu truy xuất được nguồn.
+- Nội dung phù hợp rubric và template hiện hành.
+- Ghi rõ quyết định, phương án bị từ chối,
+  giới hạn kiểm chứng và công việc còn chờ.
+- Không tự cấp số mục hoặc ghi nhận commit giả.
+- Repository và evidence cũ nguyên vẹn.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Git status và integrity trước/sau.
+2. Số lượng prompt, evidence và snapshot đã xác minh.
+3. Đường dẫn bốn bản nháp.
+4. Nội dung chính, dữ liệu thiếu hoặc cần xác nhận.
+5. Các quyết định cần TV1 duyệt và bước tiếp theo.
+
+DỪNG để TV1 review.
+Không tích hợp nhật ký vào repository chính.
+````
+
+<a id="p5-05-src-2373"></a>
+
+#### 2.6A · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.6A theo đúng khung 7 phần, chỉ lưu bản nháp ngoài repo, chưa cấp số AI-LOG. Hoàn tất thì dừng báo cáo ngắn gọn để tôi review trước nhé.
+````
+
+
+#### 2.5C.1 · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt Phase 3.2 và toàn bộ 7 Option A. Kiệt và Nhựt đã xác nhận đầy đủ ownership và nghiệp vụ. Bạn tiếp tục triển khai P5-05 Phase 2.5C.1 trên experiment cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn nhé.
+
+````
+
+#### 2.5C.2 · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.5C.1 và approve toàn bộ 5 đề xuất trên. Bạn hãy soạn prompt P5-05 Phase 2.5C.2 theo khung 7 phần, ngắn gọn nhưng đầy đủ, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+#### 2.5C.2 · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.5C.2
+# Controlled Formatting & Lint Verification
+# ISOLATED EXPERIMENT ONLY
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng chuẩn hóa định dạng mã nguồn
+sau khi hoàn tất khắc phục ESLint.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline: ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.5C.1 đã được APPROVE.
+- Snapshot nền:
+  - phase-2.5A/full-gates/
+  - phase-2.5B/tv1-fixes/
+  - phase-2.5C.1/team-fixes/
+- Experiment nguồn:
+  /tmp/gs-p5-05-25c1.4oys0nks/team-fixes/
+- Kiệt và Nhựt đã xác nhận ownership và nghiệp vụ.
+
+Cấu hình đã duyệt:
+- Node.js 22.23.5, npm 10.9.9.
+- Prettier 3.10.3, printWidth=120.
+- ESLint 10.17.0, --max-warnings=0.
+
+Baseline:
+- Server và Client ESLint đều GREEN.
+- Express 6/6, API client 9/9, logic mô phỏng 6/6 PASS.
+- Hai file vừa sửa chưa đạt Prettier check.
+
+Đọc AGENTS.md, kế hoạch TV1 và evidence liên quan trước khi làm.
+
+## 3. Objective
+Chuẩn hóa định dạng hai file đã sửa tại Phase 2.5C.1,
+xác minh tính ổn định của Prettier và bảo toàn kết quả
+ESLint cùng hành vi ứng dụng.
+
+## 4. Tasks
+
+### 4.1. Preflight
+- Kiểm tra branch, HEAD, git status và checksum dữ liệu cũ.
+- Xác minh snapshot, experiment nguồn và dependency.
+- Tạo WORK_ROOT và bản sao experiment mới độc lập.
+- Chạy lại baseline lint và Prettier check giới hạn.
+- Dừng nếu baseline sai lệch hoặc thiếu dữ liệu cần thiết.
+
+### 4.2. Controlled Formatting
+Chỉ chạy Prettier --write trên:
+- client/src/pages/admin/AdminBookingDetailPage.jsx
+- client/src/pages/customer/CustomerChatPage.jsx
+
+Sử dụng Prettier local và cấu hình đã duyệt.
+- Lưu diff trước/sau và thống kê số dòng thay đổi.
+- Review các thay đổi JSX, whitespace, chuỗi hiển thị,
+  React Hooks và xử lý lỗi.
+- Không tự sửa logic để xử lý vấn đề formatting.
+
+### 4.3. Verification
+- Chạy Prettier --check trên hai file.
+- Chạy Prettier --write lần hai và so sánh SHA256
+  để xác minh idempotency.
+- Chạy ESLint toàn bộ server và client offline.
+- Chạy lại nguyên bản các test chẩn đoán Phase 2.5C.1:
+  Express 6 ca, API client 9 ca và logic mô phỏng 6 ca.
+- Nếu test mô phỏng phụ thuộc cấu trúc văn bản và bị ảnh
+  hưởng bởi formatting, ghi rõ nguyên nhân, không tự sửa test.
+- Chạy format:check toàn phạm vi hai package ở chế độ
+  read-only để thống kê phần còn lại.
+- Phân biệt kết quả hai file với kết quả toàn package.
+
+### 4.4. Evidence và cleanup
+Lưu ngoài repo tại:
+- PA5/P5-05/evidence/phase-2.5C.2/
+- PA5/P5-05/snapshots/phase-2.5C.2/formatted-team/
+
+Bao gồm prompt, phê duyệt, baseline, stdout, stderr,
+exit code, diff, regression, integrity và SHA256SUMS riêng.
+
+Snapshot chỉ chứa file thực tế thay đổi và tham chiếu nền.
+Dọn container/network thuộc phiên, giữ experiment thành công.
+
+## 5. Constraints
+- Chỉ thay đổi hai file được duyệt trên experiment mới.
+- Bảo toàn repo chính, experiment, snapshot và evidence cũ.
+- Docker --network none, sử dụng dependency đã xác minh.
+- Không thay đổi logic, dependency, lockfile hoặc cấu hình.
+- Không ESLint --fix, disable rule hoặc nới warning.
+- Không format diện rộng hoặc áp dụng ngoại lệ styles.css.
+- Không sửa test, fixture hoặc assertion hiện hữu.
+- Không chạy HTTP tests toàn bộ, build, database hoặc UI.
+- Không đọc credential, .env thật hoặc marking.env.
+- Không sửa brief.md, AI-LOG.md, AGENTS.md hoặc CI.
+- Không GitHub, git add, commit, push hoặc mở PR.
+- Không tự cấp số AI-LOG hoặc chuyển phase.
+
+## 6. Acceptance Criteria
+- Hai file đạt Prettier check và idempotency.
+- ESLint server/client đều 0 errors, 0 warnings.
+- Regression dự kiến 21/21 PASS.
+- Không phát sinh thay đổi nghiệp vụ ngoài phạm vi.
+- Có thống kê format debt còn lại theo package.
+- Checksum repo chính và dữ liệu cũ nguyên vẹn.
+- Evidence và snapshot mới xác minh thành công.
+- Không tuyên bố UI hoặc toàn bộ formatter GREEN
+  nếu chưa có bằng chứng tương ứng.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Preflight và integrity.
+2. Diff stat hai file và đánh giá rủi ro.
+3. Prettier trước/sau và idempotency.
+4. ESLint và regression thực tế.
+5. Số file chưa đạt format toàn package.
+6. Evidence, snapshot và cleanup.
+7. AI-LOG đề xuất gồm Accepted, Changed, Rejected,
+   Checked và Human decision, chỉ trong báo cáo.
+8. Kết luận READY / PARTIAL / BLOCKED.
+9. Các quyết định cần TV1 duyệt trước Phase 2.5D.
+
+DỪNG để TV1 review.
+Không tự format diện rộng hoặc triển khai phase tiếp theo.
+````
+
+#### 2.5C.2 · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.5C.2 theo đúng khung 7 phần, chỉ trên experiment cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước khi chuyển sang Phase 2.5D nhé.
+
+````
+
+#### 2.5C.3 · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt có điều kiện kết quả Phase 2.5C.2 và approve toàn bộ 5 Option A. Bạn hãy soạn prompt P5-05 Phase 2.5C.3 theo khung 7 phần, ngắn gọn nhưng đầy đủ, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+#### 2.5C.3 · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.5C.3
+# Diagnostic Test Stabilization — ISOLATED EXPERIMENT
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Regression Test Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng ổn định bộ test chẩn đoán sau formatting.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Baseline: ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.5C.2 được APPROVE có điều kiện.
+- Snapshot nền:
+  - phase-2.5A/full-gates/
+  - phase-2.5B/tv1-fixes/
+  - phase-2.5C.1/team-fixes/
+  - phase-2.5C.2/formatted-team/
+
+Hiện trạng:
+- ESLint server/client: 0 errors, 0 warnings.
+- Prettier hai file đã sửa: PASS, idempotent.
+- Express 6/6, API client 9/9, logic mô phỏng 3/6.
+- Ba test thất bại do cơ chế trích xuất mã phụ thuộc
+  định dạng destructuring sau Prettier.
+- Còn 76 file chưa đạt format toàn package.
+
+Đọc AGENTS.md, kế hoạch TV1 và evidence Phase 2.5C.1–2.5C.2.
+
+## 3. Objective
+Khắc phục cơ chế trích xuất mã trong test chẩn đoán,
+bảo đảm hoạt động trên cả source trước và sau formatting,
+giữ nguyên assertion và đạt 21/21 regression.
+
+## 4. Tasks
+
+### 4.1. Preflight
+- Kiểm tra Git status, HEAD, snapshot và checksum cũ.
+- Tạo WORK_ROOT mới với hai bản sao cô lập:
+  - Control: source Phase 2.5C.1.
+  - Experiment: source Phase 2.5C.2.
+- Xác minh dependency và môi trường offline.
+- Tái hiện test gốc: Control 6/6, Experiment 3/6.
+- Dừng nếu baseline khác dự kiến.
+
+### 4.2. Khắc phục test chẩn đoán
+- Sao chép logic.test.mjs sang thư mục diagnostic mới.
+- Chỉ sửa cơ chế xác định và trích xuất đoạn mã.
+- Ưu tiên AST parser có sẵn nếu phù hợp hoặc phương án
+  nhận diện cấu trúc không phụ thuộc whitespace.
+- Kiểm tra rõ ràng khi không tìm thấy, trích xuất rỗng
+  hoặc xác định sai phạm vi mã.
+- Giữ nguyên test cases, assertion, dữ liệu đầu vào,
+  mock và kỳ vọng nghiệp vụ.
+- Không sao chép logic ứng dụng để thay thế source thật.
+- Review diff giữa test gốc và test mới.
+
+### 4.3. Regression verification
+- Chạy test chẩn đoán mới trên cả hai bản:
+  - Control: 6/6 PASS.
+  - Experiment: 6/6 PASS.
+- Kiểm tra âm bằng dữ liệu tạm trong bộ nhớ để xác minh
+  cơ chế trích xuất báo lỗi khi thiếu cấu trúc cần thiết.
+- Trên Experiment chạy lại:
+  - Express regression: 6/6.
+  - API client regression: 9/9.
+  - Logic regression: 6/6.
+  - ESLint server/client.
+  - Prettier --check hai file đã format.
+- Xác minh checksum toàn bộ source không thay đổi.
+
+### 4.4. Evidence và cleanup
+Lưu ngoài repo:
+- PA5/P5-05/evidence/phase-2.5C.3/
+- PA5/P5-05/snapshots/phase-2.5C.3/diagnostic/
+
+Lưu prompt, phê duyệt, baseline RED/GREEN, test diff,
+stdout, stderr, exit code, integrity và SHA256SUMS riêng.
+
+Snapshot mới chỉ chứa test chẩn đoán đã sửa và tham chiếu nền.
+Dọn container/network thuộc phiên, giữ experiment thành công.
+
+## 5. Constraints
+- Bảo toàn repo chính, experiment, snapshot và evidence cũ.
+- Chỉ sửa bản sao test chẩn đoán ngoài repo.
+- Không sửa application source, HTTP tests hoặc fixture.
+- Không giảm assertion, hardcode kết quả, skip hoặc todo.
+- Không cài dependency hoặc thay đổi lockfile, cấu hình.
+- Docker --network none, sử dụng công cụ local.
+- Không Prettier --write, ESLint --fix hoặc format diện rộng.
+- Không chạy build, database, HTTP suite hoặc UI thực tế.
+- Không đọc credential, .env thật hoặc marking.env.
+- Không sửa brief.md, AI-LOG.md, AGENTS.md hoặc CI.
+- Không GitHub, git add, commit, push hoặc mở PR.
+- Không tự cấp số AI-LOG hoặc chuyển Phase 2.5D.
+
+## 6. Acceptance Criteria
+- Tái hiện đúng lỗi test ban đầu.
+- Test mới đạt 6/6 trên cả Control và Experiment.
+- Regression Experiment đạt 21/21 PASS.
+- Kiểm tra âm phát hiện đúng lỗi trích xuất.
+- ESLint server/client GREEN, Prettier hai file PASS.
+- Không thay đổi assertion hoặc application source.
+- Evidence, snapshot và checksum hợp lệ.
+- Không tuyên bố UI hoặc formatter toàn package GREEN.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Preflight và integrity.
+2. Nguyên nhân lỗi và phương án khắc phục.
+3. Diff test và xác minh assertion giữ nguyên.
+4. Bảng RED/GREEN trên Control và Experiment.
+5. Regression, kiểm tra âm, ESLint và Prettier.
+6. Evidence, snapshot, checksum và cleanup.
+7. AI-LOG đề xuất gồm Accepted, Changed, Rejected,
+   Checked và Human decision, chỉ trong báo cáo.
+8. Kết luận READY / PARTIAL / BLOCKED.
+9. Các quyết định cần TV1 duyệt trước Phase 2.5D.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự triển khai phase tiếp theo.
+````
+
+#### 2.5C.3 · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.5C.3 theo đúng khung 7 phần, chỉ sửa test chẩn đoán trên bản sao cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước khi chuyển sang Phase 2.5D nhé.
+
+````
+
+#### 2.5D · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.5C.3 và approve toàn bộ 5 Option A. Bạn hãy soạn prompt P5-05 Phase 2.5D — Kiểm thử hồi quy UI thực tế theo khung 7 phần, ngắn gọn nhưng đầy đủ, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+#### 2.5D · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.5D
+# UI Regression Testing — ISOLATED EXPERIMENT
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm QA Automation Engineer,
+hỗ trợ TV1 Lê Quốc Hưng kiểm thử hồi quy UI GradStudio
+sau khi khắc phục ESLint và formatting.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline: ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.5C.3 đã APPROVE, Phase 2.5C đã đóng.
+- Snapshot nền:
+  - phase-2.5A/full-gates/
+  - phase-2.5B/tv1-fixes/
+  - phase-2.5C.1/team-fixes/
+  - phase-2.5C.2/formatted-team/
+  - phase-2.5C.3/diagnostic/
+
+Hiện trạng:
+- ESLint Server/Client: GREEN.
+- Regression chẩn đoán: 21/21 PASS.
+- Kiểm tra âm: 5/5 PASS.
+- Prettier hai file: PASS.
+- Còn 76 file chưa format diện rộng.
+- UI thực tế chưa được kiểm chứng.
+
+Đọc AGENTS.md, kế hoạch TV1, API contract và evidence
+Phase 2.5B–2.5C.3 trước khi thực hiện.
+
+## 3. Objective
+Xác minh các thay đổi ESLint không gây hồi quy giao diện,
+nghiệp vụ, React Hooks, xử lý lỗi và tương tác người dùng
+trên trình duyệt thực tế.
+
+## 4. Tasks
+
+### 4.1. Preflight và môi trường
+- Kiểm tra HEAD, git status, checksum và dependency.
+- Tạo WORK_ROOT mới với hai bản sao cô lập:
+  - Control: Phase 2.5A trước khi sửa lint.
+  - Experiment: Phase 2.5C.2 sau khi sửa và format.
+- Khảo sát browser automation có sẵn, ưu tiên Playwright.
+- Dùng Node.js 22, PostgreSQL 17 và dữ liệu seed riêng.
+- Dựng Express và React/Vite trên môi trường cô lập.
+- Chỉ sử dụng cổng localhost riêng nếu cần.
+- Nếu thiếu công cụ hoặc image, báo cáo trước khi cài thêm.
+
+### 4.2. Kiểm thử TV1
+- API client: xử lý lỗi HTTP và phản hồi không hợp lệ.
+- StaffJobsPage: tải danh sách, thao tác và phản hồi lỗi.
+- Express middleware: xác minh phản hồi lỗi qua HTTP
+  không làm lộ stack trace hoặc thông tin nhạy cảm.
+
+Đối chiếu phạm vi thực tế với diff Phase 2.5B.
+
+### 4.3. Kiểm thử TV2 — CustomerChatPage
+- Tải dữ liệu bất đồng bộ và danh sách hội thoại.
+- Chọn package mặc định và packageId từ URL.
+- Đổi package, giữ shootType hợp lệ và thay thế
+  shootType không tương thích.
+- Chủ động xóa lựa chọn và kiểm tra validation.
+- Bảo toàn nội dung đã nhập và thông báo lỗi.
+- Gửi yêu cầu hợp lệ, kiểm tra reset đúng nghiệp vụ.
+- Kiểm tra render loop, request lặp và console errors.
+
+### 4.4. Kiểm thử TV3 — AdminBookingDetailPage
+- Tải chi tiết booking và thực hiện thao tác hợp lệ.
+- Kiểm tra lỗi 409 có retryAt và thông báo khóa thanh toán.
+- Kiểm tra CLASH và lỗi thông thường.
+- Kiểm tra double submit, trạng thái busy và mở khóa
+  thao tác sau thành công hoặc thất bại.
+
+Ưu tiên API thật với database cô lập.
+Nếu cần mock lỗi khó tái hiện, chỉ intercept ở tầng
+browser test và ghi rõ trường hợp MOCKED.
+
+### 4.5. Đối chiếu và kiểm chứng
+- Chạy cùng kịch bản phù hợp trên Control và Experiment.
+- Phân biệt lỗi tồn tại trước với regression mới.
+- Ghi nhận expected/actual, console, network,
+  screenshot và kết quả từng test case.
+- Chạy lại trên Experiment:
+  - Regression chẩn đoán 21/21 từ Phase 2.5C.3.
+  - ESLint Server/Client.
+  - Prettier --check hai file đã format.
+- Phân biệt PASS, FAIL, BLOCKED, NOT RUN và MOCKED.
+- Không tuyên bố end-to-end PASS nếu chỉ dùng mock.
+
+### 4.6. Evidence và cleanup
+Lưu ngoài repo tại:
+- PA5/P5-05/evidence/phase-2.5D/
+- PA5/P5-05/snapshots/phase-2.5D/diagnostic/
+
+Lưu prompt, phê duyệt, test matrix, script kiểm thử,
+log, screenshot cần thiết và SHA256SUMS riêng.
+
+Che token, cookie, mật khẩu và dữ liệu nhạy cảm.
+Dọn process, container, database, volume và network
+do phiên tạo sau khi hoàn tất hoặc gặp lỗi.
+Bảo toàn evidence và experiment nguồn.
+
+## 5. Constraints
+- Không thay đổi repo chính, experiment cũ hoặc evidence cũ.
+- Không sửa application source, HTTP tests, fixture,
+  assertion, dependency, lockfile hoặc cấu hình dự án.
+- Chỉ tạo script chẩn đoán ngoài repository.
+- Không dùng database thật, credential thật, marking.env,
+  VNPAY thật hoặc gửi email ra ngoài.
+- Không kết nối dịch vụ bên ngoài.
+- Không Prettier --write, ESLint --fix hoặc format diện rộng.
+- Không tự sửa lỗi nghiệp vụ khi phát hiện regression.
+- Không sửa brief.md, AI-LOG.md, AGENTS.md hoặc CI.
+- Không GitHub, git add, commit, push hoặc mở PR.
+- Không tự cấp số AI-LOG hoặc chuyển phase.
+
+## 6. Acceptance Criteria
+- Có kiểm thử trên trình duyệt thực tế.
+- Có test matrix và bằng chứng truy xuất được.
+- Xác định rõ phạm vi API thật và mock.
+- Không phát sinh regression mới trong phạm vi đã kiểm tra.
+- Không có render loop hoặc request lặp bất thường.
+- Regression chẩn đoán đạt 21/21.
+- ESLint hai package GREEN, Prettier hai file PASS.
+- Source, repo chính và evidence cũ nguyên vẹn.
+- Cleanup hoàn tất, checksum mới hợp lệ.
+- Không che giấu test thất bại hoặc chưa thực hiện.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Preflight và môi trường kiểm thử.
+2. Test matrix theo TV1, TV2, TV3.
+3. So sánh Control và Experiment.
+4. Tổng số PASS/FAIL/BLOCKED/NOT RUN và ca dùng mock.
+5. Regression, ESLint, Prettier và integrity.
+6. Lỗi phát hiện, mức độ và hướng xử lý đề xuất.
+7. Evidence, screenshot, checksum và cleanup.
+8. AI-LOG đề xuất gồm Accepted, Changed, Rejected,
+   Checked và Human decision, chỉ trong báo cáo.
+9. Kết luận READY / PARTIAL / BLOCKED.
+10. Các quyết định cần TV1 duyệt cho bước tiếp theo.
+
+DỪNG để TV1 review và nghiệm thu.
+Không tự sửa source hoặc triển khai phase tiếp theo.
+````
+
+#### 2.5D · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.5D theo đúng khung 7 phần, chỉ kiểm thử trên môi trường cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+
+````
+
+#### 2.6B · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.5D và approve toàn bộ 5 Option A. Bạn hãy soạn prompt P5-05 Phase 2.6B theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ cập nhật bản nháp AI-LOG ngoài repo, chưa cấp số. Cho tôi review trước, chưa thực thi nhé,mà phần này triển khai lâu v khi nào mới mở PR vậy
+
+````
+
+#### 2.6B · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.6B
+# Hoàn thiện bản nháp AI-LOG — OUTSIDE REPOSITORY
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm AI Documentation
+Reviewer, hỗ trợ TV1 Lê Quốc Hưng cập nhật nhật ký P5-05.
+
+## 2. Context
+- Phase 2.6A đã có bản nháp ngoài repo.
+- Phase 2.5A–2.5D đã được nghiệm thu.
+- ESLint Server/Client GREEN.
+- Regression chẩn đoán 21/21 PASS.
+- UI Control và Experiment đều 17/17 PASS,
+  mỗi bản gồm 13 ca thật và 4 ca mocked.
+- Còn 76 file chưa format diện rộng.
+- Chưa tích hợp P5-05 vào repository chính.
+
+Đọc AGENTS.md, kế hoạch TV1, rubric PA5,
+bản nháp 2.6A và evidence liên quan.
+
+## 3. Objective
+Hoàn thiện bản nháp AI-LOG P5-05 đến hết Phase 2.5D,
+bảo đảm trung thực, truy xuất được và sẵn sàng tích hợp
+sau khi hoàn tất formatter.
+
+## 4. Tasks
+- Kiểm tra HEAD, git status và integrity evidence cũ.
+- Rà soát bản nháp 2.6A, xác định nội dung còn thiếu.
+- Tạo phiên bản nháp mới bên ngoài repo,
+  giữ nguyên bản nháp cũ.
+- Tổng hợp các phase đã thực hiện theo trình tự thực tế.
+- Bổ sung các trường:
+  Tool, Request, Accepted, Changed, Rejected,
+  Checked, Human decision và Commits.
+- Ghi nhận đầy đủ:
+  + Quyết định printWidth=120 và cấu hình ESLint.
+  + Các vi phạm E01–E03, W01–W07.
+  + Ownership của Kiệt và Nhựt.
+  + Quá trình RED/GREEN và regression.
+  + Sự cố test phụ thuộc whitespace và cách sửa AST.
+  + Lỗi selector trong UI test và kết quả chạy lại.
+  + Phạm vi API thật, mocked và giới hạn kiểm chứng.
+  + 76 file còn chờ format.
+- Phân biệt experiment với thay đổi đã tích hợp thật.
+- Đối chiếu số liệu với evidence, không tự dựng dữ liệu.
+- Lưu bản nháp và checksum mới tại
+  PA5/P5-05/drafts/phase-2.6B/.
+
+## 5. Constraints
+- Chỉ ghi bản nháp và checksum ngoài repository.
+- Không ghi đè bản nháp, snapshot hoặc evidence cũ.
+- Không tự cấp số AI-LOG.
+- Không sửa brief.md, AI-LOG.md hoặc source trong repo.
+- Không tự tạo SHA commit hoặc tuyên bố P5-05 hoàn tất.
+- Không chạy test, build, Docker, formatter hoặc lint.
+- Không GitHub, git add, commit, push hoặc mở PR.
+- Không tự chuyển phase.
+
+## 6. Acceptance Criteria
+- Nhật ký đầy đủ đến Phase 2.5D.
+- Số liệu và quyết định có nguồn đối chiếu.
+- Có Accepted, Changed, Rejected và Human decision rõ ràng.
+- Commits ghi đúng trạng thái chưa tích hợp.
+- Không lộ credential hoặc đường dẫn cá nhân không cần thiết.
+- Repo chính và evidence cũ nguyên vẹn.
+- Bản nháp mới chưa cấp số và có checksum hợp lệ.
+
+## 7. Output
+Báo cáo ngắn gọn:
+1. Đường dẫn bản nháp mới.
+2. Nội dung đã bổ sung.
+3. Nội dung còn chờ trước khi tích hợp.
+4. Kết quả integrity và checksum.
+5. Đề xuất triển khai Phase 2.7 theo hướng gộp bước,
+   hướng tới mở PR đúng kế hoạch.
+
+DỪNG để TV1 review.
+Không tự triển khai Phase 2.7.
+````
+
+#### 2.6B · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.6B theo đúng khung 7 phần, chỉ cập nhật bản nháp AI-LOG ngoài repo, chưa cấp số. Xong dừng báo cáo ngắn gọn để tôi review trước khi chuyển sang Phase 2.7 nhé.
+
+````
+
+#### 2.7 · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.6B và approve toàn bộ 3 Option A. Bạn hãy soạn prompt P5-05 Phase 2.7 theo khung 7 phần, gộp format 76 file và kiểm chứng tổng thể trên experiment cô lập. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+#### 2.7 · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.7
+# Full Formatting & Regression Verification
+# ISOLATED EXPERIMENT ONLY
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Code Quality và QA
+Reviewer, hỗ trợ TV1 Lê Quốc Hưng hoàn thiện Formatter
+và ESLint trước khi tích hợp P5-05.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Source baseline: ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- Phase 2.5 và 2.6B đã APPROVE.
+- Snapshot nền:
+  - phase-2.5A/full-gates/
+  - phase-2.5B/tv1-fixes/
+  - phase-2.5C.1/team-fixes/
+  - phase-2.5C.2/formatted-team/
+  - phase-2.5C.3/diagnostic/
+  - phase-2.5D/diagnostic/
+
+Hiện trạng:
+- Node.js 22.23.5, npm 10.9.9, PostgreSQL 17.
+- Prettier 3.10.3, printWidth=120.
+- ESLint 10.17.0, --max-warnings=0.
+- ESLint Server/Client GREEN.
+- Regression 21/21, UI 17/17 PASS.
+- Còn 76 file cần format: server 38, client 38.
+- Chưa tích hợp repository chính.
+
+Đọc AGENTS.md, kế hoạch TV1, rubric PA5 và evidence
+Phase 2.5C.2–2.5D trước khi thực hiện.
+
+## 3. Objective
+Đưa toàn bộ Formatter và ESLint về GREEN, xác minh
+không phát sinh regression và chuẩn bị bộ thay đổi
+đủ điều kiện tích hợp tại Phase 2.8.
+
+## 4. Tasks
+
+### 4.1. Preflight
+- Kiểm tra HEAD, git status và checksum cũ.
+- Tạo WORK_ROOT mới với hai bản sao độc lập:
+  - Control: Phase 2.5C.2 chưa format diện rộng.
+  - Experiment: bản sao Control để format.
+- Xác minh dependency, cấu hình và nguồn snapshot.
+- Chạy lại format:check và lint hai package.
+- Xác nhận đúng danh sách 38 server + 38 client.
+- Phân loại ownership, source, test, CSS và config.
+- Dừng nếu baseline hoặc phạm vi khác dự kiến.
+
+### 4.2. Controlled Formatting
+- Chỉ chạy Prettier --write trên đúng 76 file đã xác minh.
+- Sử dụng cấu hình và dependency local đã duyệt.
+- Không loại trừ styles.css hoặc test để đạt GREEN.
+- Không sửa logic, assertion hoặc cấu hình gate.
+- Lưu diff chi tiết, diff stat và danh sách file thay đổi.
+- Kiểm tra whitespace, JSX, CSS, chuỗi hiển thị,
+  SQL template, regex và test assertion.
+- Kiểm tra tương đương AST khi công cụ hiện có hỗ trợ.
+- Chạy format lần hai và so SHA256 để xác minh idempotency.
+
+### 4.3. Kiểm chứng Formatter và ESLint
+Chạy trên Experiment:
+- npm --prefix server run format:check
+- npm --prefix client run format:check
+- npm --prefix server run lint
+- npm --prefix client run lint
+
+Xác minh cả bốn gate exit 0.
+Lưu bằng chứng RED trước format và GREEN sau format.
+Giữ nguyên recommended rules và --max-warnings=0.
+
+### 4.4. Regression tổng thể
+- Chạy lại 21 test chẩn đoán Phase 2.5C.3.
+- Chạy toàn bộ HTTP tests với PostgreSQL 17 cô lập.
+- Chạy production build của client.
+- Chạy lại 17 UI regression Phase 2.5D trên
+  Control và Experiment với database seed riêng.
+- Tái sử dụng script đã kiểm chứng, giữ nguyên assertion.
+- Phân biệt 13 ca API thật và 4 ca mocked.
+- Đối chiếu kết quả trước/sau và lỗi console/network.
+
+Nếu phát hiện lỗi:
+- Lưu bằng chứng, phân tích nguyên nhân.
+- Phân biệt lỗi baseline, formatting, test harness
+  và môi trường.
+- Không tự sửa nghiệp vụ hoặc nới gate.
+
+### 4.5. Chuẩn bị tích hợp Phase 2.8
+- Tổng hợp danh sách file cấu hình, dependency,
+  lint fixes và formatting.
+- Phân loại diff theo ownership TV1, TV2, TV3.
+- Đề xuất cách tách commit có ý nghĩa để review.
+- Xác định các file có nguy cơ xung đột khi tích hợp.
+- Chưa áp dụng thay đổi vào repository chính.
+
+### 4.6. Evidence và cleanup
+Lưu ngoài repo:
+- PA5/P5-05/evidence/phase-2.7/
+- PA5/P5-05/snapshots/phase-2.7/formatted-full/
+
+Lưu prompt, phê duyệt, danh sách file, diff,
+stdout, stderr, exit code, regression, screenshot
+cần thiết và SHA256SUMS riêng.
+
+Snapshot chỉ chứa file thực tế thay đổi trong phase,
+giữ đường dẫn tương đối và tham chiếu snapshot nền.
+Dọn container, database, network và process thuộc phiên.
+Giữ experiment thành công để chuẩn bị Phase 2.8.
+
+## 5. Constraints
+- Chỉ thao tác trên experiment cô lập.
+- Bảo toàn repo chính, snapshot và evidence cũ.
+- Không sửa thủ công logic, fixture, assertion hoặc test.
+- Chỉ cho phép thay đổi định dạng trên 76 file đã duyệt.
+- Không sửa package.json, lockfile hoặc cấu hình gate.
+  Trường hợp package.json/config nằm trong danh sách
+  cần format, chỉ được thay đổi định dạng.
+- Không ESLint --fix, eslint-disable hoặc nới rule.
+- Không npm install, audit fix hoặc nâng dependency.
+- Không truy cập dịch vụ bên ngoài.
+- Không dùng database, credential hoặc VNPAY thật.
+- Không sửa brief.md, AI-LOG.md, AGENTS.md hoặc CI.
+- Không GitHub, git add, commit, push hoặc mở PR.
+- Không tự cấp số nhật ký hoặc chuyển Phase 2.8.
+
+## 6. Acceptance Criteria
+- Đúng phạm vi 76 file được format.
+- Prettier idempotent, không phát sinh thay đổi logic.
+- Formatter Server/Client GREEN.
+- ESLint Server/Client GREEN.
+- Regression chẩn đoán 21/21 PASS.
+- HTTP suite PASS, ghi số test thực tế.
+- Client production build exit 0.
+- UI regression Control và Experiment 17/17 PASS.
+- Không có regression mới được phát hiện.
+- Integrity repo chính và dữ liệu cũ nguyên vẹn.
+- Snapshot và evidence mới PASS SHA256.
+- Có phương án tích hợp rõ ràng cho Phase 2.8.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Preflight và integrity.
+2. Bảng số file, diff stat theo package và ownership.
+3. Kết quả bốn gate RED/GREEN.
+4. Regression, HTTP tests, build và UI.
+5. Rủi ro hoặc lỗi phát hiện.
+6. Evidence, snapshot và cleanup.
+7. Nội dung AI-LOG đề xuất, chưa ghi file.
+8. Phương án tách commit và tích hợp.
+9. Kết luận READY FOR INTEGRATION / PARTIAL / BLOCKED.
+10. Các quyết định cần TV1 duyệt trước Phase 2.8.
+
+DỪNG để TV1 review.
+Không tự tích hợp, commit, push hoặc mở PR.
+````
+
+#### 2.7 · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.7 theo đúng khung 7 phần, format 76 file và kiểm chứng tổng thể trên experiment cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước Phase 2.8 nhé.
+
+````
+
+#### 2.8 · 18/12/2026 · A · TV1 yêu cầu soạn
+
+````text
+Tôi duyệt kết quả Phase 2.7 và approve toàn bộ 5 Option A. Bạn hãy soạn prompt P5-05 Phase 2.8 theo khung 7 phần, ngắn gọn nhưng đầy đủ để tích hợp và chuẩn bị mở PR. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+#### 2.8 · 18/12/2026 · D · Codex đề xuất
+
+````text
+# GradStudio PA#5 — TV1 — P5-05 — Phase 2.8
+# Repository Integration & PR Preparation
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Integration Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng tích hợp Formatter và ESLint
+vào repository GradStudio, chuẩn bị mở PR P5-05.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- Baseline experiment: ad6dc6ae395b9b5597a4ceb67751b7eb72344602
+- P5-04 PR #74 đã xử lý review, CI PASS, chờ Nhựt duyệt lại.
+- Phase 2.7 đã APPROVE.
+- Snapshot nguồn theo thứ tự:
+  1. phase-2.5A/full-gates/
+  2. phase-2.5B/tv1-fixes/
+  3. phase-2.5C.1/team-fixes/
+  4. phase-2.5C.2/formatted-team/
+  5. phase-2.7/formatted-full/
+
+Kết quả experiment:
+- Prettier 3.10.3, printWidth=120.
+- ESLint 10.17.0, --max-warnings=0.
+- Bốn gate GREEN, 76 file đã format.
+- Regression 21/21, HTTP 43/43, UI 17/17 PASS.
+- Production build PASS.
+- AI-LOG draft Phase 2.6B chưa cấp số.
+
+Đọc AGENTS.md, kế hoạch TV1, rubric PA5,
+evidence 2.7 và trạng thái GitHub trước khi làm.
+
+## 3. Objective
+Tích hợp kết quả đã kiểm chứng vào nhánh P5-05
+trên main mới nhất, bảo toàn thay đổi của các thành viên
+và chuẩn bị diff đủ điều kiện mở PR.
+
+## 4. Tasks
+
+### 4.1. Kiểm tra GitHub và baseline
+- Kiểm tra PR #74, review, CI và trạng thái merge.
+- Kiểm tra các PR mới của Kiệt và Nhựt.
+- Git fetch origin, kiểm tra HEAD và working tree.
+- Nếu #74 chưa merge, chỉ khảo sát và báo cáo blocker.
+  Không tự merge #74.
+- Nếu đủ điều kiện, đồng bộ main bằng fast-forward only.
+- Tạo nhánh chore/pa5-tv1-p5-05-quality-gates từ main.
+- Xác minh checksum toàn bộ snapshot nguồn.
+
+### 4.2. Phân tích khác biệt và ownership
+- So sánh baseline experiment với origin/main mới nhất.
+- Xác định file thay đổi, thêm mới, xóa hoặc rename.
+- Kiểm tra ownership TV1, TV2, TV3 và file dùng chung.
+- Phân biệt quyền sửa lint đã xác nhận với quyền format
+  diện rộng trên repository thật.
+- Không ghi đè thay đổi mới của thành viên khác.
+- Dừng phần xung đột hoặc thiếu quyền và báo cáo.
+
+### 4.3. Tích hợp có kiểm soát
+- Tích hợp cấu hình Prettier, ESLint, npm scripts,
+  devDependencies và lockfile đã duyệt.
+- Áp dụng các lint fixes E01–E03, W01–W07.
+- Format source, test và CSS theo cấu hình đã duyệt.
+- Ưu tiên chạy formatter trên source hiện tại,
+  không chép đè nguyên snapshot lên file đã thay đổi.
+- Đối chiếu kết quả với experiment Phase 2.7.
+- Không thay đổi logic nghiệp vụ ngoài phần đã duyệt.
+
+### 4.4. Kiểm chứng trên source tích hợp
+Thực hiện trên bản sao cô lập từ trạng thái tích hợp,
+bao gồm các file mới chưa tracked.
+
+- Cài sạch server bằng npm ci --ignore-scripts.
+- Cài sạch client bằng npm ci.
+- Chạy format:check và lint cả hai package.
+- Chạy regression chẩn đoán 21 ca.
+- Chạy toàn bộ HTTP tests với PostgreSQL 17 cô lập.
+- Chạy production build.
+- Chạy lại 17 UI regression đã duyệt.
+- Lưu exit code, log, checksum và kết quả thực tế.
+- Xác minh bằng chứng RED/GREEN của từng gate.
+- Không tạo vi phạm giả trên repository chính.
+
+### 4.5. Nhật ký và chuẩn bị PR
+- Rà số mục mới nhất trong brief.md và AI-LOG.md.
+- Kiểm tra số mục đã thống nhất với Kiệt.
+- Nếu chưa thống nhất, tiếp tục giữ nháp ngoài repo.
+- Tổng hợp prompt nguyên văn và kết quả đến Phase 2.8.
+- Không tự tạo SHA hoặc ghi nhận CI chưa chạy.
+
+Chuẩn bị phương án tách commit:
+1. Cấu hình formatter, lint và dependencies.
+2. Khắc phục ESLint.
+3. Formatting source, config và test.
+4. Formatting CSS riêng.
+5. Brief và AI-LOG.
+
+Chuẩn bị tiêu đề, nội dung PR, checklist kiểm chứng
+và đề xuất reviewer Nhựt. Chưa gửi review request.
+
+### 4.6. Evidence và cleanup
+- Lưu evidence ngoài repo tại
+  PA5/P5-05/evidence/phase-2.8/.
+- Lưu diff, danh sách file, kết quả kiểm chứng
+  và SHA256SUMS.
+- Dọn môi trường kiểm thử thuộc phiên.
+- Giữ working tree nhánh P5-05 để TV1 review.
+
+## 5. Constraints
+- Chỉ sửa file trên nhánh P5-05 mới.
+- Không sửa trực tiếp main hoặc nhánh P5-04.
+- Không ghi đè snapshot, evidence hoặc thay đổi của người khác.
+- Không sửa nghiệp vụ, assertion, fixture hoặc nới gate.
+- Không thêm ngoại lệ styles.css.
+- Không nâng dependency ngoài cấu hình đã duyệt.
+- Không npm audit fix, --force hoặc --legacy-peer-deps.
+- Không sửa CI thuộc P5-07 hoặc AGENTS.md.
+- Không sử dụng credential, database hoặc VNPAY thật.
+- Không git add, commit, push, merge PR hoặc mở PR.
+- Không tự cấp số AI-LOG.
+
+## 6. Acceptance Criteria
+- P5-04 đã merge trước khi tích hợp.
+- Nhánh P5-05 xuất phát từ main mới nhất.
+- Không mất thay đổi của Kiệt và Nhựt.
+- Formatter và ESLint cả hai package GREEN.
+- HTTP, regression, build và UI PASS.
+- Có bằng chứng RED/GREEN truy xuất được.
+- Git diff --check PASS, kiểm tra cả file untracked.
+- Có diff stat, ownership và phương án tách commit.
+- Nhật ký phản ánh đúng trạng thái thực tế.
+- PR draft sẵn sàng để TV1 duyệt.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Trạng thái PR #74, GitHub và baseline mới.
+2. Branch, HEAD và working tree.
+3. Tổng số file thay đổi, diff stat và ownership.
+4. Kết quả Formatter, ESLint, HTTP, build và UI.
+5. Xung đột và rủi ro còn lại.
+6. Trạng thái brief.md và AI-LOG.md.
+7. Danh sách commit dự kiến.
+8. Tiêu đề và nội dung PR dự kiến.
+9. Kết luận READY FOR PR / PARTIAL / BLOCKED.
+10. Các quyết định cần TV1 duyệt để commit và mở PR.
+
+DỪNG để TV1 review diff cuối.
+Chưa commit, push hoặc mở PR.
+````
+
+#### 2.8 · 18/12/2026 · C · TV1 yêu cầu thực thi
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-05 Phase 2.8 theo đúng khung 7 phần, kiểm tra PR #74 trước khi tích hợp. Xong dừng báo cáo ngắn gọn để tôi review diff cuối, chưa commit, push hay mở PR nhé.
+
+````
+
+#### 2.8 · 18/12/2026 · B · TV1 xác nhận phạm vi và số mục
+
+````text
+Theo mục 4.2 bạn duyệt, cần phân biệt quyền sửa lint với quyền format diện rộng. Kiệt và Nhựt đã đồng ý format source, test và CSS thuộc phạm vi hai bạn trên nhánh P5-05 thật chưa?
+Cả hai đã đồng ý toàn bộ phạm vi
+
+Bạn và Kiệt đã chốt số mục P5-05 cho brief.md và AI-LOG.md chưa? Mình sẽ giữ nháp nếu chưa có số đã thống nhất.
+Đã thống nhất mục 95
+````
+
+#### 2.8 · 18/12/2026 · C · TV1 duyệt tích hợp và mở PR
+
+````text
+Tôi duyệt kết quả Phase 2.8 và approve toàn bộ 5 Option A. Bạn hãy tách 5 commit, cập nhật SHA vào mục 95, push và mở PR P5-05 mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge PR nhé.
+````

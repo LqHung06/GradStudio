@@ -2314,3 +2314,30 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Không tự quay về baseline khi SHA truyền vào bị lỗi. Không dựa riêng vào checksum trước cleanup vì bản sao bên trong thư mục phiên sẽ bị xóa.
 - **Checked** Tái hiện cả hai lỗi trên bản cũ. Sau sửa, `bash -n` đạt 12/12 khối. Xác minh ba archive bằng `git get-tar-commit-id`, từ chối năm đầu vào sai. Chạy Phần B với metadata và log tạm, không có tài nguyên Docker trùng tên. Sáu đích không an toàn bị chặn, đích ngoài phiên giữ log đúng checksum sau cleanup. Chưa chạy lại toàn chuỗi Quick Start hoặc Mailpit.
 - **Commits** Sửa hướng dẫn tại `f71811f`.
+
+<a id="p5-05-tv1-95"></a>
+
+### 95. [TV1 · 17–18/12/2026 · OpenAI Codex] PA#5 P5-05 — Formatter và ESLint
+
+- **Tool** OpenAI Codex, Git, Docker, Node.js 22.23.5, npm 10.9.9, Prettier 3.10.3, ESLint 10.17.0, PostgreSQL 17.12, Playwright và Chromium.
+- **Request** TV1 yêu cầu thiết kế, thử nghiệm, tích hợp và kiểm chứng hai gate cho cả client và server. [Prompt và quyết định](brief.md#p5-05-tv1-95).
+- **Accepted** Chọn ESLint Flat Config, kiểm tra React Hooks và giữ `--max-warnings=0`. Dùng `printWidth=120` vì trên 118 file thử nghiệm, số file cần format giảm từ 84 xuống 78 so với độ rộng 100. Giữ cả 17 file test và hỗ trợ trong phạm vi kiểm tra.
+- **Changed**
+  - **17/12 · 2.1–2.3B.** Khảo sát, thiết kế và thử trên bản xuất từ `ad6dc6a`. Thêm `.prettierrc.json`, `.prettierignore`, hai `eslint.config.mjs`, script `format:check`, `lint`, devDependencies và lockfile theo package.
+  - **18/12 · 2.3R–2.5A.** Khôi phục môi trường đã mất, khớp 6/8 hash. Hai lockfile lệch do phiên bản gián tiếp của `minimatch` và `@isaacs/nonrecursive-glob-match`. TV1 chấp nhận có điều kiện, yêu cầu lưu snapshot, cài sạch và so sánh hai độ rộng. Rà ownership, CSS và test trước khi tách bản thử chỉ format với bản đủ gate.
+  - **18/12 · 2.5B.** E01 giữ bốn tham số middleware trong `server/src/errors.mjs` và chuyển lỗi cho `next(err)` khi đã gửi header. E02 bỏ khởi tạo dư trong `client/src/api/client.js`. W07 dùng `EMPTY_JOBS` ổn định ở `StaffJobsPage.jsx`.
+  - **18/12 · 2.5C.1–2.5C.3.** Dừng chờ quyền sửa và lập nháp 2.6A. Sau xác nhận của TV1, E03 giữ lỗi gốc qua `cause` khi admin nhận 409 có `retryAt` ở `AdminBookingDetailPage.jsx`. W01–W06 ổn định danh sách rỗng, validation và dependency trong `CustomerChatPage.jsx`, giữ lựa chọn từ URL, tôn trọng thao tác xóa và thay loại chụp không tương thích. Format hai trang. Đổi bộ trích xuất của test ngoài repo sang Babel AST vì xuống dòng làm phép tìm chuỗi trả về rỗng.
+  - **18/12 · 2.5D–2.7.** Kiểm tra UI, cập nhật bản nháp 2.6B và format 76 file còn lại (38 mỗi package) trên bản sao. Lần ghi thứ hai không đổi SHA256.
+  - **18/12 · 2.8.** Sau khi PR #74 merge, tạo nhánh từ `e27926f`. So với bản xuất ban đầu, main chỉ đổi hai nhật ký và hướng dẫn môi trường. Áp dụng cấu hình và năm file sửa lint, chạy Prettier trên 78 file từ mã hiện tại. Cả 86 file kỹ thuật trùng SHA256 với kết quả đã duyệt, kể cả các file thuộc nhiều lượt thay đổi. Thêm mục 95 vào hai nhật ký.
+- **Rejected** Không sửa tay lockfile để ép khớp hash, bỏ CSS hoặc test để giảm diff, tắt rule hay thêm toàn bộ object `requestForm` vào dependency. Không xóa tham số thứ tư vì Express dùng chữ ký để nhận diện middleware lỗi. Không giảm assertion khi test chẩn đoán phụ thuộc whitespace. Không tính ca mô phỏng là kiểm chứng đầu cuối của dịch vụ thật.
+- **Checked**
+  - **2.5B–2.5D.** Middleware từ 5/6 lên 6/6, API client giữ 9/9. Test logic sau format từ 3/6 lên 6/6, năm kiểm tra âm đạt. Lượt UI đầu có ba ca vướng hai ô trùng tên `text`. Giới hạn selector trong form đặt lịch, seed lại và đạt 17/17 trên cả hai bản.
+  - **2.7.** Cả hai bản đều quá hạn 5 giây ở trang nhân viên trong lượt đầu. Seed lại và chạy nguyên script đạt 17/17 mỗi bản. Chưa kết luận nguyên nhân timeout. HTTP 43/43 và build đạt.
+  - **2.8 · RED.** Trên bản sao cô lập dùng cấu hình mới và năm file trước sửa lint, `npm --prefix server run lint` báo 1 lỗi, client 2 lỗi và 7 cảnh báo. Trước khi format, `npm --prefix server run format:check` báo 38 file và client 40 file. Cả bốn lệnh trả 1.
+  - **2.8 · GREEN.** Cài sạch bằng `npm --prefix server ci --ignore-scripts` và `npm --prefix client ci` (thực thi trong từng package). Sau tích hợp cả bốn gate trả 0, lint 53 file server và 50 file client. Chẩn đoán 21/21, `npm --prefix server test` đạt 43/43, không bỏ qua ca nào. `npm --prefix client run build` trả 0, tạo 47 file. Chromium đạt 17/17, gồm 13 ca thật và 4 ca mô phỏng (502 sai JSON, gửi chat 503, khóa 409, lỗi admin 500). API thật trả 409 CLASH, gửi kép chỉ có một PATCH 200. npm báo 2 high ở server và 1 critical ở client, chưa xử lý trong P5-05.
+- **Human decision** TV1 cho biết Kiệt và Nhựt đã đồng ý phạm vi sửa lint và format rộng trên nhánh thật. TV1 và Kiệt thống nhất mục 95. TV1 yêu cầu dừng để review diff trước khi commit, push và mở PR. TV1 đã duyệt diff, cho phép tách năm commit, push và mở PR mời Nhựt review. Việc merge cần duyệt riêng.
+- **Commits** Nền `e27926f`. Bốn commit kỹ thuật theo thứ tự tích hợp
+  - Cấu hình và dependency [`c276bab3`](https://github.com/LqHung06/GradStudio/commit/c276bab30b96c0dc991a3eb2e7f322984afa5bec)
+  - Sửa lỗi và cảnh báo lint [`a20f15f4`](https://github.com/LqHung06/GradStudio/commit/a20f15f4b475d133ae8b994f91bf05c0a4dc4777)
+  - Định dạng mã, test và cấu hình [`f4f4992b`](https://github.com/LqHung06/GradStudio/commit/f4f4992be098ff197640bde581fc7496785d89e6)
+  - Định dạng CSS [`cb4c7fb3`](https://github.com/LqHung06/GradStudio/commit/cb4c7fb32a44abca0e6a1d2ccf8204a05b55c5e1)
