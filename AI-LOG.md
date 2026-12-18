@@ -2305,3 +2305,12 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Phase 1.4 đã dọn container, volume, network và thư mục tạm của phiên. Phase 1.5D kiểm tra tĩnh hướng dẫn (749 dòng, SHA-256 `40cf0bc82feff5c9c217fce6cc5b28e9c8cc11ab9ff4d4b476222f460dfe33c1`). Kết quả đạt 12/12 khối Bash, 4/4 Bash lồng, 4/4 đoạn JS, 17/17 biến môi trường, 6/6 liên kết và 6/6 bảng. Phase 1.5E xác minh lại 4/4 manifest của các lần chạy 1.2–1.4.
   - *Giới hạn*: Quick Start tổng hợp trong `docs/pa5-clean-environment.md` (cùng named volume và thao tác cleanup chạy lại ở Phase `1.5D`) mới kiểm tra tĩnh, chưa chạy end-to-end; chưa chạy browser E2E, VNPAY Sandbox thật với `marking.env`, formatter/lint (`P5-05`), CI PA5 (`P5-07`), và không thay thế lượt chạy độc lập của TV2 (`P5-06`/`P5-13`) hay tag `final` (`P5-17`).
 - **Commits** Kiểm chứng trên `aa92db2`, tích hợp từ `82443b2`. Commit `e28b1c100a464eabdd3f4ef8be0e840b68552f83` lưu prompt trong `brief.md`. Commit `062f869a34811e9969628defccf3cf3aefb521ae` thêm hướng dẫn môi trường sạch. Mục 94 của `AI-LOG.md` nằm trong commit riêng tiếp theo.
+
+#### Bổ sung mục 94 · 18/12/2026 · Review [PR #74](https://github.com/LqHung06/GradStudio/pull/74)
+
+- **Tool** OpenAI Codex, GitHub CLI, Git, Bash và Docker CLI.
+- **Request** TV1 yêu cầu xử lý review của Nhựt trên `fcc4c1c`, push và xin review lại, chưa merge.
+- **Changed** Quick Start nhận và in SHA commit đã xác minh. Phần B kiểm tra đường dẫn thực trước khi tạo thư mục và xác minh lại trước khi sao lưu. Tổng kết Mailpit tách số thư mới từng lượt (0 → 1 → 0) khỏi tổng thư trong hộp (0 → 1 → 1).
+- **Rejected** Không tự quay về baseline khi SHA truyền vào bị lỗi. Không dựa riêng vào checksum trước cleanup vì bản sao bên trong thư mục phiên sẽ bị xóa.
+- **Checked** Tái hiện cả hai lỗi trên bản cũ. Sau sửa, `bash -n` đạt 12/12 khối. Xác minh ba archive bằng `git get-tar-commit-id`, từ chối năm đầu vào sai. Chạy Phần B với metadata và log tạm, không có tài nguyên Docker trùng tên. Sáu đích không an toàn bị chặn, đích ngoài phiên giữ log đúng checksum sau cleanup. Chưa chạy lại toàn chuỗi Quick Start hoặc Mailpit.
+- **Commits** Sửa hướng dẫn tại `f71811f`.
