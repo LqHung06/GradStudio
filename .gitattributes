@@ -1,0 +1,13 @@
+# Keep the format:check inputs in LF even with core.autocrlf=true.
+client/src/**/*.js text eol=lf
+client/src/**/*.jsx text eol=lf
+client/src/**/*.css text eol=lf
+client/vite.config.js text eol=lf
+client/index.html text eol=lf
+client/package.json text eol=lf
+client/eslint.config.mjs text eol=lf
+
+server/src/**/*.mjs text eol=lf
+server/test/**/*.mjs text eol=lf
+server/package.json text eol=lf
+server/eslint.config.mjs text eol=lf
