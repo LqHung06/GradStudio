@@ -11,7 +11,9 @@ function validate({ text }) {
 }
 
 const momentFormatter = new Intl.DateTimeFormat('vi-VN', {
-  dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh',
+  dateStyle: 'short',
+  timeStyle: 'short',
+  timeZone: 'Asia/Ho_Chi_Minh',
 });
 
 /** Pure props boundary: the parent sends messages and updates the API response. */
@@ -35,34 +37,74 @@ export function ChatThread({ messages = [], viewerRole, onSend, sending = false,
   const submitError = form.submitError || (!sendError?.fields?.text && sendError?.message);
   return (
     <div className="gs-chat">
-      {messages.length ? <ol className="gs-chat__messages">
-        {messages.map((message) => {
-          const own = message.from === (viewerRole === 'customer' ? 'customer' : 'studio');
-          return <li key={message.id} className={`gs-chat__message${own ? ' gs-chat__message--own' : ''}`}>
-            <p><strong>{message.author.name}</strong> · {message.from === 'customer' ? 'Khách hàng' : 'Studio'}{own && ' · Phía bạn'}</p>
-            <time dateTime={message.at}>{momentFormatter.format(new Date(message.at))}</time>
-            <p className="gs-chat__text">{message.text}</p>
-            {message.type === 'request' && <dl>
-              <dt>Loại chụp</dt><dd>{message.request.shootType}</dd>
-              <dt>Gói chụp</dt><dd>{message.request.packageName}</dd>
-              <dt>Ngày giờ mong muốn</dt><dd><time dateTime={`${message.request.preferredDate}T${message.request.preferredTime}`}>{formatDate(message.request.preferredDate)} · {message.request.preferredTime}</time></dd>
-              <dt>Dịch vụ thêm</dt><dd>{message.request.extraNames.length ? message.request.extraNames.join(', ') : 'Không có dịch vụ thêm.'}</dd>
-            </dl>}
-            {message.type === 'proposal' && (renderProposal ? renderProposal(message.proposal) : <ProposalCard proposal={message.proposal} />)}
-          </li>;
-        })}
-      </ol> : <p>Chưa có tin nhắn nào.</p>}
-      <form noValidate onSubmit={(event) => {
-        if (busy) { event.preventDefault(); return; }
-        return form.handleSubmit(event);
-      }}>
+      {messages.length ? (
+        <ol className="gs-chat__messages">
+          {messages.map((message) => {
+            const own = message.from === (viewerRole === 'customer' ? 'customer' : 'studio');
+            return (
+              <li key={message.id} className={`gs-chat__message${own ? ' gs-chat__message--own' : ''}`}>
+                <p>
+                  <strong>{message.author.name}</strong> · {message.from === 'customer' ? 'Khách hàng' : 'Studio'}
+                  {own && ' · Phía bạn'}
+                </p>
+                <time dateTime={message.at}>{momentFormatter.format(new Date(message.at))}</time>
+                <p className="gs-chat__text">{message.text}</p>
+                {message.type === 'request' && (
+                  <dl>
+                    <dt>Loại chụp</dt>
+                    <dd>{message.request.shootType}</dd>
+                    <dt>Gói chụp</dt>
+                    <dd>{message.request.packageName}</dd>
+                    <dt>Ngày giờ mong muốn</dt>
+                    <dd>
+                      <time dateTime={`${message.request.preferredDate}T${message.request.preferredTime}`}>
+                        {formatDate(message.request.preferredDate)} · {message.request.preferredTime}
+                      </time>
+                    </dd>
+                    <dt>Dịch vụ thêm</dt>
+                    <dd>
+                      {message.request.extraNames.length
+                        ? message.request.extraNames.join(', ')
+                        : 'Không có dịch vụ thêm.'}
+                    </dd>
+                  </dl>
+                )}
+                {message.type === 'proposal' &&
+                  (renderProposal ? renderProposal(message.proposal) : <ProposalCard proposal={message.proposal} />)}
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p>Chưa có tin nhắn nào.</p>
+      )}
+      <form
+        noValidate
+        onSubmit={(event) => {
+          if (busy) {
+            event.preventDefault();
+            return;
+          }
+          return form.handleSubmit(event);
+        }}
+      >
         <FormField name={fieldId} label="Tin nhắn" error={fieldError}>
-          {(controlProps) => <textarea {...controlProps} name="text" value={form.values.text}
-            onChange={form.handleChange} readOnly={busy} required />}
+          {(controlProps) => (
+            <textarea
+              {...controlProps}
+              name="text"
+              value={form.values.text}
+              onChange={form.handleChange}
+              readOnly={busy}
+              required
+            />
+          )}
         </FormField>
         {submitError && <p role="alert">{submitError}</p>}
         {busy && <p role="status">Đang gửi tin nhắn…</p>}
-        <button type="submit" disabled={busy}>Gửi</button>
+        <button type="submit" disabled={busy}>
+          Gửi
+        </button>
       </form>
     </div>
   );

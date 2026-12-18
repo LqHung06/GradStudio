@@ -41,10 +41,9 @@ test('R9 rescheduling supersedes pre-SMTP reminders despite failures and concurr
   await t.test('a failed replacement never revives the superseded email', async () => {
     await seedOldReminder(db, CLAIM_STAGE_PENDING);
     const replacement = await reschedule(db);
-    await db.query(
-      "UPDATE reminders SET email_status = 'failed', last_error = 'SMTP unavailable' WHERE id = $1",
-      [replacement.id],
-    );
+    await db.query("UPDATE reminders SET email_status = 'failed', last_error = 'SMTP unavailable' WHERE id = $1", [
+      replacement.id,
+    ]);
 
     const sent = [];
     await dispatchDueReminders({ db, config, transport: { sendMail: async (mail) => sent.push(mail.subject) } });
@@ -84,7 +83,9 @@ test('R9 rescheduling supersedes pre-SMTP reminders despite failures and concurr
 
       const sent = [];
       await dispatchDueReminders({
-        db: dispatcherDb, config, transport: { sendMail: async (mail) => sent.push(mail.subject) },
+        db: dispatcherDb,
+        config,
+        transport: { sendMail: async (mail) => sent.push(mail.subject) },
       });
       assert.ok(moved, 'The reschedule must commit while the dispatcher holds the old reminder');
       assert.deepEqual(sent, [newSubject]);

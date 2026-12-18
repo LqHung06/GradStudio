@@ -71,9 +71,7 @@ export function PaymentReturnPage() {
         }
         const fieldError = err instanceof ApiError ? err.fields?.params : '';
         setStatus('error');
-        setErrorMessage(
-          fieldError || err?.message || 'Không thể xác minh kết quả thanh toán với máy chủ.',
-        );
+        setErrorMessage(fieldError || err?.message || 'Không thể xác minh kết quả thanh toán với máy chủ.');
         setCanRetryVerify(!(err instanceof ApiError) || err.status >= 500);
       });
 
@@ -110,11 +108,7 @@ export function PaymentReturnPage() {
             <p>{errorMessage}</p>
             <div className="catalog-card-actions">
               {canRetryVerify && (
-                <button
-                  type="button"
-                  className="button button-coral"
-                  onClick={() => setAttempt((prev) => prev + 1)}
-                >
+                <button type="button" className="button button-coral" onClick={() => setAttempt((prev) => prev + 1)}>
                   Thử xác minh lại
                 </button>
               )}

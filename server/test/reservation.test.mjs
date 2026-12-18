@@ -4,7 +4,14 @@ import { test } from 'node:test';
 
 import { expectError, startTv3Test } from './support/tv3.mjs';
 import {
-  agreedItems, makeup, readJobs, readReminders, seedBooking, seedPayment, shoot, sunday,
+  agreedItems,
+  makeup,
+  readJobs,
+  readReminders,
+  seedBooking,
+  seedPayment,
+  shoot,
+  sunday,
 } from './support/tv3-fixtures.mjs';
 
 function confirmedCapture(attempt, merchant, secret, transactionNo) {
@@ -25,7 +32,7 @@ function confirmedCapture(attempt, merchant, secret, transactionNo) {
   return { params: { ...Object.fromEntries(signed), vnp_SecureHash } };
 }
 
-test('R4 two timely deposits compete for one slot and G10 recovers the loser under the same code', async t => {
+test('R4 two timely deposits compete for one slot and G10 recovers the loser under the same code', async (t) => {
   const { db, request, merchant, gatewaySecret } = await startTv3Test(t);
   await seedBooking(db, {
     code: 'GS-1024',
@@ -47,15 +54,26 @@ test('R4 two timely deposits compete for one slot and G10 recovers the loser und
   assert.deepEqual((await db.query(reservations, [codes])).rows, []);
 
   // Both requests carry valid return parameters signed with this test's disposable merchant secret.
-  const responses = await Promise.allSettled(contenders.map(({ as, transactionNo }, index) =>
-    request(as, 'POST', '/api/payments/confirm', 200,
-      confirmedCapture(attempts[index], merchant, gatewaySecret, transactionNo))));
-  const outcomes = responses.map(result => {
+  const responses = await Promise.allSettled(
+    contenders.map(({ as, transactionNo }, index) =>
+      request(
+        as,
+        'POST',
+        '/api/payments/confirm',
+        200,
+        confirmedCapture(attempts[index], merchant, gatewaySecret, transactionNo),
+      ),
+    ),
+  );
+  const outcomes = responses.map((result) => {
     if (result.status === 'rejected') throw result.reason;
     return result.value;
   });
-  assert.deepEqual(outcomes.map(result => result.booking.code), codes);
-  assert.deepEqual(outcomes.map(result => result.booking.status).sort(), ['awaiting_deposit', 'booked']);
+  assert.deepEqual(
+    outcomes.map((result) => result.booking.code),
+    codes,
+  );
+  assert.deepEqual(outcomes.map((result) => result.booking.status).sort(), ['awaiting_deposit', 'booked']);
   for (const [index, { payment, booking }] of outcomes.entries()) {
     assert.equal(payment.id, attempts[index].id);
     assert.equal(payment.status, 'succeeded');
@@ -63,13 +81,13 @@ test('R4 two timely deposits compete for one slot and G10 recovers the loser und
     assert.equal(booking.paymentStatus, 'deposit_paid');
   }
 
-  const winner = outcomes.find(result => result.booking.status === 'booked');
-  const loser = outcomes.find(result => result.booking.status === 'awaiting_deposit');
+  const winner = outcomes.find((result) => result.booking.status === 'booked');
+  const loser = outcomes.find((result) => result.booking.status === 'awaiting_deposit');
   const losingCode = loser.booking.code;
   assert.equal(winner.payment.reservationFailure, null);
   assert.ok(loser.payment.reservationFailure?.message);
   assert.ok(loser.payment.reservationFailure?.clashes?.length > 0);
-  const holders = (await db.query(reservations, [codes])).rows.map(row => row.booking_code);
+  const holders = (await db.query(reservations, [codes])).rows.map((row) => row.booking_code);
   assert.deepEqual([...new Set(holders)], [winner.booking.code]);
   assert.equal((await readJobs(db, winner.booking.code)).length, 3);
   const winnerReminders = await readReminders(db, winner.booking.code);
@@ -88,7 +106,8 @@ test('R4 two timely deposits compete for one slot and G10 recovers the loser und
   assert.deepEqual(await readReminders(db, losingCode), []);
 
   const newSchedule = {
-    date: sunday, items: [makeup('17:00', '18:00'), shoot('18:00', '20:00')],
+    date: sunday,
+    items: [makeup('17:00', '18:00'), shoot('18:00', '20:00')],
   };
   const { booking } = await request('thao', 'PATCH', path, 200, newSchedule);
   assert.equal(booking.code, losingCode);
@@ -97,23 +116,33 @@ test('R4 two timely deposits compete for one slot and G10 recovers the loser und
   assert.deepEqual(booking.package, original.booking.package);
   assert.deepEqual(booking.extras, original.booking.extras);
   assert.deepEqual([booking.price, booking.deposit, booking.remaining], [1800000, 540000, 1260000]);
-  assert.deepEqual(booking.items.map(({ kind, start, end, staff, room }) => ({
-    kind, start, end, staffId: staff.id, roomId: room?.id ?? null,
-  })), newSchedule.items);
+  assert.deepEqual(
+    booking.items.map(({ kind, start, end, staff, room }) => ({
+      kind,
+      start,
+      end,
+      staffId: staff.id,
+      roomId: room?.id ?? null,
+    })),
+    newSchedule.items,
+  );
 
   const jobs = await readJobs(db, losingCode);
-  assert.deepEqual(jobs.map(job => job.id), ['edit', 'makeup', 'shoot'].map(kind => `J-${losingCode}-${kind}`));
-  assert.equal(jobs.find(job => job.kind === 'edit').staffId, original.adminActions.editor.id);
+  assert.deepEqual(
+    jobs.map((job) => job.id),
+    ['edit', 'makeup', 'shoot'].map((kind) => `J-${losingCode}-${kind}`),
+  );
+  assert.equal(jobs.find((job) => job.kind === 'edit').staffId, original.adminActions.editor.id);
   const reminders = await readReminders(db, losingCode);
   assert.equal(reminders.length, 1);
   assert.equal(reminders[0].kind, 'makeup');
   assert.equal(reminders[0].status, 'queued');
   assert.equal(reminders[0].sendAt.toISOString(), '2026-10-24T10:00:00.000Z');
-  const { rows: paid } = await db.query(
-    'SELECT id, status, amount FROM payments WHERE booking_code = $1', [losingCode],
-  );
+  const { rows: paid } = await db.query('SELECT id, status, amount FROM payments WHERE booking_code = $1', [
+    losingCode,
+  ]);
   assert.deepEqual(paid, [{ id: loser.payment.id, status: 'succeeded', amount: 540000 }]);
-  const newHolders = (await db.query(reservations, [codes])).rows.map(row => row.booking_code);
+  const newHolders = (await db.query(reservations, [codes])).rows.map((row) => row.booking_code);
   assert.deepEqual([...new Set(newHolders)].sort(), codes);
 
   await request('thao', 'PATCH', path, 200, newSchedule);

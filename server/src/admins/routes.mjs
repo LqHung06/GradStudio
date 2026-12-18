@@ -81,17 +81,16 @@ export function createAdminsRouter(pool, config) {
     const created = await withTransaction(pool, async (client) => {
       await client.query("SELECT pg_advisory_xact_lock(hashtext('gradstudio_admins_create'))");
 
-      const { rows: existing } = await client.query(
-        'SELECT id FROM users WHERE LOWER(email) = LOWER($1)',
-        [email],
-      );
+      const { rows: existing } = await client.query('SELECT id FROM users WHERE LOWER(email) = LOWER($1)', [email]);
       if (existing.length > 0) {
         throw new AppError(409, 'EMAIL_TAKEN', 'Email này đã được dùng', {
           fields: { email: 'Email này đã được dùng' },
         });
       }
 
-      const { rows: [{ next_num: nextNum }] } = await client.query(
+      const {
+        rows: [{ next_num: nextNum }],
+      } = await client.query(
         `SELECT COALESCE(MAX((regexp_match(id, '^u-admin-([0-9]+)$'))[1]::int), 0) + 1 AS next_num
          FROM users
          WHERE id ~ '^u-admin-[0-9]+$'`,
@@ -135,10 +134,9 @@ export function createAdminsRouter(pool, config) {
         throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy tài khoản Admin này');
       }
       if (!active) {
-        await client.query(
-          'UPDATE sessions SET revoked_at = COALESCE(revoked_at, NOW()) WHERE user_id = $1',
-          [adminId],
-        );
+        await client.query('UPDATE sessions SET revoked_at = COALESCE(revoked_at, NOW()) WHERE user_id = $1', [
+          adminId,
+        ]);
       }
       return rows[0];
     });

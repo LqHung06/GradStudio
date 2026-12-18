@@ -2,16 +2,15 @@ import { isResourceId } from '../availability/service.mjs';
 import { validationError } from '../errors.mjs';
 
 export function validExtraIds(ids) {
-  return Array.isArray(ids) && ids.length <= 20 && ids.every(isResourceId) &&
-    new Set(ids).size === ids.length;
+  return Array.isArray(ids) && ids.length <= 20 && ids.every(isResourceId) && new Set(ids).size === ids.length;
 }
 
 export async function readExtras(db, ids, field) {
   if (!ids.length) return [];
   const { rows } = await db.query('SELECT id, name FROM extras WHERE id = ANY($1::text[])', [ids]);
-  const byId = new Map(rows.map(extra => [extra.id, extra]));
-  if (ids.some(id => !byId.has(id))) throw validationError({ [field]: 'Dịch vụ thêm không tồn tại' });
-  return ids.map(id => byId.get(id));
+  const byId = new Map(rows.map((extra) => [extra.id, extra]));
+  if (ids.some((id) => !byId.has(id))) throw validationError({ [field]: 'Dịch vụ thêm không tồn tại' });
+  return ids.map((id) => byId.get(id));
 }
 
 export async function readPackage(db, id) {
@@ -30,7 +29,7 @@ export function hasMakeupExtra(extraIds) {
 }
 
 export function hasCompatibleMakeup(items) {
-  const shoot = items.find(item => item.kind === 'shoot');
-  const makeup = items.find(item => item.kind === 'makeup');
+  const shoot = items.find((item) => item.kind === 'shoot');
+  const makeup = items.find((item) => item.kind === 'makeup');
   return Boolean(shoot && makeup && makeup.start <= shoot.start);
 }

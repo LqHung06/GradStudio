@@ -111,19 +111,27 @@ export function findResourceClashes(items, resources, busy) {
       const add = (busyFrom, busyTo) => {
         const kind = item.kind === 'makeup' ? 'makeup' : 'chụp';
         clashes.push({
-          itemIndex, resource: snapshot, busyFrom, busyTo,
+          itemIndex,
+          resource: snapshot,
+          busyFrom,
+          busyTo,
           reason: `${name} bận ${busyFrom}–${busyTo} nên ${kind} ${item.start}–${item.end} bị trùng`,
         });
       };
       for (const interval of busy) {
-        if (interval.resource_type === resource.type && interval.resource_id === resource.id &&
-            overlaps(item, interval.start_time, interval.end_time)) {
+        if (
+          interval.resource_type === resource.type &&
+          interval.resource_id === resource.id &&
+          overlaps(item, interval.start_time, interval.end_time)
+        ) {
           add(interval.start_time, interval.end_time);
         }
       }
       for (const earlier of items.slice(0, itemIndex)) {
-        if (resourcesForItem(earlier).some(other => other.type === resource.type && other.id === resource.id) &&
-            overlaps(item, earlier.start, earlier.end)) {
+        if (
+          resourcesForItem(earlier).some((other) => other.type === resource.type && other.id === resource.id) &&
+          overlaps(item, earlier.start, earlier.end)
+        ) {
           add(earlier.start, earlier.end);
         }
       }
@@ -144,20 +152,22 @@ function asTime(value) {
 }
 
 function labelSchedule(items, { staff, rooms }) {
-  return items.map(item => {
-    const kind = item.kind === 'makeup' ? 'Makeup' : 'Chụp';
-    const person = staff.find(({ id }) => id === item.staffId)?.name;
-    const room = rooms.find(({ id }) => id === item.roomId)?.name;
-    return `${kind} ${item.start}–${item.end} với ${person}${room ? ` · ${room}` : ''}`;
-  }).join(' · ');
+  return items
+    .map((item) => {
+      const kind = item.kind === 'makeup' ? 'Makeup' : 'Chụp';
+      const person = staff.find(({ id }) => id === item.staffId)?.name;
+      const room = rooms.find(({ id }) => id === item.roomId)?.name;
+      return `${kind} ${item.start}–${item.end} với ${person}${room ? ` · ${room}` : ''}`;
+    })
+    .join(' · ');
 }
 
 async function suggestSchedules(db, schedule, busy, excludedBooking) {
   const { date, items, resources, settings } = schedule;
   if (findResourceClashes(items, resources, []).length) return [];
 
-  const first = Math.min(...items.map(item => minutes(item.start)));
-  const last = Math.max(...items.map(item => minutes(item.end)));
+  const first = Math.min(...items.map((item) => minutes(item.start)));
+  const last = Math.max(...items.map((item) => minutes(item.end)));
   const baseTime = new Date(`${date}T00:00:00Z`).getTime();
   const suggestions = [];
   for (let dayOffset = 0; dayOffset <= 7 && suggestions.length < 3; dayOffset += 1) {
@@ -173,14 +183,20 @@ async function suggestSchedules(db, schedule, busy, excludedBooking) {
     for (let shift = preferred - 1; shift >= earliest; shift -= 1) shifts.push(shift);
     const offeredShifts = [];
     for (const shift of shifts) {
-      if (offeredShifts.some(offered => Math.abs(offered - shift) < 30)) continue;
-      const moved = items.map(item => ({
-        ...item, start: asTime(minutes(item.start) + shift), end: asTime(minutes(item.end) + shift),
+      if (offeredShifts.some((offered) => Math.abs(offered - shift) < 30)) continue;
+      const moved = items.map((item) => ({
+        ...item,
+        start: asTime(minutes(item.start) + shift),
+        end: asTime(minutes(item.end) + shift),
       }));
       if (findResourceClashes(moved, resources, intervals).length) continue;
       offeredShifts.push(shift);
       const label = labelSchedule(moved, resources);
-      suggestions.push({ date: alternativeDate, label: dayOffset === 0 ? label : `${alternativeDate} · ${label}`, items: moved });
+      suggestions.push({
+        date: alternativeDate,
+        label: dayOffset === 0 ? label : `${alternativeDate} · ${label}`,
+        items: moved,
+      });
       if (suggestions.length === 3) break;
     }
   }
@@ -211,11 +227,14 @@ export async function loadDaySchedule(db, date) {
   ];
   return {
     date,
-    rows: resources.map(resource => ({
+    rows: resources.map((resource) => ({
       resource,
-      busy: busy.filter(interval => interval.resource_type === resource.type && interval.resource_id === resource.id)
-        .map(interval => ({
-          start: interval.start_time, end: interval.end_time, bookingCode: interval.booking_code,
+      busy: busy
+        .filter((interval) => interval.resource_type === resource.type && interval.resource_id === resource.id)
+        .map((interval) => ({
+          start: interval.start_time,
+          end: interval.end_time,
+          bookingCode: interval.booking_code,
           label: `${interval.kind === 'makeup' ? 'Makeup' : 'Chụp'} ${interval.shoot_type}`,
         })),
     })),

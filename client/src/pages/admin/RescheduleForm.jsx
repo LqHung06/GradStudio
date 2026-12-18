@@ -18,9 +18,14 @@ function scheduleValues(date, items) {
 }
 
 function bookingSchedule(booking) {
-  return scheduleValues(booking.date, booking.items.map(({ staff, room, ...item }) => ({
-    ...item, staffId: staff.id, roomId: room?.id,
-  })));
+  return scheduleValues(
+    booking.date,
+    booking.items.map(({ staff, room, ...item }) => ({
+      ...item,
+      staffId: staff.id,
+      roomId: room?.id,
+    })),
+  );
 }
 
 export function RescheduleForm({ booking, busy, update }) {
@@ -34,7 +39,12 @@ export function RescheduleForm({ booking, busy, update }) {
     async onSubmit(values, { reset }) {
       setClash(null);
       try {
-        const saved = await update('PATCH', '', { date: values.date, items: makeItems(values) }, 'Đã áp dụng lịch mới.');
+        const saved = await update(
+          'PATCH',
+          '',
+          { date: values.date, items: makeItems(values) },
+          'Đã áp dụng lịch mới.',
+        );
         reset(bookingSchedule(saved));
       } catch (error) {
         if (error.code !== 'CLASH' || !error.details) throw error;
@@ -51,13 +61,17 @@ export function RescheduleForm({ booking, busy, update }) {
   function field(name, label, type, options) {
     const value = form.values[name] ?? (name.endsWith('.kind') ? 'shoot' : '');
     return (
-      <FormField name={name} label={label} type={type} value={value}
-        onChange={change} error={form.errors[name]}>
-        {options && ((props) => (
-          <select {...props} value={value} onChange={change}>
-            {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
-          </select>
-        ))}
+      <FormField name={name} label={label} type={type} value={value} onChange={change} error={form.errors[name]}>
+        {options &&
+          ((props) => (
+            <select {...props} value={value} onChange={change}>
+              {options.map(([id, text]) => (
+                <option key={id} value={id}>
+                  {text}
+                </option>
+              ))}
+            </select>
+          ))}
       </FormField>
     );
   }
@@ -65,12 +79,22 @@ export function RescheduleForm({ booking, busy, update }) {
   return (
     <section className="admin-card">
       <h2>Đổi lịch</h2>
-      <AsyncState loading={resources.loading} error={resources.error} onRetry={resources.reload}
-        isEmpty={!staff.length} emptyMessage="Chưa có nhân sự để xếp lịch.">
+      <AsyncState
+        loading={resources.loading}
+        error={resources.error}
+        onRetry={resources.reload}
+        isEmpty={!staff.length}
+        emptyMessage="Chưa có nhân sự để xếp lịch."
+      >
         <form noValidate onSubmit={form.handleSubmit}>
           <div className="admin-fields">
             {field('date', 'Ngày chụp', 'date')}
-            {field('items', 'Số ca', undefined, ['1', '2', '3', '4'].map((count) => [count, count]))}
+            {field(
+              'items',
+              'Số ca',
+              undefined,
+              ['1', '2', '3', '4'].map((count) => [count, count]),
+            )}
           </div>
           {makeItems(form.values).map(({ kind }, index) => {
             const name = 'items.' + index + '.';
@@ -78,13 +102,22 @@ export function RescheduleForm({ booking, busy, update }) {
               <fieldset key={index}>
                 <legend>Ca {index + 1}</legend>
                 <div className="admin-fields">
-                  {field(name + 'kind', 'Loại ca', undefined, kinds.map((value) => [value, JOB_KIND[value]]))}
+                  {field(
+                    name + 'kind',
+                    'Loại ca',
+                    undefined,
+                    kinds.map((value) => [value, JOB_KIND[value]]),
+                  )}
                   {field(name + 'start', 'Bắt đầu', 'time')}
                   {field(name + 'end', 'Kết thúc', 'time')}
-                  {field(name + 'staffId', 'Nhân sự', undefined,
-                    [['', 'Chọn nhân sự'], ...staff.map(({ id, name }) => [id, name])])}
-                  {field(name + 'roomId', 'Phòng', undefined,
-                    [['', kind === 'makeup' ? 'Không dùng phòng' : 'Chọn phòng'], ...rooms.map(({ id, name }) => [id, name])])}
+                  {field(name + 'staffId', 'Nhân sự', undefined, [
+                    ['', 'Chọn nhân sự'],
+                    ...staff.map(({ id, name }) => [id, name]),
+                  ])}
+                  {field(name + 'roomId', 'Phòng', undefined, [
+                    ['', kind === 'makeup' ? 'Không dùng phòng' : 'Chọn phòng'],
+                    ...rooms.map(({ id, name }) => [id, name]),
+                  ])}
                 </div>
                 {!rooms.length && <p>Chưa có phòng trong danh mục.</p>}
               </fieldset>
@@ -95,11 +128,14 @@ export function RescheduleForm({ booking, busy, update }) {
             Áp dụng lịch mới
           </button>
         </form>
-        <AvailabilityResult result={clash} busy={busy || form.submitting}
+        <AvailabilityResult
+          result={clash}
+          busy={busy || form.submitting}
           onApply={({ date, items }) => {
             form.reset(scheduleValues(date, items));
             setClash(null);
-          }} />
+          }}
+        />
       </AsyncState>
     </section>
   );

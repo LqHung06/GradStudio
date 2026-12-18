@@ -173,25 +173,23 @@ export async function createBookingPayment(pool, config, { bookingCode, customer
         throw new AppError(409, 'CONFLICT', 'Chỉ được thanh toán 70% còn lại khi booking đã xác nhận đặt lịch');
       }
 
-      const { rows: [{ selected_count: selectedCount }] } = await client.query(
-        'SELECT COUNT(*)::int AS selected_count FROM photo_selections WHERE booking_code = $1',
-        [booking.code],
-      );
+      const {
+        rows: [{ selected_count: selectedCount }],
+      } = await client.query('SELECT COUNT(*)::int AS selected_count FROM photo_selections WHERE booking_code = $1', [
+        booking.code,
+      ]);
       if (selectedCount === 0) {
         throw new AppError(409, 'CONFLICT', 'Vui lòng lưu lựa chọn ảnh trước khi thanh toán 70% còn lại');
       }
 
-      const { rows: jobRows } = await client.query(
-        'SELECT kind, status FROM jobs WHERE booking_code = $1',
-        [booking.code],
-      );
+      const { rows: jobRows } = await client.query('SELECT kind, status FROM jobs WHERE booking_code = $1', [
+        booking.code,
+      ]);
       const shootJobs = jobRows.filter((job) => job.kind === 'shoot');
       const makeupJobs = jobRows.filter((job) => job.kind === 'makeup');
       const extras = Array.isArray(booking.extras) ? booking.extras : [];
       const needsMakeup = Boolean(
-        booking.requires_makeup ||
-        extras.some((extra) => extra?.id === 'ex-makeup') ||
-        makeupJobs.length > 0,
+        booking.requires_makeup || extras.some((extra) => extra?.id === 'ex-makeup') || makeupJobs.length > 0,
       );
 
       if (shootJobs.length === 0 || shootJobs.some((job) => job.status !== 'done')) {
@@ -224,17 +222,16 @@ export async function createBookingPayment(pool, config, { bookingCode, customer
     if (activeRows.length > 0) {
       const retryAt = formatIsoPlus07(activeRows[0].expires_at);
       const hhmm = retryAt.slice(11, 16);
-      throw new AppError(
-        409,
-        'CONFLICT',
-        `Bạn đang có một giao dịch chờ thanh toán đến ${hhmm}`,
-        { details: { retryAt } },
-      );
+      throw new AppError(409, 'CONFLICT', `Bạn đang có một giao dịch chờ thanh toán đến ${hhmm}`, {
+        details: { retryAt },
+      });
     }
 
     // Serialize sequential runtime IDs (PAY-1, PAY-2...) without colliding with PAY-1017-* fixtures.
     await client.query(`SELECT pg_advisory_xact_lock(hashtext('gradstudio_payment_id_seq'))`);
-    const { rows: [{ max_num: maxNum }] } = await client.query(
+    const {
+      rows: [{ max_num: maxNum }],
+    } = await client.query(
       `SELECT COALESCE(MAX(CAST(SUBSTRING(id FROM '^PAY-([0-9]+)$') AS INTEGER)), 0)::int AS max_num
        FROM payments
        WHERE id ~ '^PAY-[0-9]+$'`,
@@ -273,10 +270,9 @@ export async function getActiveBookingPayment(pool, config, { bookingCode, custo
     normalizedKind = kind;
   }
 
-  const { rows: bookingRows } = await pool.query(
-    'SELECT code, customer_id FROM bookings WHERE code = $1',
-    [bookingCode],
-  );
+  const { rows: bookingRows } = await pool.query('SELECT code, customer_id FROM bookings WHERE code = $1', [
+    bookingCode,
+  ]);
   const booking = bookingRows[0];
   if (!booking || booking.customer_id !== customerId) {
     throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
@@ -307,9 +303,8 @@ export async function getActiveBookingPayment(pool, config, { bookingCode, custo
   }
 
   const activePayment = formatPayment(row, { includeLateCapture: false });
-  const redirectUrl = row.provider === 'vnpay'
-    ? buildVnpayRedirectUrl({ payment: activePayment, config, clientIp })
-    : null;
+  const redirectUrl =
+    row.provider === 'vnpay' ? buildVnpayRedirectUrl({ payment: activePayment, config, clientIp }) : null;
 
   return { activePayment, redirectUrl };
 }
@@ -357,9 +352,7 @@ export async function getPaymentById(pool, config, { paymentId, user, clientIp }
     row.status === 'pending' &&
     row.provider === 'vnpay' &&
     new Date(row.expires_at).getTime() > now.getTime();
-  const redirectUrl = isResumablePending
-    ? buildVnpayRedirectUrl({ payment, config, clientIp })
-    : null;
+  const redirectUrl = isResumablePending ? buildVnpayRedirectUrl({ payment, config, clientIp }) : null;
 
   return {
     payment,
@@ -412,8 +405,7 @@ export async function confirmVnpayPayment(pool, config, { params: rawParams, cus
     );
   }
 
-  const isGatewayCaptured =
-    params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00';
+  const isGatewayCaptured = params.vnp_ResponseCode === '00' && params.vnp_TransactionStatus === '00';
   const gatewayTxId = (params.vnp_TransactionNo || '').trim() || `${params.vnp_TxnRef}-${params.vnp_ResponseCode}`;
   const gatewayPaidAt = parseVnpPayDate(params.vnp_PayDate);
 
@@ -432,10 +424,7 @@ export async function confirmVnpayPayment(pool, config, { params: rawParams, cus
       throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy giao dịch thanh toán');
     }
 
-    const { rows: paymentRows } = await client.query(
-      'SELECT * FROM payments WHERE id = $1 FOR UPDATE',
-      [found.id],
-    );
+    const { rows: paymentRows } = await client.query('SELECT * FROM payments WHERE id = $1 FOR UPDATE', [found.id]);
     const payment = paymentRows[0];
     if (!payment) {
       throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy giao dịch thanh toán');
@@ -470,9 +459,10 @@ export async function confirmVnpayPayment(pool, config, { params: rawParams, cus
     if (!isGatewayCaptured) {
       let updatedPayment = payment;
       if (payment.status === 'pending') {
-        const failureReason = params.vnp_ResponseCode === '24'
-          ? 'Khách hàng đã hủy giao dịch tại cổng thanh toán'
-          : `Cổng thanh toán từ chối giao dịch (mã ${params.vnp_ResponseCode})`;
+        const failureReason =
+          params.vnp_ResponseCode === '24'
+            ? 'Khách hàng đã hủy giao dịch tại cổng thanh toán'
+            : `Cổng thanh toán từ chối giao dịch (mã ${params.vnp_ResponseCode})`;
         const { rows: updated } = await client.query(
           `UPDATE payments
            SET status = 'failed',

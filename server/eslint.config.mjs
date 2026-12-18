@@ -3,21 +3,11 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: [
-      'node_modules/**',
-      'coverage/**',
-      'uploads/**',
-      '.tmp-uploads/**',
-      'test-uploads/**',
-    ],
+    ignores: ['node_modules/**', 'coverage/**', 'uploads/**', '.tmp-uploads/**', 'test-uploads/**'],
   },
 
   {
-    files: [
-      'src/**/*.mjs',
-      'test/**/*.mjs',
-      'eslint.config.mjs',
-    ],
+    files: ['src/**/*.mjs', 'test/**/*.mjs', 'eslint.config.mjs'],
 
     languageOptions: {
       ecmaVersion: 'latest',

@@ -1,8 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import {
-  findResourceClashes, loadResources, readBusyIntervals, resourcesForItem,
-} from '../availability/service.mjs';
+import { findResourceClashes, loadResources, readBusyIntervals, resourcesForItem } from '../availability/service.mjs';
 import { readBookingSlots } from './records.mjs';
 
 // The caller holds the booking row. Payment confirmation and G10 share this key order.
@@ -20,7 +18,7 @@ export async function lockScheduleResources(db, schedules) {
 
 // Only call for an already verified deposit or a move of a previously booked slot.
 export async function reserveBookingResources(db, code, date, { items: proposedItems, previous } = {}) {
-  const items = proposedItems ?? await readBookingSlots(db, code);
+  const items = proposedItems ?? (await readBookingSlots(db, code));
   const affected = previous ? [previous, { date, items }] : [{ date, items }];
   await lockScheduleResources(db, affected);
   const resources = await loadResources(db);

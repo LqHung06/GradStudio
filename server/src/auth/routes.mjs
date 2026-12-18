@@ -59,10 +59,11 @@ export function createAuthRouter(pool, config) {
 
       const issuedJti = randomUUID();
       const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
-      await client.query(
-        'INSERT INTO sessions (jti, user_id, expires_at) VALUES ($1, $2, $3)',
-        [issuedJti, currentUser.id, expiresAt],
-      );
+      await client.query('INSERT INTO sessions (jti, user_id, expires_at) VALUES ($1, $2, $3)', [
+        issuedJti,
+        currentUser.id,
+        expiresAt,
+      ]);
       return { jti: issuedJti, freshUser: currentUser };
     });
 
@@ -94,10 +95,7 @@ export function createAuthRouter(pool, config) {
   });
 
   router.post('/logout', authGuard, async (req, res) => {
-    await pool.query(
-      'UPDATE sessions SET revoked_at = COALESCE(revoked_at, NOW()) WHERE jti = $1',
-      [req.auth.jti],
-    );
+    await pool.query('UPDATE sessions SET revoked_at = COALESCE(revoked_at, NOW()) WHERE jti = $1', [req.auth.jti]);
     res.status(204).end();
   });
 

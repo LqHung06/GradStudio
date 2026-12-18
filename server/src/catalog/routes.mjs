@@ -47,10 +47,7 @@ export function createCatalogRouter(pool) {
       if (typeof rawServiceId !== 'string' || !SERVICE_ID_PATTERN.test(rawServiceId)) {
         throw validationError({ serviceId: 'Dịch vụ không hợp lệ' });
       }
-      const { rowCount } = await pool.query(
-        'SELECT 1 FROM services WHERE id = $1',
-        [rawServiceId],
-      );
+      const { rowCount } = await pool.query('SELECT 1 FROM services WHERE id = $1', [rawServiceId]);
       if (rowCount === 0) {
         throw validationError({ serviceId: 'Dịch vụ không tồn tại' });
       }

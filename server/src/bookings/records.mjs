@@ -11,8 +11,10 @@ function formatBooking(row) {
     serviceName: row.service_name,
     shootType: row.shoot_type,
     package: {
-      id: row.package_id, name: row.package_name,
-      durationHours: Number(row.duration_hours), editedPhotos: row.edited_photos,
+      id: row.package_id,
+      name: row.package_name,
+      durationHours: Number(row.duration_hours),
+      editedPhotos: row.edited_photos,
     },
     extras: row.extras,
     date: row.date,
@@ -65,7 +67,9 @@ export function missingBooking() {
 }
 
 export async function lockBooking(db, code) {
-  const { rows: [row] } = await db.query(
+  const {
+    rows: [row],
+  } = await db.query(
     `SELECT b.*, TO_CHAR(shoot_date, 'YYYY-MM-DD') AS date
      FROM bookings b WHERE code = $1 FOR UPDATE`,
     [code],
@@ -98,19 +102,22 @@ const SHOOT_BLOCKED = 'Việc chụp ảnh đã bắt đầu hoặc đã hoàn t
 const CLOSED_BOOKING = 'Booking đã hủy hoặc đã hoàn thành.';
 
 export async function readBookingGuards(db, row, now) {
-  const { rows: [{ expires_at: deadline }] } = await db.query(
+  const {
+    rows: [{ expires_at: deadline }],
+  } = await db.query(
     `SELECT MAX(expires_at) AS expires_at FROM payments
      WHERE booking_code = $1 AND status = 'pending' AND expires_at > $2`,
     [row.code, now],
   );
   const { rows: jobs } = await db.query(
-    "SELECT kind, status FROM jobs WHERE booking_code = $1 AND kind IN ('shoot', 'edit')", [row.code],
+    "SELECT kind, status FROM jobs WHERE booking_code = $1 AND kind IN ('shoot', 'edit')",
+    [row.code],
   );
 
   const open = row.status === 'booked' || row.status === 'awaiting_deposit';
-  const shootStarted = jobs.some(job => job.kind === 'shoot' && job.status !== 'todo');
-  const editJobs = jobs.filter(job => job.kind === 'edit');
-  const edited = editJobs.length > 0 && editJobs.every(job => job.status === 'done');
+  const shootStarted = jobs.some((job) => job.kind === 'shoot' && job.status !== 'todo');
+  const editJobs = jobs.filter((job) => job.kind === 'edit');
+  const edited = editJobs.length > 0 && editJobs.every((job) => job.status === 'done');
   const paymentRetryAt = deadline ? formatIsoPlus07(deadline) : null;
   const paymentBlockedReason = paymentRetryAt ? PAYMENT_BLOCKED : null;
 
@@ -145,7 +152,7 @@ async function readLateCaptures(db, code) {
      WHERE r.booking_code = $1 ORDER BY r.received_at DESC, r.id`,
     [code],
   );
-  return rows.map(row => ({
+  return rows.map((row) => ({
     paymentId: row.payment_id,
     kind: row.kind,
     expiresAt: formatIsoPlus07(row.attempt_expires_at),

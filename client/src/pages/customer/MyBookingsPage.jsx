@@ -4,13 +4,7 @@ import { AsyncState } from '../../components/AsyncState.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { Money } from '../../components/Money.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
-import {
-  BOOKING_STATUS,
-  JOB_KIND,
-  PAYMENT_STATUS,
-  formatDate,
-  getStatusLabel,
-} from '../../constants/status.js';
+import { BOOKING_STATUS, JOB_KIND, PAYMENT_STATUS, formatDate, getStatusLabel } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import '../../styles/customer-pages.css';
 
@@ -19,9 +13,7 @@ export function MyBookingsPage() {
   const [statusFilter, setStatusFilter] = useState('');
 
   const bookings = data?.bookings || [];
-  const visibleBookings = statusFilter
-    ? bookings.filter((b) => b.status === statusFilter)
-    : bookings;
+  const visibleBookings = statusFilter ? bookings.filter((b) => b.status === statusFilter) : bookings;
 
   return (
     <Layout>
@@ -72,8 +64,7 @@ export function MyBookingsPage() {
       >
         <ul className="booking-list">
           {visibleBookings.map((booking) => {
-            const paidButClashed =
-              booking.status === 'awaiting_deposit' && booking.paymentStatus === 'deposit_paid';
+            const paidButClashed = booking.status === 'awaiting_deposit' && booking.paymentStatus === 'deposit_paid';
 
             return (
               <li key={booking.code} className="catalog-card">
@@ -81,10 +72,7 @@ export function MyBookingsPage() {
                   <div>
                     <p className="section-eyebrow">{booking.serviceName}</p>
                     <h2>
-                      <Link
-                        className="booking-code-link"
-                        to={`/my-bookings/${encodeURIComponent(booking.code)}`}
-                      >
+                      <Link className="booking-code-link" to={`/my-bookings/${encodeURIComponent(booking.code)}`}>
                         {booking.code} · {booking.package.name}
                       </Link>
                     </h2>
@@ -96,8 +84,7 @@ export function MyBookingsPage() {
                 </div>
 
                 <p>
-                  <strong>Loại chụp:</strong> {booking.shootType} ·{' '}
-                  <strong>Ngày chụp:</strong>{' '}
+                  <strong>Loại chụp:</strong> {booking.shootType} · <strong>Ngày chụp:</strong>{' '}
                   <time dateTime={booking.date}>{formatDate(booking.date)}</time>
                 </p>
 
@@ -136,7 +123,8 @@ export function MyBookingsPage() {
 
                 {paidButClashed && (
                   <p className="booking-warning-note" role="alert">
-                    Đã nhận cọc 30% (<Money amount={booking.deposit} />) nhưng lịch vừa bị trùng nên chưa được giữ. Studio sẽ liên hệ để đổi giờ — bạn không cần đặt cọc lại.
+                    Đã nhận cọc 30% (<Money amount={booking.deposit} />) nhưng lịch vừa bị trùng nên chưa được giữ.
+                    Studio sẽ liên hệ để đổi giờ — bạn không cần đặt cọc lại.
                   </p>
                 )}
 
@@ -147,10 +135,7 @@ export function MyBookingsPage() {
                 )}
 
                 <div className="catalog-card-actions">
-                  <Link
-                    className="button button-dark"
-                    to={`/my-bookings/${encodeURIComponent(booking.code)}`}
-                  >
+                  <Link className="button button-dark" to={`/my-bookings/${encodeURIComponent(booking.code)}`}>
                     Xem chi tiết
                   </Link>
                   {(booking.status === 'booked' || booking.status === 'completed') && (

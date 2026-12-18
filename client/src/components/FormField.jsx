@@ -31,31 +31,21 @@ export function FormField({
   } else if (children) {
     control = children;
   } else if (type === 'textarea') {
-    control = (
-      <textarea
-        {...controlProps}
-        value={value ?? ''}
-        onChange={onChange}
-        {...inputProps}
-      />
-    );
+    control = <textarea {...controlProps} value={value ?? ''} onChange={onChange} {...inputProps} />;
   } else {
-    control = (
-      <input
-        {...controlProps}
-        type={type}
-        value={value ?? ''}
-        onChange={onChange}
-        {...inputProps}
-      />
-    );
+    control = <input {...controlProps} type={type} value={value ?? ''} onChange={onChange} {...inputProps} />;
   }
 
   return (
     <div className={`form-field${error ? ' has-error' : ''}`}>
       <label htmlFor={name}>
         {label}
-        {required && <span className="field-required" aria-hidden="true"> *</span>}
+        {required && (
+          <span className="field-required" aria-hidden="true">
+            {' '}
+            *
+          </span>
+        )}
       </label>
       {control}
       {hint && (

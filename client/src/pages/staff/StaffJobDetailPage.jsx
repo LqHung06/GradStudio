@@ -94,15 +94,8 @@ export function StaffJobDetailPage() {
     reload: reloadBooking,
   } = useFetch(bookingPath);
 
-  const photosPath = canUploadPreviews
-    ? `/api/bookings/${encodeURIComponent(job.bookingCode)}/photos`
-    : null;
-  const {
-    data: photosData,
-    error: photosError,
-    loading: photosLoading,
-    reload: reloadPhotos,
-  } = useFetch(photosPath);
+  const photosPath = canUploadPreviews ? `/api/bookings/${encodeURIComponent(job.bookingCode)}/photos` : null;
+  const { data: photosData, error: photosError, loading: photosLoading, reload: reloadPhotos } = useFetch(photosPath);
 
   const booking = bookingData?.booking || null;
   const isCancelled = booking?.status === 'cancelled';
@@ -157,11 +150,7 @@ export function StaffJobDetailPage() {
       setUploadMessage('');
       try {
         const result = await uploadBookingPreview(job.bookingCode, values.file);
-        setJobData((prev) =>
-          prev?.job
-            ? { job: { ...prev.job, previewCount: result.totalPhotos } }
-            : prev,
-        );
+        setJobData((prev) => (prev?.job ? { job: { ...prev.job, previewCount: result.totalPhotos } } : prev));
         setUploadMessage(`Đã có ${result.totalPhotos} ảnh trong booking`);
         if (fileInputRef.current) {
           fileInputRef.current.value = '';
@@ -238,11 +227,7 @@ export function StaffJobDetailPage() {
   const whenText = job.date
     ? `${formatDate(job.date)} · ${job.start}–${job.end}`
     : 'Không cố định giờ (chỉnh ảnh sau khi khách chọn ảnh)';
-  const whereText = job.room
-    ? job.room.name
-    : job.kind === 'edit'
-      ? 'Không dùng phòng studio'
-      : 'Chưa xếp phòng';
+  const whereText = job.room ? job.room.name : job.kind === 'edit' ? 'Không dùng phòng studio' : 'Chưa xếp phòng';
 
   return (
     <Layout>
@@ -274,8 +259,8 @@ export function StaffJobDetailPage() {
           <div className="staff-cancelled-banner" role="alert">
             <strong>Booking Đã hủy</strong>
             <p>
-              Booking {job.bookingCode} đã bị hủy. Lịch sử công việc được giữ lại để đối chiếu; các
-              thao tác cập nhật trạng thái, ghi chú và đăng ảnh xem trước đã bị khóa.
+              Booking {job.bookingCode} đã bị hủy. Lịch sử công việc được giữ lại để đối chiếu; các thao tác cập nhật
+              trạng thái, ghi chú và đăng ảnh xem trước đã bị khóa.
             </p>
           </div>
         )}
@@ -333,12 +318,7 @@ export function StaffJobDetailPage() {
             <h2 id="job-status-heading">Cập nhật trạng thái</h2>
 
             <form onSubmit={statusForm.handleSubmit} noValidate>
-              <FormField
-                name="status"
-                label="Trạng thái công việc"
-                required
-                error={statusForm.errors.status}
-              >
+              <FormField name="status" label="Trạng thái công việc" required error={statusForm.errors.status}>
                 {(controlProps) => (
                   <select
                     {...controlProps}
@@ -346,7 +326,9 @@ export function StaffJobDetailPage() {
                     onChange={handleStatusChange}
                     disabled={isStatusLocked || statusForm.submitting}
                   >
-                    <option value="" disabled hidden>Chọn trạng thái</option>
+                    <option value="" disabled hidden>
+                      Chọn trạng thái
+                    </option>
                     <option value="todo">{JOB_STATUS.todo}</option>
                     <option value="in_progress">{JOB_STATUS.in_progress}</option>
                     <option value="done">{JOB_STATUS.done}</option>
@@ -443,11 +425,7 @@ export function StaffJobDetailPage() {
                 )}
 
                 <div className="staff-form-actions">
-                  <button
-                    type="submit"
-                    className="button button-dark"
-                    disabled={isCancelled || uploadForm.submitting}
-                  >
+                  <button type="submit" className="button button-dark" disabled={isCancelled || uploadForm.submitting}>
                     {uploadForm.submitting ? 'Đang tải ảnh…' : 'Tải ảnh lên'}
                   </button>
                 </div>

@@ -11,5 +11,9 @@ export const adminRoutes = [
   { path: '/admin/bookings/:code', Page: AdminBookingDetailPage },
 ].map(({ path, Page }) => ({
   path,
-  element: <RequireRole roles={['admin']}><Page /></RequireRole>,
+  element: (
+    <RequireRole roles={['admin']}>
+      <Page />
+    </RequireRole>
+  ),
 }));

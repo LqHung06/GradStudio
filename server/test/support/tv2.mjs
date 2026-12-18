@@ -144,7 +144,13 @@ export async function startMockSmtp(t) {
 /**
  * Runs `server/src/reminders/dispatch.mjs` as a child process against the isolated test DB.
  */
-export async function runReminderDispatch({ databaseUrl, appNow, smtpHost, smtpPort, mailFrom = 'studio@gradstudio.test' }) {
+export async function runReminderDispatch({
+  databaseUrl,
+  appNow,
+  smtpHost,
+  smtpPort,
+  mailFrom = 'studio@gradstudio.test',
+}) {
   const child = spawn(process.execPath, [dispatchScriptPath], {
     cwd: serverDirectory,
     env: {
@@ -163,8 +169,12 @@ export async function runReminderDispatch({ databaseUrl, appNow, smtpHost, smtpP
 
   let stdout = '';
   let stderr = '';
-  child.stdout.on('data', (chunk) => { stdout += chunk.toString(); });
-  child.stderr.on('data', (chunk) => { stderr += chunk.toString(); });
+  child.stdout.on('data', (chunk) => {
+    stdout += chunk.toString();
+  });
+  child.stderr.on('data', (chunk) => {
+    stderr += chunk.toString();
+  });
 
   const [code] = await once(child, 'close', { signal: AbortSignal.timeout(10_000) });
   return { code, stdout, stderr };
@@ -196,7 +206,9 @@ export async function startTv2Test(t, { appNow = defaultAppNow, env = {} } = {})
     }
   });
 
-  const { rows: [ddl] } = await adminPool.query(
+  const {
+    rows: [ddl],
+  } = await adminPool.query(
     `SELECT format('CREATE SCHEMA %I', $1::text) AS create_sql,
             format('DROP SCHEMA %I CASCADE', $1::text) AS drop_sql`,
     [schemaName],
@@ -253,7 +265,9 @@ export async function startTv2Test(t, { appNow = defaultAppNow, env = {} } = {})
   closed = once(child, 'close');
   const [port] = await Promise.race([
     once(child, 'message', { signal: AbortSignal.timeout(10_000) }),
-    closed.then(([code]) => { throw new Error(`Express stopped before listening (exit ${code})`); }),
+    closed.then(([code]) => {
+      throw new Error(`Express stopped before listening (exit ${code})`);
+    }),
   ]);
 
   const baseUrl = `http://127.0.0.1:${port}`;

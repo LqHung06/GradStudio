@@ -34,10 +34,19 @@ function FinalLinkForm({ finalLink, busy, update }) {
 
   return (
     <form noValidate onSubmit={form.handleSubmit}>
-      <FormField name="url" label="Link ảnh hoàn chỉnh" type="url" required
-        value={form.values.url} error={form.errors.url} onChange={form.handleChange} />
+      <FormField
+        name="url"
+        label="Link ảnh hoàn chỉnh"
+        type="url"
+        required
+        value={form.values.url}
+        error={form.errors.url}
+        onChange={form.handleChange}
+      />
       {form.submitError && <p role="alert">{form.submitError}</p>}
-      <button className="button button-dark" type="submit" disabled={busy || form.submitting}>Lưu link ảnh</button>
+      <button className="button button-dark" type="submit" disabled={busy || form.submitting}>
+        Lưu link ảnh
+      </button>
     </form>
   );
 }
@@ -60,17 +69,38 @@ function CancelBooking({ busy, update }) {
       <p>Booking đã hủy vẫn giữ thông tin thanh toán và lịch sử việc. Studio xử lý hoàn tiền ngoài hệ thống.</p>
       {confirming ? (
         <form noValidate onSubmit={form.handleSubmit}>
-          <FormField name="reason" type="textarea" label="Lý do hủy" required
-            value={form.values.reason} error={form.errors.reason} onChange={form.handleChange} />
+          <FormField
+            name="reason"
+            type="textarea"
+            label="Lý do hủy"
+            required
+            value={form.values.reason}
+            error={form.errors.reason}
+            onChange={form.handleChange}
+          />
           {form.submitError && <p role="alert">{form.submitError}</p>}
           <div className="admin-actions">
-            <button className="button button-dark" type="submit" disabled={busy || form.submitting}>Xác nhận hủy</button>
-            <button className="button button-outline" type="button" disabled={busy || form.submitting}
-              onClick={() => { setConfirming(false); form.reset(); }}>Không hủy</button>
+            <button className="button button-dark" type="submit" disabled={busy || form.submitting}>
+              Xác nhận hủy
+            </button>
+            <button
+              className="button button-outline"
+              type="button"
+              disabled={busy || form.submitting}
+              onClick={() => {
+                setConfirming(false);
+                form.reset();
+              }}
+            >
+              Không hủy
+            </button>
           </div>
         </form>
-      ) : <button className="button button-outline" type="button" disabled={busy}
-        onClick={() => setConfirming(true)}>Hủy booking</button>}
+      ) : (
+        <button className="button button-outline" type="button" disabled={busy} onClick={() => setConfirming(true)}>
+          Hủy booking
+        </button>
+      )}
     </section>
   );
 }
@@ -94,14 +124,41 @@ function LateCaptures({ entries }) {
           return (
             <li key={gatewayTransactionNo}>
               <h3>{label}</h3>
-              <p>{kind === 'deposit' ? 'Cọc 30%' : 'Khoản 70%'} · {paymentId}</p>
+              <p>
+                {kind === 'deposit' ? 'Cọc 30%' : 'Khoản 70%'} · {paymentId}
+              </p>
               {status === 'received_after_expiry' && <p>Studio xử lý hoàn tiền ngoài hệ thống</p>}
               <dl className="admin-amounts">
-                <div><dt>Thực thu</dt><dd><Money amount={amount} /></dd></div>
-                <div><dt>Mã giao dịch cổng</dt><dd>{gatewayTransactionNo}</dd></div>
-                {paidAt && <div><dt>Giờ cổng thu tiền</dt><dd><time dateTime={paidAt}>{formatDateTime(paidAt)}</time></dd></div>}
-                <div><dt>Hạn giao dịch</dt><dd><time dateTime={expiresAt}>{formatDateTime(expiresAt)}</time></dd></div>
-                <div><dt>Giờ server nhận</dt><dd><time dateTime={receivedAt}>{formatDateTime(receivedAt)}</time></dd></div>
+                <div>
+                  <dt>Thực thu</dt>
+                  <dd>
+                    <Money amount={amount} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Mã giao dịch cổng</dt>
+                  <dd>{gatewayTransactionNo}</dd>
+                </div>
+                {paidAt && (
+                  <div>
+                    <dt>Giờ cổng thu tiền</dt>
+                    <dd>
+                      <time dateTime={paidAt}>{formatDateTime(paidAt)}</time>
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Hạn giao dịch</dt>
+                  <dd>
+                    <time dateTime={expiresAt}>{formatDateTime(expiresAt)}</time>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Giờ server nhận</dt>
+                  <dd>
+                    <time dateTime={receivedAt}>{formatDateTime(receivedAt)}</time>
+                  </dd>
+                </div>
               </dl>
             </li>
           );
@@ -141,7 +198,9 @@ function BookingDetail({ code }) {
       return result.booking;
     } catch (error) {
       if (error.status === 409 && error.details?.retryAt) {
-        throw new Error(`${error.message} Khóa thanh toán hết lúc ${formatDateTime(error.details.retryAt)}.`, { cause: error });
+        throw new Error(`${error.message} Khóa thanh toán hết lúc ${formatDateTime(error.details.retryAt)}.`, {
+          cause: error,
+        });
       }
       throw error;
     } finally {
@@ -154,51 +213,99 @@ function BookingDetail({ code }) {
     <Layout mainClassName="section-shell page-main admin-workspace">
       <h1>Chi tiết booking {code}</h1>
       <div className="admin-actions">
-        <Link className="admin-link" to="/admin/bookings">Về danh sách booking</Link>
+        <Link className="admin-link" to="/admin/bookings">
+          Về danh sách booking
+        </Link>
         {booking?.conversationId && (
           <Link className="admin-link" to={'/admin/conversations/' + encodeURIComponent(booking.conversationId)}>
             Mở hội thoại của {booking.customer.name}
           </Link>
         )}
-        {booking && <button type="button" className="button button-outline" disabled={savingBlocked}
-          onClick={reload}>Làm mới booking</button>}
+        {booking && (
+          <button type="button" className="button button-outline" disabled={savingBlocked} onClick={reload}>
+            Làm mới booking
+          </button>
+        )}
       </div>
-      <AsyncState loading={loading && !booking} error={error?.status === 404 ? null : error} onRetry={reload}
-        isEmpty={!booking} emptyMessage={'Không tìm thấy booking ' + code + '. Booking có thể chưa được tạo.'}>
-        {booking && <>
-          <section className="admin-card">
-            <BookingSummary booking={booking} heading="h2" />
-            <dl className="admin-amounts">
-              <div><dt>Tổng đã thanh toán</dt><dd><Money amount={appliedTotal} /></dd></div>
-            </dl>
-            {booking.status === 'awaiting_deposit' && booking.paymentStatus === 'deposit_paid' && (
-              <p>Studio đã nhận cọc nhưng chưa giữ được chỗ. Khoản cọc vẫn gắn với booking này.</p>
-            )}
-            {actions?.editor && <p>Người chỉnh ảnh đã chọn: {actions.editor.name}</p>}
-            {retryAt && <p>Khóa thanh toán hết lúc <time dateTime={retryAt}>{formatDateTime(retryAt)}</time>.</p>}
-            <h3>Dịch vụ thêm</h3>
-            {booking.extras.length
-              ? <ul>{booking.extras.map(({ id, name }) => <li key={id}>{name}</li>)}</ul>
-              : <p>Booking này chưa có dịch vụ thêm.</p>}
-          </section>
-          {data?.lateCaptures?.length > 0 && <LateCaptures entries={data.lateCaptures} />}
-          {(busy || notice) && <p role="status">{busy ? 'Đang lưu thay đổi…' : notice}</p>}
-          {editable && actions && (actions.rescheduleBlockedReason
-            ? <section className="admin-card"><h2>Đổi lịch</h2><p>{actions.rescheduleBlockedReason}</p></section>
-            : <RescheduleForm booking={booking} busy={savingBlocked} update={update} />)}
-          <section className="admin-card">
-            <h2>Ảnh hoàn chỉnh</h2>
-            {booking.finalLink
-              ? <a className="admin-link" href={booking.finalLink} target="_blank" rel="noreferrer">Mở link ảnh hoàn chỉnh</a>
-              : <p>Chưa có link ảnh hoàn chỉnh.</p>}
-            {editable && actions && (actions.finalLinkBlockedReason
-              ? <p>{actions.finalLinkBlockedReason}</p>
-              : <FinalLinkForm finalLink={booking.finalLink} busy={savingBlocked} update={update} />)}
-          </section>
-          {editable && (actions?.cancelBlockedReason
-            ? <section className="admin-card"><h2>Hủy booking</h2><p>{actions.cancelBlockedReason}</p></section>
-            : <CancelBooking busy={savingBlocked} update={update} />)}
-        </>}
+      <AsyncState
+        loading={loading && !booking}
+        error={error?.status === 404 ? null : error}
+        onRetry={reload}
+        isEmpty={!booking}
+        emptyMessage={'Không tìm thấy booking ' + code + '. Booking có thể chưa được tạo.'}
+      >
+        {booking && (
+          <>
+            <section className="admin-card">
+              <BookingSummary booking={booking} heading="h2" />
+              <dl className="admin-amounts">
+                <div>
+                  <dt>Tổng đã thanh toán</dt>
+                  <dd>
+                    <Money amount={appliedTotal} />
+                  </dd>
+                </div>
+              </dl>
+              {booking.status === 'awaiting_deposit' && booking.paymentStatus === 'deposit_paid' && (
+                <p>Studio đã nhận cọc nhưng chưa giữ được chỗ. Khoản cọc vẫn gắn với booking này.</p>
+              )}
+              {actions?.editor && <p>Người chỉnh ảnh đã chọn: {actions.editor.name}</p>}
+              {retryAt && (
+                <p>
+                  Khóa thanh toán hết lúc <time dateTime={retryAt}>{formatDateTime(retryAt)}</time>.
+                </p>
+              )}
+              <h3>Dịch vụ thêm</h3>
+              {booking.extras.length ? (
+                <ul>
+                  {booking.extras.map(({ id, name }) => (
+                    <li key={id}>{name}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Booking này chưa có dịch vụ thêm.</p>
+              )}
+            </section>
+            {data?.lateCaptures?.length > 0 && <LateCaptures entries={data.lateCaptures} />}
+            {(busy || notice) && <p role="status">{busy ? 'Đang lưu thay đổi…' : notice}</p>}
+            {editable &&
+              actions &&
+              (actions.rescheduleBlockedReason ? (
+                <section className="admin-card">
+                  <h2>Đổi lịch</h2>
+                  <p>{actions.rescheduleBlockedReason}</p>
+                </section>
+              ) : (
+                <RescheduleForm booking={booking} busy={savingBlocked} update={update} />
+              ))}
+            <section className="admin-card">
+              <h2>Ảnh hoàn chỉnh</h2>
+              {booking.finalLink ? (
+                <a className="admin-link" href={booking.finalLink} target="_blank" rel="noreferrer">
+                  Mở link ảnh hoàn chỉnh
+                </a>
+              ) : (
+                <p>Chưa có link ảnh hoàn chỉnh.</p>
+              )}
+              {editable &&
+                actions &&
+                (actions.finalLinkBlockedReason ? (
+                  <p>{actions.finalLinkBlockedReason}</p>
+                ) : (
+                  <FinalLinkForm finalLink={booking.finalLink} busy={savingBlocked} update={update} />
+                ))}
+            </section>
+            {editable &&
+              (actions?.cancelBlockedReason ? (
+                <section className="admin-card">
+                  <h2>Hủy booking</h2>
+                  <p>{actions.cancelBlockedReason}</p>
+                </section>
+              ) : (
+                <CancelBooking busy={savingBlocked} update={update} />
+              ))}
+          </>
+        )}
       </AsyncState>
     </Layout>
   );

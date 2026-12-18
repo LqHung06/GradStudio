@@ -120,10 +120,7 @@ export function CustomerChatPage() {
           updatedAt: created.updatedAt,
         };
         conversationsReq.setData((prev) => ({
-          conversations: [
-            summary,
-            ...(prev?.conversations || []).filter((c) => c.id !== created.id),
-          ],
+          conversations: [summary, ...(prev?.conversations || []).filter((c) => c.id !== created.id)],
         }));
         setSelectedId(created.id);
         detailReq.setData({ conversation: created });
@@ -211,7 +208,10 @@ export function CustomerChatPage() {
     },
   });
 
-  const { values: { packageId, shootType }, setFieldValue } = requestForm;
+  const {
+    values: { packageId, shootType },
+    setFieldValue,
+  } = requestForm;
   // Leave explicitly cleared fields empty for required-field validation.
   const cleared = useRef({ packageId: false, shootType: false });
 
@@ -245,9 +245,7 @@ export function CustomerChatPage() {
 
   function toggleExtra(extraId) {
     const current = requestForm.values.extraIds || [];
-    const next = current.includes(extraId)
-      ? current.filter((id) => id !== extraId)
-      : [...current, extraId];
+    const next = current.includes(extraId) ? current.filter((id) => id !== extraId) : [...current, extraId];
     requestForm.setFieldValue('extraIds', next);
   }
 
@@ -259,10 +257,7 @@ export function CustomerChatPage() {
     });
     if (res.conversation.id !== selectedId) {
       conversationsReq.setData((prev) => ({
-        conversations: [
-          res.conversation,
-          ...(prev?.conversations || []).filter((c) => c.id !== res.conversation.id),
-        ],
+        conversations: [res.conversation, ...(prev?.conversations || []).filter((c) => c.id !== res.conversation.id)],
       }));
       setSelectedId(res.conversation.id);
       return;
@@ -280,9 +275,7 @@ export function CustomerChatPage() {
       };
     });
     conversationsReq.setData((prev) => ({
-      conversations: (prev?.conversations || []).map((c) =>
-        c.id === res.conversation.id ? res.conversation : c,
-      ),
+      conversations: (prev?.conversations || []).map((c) => (c.id === res.conversation.id ? res.conversation : c)),
     }));
   }
 
@@ -306,8 +299,7 @@ export function CustomerChatPage() {
             status: res.conversation.status,
             lastMessage: res.conversation.lastMessage,
             updatedAt: res.conversation.updatedAt,
-            acceptedProposalId:
-              decision === 'accepted' ? res.proposal.id : prev.conversation.acceptedProposalId,
+            acceptedProposalId: decision === 'accepted' ? res.proposal.id : prev.conversation.acceptedProposalId,
             messages: prev.conversation.messages.map((msg) =>
               msg.type === 'proposal' && msg.proposal?.id === res.proposal.id
                 ? { ...msg, proposal: res.proposal }
@@ -317,9 +309,7 @@ export function CustomerChatPage() {
         };
       });
       conversationsReq.setData((prev) => ({
-        conversations: (prev?.conversations || []).map((c) =>
-          c.id === res.conversation.id ? res.conversation : c,
-        ),
+        conversations: (prev?.conversations || []).map((c) => (c.id === res.conversation.id ? res.conversation : c)),
       }));
     } catch (err) {
       setProposalError(err?.message || 'Không thể cập nhật phản hồi đề xuất giờ, vui lòng thử lại.');
@@ -394,11 +384,7 @@ export function CustomerChatPage() {
                   {newConvForm.submitError}
                 </p>
               )}
-              <button
-                type="submit"
-                className="button button-dark"
-                disabled={newConvForm.submitting}
-              >
+              <button type="submit" className="button button-dark" disabled={newConvForm.submitting}>
                 {newConvForm.submitting ? 'Đang tạo…' : 'Bắt đầu cuộc trò chuyện'}
               </button>
             </form>
@@ -428,17 +414,15 @@ export function CustomerChatPage() {
                         <StatusBadge map={CONVERSATION_STATUS} status={conversation.status} />
                       </div>
                       {conversation.bookingCode && (
-                        <Link
-                          className="button button-outline"
-                          to={`/my-bookings/${conversation.bookingCode}`}
-                        >
+                        <Link className="button button-outline" to={`/my-bookings/${conversation.bookingCode}`}>
                           Xem booking {conversation.bookingCode}
                         </Link>
                       )}
                     </div>
 
                     <p className="chat-hold-notice">
-                      Đồng ý giờ đề xuất chỉ xác nhận khung giờ hai bên thống nhất; lịch chỉ được giữ chính thức sau khi bạn thanh toán cọc 30% thành công.
+                      Đồng ý giờ đề xuất chỉ xác nhận khung giờ hai bên thống nhất; lịch chỉ được giữ chính thức sau khi
+                      bạn thanh toán cọc 30% thành công.
                     </p>
 
                     {proposalError && (
@@ -489,7 +473,8 @@ export function CustomerChatPage() {
             <section className="booking-request-panel" aria-labelledby="booking-request-heading">
               <h2 id="booking-request-heading">Gửi yêu cầu đặt lịch</h2>
               <p className="extras-note">
-                Yêu cầu sẽ xuất hiện trực tiếp trong cuộc trò chuyện để studio kiểm tra lịch trống và đề xuất giờ phù hợp.
+                Yêu cầu sẽ xuất hiện trực tiếp trong cuộc trò chuyện để studio kiểm tra lịch trống và đề xuất giờ phù
+                hợp.
               </p>
 
               <AsyncState
@@ -505,18 +490,9 @@ export function CustomerChatPage() {
               >
                 <form onSubmit={requestForm.handleSubmit} noValidate>
                   <div className="request-form-grid">
-                    <FormField
-                      name="packageId"
-                      label="Gói chụp"
-                      error={requestForm.errors.packageId}
-                      required
-                    >
+                    <FormField name="packageId" label="Gói chụp" error={requestForm.errors.packageId} required>
                       {(controlProps) => (
-                        <select
-                          {...controlProps}
-                          value={requestForm.values.packageId}
-                          onChange={handleSelectionChange}
-                        >
+                        <select {...controlProps} value={requestForm.values.packageId} onChange={handleSelectionChange}>
                           <option value="">-- Chọn gói chụp --</option>
                           {packages.map((pkg) => (
                             <option key={pkg.id} value={pkg.id}>
@@ -527,12 +503,7 @@ export function CustomerChatPage() {
                       )}
                     </FormField>
 
-                    <FormField
-                      name="shootType"
-                      label="Loại chụp"
-                      error={requestForm.errors.shootType}
-                      required
-                    >
+                    <FormField name="shootType" label="Loại chụp" error={requestForm.errors.shootType} required>
                       {(controlProps) =>
                         shootTypeChoices.length > 0 ? (
                           <select
@@ -579,15 +550,17 @@ export function CustomerChatPage() {
                     />
                   </div>
 
-                  {requestForm.values.packageId && (() => {
-                    const selectedPkg = packages.find((p) => p.id === requestForm.values.packageId);
-                    if (!selectedPkg) return null;
-                    return (
-                      <p className="extras-note">
-                        Giá trọn gói dự kiến: <Money amount={selectedPkg.price} /> (cọc 30% sau khi studio tạo booking).
-                      </p>
-                    );
-                  })()}
+                  {requestForm.values.packageId &&
+                    (() => {
+                      const selectedPkg = packages.find((p) => p.id === requestForm.values.packageId);
+                      if (!selectedPkg) return null;
+                      return (
+                        <p className="extras-note">
+                          Giá trọn gói dự kiến: <Money amount={selectedPkg.price} /> (cọc 30% sau khi studio tạo
+                          booking).
+                        </p>
+                      );
+                    })()}
 
                   <fieldset className="extras-fieldset">
                     <legend>Dịch vụ thêm (tùy chọn, không tính giá riêng)</legend>
@@ -612,9 +585,7 @@ export function CustomerChatPage() {
                         </label>
                       ))}
                     </AsyncState>
-                    {requestForm.errors.extraIds && (
-                      <p className="field-error">{requestForm.errors.extraIds}</p>
-                    )}
+                    {requestForm.errors.extraIds && <p className="field-error">{requestForm.errors.extraIds}</p>}
                   </fieldset>
 
                   <FormField
@@ -640,11 +611,7 @@ export function CustomerChatPage() {
                     </p>
                   )}
 
-                  <button
-                    type="submit"
-                    className="button button-coral"
-                    disabled={requestForm.submitting}
-                  >
+                  <button type="submit" className="button button-coral" disabled={requestForm.submitting}>
                     {requestForm.submitting ? 'Đang gửi yêu cầu…' : 'Gửi yêu cầu đặt lịch'}
                   </button>
                 </form>

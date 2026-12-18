@@ -96,11 +96,7 @@ export function SuperadminAdminsPage() {
         ...prev,
         admins: (prev?.admins || []).map((item) => (item.id === updated.id ? updated : item)),
       }));
-      setToggleMessage(
-        updated.active
-          ? `Đã mở khóa tài khoản ${updated.name}.`
-          : `Đã khóa tài khoản ${updated.name}.`,
-      );
+      setToggleMessage(updated.active ? `Đã mở khóa tài khoản ${updated.name}.` : `Đã khóa tài khoản ${updated.name}.`);
     } catch (err) {
       setToggleError(err?.message || 'Không thể cập nhật trạng thái Admin.');
     } finally {
@@ -236,11 +232,7 @@ export function SuperadminAdminsPage() {
               )}
 
               <div className="superadmin-form-actions">
-                <button
-                  type="submit"
-                  className="button button-dark"
-                  disabled={createForm.submitting}
-                >
+                <button type="submit" className="button button-dark" disabled={createForm.submitting}>
                   {createForm.submitting ? 'Đang tạo…' : 'Tạo Admin'}
                 </button>
               </div>

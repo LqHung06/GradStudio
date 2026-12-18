@@ -38,24 +38,27 @@ export async function seedTv3Fixtures(db) {
   const hash = scryptSync(randomBytes(32), salt, 64);
   const passwordHash = `scrypt:${salt.toString('hex')}:${hash.toString('hex')}`;
   for (const { id, name, role } of Object.values(accounts)) {
-    await db.query(
-      'INSERT INTO users (id, name, role, email, password_hash) VALUES ($1, $2, $3, $4, $5)',
-      [id, name, role, `${id.slice(2)}@gradstudio.test`, passwordHash],
-    );
+    await db.query('INSERT INTO users (id, name, role, email, password_hash) VALUES ($1, $2, $3, $4, $5)', [
+      id,
+      name,
+      role,
+      `${id.slice(2)}@gradstudio.test`,
+      passwordHash,
+    ]);
   }
   await db.query(
     `INSERT INTO settings (id, weekday_open, weekday_close, weekend_open, weekend_close, reminder_hours_before)
      VALUES (1, $1, $2, $1, $2, 24)`,
     ['08:00', '20:00'],
   );
-  await db.query(
-    'INSERT INTO staff_profiles (user_id, skill) VALUES ($1, $2), ($3, $4), ($5, $4)',
-    ['u-mai', 'makeup', 'u-tuan', 'photo', 'u-ha'],
-  );
-  await db.query(
-    'INSERT INTO rooms (id, name) VALUES ($1, $2), ($3, $4)',
-    ['r-a', 'Phòng A', 'r-b', 'Phòng B'],
-  );
+  await db.query('INSERT INTO staff_profiles (user_id, skill) VALUES ($1, $2), ($3, $4), ($5, $4)', [
+    'u-mai',
+    'makeup',
+    'u-tuan',
+    'photo',
+    'u-ha',
+  ]);
+  await db.query('INSERT INTO rooms (id, name) VALUES ($1, $2), ($3, $4)', ['r-a', 'Phòng A', 'r-b', 'Phòng B']);
   for (const [id, name] of Object.entries(extras)) {
     await db.query('INSERT INTO extras (id, name, note) VALUES ($1, $2, $3)', [id, name, '']);
   }
@@ -128,19 +131,22 @@ export async function seedTv3Fixtures(db) {
   });
 }
 
-export async function seedBooking(db, {
-  code,
-  conversationId,
-  customerId,
-  date,
-  items,
-  packageId = 'pkg-tn-premium',
-  shootType = 'Tốt nghiệp cá nhân',
-  extraIds = [],
-  editorId = 'u-tuan',
-  booked = false,
-  progress = {},
-}) {
+export async function seedBooking(
+  db,
+  {
+    code,
+    conversationId,
+    customerId,
+    date,
+    items,
+    packageId = 'pkg-tn-premium',
+    shootType = 'Tốt nghiệp cá nhân',
+    extraIds = [],
+    editorId = 'u-tuan',
+    booked = false,
+    progress = {},
+  },
+) {
   await db.query(
     `INSERT INTO conversations (id, customer_id, topic, status, last_message_at, updated_at)
      VALUES ($1, $2, $3, 'scheduled', $4, $4)
@@ -155,9 +161,17 @@ export async function seedBooking(db, {
        p.price, ROUND(p.price * 0.30), p.price - ROUND(p.price * 0.30), $8, $9, $10
      FROM packages p JOIN services s ON s.id = p.service_id WHERE p.id = $11`,
     [
-      code, customerId, conversationId, shootType, items.some(({ kind }) => kind === 'makeup'),
-      JSON.stringify(extraIds.map(id => ({ id, name: extras[id] }))), date,
-      booked ? 'booked' : 'awaiting_deposit', booked ? 'deposit_paid' : 'unpaid', editorId, packageId,
+      code,
+      customerId,
+      conversationId,
+      shootType,
+      items.some(({ kind }) => kind === 'makeup'),
+      JSON.stringify(extraIds.map((id) => ({ id, name: extras[id] }))),
+      date,
+      booked ? 'booked' : 'awaiting_deposit',
+      booked ? 'deposit_paid' : 'unpaid',
+      editorId,
+      packageId,
     ],
   );
   assert.equal(rowCount, 1, `Missing fixture package ${packageId}`);
@@ -215,9 +229,13 @@ export async function seedAcceptedPremiumProposal(db) {
   return { id };
 }
 
-async function seedJob(db, code, kind, { status = 'todo', note = '' } = {}, {
-  itemId = null, date = null, start = null, end = null, roomId = null, staffId,
-}) {
+async function seedJob(
+  db,
+  code,
+  kind,
+  { status = 'todo', note = '' } = {},
+  { itemId = null, date = null, start = null, end = null, roomId = null, staffId },
+) {
   await db.query(
     `INSERT INTO jobs (id, booking_code, booking_item_id, kind, shoot_date, start_time, end_time,
        room_id, staff_id, status, note)
@@ -226,15 +244,18 @@ async function seedJob(db, code, kind, { status = 'todo', note = '' } = {}, {
   );
 }
 
-export async function seedPayment(db, {
-  id,
-  code,
-  kind = 'deposit',
-  amount = 540000,
-  status = 'pending',
-  createdAt = paymentNow,
-  expiresAt = paymentDeadline,
-}) {
+export async function seedPayment(
+  db,
+  {
+    id,
+    code,
+    kind = 'deposit',
+    amount = 540000,
+    status = 'pending',
+    createdAt = paymentNow,
+    expiresAt = paymentDeadline,
+  },
+) {
   const gatewayRef = `fixture-${id}`;
   const { rowCount } = await db.query(
     `INSERT INTO payments (id, booking_code, customer_id, kind, amount, status, provider,

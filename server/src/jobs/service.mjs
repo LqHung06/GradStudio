@@ -30,7 +30,8 @@ const JOB_SELECT = `
 const SORT_CLAUSES = {
   default: '(j.shoot_date IS NULL) ASC, j.shoot_date ASC, j.start_time ASC NULLS LAST, j.booking_code ASC, j.kind ASC',
   date_asc: '(j.shoot_date IS NULL) ASC, j.shoot_date ASC, j.start_time ASC NULLS LAST, j.booking_code ASC, j.kind ASC',
-  date_desc: '(j.shoot_date IS NULL) ASC, j.shoot_date DESC, j.start_time DESC NULLS LAST, j.booking_code DESC, j.kind ASC',
+  date_desc:
+    '(j.shoot_date IS NULL) ASC, j.shoot_date DESC, j.start_time DESC NULLS LAST, j.booking_code DESC, j.kind ASC',
 };
 
 export function formatJob(row) {
@@ -71,10 +72,7 @@ export async function listStaffJobs(pool, staffId, { status = null, sort = 'defa
  * Fetches one job only if assigned to `staffId`.
  */
 export async function getStaffJobById(db, jobId, staffId) {
-  const { rows } = await db.query(
-    `${JOB_SELECT} WHERE j.id = $1 AND j.staff_id = $2`,
-    [jobId, staffId],
-  );
+  const { rows } = await db.query(`${JOB_SELECT} WHERE j.id = $1 AND j.staff_id = $2`, [jobId, staffId]);
   return rows[0] ? formatJob(rows[0]) : null;
 }
 
@@ -111,9 +109,7 @@ export async function createJobsForBooking(db, bookingCode) {
   const extras = Array.isArray(booking.extras) ? booking.extras : [];
   const makeupItem = items.find((item) => item.kind === 'makeup') ?? null;
   const needsMakeup = Boolean(
-    booking.requires_makeup ||
-    extras.some((extra) => extra?.id === 'ex-makeup') ||
-    makeupItem,
+    booking.requires_makeup || extras.some((extra) => extra?.id === 'ex-makeup') || makeupItem,
   );
 
   if (needsMakeup && !makeupItem) {
@@ -174,10 +170,7 @@ export async function createJobsForBooking(db, bookingCode) {
  */
 export async function updateStaffJob(pool, config, { jobId, staffId, status, note }) {
   return withTransaction(pool, async (client) => {
-    const { rows: targetRows } = await client.query(
-      'SELECT booking_code FROM jobs WHERE id = $1',
-      [jobId],
-    );
+    const { rows: targetRows } = await client.query('SELECT booking_code FROM jobs WHERE id = $1', [jobId]);
     const bookingCode = targetRows[0]?.booking_code;
     if (!bookingCode) {
       throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy việc này');
@@ -217,10 +210,11 @@ export async function updateStaffJob(pool, config, { jobId, staffId, status, not
       if (current.final_link !== null || current.booking_status === 'completed') {
         throw new AppError(409, 'CONFLICT', 'Booking đã gắn link ảnh hoàn chỉnh, không thể cập nhật việc chỉnh ảnh');
       }
-      const { rows: [{ selected_count: selectedCount }] } = await client.query(
-        'SELECT COUNT(*)::int AS selected_count FROM photo_selections WHERE booking_code = $1',
-        [current.booking_code],
-      );
+      const {
+        rows: [{ selected_count: selectedCount }],
+      } = await client.query('SELECT COUNT(*)::int AS selected_count FROM photo_selections WHERE booking_code = $1', [
+        current.booking_code,
+      ]);
       if (selectedCount === 0 || current.payment_status !== 'paid_in_full') {
         throw new AppError(
           409,
@@ -245,9 +239,10 @@ export async function updateStaffJob(pool, config, { jobId, staffId, status, not
         );
         const activeAttempt = pendingPayments[0];
         if (activeAttempt && getServerNow(config).getTime() < new Date(activeAttempt.expires_at).getTime()) {
-          const message = current.kind === 'makeup'
-            ? 'Khách đang thanh toán 70% còn lại, tạm khóa chuyển trạng thái việc makeup.'
-            : 'Khách đang thanh toán 70% còn lại, tạm khóa chuyển trạng thái việc chụp ảnh.';
+          const message =
+            current.kind === 'makeup'
+              ? 'Khách đang thanh toán 70% còn lại, tạm khóa chuyển trạng thái việc makeup.'
+              : 'Khách đang thanh toán 70% còn lại, tạm khóa chuyển trạng thái việc chụp ảnh.';
           throw new AppError(409, 'CONFLICT', message, {
             details: { retryAt: formatIsoPlus07(activeAttempt.expires_at) },
           });
@@ -256,10 +251,7 @@ export async function updateStaffJob(pool, config, { jobId, staffId, status, not
     }
 
     const nextNote = note === undefined ? current.job_note : note;
-    await client.query(
-      'UPDATE jobs SET status = $2, note = $3 WHERE id = $1',
-      [jobId, status, nextNote],
-    );
+    await client.query('UPDATE jobs SET status = $2, note = $3 WHERE id = $1', [jobId, status, nextNote]);
 
     return getStaffJobById(client, jobId, staffId);
   });

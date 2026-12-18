@@ -42,9 +42,7 @@ export function StaffJobsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const statusParam = searchParams.get('status') || '';
 
-  const endpoint = statusParam
-    ? `/api/jobs?status=${encodeURIComponent(statusParam)}`
-    : '/api/jobs';
+  const endpoint = statusParam ? `/api/jobs?status=${encodeURIComponent(statusParam)}` : '/api/jobs';
 
   const { data, error, loading, reload } = useFetch(endpoint);
   const jobs = data?.jobs || EMPTY_JOBS;
@@ -102,9 +100,7 @@ export function StaffJobsPage() {
                   {group.items.map((job) => {
                     const kindLabel = getStatusLabel(JOB_KIND, job.kind);
                     const timeText =
-                      job.start && job.end
-                        ? `${job.start}–${job.end}`
-                        : 'Chỉnh ảnh sau khi khách chọn ảnh';
+                      job.start && job.end ? `${job.start}–${job.end}` : 'Chỉnh ảnh sau khi khách chọn ảnh';
                     const roomText = job.room
                       ? job.room.name
                       : job.kind === 'edit'
@@ -154,10 +150,7 @@ export function StaffJobsPage() {
                         </dl>
 
                         <div className="staff-job-card-actions">
-                          <Link
-                            className="button button-dark"
-                            to={`/staff/jobs/${encodeURIComponent(job.id)}`}
-                          >
+                          <Link className="button button-dark" to={`/staff/jobs/${encodeURIComponent(job.id)}`}>
                             Xem việc
                           </Link>
                         </div>

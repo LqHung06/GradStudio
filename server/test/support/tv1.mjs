@@ -29,7 +29,13 @@ export const accounts = {
   mai: { id: 'u-mai', name: 'Mai', role: 'staff', email: 'mai@gradstudio.test', password: 'mai-demo' },
   tuan: { id: 'u-tuan', name: 'Tuấn', role: 'staff', email: 'tuan@gradstudio.test', password: 'tuan-demo' },
   staff3: { id: 'u-ha', name: 'Hà', role: 'staff', email: 'ha@gradstudio.test', password: 'staff3-demo' },
-  superadmin: { id: 'u-superadmin', name: 'Superadmin', role: 'superadmin', email: 'superadmin@gradstudio.test', password: 'superadmin-demo' },
+  superadmin: {
+    id: 'u-superadmin',
+    name: 'Superadmin',
+    role: 'superadmin',
+    email: 'superadmin@gradstudio.test',
+    password: 'superadmin-demo',
+  },
 };
 
 const storyCustomers = [
@@ -53,7 +59,7 @@ const crcTable = new Uint32Array(256);
 for (let n = 0; n < 256; n += 1) {
   let c = n;
   for (let k = 0; k < 8; k += 1) {
-    c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
   }
   crcTable[n] = c >>> 0;
 }
@@ -148,21 +154,24 @@ export function expectError(body, code) {
   return error;
 }
 
-export async function seedBooking(db, {
-  code,
-  conversationId,
-  customerId,
-  date,
-  items,
-  packageId = 'pkg-tn-premium',
-  shootType = 'Tốt nghiệp cá nhân',
-  extraIds = [],
-  editorId = 'u-tuan',
-  booked = false,
-  paymentStatus = booked ? 'deposit_paid' : 'unpaid',
-  finalLink = null,
-  progress = {},
-}) {
+export async function seedBooking(
+  db,
+  {
+    code,
+    conversationId,
+    customerId,
+    date,
+    items,
+    packageId = 'pkg-tn-premium',
+    shootType = 'Tốt nghiệp cá nhân',
+    extraIds = [],
+    editorId = 'u-tuan',
+    booked = false,
+    paymentStatus = booked ? 'deposit_paid' : 'unpaid',
+    finalLink = null,
+    progress = {},
+  },
+) {
   await db.query(
     `INSERT INTO conversations (id, customer_id, topic, status, last_message_at, updated_at)
      VALUES ($1, $2, $3, 'scheduled', $4, $4)
@@ -238,15 +247,18 @@ export async function seedBooking(db, {
   }
 }
 
-export async function seedPayment(db, {
-  id,
-  code,
-  kind = 'deposit',
-  amount = kind === 'deposit' ? 540000 : 1260000,
-  status = 'pending',
-  createdAt = paymentNow,
-  expiresAt = paymentDeadline,
-}) {
+export async function seedPayment(
+  db,
+  {
+    id,
+    code,
+    kind = 'deposit',
+    amount = kind === 'deposit' ? 540000 : 1260000,
+    status = 'pending',
+    createdAt = paymentNow,
+    expiresAt = paymentDeadline,
+  },
+) {
   const gatewayRef = `fixture-${id}`;
   const { rowCount } = await db.query(
     `INSERT INTO payments (id, booking_code, customer_id, kind, amount, status, provider, gateway_ref, created_at, expires_at)
@@ -258,14 +270,18 @@ export async function seedPayment(db, {
   return { id, amount, gatewayRef, expiresAt };
 }
 
-export async function seedPhoto(db, uploadDir, {
-  id,
-  bookingCode,
-  uploadedBy = 'u-tuan',
-  mimeType = 'image/png',
-  bytes = validPng(256),
-  alt = `Ảnh xem trước ${id}`,
-}) {
+export async function seedPhoto(
+  db,
+  uploadDir,
+  {
+    id,
+    bookingCode,
+    uploadedBy = 'u-tuan',
+    mimeType = 'image/png',
+    bytes = validPng(256),
+    alt = `Ảnh xem trước ${id}`,
+  },
+) {
   const ext = mimeType === 'image/jpeg' ? 'jpg' : 'png';
   const storageKey = `${randomUUID()}.${ext}`;
   await writeFile(join(uploadDir, storageKey), bytes);
@@ -279,16 +295,22 @@ export async function seedPhoto(db, uploadDir, {
 
 async function seedTv1Fixtures(db, uploadDir) {
   for (const u of Object.values(accounts)) {
-    await db.query(
-      'INSERT INTO users (id, name, role, email, password_hash) VALUES ($1, $2, $3, $4, $5)',
-      [u.id, u.name, u.role, u.email, hashScrypt(u.password)],
-    );
+    await db.query('INSERT INTO users (id, name, role, email, password_hash) VALUES ($1, $2, $3, $4, $5)', [
+      u.id,
+      u.name,
+      u.role,
+      u.email,
+      hashScrypt(u.password),
+    ]);
   }
   for (const c of storyCustomers) {
-    await db.query(
-      'INSERT INTO users (id, name, role, email, password_hash) VALUES ($1, $2, $3, $4, $5)',
-      [c.id, c.name, 'customer', c.email, hashScrypt(randomBytes(32).toString('hex'))],
-    );
+    await db.query('INSERT INTO users (id, name, role, email, password_hash) VALUES ($1, $2, $3, $4, $5)', [
+      c.id,
+      c.name,
+      'customer',
+      c.email,
+      hashScrypt(randomBytes(32).toString('hex')),
+    ]);
   }
   await db.query(
     `INSERT INTO settings (id, weekday_open, weekday_close, weekend_open, weekend_close, reminder_hours_before)
@@ -383,7 +405,10 @@ async function seedTv1Fixtures(db, uploadDir) {
     expiresAt: '2026-10-16T17:15:00+07:00',
   });
   await seedPhoto(db, uploadDir, { id: 'ph-1018-01', bookingCode: 'GS-1018' });
-  await db.query('INSERT INTO photo_selections (booking_code, photo_id, position) VALUES ($1, $2, 0)', ['GS-1018', 'ph-1018-01']);
+  await db.query('INSERT INTO photo_selections (booking_code, photo_id, position) VALUES ($1, $2, 0)', [
+    'GS-1018',
+    'ph-1018-01',
+  ]);
 
   // GS-1021: Bảo's booked Saturday fixture (staff3 Hà shoot + edit, Mai makeup)
   await seedBooking(db, {
@@ -458,7 +483,9 @@ export async function startTv1Test(t, { env = {} } = {}) {
     }
   });
 
-  const { rows: [ddl] } = await adminPool.query(
+  const {
+    rows: [ddl],
+  } = await adminPool.query(
     `SELECT format('CREATE SCHEMA %I', $1::text) AS create_sql,
             format('DROP SCHEMA %I CASCADE', $1::text) AS drop_sql`,
     [schemaName],
@@ -515,7 +542,9 @@ export async function startTv1Test(t, { env = {} } = {}) {
   closed = once(child, 'close');
   const [port] = await Promise.race([
     once(child, 'message', { signal: AbortSignal.timeout(10_000) }),
-    closed.then(([code]) => { throw new Error(`Express stopped before listening (exit ${code})`); }),
+    closed.then(([code]) => {
+      throw new Error(`Express stopped before listening (exit ${code})`);
+    }),
   ]);
 
   const baseUrl = `http://127.0.0.1:${port}`;

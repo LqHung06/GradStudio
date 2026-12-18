@@ -45,7 +45,9 @@ export async function startTv3Test(t) {
     }
   });
 
-  const { rows: [ddl] } = await database.query(
+  const {
+    rows: [ddl],
+  } = await database.query(
     `SELECT format('CREATE SCHEMA %I', $1::text) AS create_sql,
             format('DROP SCHEMA %I CASCADE', $1::text) AS drop_sql`,
     [schemaName],
@@ -68,7 +70,9 @@ export async function startTv3Test(t) {
   for (const [name, { id, role }] of Object.entries(accounts)) {
     const jti = randomUUID();
     tokens[name] = jwt.sign({ role, exp: Math.floor(expiresAt.getTime() / 1000) }, jwtSecret, {
-      algorithm: 'HS256', subject: id, jwtid: jti,
+      algorithm: 'HS256',
+      subject: id,
+      jwtid: jti,
     });
     await db.query('INSERT INTO sessions (jti, user_id, expires_at) VALUES ($1, $2, $3)', [jti, id, expiresAt]);
   }
@@ -99,7 +103,9 @@ export async function startTv3Test(t) {
   closed = once(child, 'close');
   const [port] = await Promise.race([
     once(child, 'message', { signal: AbortSignal.timeout(10_000) }),
-    closed.then(([code]) => { throw new Error(`Express stopped before listening (exit ${code})`); }),
+    closed.then(([code]) => {
+      throw new Error(`Express stopped before listening (exit ${code})`);
+    }),
   ]);
 
   async function request(as, method, path, expectedStatus, body) {
