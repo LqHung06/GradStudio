@@ -95,210 +95,191 @@ export function createGalleryRouter(pool, config) {
   const router = express.Router({ mergeParams: true });
   const authGuard = requireAuth(pool, config);
 
-  router.get(
-    '/:code/photos',
-    authGuard,
-    requireRole('customer', 'admin', 'staff'),
-    async (req, res) => {
-      const bookingCode = String(req.params.code || '');
-      const { rows: bookingRows } = await pool.query(
-        'SELECT code, customer_id, edited_photos FROM bookings WHERE code = $1',
-        [bookingCode],
-      );
-      const booking = bookingRows[0];
-      if (!booking) {
+  router.get('/:code/photos', authGuard, requireRole('customer', 'admin', 'staff'), async (req, res) => {
+    const bookingCode = String(req.params.code || '');
+    const { rows: bookingRows } = await pool.query(
+      'SELECT code, customer_id, edited_photos FROM bookings WHERE code = $1',
+      [bookingCode],
+    );
+    const booking = bookingRows[0];
+    if (!booking) {
+      throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
+    }
+
+    if (req.auth.role === 'customer' && booking.customer_id !== req.auth.id) {
+      throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
+    }
+    if (req.auth.role === 'staff') {
+      const { rowCount } = await pool.query('SELECT 1 FROM jobs WHERE booking_code = $1 AND staff_id = $2 LIMIT 1', [
+        bookingCode,
+        req.auth.id,
+      ]);
+      if (rowCount === 0) {
         throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
       }
+    }
 
-      if (req.auth.role === 'customer' && booking.customer_id !== req.auth.id) {
-        throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
-      }
-      if (req.auth.role === 'staff') {
-        const { rowCount } = await pool.query(
-          'SELECT 1 FROM jobs WHERE booking_code = $1 AND staff_id = $2 LIMIT 1',
-          [bookingCode, req.auth.id],
-        );
-        if (rowCount === 0) {
-          throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
-        }
-      }
-
-      const { rows: photoRows } = await pool.query(
-        `SELECT p.id, p.booking_code, p.alt, p.uploaded_by, u.name AS uploaded_by_name, p.uploaded_at
+    const { rows: photoRows } = await pool.query(
+      `SELECT p.id, p.booking_code, p.alt, p.uploaded_by, u.name AS uploaded_by_name, p.uploaded_at
          FROM photos p
          JOIN users u ON u.id = p.uploaded_by
          WHERE p.booking_code = $1
          ORDER BY p.uploaded_at ASC, p.id ASC`,
-        [bookingCode],
-      );
+      [bookingCode],
+    );
 
-      const { rows: selectionRows } = await pool.query(
-        `SELECT photo_id
+    const { rows: selectionRows } = await pool.query(
+      `SELECT photo_id
          FROM photo_selections
          WHERE booking_code = $1
          ORDER BY position ASC, photo_id ASC`,
+      [bookingCode],
+    );
+
+    res.status(200).json({
+      bookingCode: booking.code,
+      limit: Number(booking.edited_photos),
+      selectedIds: selectionRows.map((row) => row.photo_id),
+      photos: photoRows.map((row) => ({
+        id: row.id,
+        bookingCode: row.booking_code,
+        url: `/api/bookings/${row.booking_code}/previews/${row.id}`,
+        alt: row.alt,
+        uploadedBy: { id: row.uploaded_by, name: row.uploaded_by_name },
+        uploadedAt: formatIsoPlus07(row.uploaded_at),
+      })),
+    });
+  });
+
+  router.put('/:code/selection', authGuard, requireRole('customer'), async (req, res) => {
+    const bookingCode = String(req.params.code || '');
+    const payload = asPlainObject(req.body);
+    const rawPhotoIds = payload.photoIds;
+
+    const result = await withTransaction(pool, async (client) => {
+      const { rows: bookingRows } = await client.query(
+        `SELECT code, customer_id, package_name, edited_photos, status, payment_status, selection_locked_at
+           FROM bookings
+           WHERE code = $1
+           FOR UPDATE`,
         [bookingCode],
       );
+      const booking = bookingRows[0];
+      if (!booking || booking.customer_id !== req.auth.id) {
+        throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
+      }
 
-      res.status(200).json({
-        bookingCode: booking.code,
-        limit: Number(booking.edited_photos),
-        selectedIds: selectionRows.map((row) => row.photo_id),
-        photos: photoRows.map((row) => ({
-          id: row.id,
-          bookingCode: row.booking_code,
-          url: `/api/bookings/${row.booking_code}/previews/${row.id}`,
-          alt: row.alt,
-          uploadedBy: { id: row.uploaded_by, name: row.uploaded_by_name },
-          uploadedAt: formatIsoPlus07(row.uploaded_at),
-        })),
-      });
-    },
-  );
+      if (booking.payment_status === 'paid_in_full' || booking.selection_locked_at !== null) {
+        throw new AppError(409, 'CONFLICT', 'Không thể thay đổi lựa chọn ảnh sau khi đã thanh toán 70% còn lại');
+      }
+      if (booking.status !== 'booked') {
+        throw new AppError(409, 'CONFLICT', 'Chỉ được chọn ảnh khi booking đã xác nhận đặt lịch');
+      }
 
-  router.put(
-    '/:code/selection',
-    authGuard,
-    requireRole('customer'),
-    async (req, res) => {
-      const bookingCode = String(req.params.code || '');
-      const payload = asPlainObject(req.body);
-      const rawPhotoIds = payload.photoIds;
+      if (!Array.isArray(rawPhotoIds) || rawPhotoIds.length === 0) {
+        throw validationError({ photoIds: 'Vui lòng chọn ít nhất 1 ảnh' });
+      }
 
-      const result = await withTransaction(pool, async (client) => {
-        const { rows: bookingRows } = await client.query(
-          `SELECT code, customer_id, package_name, edited_photos, status, payment_status, selection_locked_at
-           FROM bookings
-           WHERE code = $1
-           FOR UPDATE`,
-          [bookingCode],
-        );
-        const booking = bookingRows[0];
-        if (!booking || booking.customer_id !== req.auth.id) {
-          throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
+      const photoIds = [];
+      for (const item of rawPhotoIds) {
+        if (typeof item !== 'string' || item.trim() === '') {
+          throw validationError({ photoIds: 'Danh sách mã ảnh không hợp lệ' });
         }
+        photoIds.push(item);
+      }
 
-        if (booking.payment_status === 'paid_in_full' || booking.selection_locked_at !== null) {
-          throw new AppError(
-            409,
-            'CONFLICT',
-            'Không thể thay đổi lựa chọn ảnh sau khi đã thanh toán 70% còn lại',
-          );
-        }
-        if (booking.status !== 'booked') {
-          throw new AppError(409, 'CONFLICT', 'Chỉ được chọn ảnh khi booking đã xác nhận đặt lịch');
-        }
+      if (new Set(photoIds).size !== photoIds.length) {
+        throw validationError({ photoIds: 'Danh sách ảnh có mã bị trùng lặp' });
+      }
 
-        if (!Array.isArray(rawPhotoIds) || rawPhotoIds.length === 0) {
-          throw validationError({ photoIds: 'Vui lòng chọn ít nhất 1 ảnh' });
-        }
+      const limit = Number(booking.edited_photos);
+      if (photoIds.length > limit) {
+        throw validationError({
+          photoIds: `${booking.package_name} cho chọn tối đa ${limit} ảnh`,
+        });
+      }
 
-        const photoIds = [];
-        for (const item of rawPhotoIds) {
-          if (typeof item !== 'string' || item.trim() === '') {
-            throw validationError({ photoIds: 'Danh sách mã ảnh không hợp lệ' });
-          }
-          photoIds.push(item);
-        }
-
-        if (new Set(photoIds).size !== photoIds.length) {
-          throw validationError({ photoIds: 'Danh sách ảnh có mã bị trùng lặp' });
-        }
-
-        const limit = Number(booking.edited_photos);
-        if (photoIds.length > limit) {
-          throw validationError({
-            photoIds: `${booking.package_name} cho chọn tối đa ${limit} ảnh`,
-          });
-        }
-
-        const { rows: ownedRows } = await client.query(
-          `SELECT id
+      const { rows: ownedRows } = await client.query(
+        `SELECT id
            FROM photos
            WHERE booking_code = $1 AND id = ANY($2::text[])`,
-          [booking.code, photoIds],
-        );
-        const ownedSet = new Set(ownedRows.map((row) => row.id));
-        const foreignId = photoIds.find((id) => !ownedSet.has(id));
-        if (foreignId) {
-          throw validationError({
-            photoIds: `Ảnh ${foreignId} không thuộc booking ${booking.code}`,
-          });
-        }
+        [booking.code, photoIds],
+      );
+      const ownedSet = new Set(ownedRows.map((row) => row.id));
+      const foreignId = photoIds.find((id) => !ownedSet.has(id));
+      if (foreignId) {
+        throw validationError({
+          photoIds: `Ảnh ${foreignId} không thuộc booking ${booking.code}`,
+        });
+      }
 
-        await client.query('DELETE FROM photo_selections WHERE booking_code = $1', [booking.code]);
-        for (let i = 0; i < photoIds.length; i += 1) {
-          await client.query(
-            `INSERT INTO photo_selections (booking_code, photo_id, position)
+      await client.query('DELETE FROM photo_selections WHERE booking_code = $1', [booking.code]);
+      for (let i = 0; i < photoIds.length; i += 1) {
+        await client.query(
+          `INSERT INTO photo_selections (booking_code, photo_id, position)
              VALUES ($1, $2, $3)`,
-            [booking.code, photoIds[i], i + 1],
-          );
-        }
+          [booking.code, photoIds[i], i + 1],
+        );
+      }
 
-        return {
-          bookingCode: booking.code,
-          limit,
-          selectedIds: photoIds,
-        };
-      });
+      return {
+        bookingCode: booking.code,
+        limit,
+        selectedIds: photoIds,
+      };
+    });
 
-      res.status(200).json(result);
-    },
-  );
+    res.status(200).json(result);
+  });
 
-  router.post(
-    '/:code/receive',
-    authGuard,
-    requireRole('customer'),
-    async (req, res) => {
-      const bookingCode = String(req.params.code || '');
-      const now = getServerNow(config);
+  router.post('/:code/receive', authGuard, requireRole('customer'), async (req, res) => {
+    const bookingCode = String(req.params.code || '');
+    const now = getServerNow(config);
 
-      const booking = await withTransaction(pool, async (client) => {
-        const { rows: bookingRows } = await client.query(
-          `SELECT code, customer_id, conversation_id, status, payment_status, final_link
+    const booking = await withTransaction(pool, async (client) => {
+      const { rows: bookingRows } = await client.query(
+        `SELECT code, customer_id, conversation_id, status, payment_status, final_link
            FROM bookings
            WHERE code = $1
            FOR UPDATE`,
-          [bookingCode],
-        );
-        const current = bookingRows[0];
-        if (!current || current.customer_id !== req.auth.id) {
-          throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
-        }
+        [bookingCode],
+      );
+      const current = bookingRows[0];
+      if (!current || current.customer_id !== req.auth.id) {
+        throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy booking');
+      }
 
-        if (current.status === 'completed') {
-          throw new AppError(409, 'CONFLICT', 'Booking này đã hoàn thành nhận ảnh');
-        }
-        if (current.status === 'cancelled') {
-          throw new AppError(409, 'CONFLICT', 'Booking đã hủy, không thể xác nhận nhận ảnh');
-        }
-        if (current.payment_status !== 'paid_in_full') {
-          throw new AppError(409, 'CONFLICT', 'Vui lòng thanh toán đủ 70% còn lại trước khi nhận ảnh');
-        }
-        if (!current.final_link) {
-          throw new AppError(409, 'CONFLICT', 'Studio chưa gửi link ảnh hoàn chỉnh cho booking này');
-        }
+      if (current.status === 'completed') {
+        throw new AppError(409, 'CONFLICT', 'Booking này đã hoàn thành nhận ảnh');
+      }
+      if (current.status === 'cancelled') {
+        throw new AppError(409, 'CONFLICT', 'Booking đã hủy, không thể xác nhận nhận ảnh');
+      }
+      if (current.payment_status !== 'paid_in_full') {
+        throw new AppError(409, 'CONFLICT', 'Vui lòng thanh toán đủ 70% còn lại trước khi nhận ảnh');
+      }
+      if (!current.final_link) {
+        throw new AppError(409, 'CONFLICT', 'Studio chưa gửi link ảnh hoàn chỉnh cho booking này');
+      }
 
-        await client.query(
-          `UPDATE bookings
+      await client.query(
+        `UPDATE bookings
            SET status = 'completed'
            WHERE code = $1`,
-          [bookingCode],
-        );
-        await client.query(
-          `UPDATE conversations
+        [bookingCode],
+      );
+      await client.query(
+        `UPDATE conversations
            SET status = 'done', updated_at = $2
            WHERE id = $1`,
-          [current.conversation_id, now],
-        );
+        [current.conversation_id, now],
+      );
 
-        return loadFullBooking(client, bookingCode);
-      });
+      return loadFullBooking(client, bookingCode);
+    });
 
-      res.status(200).json({ booking });
-    },
-  );
+    res.status(200).json({ booking });
+  });
 
   return router;
 }

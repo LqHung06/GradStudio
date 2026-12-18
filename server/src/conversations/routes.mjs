@@ -15,7 +15,8 @@ export function createConversationsRouter(pool, config) {
       throw validationError({ status: 'Trạng thái hội thoại không hợp lệ' });
     }
     const rows = await readConversations(pool, {
-      status, customerId: req.auth.role === 'customer' ? req.auth.id : null,
+      status,
+      customerId: req.auth.role === 'customer' ? req.auth.id : null,
     });
     res.json({ conversations: rows.map(conversationSummary) });
   });

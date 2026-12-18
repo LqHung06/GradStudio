@@ -24,13 +24,7 @@ export function RequireRole({ roles, children }) {
     if (signingOut) {
       return <Navigate to="/" replace state={null} />;
     }
-    return (
-      <Navigate
-        to="/sign-in"
-        replace
-        state={{ from: location, ...(authNotice ? { authNotice } : {}) }}
-      />
-    );
+    return <Navigate to="/sign-in" replace state={{ from: location, ...(authNotice ? { authNotice } : {}) }} />;
   }
 
   if (Array.isArray(roles) && !roles.includes(user.role)) {

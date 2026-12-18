@@ -75,27 +75,18 @@ test('R6 S4 remaining 70% requires saved selection plus done shoot/makeup and re
   const { db, request } = await startTv2Test(t);
 
   // GS-1017 starts with selectedCount: 0 -> 70% payment refused (409).
-  expectError(
-    await request('linh', 'POST', '/api/bookings/GS-1017/payments', 409, { kind: 'remaining' }),
-    'CONFLICT',
-  );
+  expectError(await request('linh', 'POST', '/api/bookings/GS-1017/payments', 409, { kind: 'remaining' }), 'CONFLICT');
 
   // Save selection, then verify incomplete makeup or shoot blocks 70% payment.
   await request('linh', 'PUT', '/api/bookings/GS-1017/selection', 200, {
     photoIds: ['ph-1017-01', 'ph-1017-02'],
   });
   await db.query("UPDATE jobs SET status = 'in_progress' WHERE id = 'J-GS-1017-makeup'");
-  expectError(
-    await request('linh', 'POST', '/api/bookings/GS-1017/payments', 409, { kind: 'remaining' }),
-    'CONFLICT',
-  );
+  expectError(await request('linh', 'POST', '/api/bookings/GS-1017/payments', 409, { kind: 'remaining' }), 'CONFLICT');
 
   await db.query("UPDATE jobs SET status = 'done' WHERE id = 'J-GS-1017-makeup'");
   await db.query("UPDATE jobs SET status = 'in_progress' WHERE id = 'J-GS-1017-shoot'");
-  expectError(
-    await request('linh', 'POST', '/api/bookings/GS-1017/payments', 409, { kind: 'remaining' }),
-    'CONFLICT',
-  );
+  expectError(await request('linh', 'POST', '/api/bookings/GS-1017/payments', 409, { kind: 'remaining' }), 'CONFLICT');
 
   // Once shoot + makeup are done and selection is saved -> 201 with exact remaining 1.260.000đ.
   await db.query("UPDATE jobs SET status = 'done' WHERE id = 'J-GS-1017-shoot'");
@@ -119,10 +110,9 @@ test('R6 S4 remaining 70% requires saved selection plus done shoot/makeup and re
   assert.equal(received.booking.status, 'completed');
   assert.equal(received.booking.paymentStatus, 'paid_in_full');
 
-  const { rows: convRows } = await db.query(
-    'SELECT status FROM conversations WHERE id = $1',
-    [received.booking.conversationId],
-  );
+  const { rows: convRows } = await db.query('SELECT status FROM conversations WHERE id = $1', [
+    received.booking.conversationId,
+  ]);
   assert.equal(convRows[0]?.status, 'done');
 
   // Repeat receive -> 409 CONFLICT.

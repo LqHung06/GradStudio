@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import {
-  decodeSmtpBody,
-  expectError,
-  runReminderDispatch,
-  startMockSmtp,
-  startTv2Test,
-} from './support/tv2.mjs';
+import { decodeSmtpBody, expectError, runReminderDispatch, startMockSmtp, startTv2Test } from './support/tv2.mjs';
 
 test('R9 S4 GET /api/reminders is read-only customer-scoped and dispatch sends due SMTP emails once with location', async (t) => {
   const { db, databaseUrl, request } = await startTv2Test(t);
@@ -117,5 +111,8 @@ test('R9 S4 GET /api/reminders is read-only customer-scoped and dispatch sends d
   assert.equal(failRun.code, 0, failRun.stderr);
   const afterFail = await request('linh', 'GET', '/api/reminders', 200);
   assert.equal(afterFail.reminders.find((r) => r.id === 'rm-smtp-fail')?.emailStatus, 'failed');
-  assert.equal(afterFail.reminders.find((r) => r.id === 'rm-cancelled'), undefined);
+  assert.equal(
+    afterFail.reminders.find((r) => r.id === 'rm-cancelled'),
+    undefined,
+  );
 });

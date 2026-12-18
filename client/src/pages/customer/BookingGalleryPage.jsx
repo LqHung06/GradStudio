@@ -8,11 +8,7 @@ import { Money } from '../../components/Money.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { BOOKING_STATUS, PAYMENT_STATUS, formatDateTime, formatMoney } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
-import {
-  redirectToPaymentGateway,
-  resumeActivePaymentFromServer,
-  useResetOnPageShow,
-} from './paymentRedirect.js';
+import { redirectToPaymentGateway, resumeActivePaymentFromServer, useResetOnPageShow } from './paymentRedirect.js';
 import '../../styles/customer-pages.css';
 
 export function BookingGalleryPage() {
@@ -21,22 +17,14 @@ export function BookingGalleryPage() {
 }
 
 function BookingGalleryContent({ code }) {
-
   const bookingReq = useFetch(code ? `/api/bookings/${encodeURIComponent(code)}` : null);
   const photosReq = useFetch(code ? `/api/bookings/${encodeURIComponent(code)}/photos` : null);
 
   const booking = bookingReq.data?.booking || null;
   const photos = Array.isArray(photosReq.data?.photos) ? photosReq.data.photos : [];
-  const limit =
-    photosReq.data?.limit ??
-    booking?.selection?.limit ??
-    booking?.package?.editedPhotos ??
-    30;
-  const savedIds = Array.isArray(photosReq.data?.selectedIds)
-    ? photosReq.data.selectedIds
-    : [];
-  const isNotFound =
-    bookingReq.error?.status === 404 || photosReq.error?.status === 404;
+  const limit = photosReq.data?.limit ?? booking?.selection?.limit ?? booking?.package?.editedPhotos ?? 30;
+  const savedIds = Array.isArray(photosReq.data?.selectedIds) ? photosReq.data.selectedIds : [];
+  const isNotFound = bookingReq.error?.status === 404 || photosReq.error?.status === 404;
 
   const [selectedIds, setSelectedIds] = useState([]);
   const [limitNotice, setLimitNotice] = useState(null);
@@ -82,9 +70,7 @@ function BookingGalleryContent({ code }) {
     }
   }, [photosReq.data?.selectedIds]);
 
-  const paidButClashed =
-    booking?.status === 'awaiting_deposit' &&
-    booking?.paymentStatus === 'deposit_paid';
+  const paidButClashed = booking?.status === 'awaiting_deposit' && booking?.paymentStatus === 'deposit_paid';
 
   let selectionLockReason = '';
   if (booking) {
@@ -95,8 +81,7 @@ function BookingGalleryContent({ code }) {
     } else if (booking.paymentStatus === 'paid_in_full') {
       selectionLockReason = 'Đã thanh toán 70%, danh sách ảnh đã khóa và không thể chỉnh sửa thêm.';
     } else if (paidButClashed) {
-      selectionLockReason =
-        'Đã nhận cọc 30% nhưng khung giờ bị trùng nên lịch chưa được giữ. Chưa mở chọn ảnh.';
+      selectionLockReason = 'Đã nhận cọc 30% nhưng khung giờ bị trùng nên lịch chưa được giữ. Chưa mở chọn ảnh.';
     } else if (booking.status !== 'booked') {
       selectionLockReason = 'Booking đang Chờ cọc 30% nên chưa mở chọn ảnh.';
     }
@@ -105,9 +90,7 @@ function BookingGalleryContent({ code }) {
   const isSelectionLocked = !booking || Boolean(selectionLockReason);
 
   const savedSet = new Set(savedIds);
-  const hasUnsavedChanges =
-    selectedIds.length !== savedIds.length ||
-    selectedIds.some((id) => !savedSet.has(id));
+  const hasUnsavedChanges = selectedIds.length !== savedIds.length || selectedIds.some((id) => !savedSet.has(id));
 
   function handleTogglePhoto(photoId) {
     if (isSelectionLocked || saving) return;
@@ -150,9 +133,7 @@ function BookingGalleryContent({ code }) {
         method: 'PUT',
         body: { photoIds: selectedIds },
       });
-      photosReq.setData((prev) =>
-        prev ? { ...prev, selectedIds: res.selectedIds, limit: res.limit } : prev,
-      );
+      photosReq.setData((prev) => (prev ? { ...prev, selectedIds: res.selectedIds, limit: res.limit } : prev));
       bookingReq.setData((prev) =>
         prev?.booking
           ? {
@@ -186,8 +167,7 @@ function BookingGalleryContent({ code }) {
     setPayError(null);
     try {
       const res = await resumeActivePaymentFromServer({
-        fetchLatest: () =>
-          apiFetch(`/api/bookings/${encodeURIComponent(booking.code)}/payments?kind=remaining`),
+        fetchLatest: () => apiFetch(`/api/bookings/${encodeURIComponent(booking.code)}/payments?kind=remaining`),
         hasActiveUrl: (data) => Boolean(data?.activePayment && data?.redirectUrl),
       });
       if (!res.redirected) {
@@ -257,18 +237,15 @@ function BookingGalleryContent({ code }) {
     if (booking.status === 'cancelled') {
       payRemainingReason = 'Booking đã bị hủy nên không thể thanh toán phần còn lại.';
     } else if (paidButClashed) {
-      payRemainingReason =
-        'Lịch chưa được giữ do trùng giờ. Vui lòng nhắn studio trong chat để xử lý.';
+      payRemainingReason = 'Lịch chưa được giữ do trùng giờ. Vui lòng nhắn studio trong chat để xử lý.';
     } else if (booking.status !== 'booked') {
-      payRemainingReason =
-        'Booking cần ở trạng thái Đã đặt lịch trước khi thanh toán phần còn lại.';
+      payRemainingReason = 'Booking cần ở trạng thái Đã đặt lịch trước khi thanh toán phần còn lại.';
     } else if (apiRemainingBlockedReason) {
       payRemainingReason = apiRemainingBlockedReason;
     } else if (savedCount === 0) {
       payRemainingReason = 'Lưu lựa chọn ảnh trước khi thanh toán phần còn lại.';
     } else if (hasUnsavedChanges) {
-      payRemainingReason =
-        'Hãy bấm Lưu lựa chọn để cập nhật thay đổi trước khi thanh toán 70%.';
+      payRemainingReason = 'Hãy bấm Lưu lựa chọn để cập nhật thay đổi trước khi thanh toán 70%.';
     }
   }
 
@@ -297,7 +274,8 @@ function BookingGalleryContent({ code }) {
         <section className="not-found-shell" aria-labelledby="gallery-missing-heading">
           <h1 id="gallery-missing-heading">Chọn ảnh để chỉnh · {code}</h1>
           <p>
-            Chưa có lịch chụp {code} hoặc lịch này không thuộc tài khoản của bạn. Gallery ảnh sẽ có sau khi studio tạo booking và đăng ảnh xem trước.
+            Chưa có lịch chụp {code} hoặc lịch này không thuộc tài khoản của bạn. Gallery ảnh sẽ có sau khi studio tạo
+            booking và đăng ảnh xem trước.
           </p>
           <div className="catalog-card-actions">
             <Link className="button button-dark" to="/my-bookings">
@@ -337,7 +315,11 @@ function BookingGalleryContent({ code }) {
                   <h2 id="gallery-selection-heading">Ảnh xem trước và lựa chọn chỉnh sửa</h2>
 
                   <p className="gallery-counter" aria-live="polite">
-                    Đã chọn <strong>{selectedIds.length}/{limit}</strong> ảnh
+                    Đã chọn{' '}
+                    <strong>
+                      {selectedIds.length}/{limit}
+                    </strong>{' '}
+                    ảnh
                     {savedCount > 0 ? ` (đã lưu ${savedCount} ảnh)` : ''}
                   </p>
 
@@ -345,11 +327,13 @@ function BookingGalleryContent({ code }) {
                     <div className="payment-warning-box" role="alert">
                       <p>
                         <strong>
-                          Đã nhận cọc 30% (<Money amount={booking.deposit} />) nhưng khung giờ bị trùng nên lịch chưa được giữ.
+                          Đã nhận cọc 30% (<Money amount={booking.deposit} />) nhưng khung giờ bị trùng nên lịch chưa
+                          được giữ.
                         </strong>
                       </p>
                       <p>
-                        Bạn không cần đặt cọc lại — studio sẽ dời lịch trực tiếp trên booking này sang khung giờ trống khác hoặc hỗ trợ tạo yêu cầu tư vấn mới qua chat.
+                        Bạn không cần đặt cọc lại — studio sẽ dời lịch trực tiếp trên booking này sang khung giờ trống
+                        khác hoặc hỗ trợ tạo yêu cầu tư vấn mới qua chat.
                       </p>
                       <Link className="button button-coral" to="/chat">
                         Nhắn studio trong chat
@@ -389,10 +373,7 @@ function BookingGalleryContent({ code }) {
                             const checked = selectedIds.includes(photo.id);
                             const disabled = isSelectionLocked || saving;
                             return (
-                              <div
-                                key={photo.id}
-                                className={`gallery-photo-card${checked ? ' is-selected' : ''}`}
-                              >
+                              <div key={photo.id} className={`gallery-photo-card${checked ? ' is-selected' : ''}`}>
                                 <AuthorizedImage src={photo.url} alt={photo.alt} loading="lazy" />
                                 <label className="gallery-photo-meta">
                                   <input
@@ -402,8 +383,7 @@ function BookingGalleryContent({ code }) {
                                     onChange={() => handleTogglePhoto(photo.id)}
                                   />
                                   <span>
-                                    <strong>{photo.id}</strong> ·{' '}
-                                    {checked ? '✓ Đã chọn' : 'Chưa chọn'}
+                                    <strong>{photo.id}</strong> · {checked ? '✓ Đã chọn' : 'Chưa chọn'}
                                   </span>
                                 </label>
                               </div>
@@ -436,9 +416,7 @@ function BookingGalleryContent({ code }) {
                           className="button button-dark"
                           disabled={isSelectionLocked || saving}
                           aria-describedby={
-                            selectionLockReason && !paidButClashed
-                              ? 'selection-lock-reason'
-                              : undefined
+                            selectionLockReason && !paidButClashed ? 'selection-lock-reason' : undefined
                           }
                         >
                           {saving ? 'Đang lưu lựa chọn…' : 'Lưu lựa chọn'}
@@ -522,12 +500,7 @@ function BookingGalleryContent({ code }) {
                   {booking.finalLink && (
                     <p>
                       Link ảnh hoàn chỉnh từ studio:{' '}
-                      <a
-                        className="text-link"
-                        href={booking.finalLink}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
+                      <a className="text-link" href={booking.finalLink} target="_blank" rel="noreferrer">
                         {booking.finalLink}
                       </a>
                     </p>

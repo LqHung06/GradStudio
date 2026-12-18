@@ -16,15 +16,16 @@ const identifiers = {
   },
 };
 
-export const BOOKING_ALREADY_LINKED =
-  'Hội thoại này đã có booking hoặc đã hoàn thành. Cần yêu cầu đặt lịch mới.';
+export const BOOKING_ALREADY_LINKED = 'Hội thoại này đã có booking hoặc đã hoàn thành. Cần yêu cầu đặt lịch mới.';
 export const AGREEMENT_CHANGED = 'Khách đã gửi yêu cầu đổi giờ';
 export const AGREEMENT_REQUIRED = 'Khách chưa đồng ý giờ đề xuất này';
 
 export async function nextId(db, kind) {
   const { prefix, max } = identifiers[kind];
   await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`gradstudio_${kind}_id`]);
-  const { rows: [row] } = await db.query(max);
+  const {
+    rows: [row],
+  } = await db.query(max);
   return `${prefix}-${BigInt(row.max ?? 0) + 1n}`;
 }
 
@@ -103,7 +104,9 @@ export async function readProposals(db, conversationId, id = null) {
 }
 
 export async function readMessage(db, id, proposal = null) {
-  const { rows: [row] } = await db.query(
+  const {
+    rows: [row],
+  } = await db.query(
     `SELECT m.*, u.name AS sender_name
      FROM messages m JOIN users u ON u.id = m.sender_id WHERE m.id = $1`,
     [id],
@@ -142,10 +145,10 @@ export async function readConversationDetail(db, id, auth) {
     [id],
   );
   const proposals = await readProposals(db, id);
-  const byId = new Map(proposals.map(proposal => [proposal.id, proposal]));
+  const byId = new Map(proposals.map((proposal) => [proposal.id, proposal]));
   const detail = {
     ...conversationSummary(row),
-    messages: messages.map(message => messageView(message, byId.get(message.proposal_id) ?? null)),
+    messages: messages.map((message) => messageView(message, byId.get(message.proposal_id) ?? null)),
     acceptedProposalId: row.accepted_proposal_id,
   };
   if (auth.role === 'admin') detail.createBookingBlockedReason = createBlockedReason(row);

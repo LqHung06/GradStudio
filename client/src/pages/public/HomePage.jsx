@@ -56,9 +56,7 @@ export function HomePage() {
   }, [activePhoto]);
 
   const filteredPackages =
-    selectedServiceId === 'all'
-      ? packages
-      : packages.filter((pkg) => pkg.serviceId === selectedServiceId);
+    selectedServiceId === 'all' ? packages : packages.filter((pkg) => pkg.serviceId === selectedServiceId);
 
   const filteredPhotos =
     selectedPortfolioServiceId === 'all'
@@ -86,7 +84,8 @@ export function HomePage() {
             Lưu giữ những <em>khoảnh khắc</em> đáng nhớ của bạn.
           </h1>
           <p className="public-hero-lead">
-            Từ kỷ yếu lớp, tốt nghiệp cá nhân đến chân dung CV — đặt lịch rõ ràng, minh bạch giá gói và chọn ảnh trực tiếp trên tài khoản của bạn.
+            Từ kỷ yếu lớp, tốt nghiệp cá nhân đến chân dung CV — đặt lịch rõ ràng, minh bạch giá gói và chọn ảnh trực
+            tiếp trên tài khoản của bạn.
           </p>
           <div className="public-hero-actions">
             <a className="button button-coral" href="#dich-vu">
@@ -219,8 +218,7 @@ export function HomePage() {
                   <Money amount={pkg.price} />
                 </p>
                 <p>
-                  Thời lượng: <strong>{pkg.durationHours} giờ</strong> ·{' '}
-                  <strong>{pkg.editedPhotos} ảnh chỉnh</strong>
+                  Thời lượng: <strong>{pkg.durationHours} giờ</strong> · <strong>{pkg.editedPhotos} ảnh chỉnh</strong>
                 </p>
                 {Array.isArray(pkg.includes) && pkg.includes.length > 0 && (
                   <ul className="catalog-meta-list">
@@ -348,9 +346,7 @@ export function HomePage() {
           >
             <img src={activePhoto.url} alt={activePhoto.alt} />
             <div className="portfolio-preview-copy">
-              <p className="section-eyebrow">
-                {serviceNameById[activePhoto.serviceId] || 'GradStudio'}
-              </p>
+              <p className="section-eyebrow">{serviceNameById[activePhoto.serviceId] || 'GradStudio'}</p>
               <h3 id="portfolio-preview-title">{activePhoto.title}</h3>
               <p>{activePhoto.alt}</p>
               <button type="button" className="button button-outline" onClick={handleClosePhoto}>
@@ -420,9 +416,7 @@ export function HomePage() {
         <div className="home-cta-banner">
           <div>
             <h2>Sẵn sàng lên lịch chụp cùng GradStudio?</h2>
-            <p>
-              Nhắn tin với studio để kiểm tra giờ trống và nhận đề xuất lịch chụp phù hợp cho bạn.
-            </p>
+            <p>Nhắn tin với studio để kiểm tra giờ trống và nhận đề xuất lịch chụp phù hợp cho bạn.</p>
           </div>
           <Link className="button button-coral" to="/chat">
             Bắt đầu tư vấn

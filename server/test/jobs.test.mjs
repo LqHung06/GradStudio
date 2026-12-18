@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import {
-  expectError, paymentNow, seedBooking, signedVnpayParams, startTv1Test, validPng,
-} from './support/tv1.mjs';
+import { expectError, paymentNow, seedBooking, signedVnpayParams, startTv1Test, validPng } from './support/tv1.mjs';
 
 test('S4 R6 staff accesses only assigned jobs and cancelled bookings lock writes while keeping GET readable', async (t) => {
   const { request, rawRequest } = await startTv1Test(t);
@@ -55,18 +53,12 @@ test('R6 active 70% payment locks shoot/makeup from leaving done with retryAt, r
   const { db, request, merchant, gatewaySecret } = await startTv1Test(t);
 
   // Before selection and 70% payment, edit job cannot start.
-  expectError(
-    await request('tuan', 'PATCH', '/api/jobs/J-GS-1017-edit', 409, { status: 'in_progress' }),
-    'CONFLICT',
-  );
+  expectError(await request('tuan', 'PATCH', '/api/jobs/J-GS-1017-edit', 409, { status: 'in_progress' }), 'CONFLICT');
 
   await request('linh', 'PUT', '/api/bookings/GS-1017/selection', 200, {
     photoIds: ['ph-1017-01'],
   });
-  expectError(
-    await request('tuan', 'PATCH', '/api/jobs/J-GS-1017-edit', 409, { status: 'in_progress' }),
-    'CONFLICT',
-  );
+  expectError(await request('tuan', 'PATCH', '/api/jobs/J-GS-1017-edit', 409, { status: 'in_progress' }), 'CONFLICT');
   const { job: editAfterSelection } = await request('tuan', 'GET', '/api/jobs/J-GS-1017-edit', 200);
   assert.equal(editAfterSelection.status, 'todo');
 
@@ -148,10 +140,7 @@ test('R6 active 70% payment locks shoot/makeup from leaving done with retryAt, r
   await request('thao', 'PUT', '/api/bookings/GS-1018/final-link', 200, {
     url: 'https://drive.example.com/gs-1018',
   });
-  expectError(
-    await request('tuan', 'PATCH', '/api/jobs/J-GS-1018-edit', 409, { status: 'in_progress' }),
-    'CONFLICT',
-  );
+  expectError(await request('tuan', 'PATCH', '/api/jobs/J-GS-1018-edit', 409, { status: 'in_progress' }), 'CONFLICT');
 });
 
 test('R4 verified 30% deposit creates 2 jobs for shoot-only and exactly 3 jobs when makeup comes from package, extra, or both', async (t) => {
@@ -229,10 +218,9 @@ test('R4 verified 30% deposit creates 2 jobs for shoot-only and exactly 3 jobs w
     const confirmed = await request('linh', 'POST', '/api/payments/confirm', 200, confirmBody);
     assert.equal(confirmed.booking.status, 'booked');
 
-    const { rows: afterRows } = await db.query(
-      'SELECT id, kind FROM jobs WHERE booking_code = $1 ORDER BY kind',
-      [c.code],
-    );
+    const { rows: afterRows } = await db.query('SELECT id, kind FROM jobs WHERE booking_code = $1 ORDER BY kind', [
+      c.code,
+    ]);
     assert.deepEqual(
       afterRows.map((r) => r.kind),
       c.expectedKinds,

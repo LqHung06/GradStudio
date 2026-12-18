@@ -24,14 +24,21 @@ function ConversationDetail({ id }) {
   return (
     <Layout mainClassName="section-shell page-main admin-workspace">
       <div>
-        <Link className="admin-link" to="/admin/conversations">Về danh sách hội thoại</Link>
+        <Link className="admin-link" to="/admin/conversations">
+          Về danh sách hội thoại
+        </Link>
         <h1>{conversation ? conversation.topic : 'Chi tiết hội thoại'}</h1>
       </div>
-      {(detail.loading || detail.error) && <AsyncState loading={detail.loading}
-        error={detail.error?.status === 404 ? { message: 'Không tìm thấy hội thoại.' } : detail.error}
-        onRetry={detail.error?.status === 404 ? undefined : detail.reload} />}
-      {conversation && detail.error?.status !== 404 && <ConversationWorkspace
-        path={path} conversation={conversation} detail={detail} />}
+      {(detail.loading || detail.error) && (
+        <AsyncState
+          loading={detail.loading}
+          error={detail.error?.status === 404 ? { message: 'Không tìm thấy hội thoại.' } : detail.error}
+          onRetry={detail.error?.status === 404 ? undefined : detail.reload}
+        />
+      )}
+      {conversation && detail.error?.status !== 404 && (
+        <ConversationWorkspace path={path} conversation={conversation} detail={detail} />
+      )}
     </Layout>
   );
 }
@@ -43,13 +50,16 @@ function ConversationWorkspace({ path, conversation, detail }) {
   const busy = detail.loading || mutating || Boolean(detail.error);
   const bookings = (history.data?.bookings ?? []).filter(({ conversationId }) => conversationId === conversation.id);
   const linked = bookings.find(({ code }) => code === conversation.bookingCode);
-  const canCreate = Boolean(history.data && !conversation.bookingCode && !bookings.length
-    && conversation.status !== 'done');
+  const canCreate = Boolean(
+    history.data && !conversation.bookingCode && !bookings.length && conversation.status !== 'done',
+  );
   const resources = useFetch(canCreate ? '/api/resources' : null);
   const request = conversation.messages.findLast((message) => message.request)?.request;
   const proposal = conversation.messages.findLast((message) => message.proposal)?.proposal;
-  const accepted = proposal?.status === 'accepted' && proposal.id === conversation.acceptedProposalId
-    && proposal.items.length ? proposal : null;
+  const accepted =
+    proposal?.status === 'accepted' && proposal.id === conversation.acceptedProposalId && proposal.items.length
+      ? proposal
+      : null;
 
   async function mutate(operation) {
     if (busy || mutation.current) throw new Error('Đang xử lý yêu cầu trong hội thoại. Vui lòng thử lại.');
@@ -69,35 +79,47 @@ function ConversationWorkspace({ path, conversation, detail }) {
     }));
   }
 
-  const sendMessage = (text) => mutate(async () => {
-    const result = await apiFetch(path + '/messages', { method: 'POST', body: { text } });
-    append(result.message, result.conversation);
-  });
-
-  const sendProposal = (body) => mutate(async () => {
-    const { message } = await apiFetch(path + '/proposals', { method: 'POST', body });
-    detail.setData(({ conversation: current }) => ({
-      conversation: { ...current, status: 'consulting', acceptedProposalId: null,
-        messages: [...current.messages.map((entry) => ['pending', 'accepted'].includes(entry.proposal?.status)
-          ? { ...entry, proposal: { ...entry.proposal, status: 'superseded' } }
-          : entry), message] },
-    }));
-    detail.reload();
-  });
-
-  const createBooking = (create) => mutate(async () => {
-    const { booking } = await create().catch((error) => {
-      if (error.status === 409) {
-        detail.reload();
-        history.reload();
-      }
-      throw error;
+  const sendMessage = (text) =>
+    mutate(async () => {
+      const result = await apiFetch(path + '/messages', { method: 'POST', body: { text } });
+      append(result.message, result.conversation);
     });
-    history.setData(({ bookings }) => ({ bookings: [...bookings, booking] }));
-    detail.setData(({ conversation: current }) => ({
-      conversation: { ...current, bookingCode: booking.code },
-    }));
-  });
+
+  const sendProposal = (body) =>
+    mutate(async () => {
+      const { message } = await apiFetch(path + '/proposals', { method: 'POST', body });
+      detail.setData(({ conversation: current }) => ({
+        conversation: {
+          ...current,
+          status: 'consulting',
+          acceptedProposalId: null,
+          messages: [
+            ...current.messages.map((entry) =>
+              ['pending', 'accepted'].includes(entry.proposal?.status)
+                ? { ...entry, proposal: { ...entry.proposal, status: 'superseded' } }
+                : entry,
+            ),
+            message,
+          ],
+        },
+      }));
+      detail.reload();
+    });
+
+  const createBooking = (create) =>
+    mutate(async () => {
+      const { booking } = await create().catch((error) => {
+        if (error.status === 409) {
+          detail.reload();
+          history.reload();
+        }
+        throw error;
+      });
+      history.setData(({ bookings }) => ({ bookings: [...bookings, booking] }));
+      detail.setData(({ conversation: current }) => ({
+        conversation: { ...current, bookingCode: booking.code },
+      }));
+    });
 
   function refresh() {
     if (mutating || mutation.current || detail.loading || history.loading) return;
@@ -111,8 +133,14 @@ function ConversationWorkspace({ path, conversation, detail }) {
         <strong>{conversation.customer.name}</strong>
         <span>Hội thoại</span>
         <StatusBadge map={CONVERSATION_STATUS} status={conversation.status} />
-        <button type="button" className="button button-outline"
-          disabled={mutating || detail.loading || history.loading} onClick={refresh}>Làm mới hội thoại</button>
+        <button
+          type="button"
+          className="button button-outline"
+          disabled={mutating || detail.loading || history.loading}
+          onClick={refresh}
+        >
+          Làm mới hội thoại
+        </button>
       </div>
       <div className="admin-columns">
         <section className="admin-card">
@@ -120,25 +148,50 @@ function ConversationWorkspace({ path, conversation, detail }) {
           <ChatThread messages={conversation.messages} viewerRole="admin" onSend={sendMessage} sending={busy} />
         </section>
         <div className="admin-columns-side">
-          {linked?.status === 'cancelled' && (
-            <p>Booking {linked.code} đã hủy. Khách cần gửi yêu cầu mới để đặt lại.</p>
+          {linked?.status === 'cancelled' && <p>Booking {linked.code} đã hủy. Khách cần gửi yêu cầu mới để đặt lại.</p>}
+          {canCreate && (
+            <ProposalForm
+              preferredDate={request?.preferredDate ?? ''}
+              resources={resources}
+              busy={busy}
+              onPropose={sendProposal}
+            />
           )}
-          {canCreate && <ProposalForm preferredDate={request?.preferredDate ?? ''} resources={resources} busy={busy} onPropose={sendProposal} />}
-          {canCreate && <BookingForm conversation={conversation} request={request} proposal={accepted}
-            resources={resources} busy={busy || history.loading || Boolean(history.error)} onCreate={createBooking} />}
-          {conversation.bookingCode && !linked && history.data && !history.loading && !history.error &&
-            <p role="alert">Chưa tìm thấy booking {conversation.bookingCode} trong danh sách trả về.</p>}
+          {canCreate && (
+            <BookingForm
+              conversation={conversation}
+              request={request}
+              proposal={accepted}
+              resources={resources}
+              busy={busy || history.loading || Boolean(history.error)}
+              onCreate={createBooking}
+            />
+          )}
+          {conversation.bookingCode && !linked && history.data && !history.loading && !history.error && (
+            <p role="alert">Chưa tìm thấy booking {conversation.bookingCode} trong danh sách trả về.</p>
+          )}
           <section className="admin-card">
             <h2>Lịch sử booking</h2>
-            <AsyncState loading={history.loading} error={history.error} onRetry={refresh}
-              isEmpty={!bookings.length} emptyMessage="Chưa có booking trong hội thoại này.">
+            <AsyncState
+              loading={history.loading}
+              error={history.error}
+              onRetry={refresh}
+              isEmpty={!bookings.length}
+              emptyMessage="Chưa có booking trong hội thoại này."
+            >
               <ul className="admin-cards">
-                {bookings.map((booking) => <li className="admin-card" key={booking.code}>
-                  <BookingSummary booking={booking} />
-                  <Link className="admin-link" to={'/admin/bookings/' + encodeURIComponent(booking.code)}>Chi tiết booking</Link>
-                </li>)}
+                {bookings.map((booking) => (
+                  <li className="admin-card" key={booking.code}>
+                    <BookingSummary booking={booking} />
+                    <Link className="admin-link" to={'/admin/bookings/' + encodeURIComponent(booking.code)}>
+                      Chi tiết booking
+                    </Link>
+                  </li>
+                ))}
               </ul>
-              <Link className="admin-link" to="/admin/bookings">Xem danh sách booking</Link>
+              <Link className="admin-link" to="/admin/bookings">
+                Xem danh sách booking
+              </Link>
             </AsyncState>
           </section>
         </div>

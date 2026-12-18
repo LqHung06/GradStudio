@@ -7,10 +7,7 @@ test('R3 R8 S4 payments enforce server amounts, reject tampered confirms, remove
   const { db, request, merchant, gatewaySecret } = await startTv2Test(t);
 
   // PA#3 mock route must not exist in PA#4.
-  expectError(
-    await request('customer2', 'POST', '/api/test-gateway/PAY-1', 404, { result: 'success' }),
-    'NOT_FOUND',
-  );
+  expectError(await request('customer2', 'POST', '/api/test-gateway/PAY-1', 404, { result: 'success' }), 'NOT_FOUND');
 
   // Invalid kind (400) and out-of-scope booking (404) are refused before creating any payment.
   const badKind = expectError(
@@ -18,10 +15,7 @@ test('R3 R8 S4 payments enforce server amounts, reject tampered confirms, remove
     'VALIDATION',
   );
   assert.ok(badKind.fields.kind);
-  expectError(
-    await request('linh', 'POST', '/api/bookings/GS-1022/payments', 404, { kind: 'remaining' }),
-    'NOT_FOUND',
-  );
+  expectError(await request('linh', 'POST', '/api/bookings/GS-1022/payments', 404, { kind: 'remaining' }), 'NOT_FOUND');
 
   // Client-supplied amount/status must never override the server booking snapshot (R3).
   const created = await request('customer2', 'POST', '/api/bookings/GS-1023/payments', 201, {
@@ -207,10 +201,9 @@ test('R8 two-ID expired-then-replaced, superseded before-expiry, and post-cancel
   assert.equal(lateA.payment.status, 'failed');
   assert.equal(lateA.payment.lateCapture, null);
   await request('customer2', 'POST', '/api/payments/confirm', 200, lateAPayload);
-  const { rows: rowsA } = await db.query(
-    'SELECT status_label FROM late_payment_receipts WHERE gateway_tx_id = $1',
-    ['91000031'],
-  );
+  const { rows: rowsA } = await db.query('SELECT status_label FROM late_payment_receipts WHERE gateway_tx_id = $1', [
+    '91000031',
+  ]);
   assert.equal(rowsA.length, 1);
   assert.equal(rowsA[0].status_label, 'Nhận sau hạn');
   const adminA = await request('thao', 'GET', `/api/payments/${attemptA.payment.id}`, 200);
@@ -239,15 +232,16 @@ test('R8 two-ID expired-then-replaced, superseded before-expiry, and post-cancel
   assert.equal(okC.payment.status, 'succeeded');
   assert.equal(okC.booking.status, 'booked');
 
-  const supersededBPayload = signedVnpayParams(attemptB.payment, merchant, gatewaySecret, { vnp_TransactionNo: '91000033' });
+  const supersededBPayload = signedVnpayParams(attemptB.payment, merchant, gatewaySecret, {
+    vnp_TransactionNo: '91000033',
+  });
   const supersededB = await request('customer2', 'POST', '/api/payments/confirm', 200, supersededBPayload);
   assert.equal(supersededB.payment.status, 'failed');
   assert.equal(supersededB.payment.lateCapture, null);
   await request('customer2', 'POST', '/api/payments/confirm', 200, supersededBPayload);
-  const { rows: rowsB } = await db.query(
-    'SELECT status_label FROM late_payment_receipts WHERE gateway_tx_id = $1',
-    ['91000033'],
-  );
+  const { rows: rowsB } = await db.query('SELECT status_label FROM late_payment_receipts WHERE gateway_tx_id = $1', [
+    '91000033',
+  ]);
   assert.equal(rowsB.length, 1);
   assert.equal(rowsB[0].status_label, 'Thực thu lượt cũ đã bị thay thế');
   const { rows: jobsAfterB } = await db.query('SELECT id FROM jobs WHERE booking_code = $1', ['GS-1023']);
@@ -264,17 +258,18 @@ test('R8 two-ID expired-then-replaced, superseded before-expiry, and post-cancel
     kind: 'remaining',
   });
   await db.query("UPDATE bookings SET status = 'cancelled', cancelled_at = NOW() WHERE code = 'GS-1017'");
-  const cancelCapturePayload = signedVnpayParams(attemptCancel.payment, merchant, gatewaySecret, { vnp_TransactionNo: '91000034' });
+  const cancelCapturePayload = signedVnpayParams(attemptCancel.payment, merchant, gatewaySecret, {
+    vnp_TransactionNo: '91000034',
+  });
   const afterCancel = await request('linh', 'POST', '/api/payments/confirm', 200, cancelCapturePayload);
   assert.equal(afterCancel.payment.status, 'failed');
   assert.equal(afterCancel.payment.lateCapture, null);
   assert.equal(afterCancel.booking.status, 'cancelled');
   assert.equal(afterCancel.booking.paymentStatus, 'deposit_paid');
   await request('linh', 'POST', '/api/payments/confirm', 200, cancelCapturePayload);
-  const { rows: rowsC } = await db.query(
-    'SELECT status_label FROM late_payment_receipts WHERE gateway_tx_id = $1',
-    ['91000034'],
-  );
+  const { rows: rowsC } = await db.query('SELECT status_label FROM late_payment_receipts WHERE gateway_tx_id = $1', [
+    '91000034',
+  ]);
   assert.equal(rowsC.length, 1);
   assert.equal(rowsC[0].status_label, 'Nhận sau khi hủy');
   const adminCancel = await request('thao', 'GET', `/api/payments/${attemptCancel.payment.id}`, 200);
@@ -389,9 +384,9 @@ test('R8 S4 PO 10/12 single active pending payment per booking+kind blocks concu
     kind: 'deposit',
   });
   assert.notEqual(afterExpiryNew.payment.id, afterCancelNew.payment.id);
-  const { rows: [expiredRow] } = await db.query('SELECT status FROM payments WHERE id = $1', [
-    afterCancelNew.payment.id,
-  ]);
+  const {
+    rows: [expiredRow],
+  } = await db.query('SELECT status FROM payments WHERE id = $1', [afterCancelNew.payment.id]);
   assert.equal(expiredRow.status, 'failed');
 
   // 6) Concurrent 70% remaining POSTs on GS-1017: one 201 and one 409 CONFLICT with HH:MM + details.retryAt.

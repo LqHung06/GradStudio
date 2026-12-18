@@ -2,9 +2,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 
 const NAV_BY_ROLE = {
-  public: [
-    { to: '/', label: 'Trang chủ', end: true },
-  ],
+  public: [{ to: '/', label: 'Trang chủ', end: true }],
   customer: [
     { to: '/', label: 'Trang chủ', end: true },
     { to: '/chat', label: 'Chat tư vấn' },
@@ -15,9 +13,7 @@ const NAV_BY_ROLE = {
     { to: '/admin/conversations', label: 'Hội thoại' },
     { to: '/admin/bookings', label: 'Booking' },
   ],
-  staff: [
-    { to: '/staff/jobs', label: 'Việc của tôi' },
-  ],
+  staff: [{ to: '/staff/jobs', label: 'Việc của tôi' }],
   superadmin: [
     { to: '/superadmin/admins', label: 'Tài khoản Admin' },
     { to: '/superadmin/settings', label: 'Cài đặt' },
@@ -27,7 +23,12 @@ const NAV_BY_ROLE = {
 /**
  * Shared page shell with skip-link, role-based navigation, <main id="main"> and text-only footer.
  */
-export function Layout({ user: userProp, onSignOut: onSignOutProp, mainClassName = 'section-shell page-main', children }) {
+export function Layout({
+  user: userProp,
+  onSignOut: onSignOutProp,
+  mainClassName = 'section-shell page-main',
+  children,
+}) {
   const auth = useAuth();
   const user = userProp !== undefined ? userProp : auth.user;
   const onSignOut = onSignOutProp || auth.signOut;
@@ -43,7 +44,9 @@ export function Layout({ user: userProp, onSignOut: onSignOutProp, mainClassName
 
       <header className="site-header">
         <Link className="brand" to="/" aria-label="GradStudio — Trang chủ">
-          <span className="brand-mark" aria-hidden="true">◎</span>
+          <span className="brand-mark" aria-hidden="true">
+            ◎
+          </span>
           <span>GradStudio</span>
         </Link>
 
@@ -64,11 +67,7 @@ export function Layout({ user: userProp, onSignOut: onSignOutProp, mainClassName
           {user ? (
             <>
               <span className="user-pill">{user.name}</span>
-              <button
-                type="button"
-                className="button button-outline"
-                onClick={onSignOut}
-              >
+              <button type="button" className="button button-outline" onClick={onSignOut}>
                 Đăng xuất
               </button>
             </>
@@ -86,7 +85,9 @@ export function Layout({ user: userProp, onSignOut: onSignOutProp, mainClassName
 
       <footer className="site-footer">
         <span className="brand">
-          <span className="brand-mark" aria-hidden="true">◉</span>
+          <span className="brand-mark" aria-hidden="true">
+            ◉
+          </span>
           <span>GradStudio</span>
         </span>
         <span>Studio portrait stories · Saigon</span>

@@ -74,9 +74,10 @@ export function verifyVnpaySignature(params, hashSecret) {
  * Builds a signed VNPAY Sandbox redirect URL with ASCII-safe vnp_OrderInfo.
  */
 export function buildVnpayRedirectUrl({ payment, config, clientIp = '127.0.0.1' }) {
-  const orderInfo = payment.kind === 'deposit'
-    ? `Coc 30% booking ${payment.bookingCode} ${payment.gatewayRef}`
-    : `Thanh toan 70% booking ${payment.bookingCode} ${payment.gatewayRef}`;
+  const orderInfo =
+    payment.kind === 'deposit'
+      ? `Coc 30% booking ${payment.bookingCode} ${payment.gatewayRef}`
+      : `Thanh toan 70% booking ${payment.bookingCode} ${payment.gatewayRef}`;
 
   const query = new URLSearchParams({
     vnp_Amount: String(Number(payment.amount) * 100),
@@ -95,9 +96,7 @@ export function buildVnpayRedirectUrl({ payment, config, clientIp = '127.0.0.1' 
   });
   query.sort();
 
-  const secureHash = createHmac('sha512', config.payment.hashSecret)
-    .update(query.toString())
-    .digest('hex');
+  const secureHash = createHmac('sha512', config.payment.hashSecret).update(query.toString()).digest('hex');
   query.set('vnp_SecureHash', secureHash);
 
   const baseUrl = config.payment.payUrl || 'https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html';

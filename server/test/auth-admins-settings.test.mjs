@@ -66,12 +66,14 @@ test('S4 JWT enforces exp <= 24h, rejects tampered or alg:none tokens, and revok
   expectError(await request(null, 'GET', '/api/admins', 403, undefined, { token }), 'FORBIDDEN');
 
   const unsignedHeader = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
-  const forgedPayload = Buffer.from(JSON.stringify({
-    sub: 'u-superadmin',
-    role: 'superadmin',
-    jti: decoded.jti,
-    exp: decoded.exp,
-  })).toString('base64url');
+  const forgedPayload = Buffer.from(
+    JSON.stringify({
+      sub: 'u-superadmin',
+      role: 'superadmin',
+      jti: decoded.jti,
+      exp: decoded.exp,
+    }),
+  ).toString('base64url');
   expectError(
     await request(null, 'GET', '/api/auth/me', 401, undefined, { token: `${unsignedHeader}.${forgedPayload}.` }),
     'UNAUTHENTICATED',
@@ -84,11 +86,11 @@ test('S4 JWT enforces exp <= 24h, rejects tampered or alg:none tokens, and revok
     'UNAUTHENTICATED',
   );
 
-  const expired = jwt.sign(
-    { role: 'customer', exp: Math.floor(Date.now() / 1000) - 60 },
-    jwtSecret,
-    { algorithm: 'HS256', subject: 'u-linh', jwtid: decoded.jti },
-  );
+  const expired = jwt.sign({ role: 'customer', exp: Math.floor(Date.now() / 1000) - 60 }, jwtSecret, {
+    algorithm: 'HS256',
+    subject: 'u-linh',
+    jwtid: decoded.jti,
+  });
   expectError(await request(null, 'GET', '/api/auth/me', 401, undefined, { token: expired }), 'UNAUTHENTICATED');
 
   await request(null, 'POST', '/api/auth/logout', 204, undefined, { token });
@@ -104,11 +106,14 @@ test('S4 superadmin creates, locks, and unlocks Admins while revoking locked Adm
   const list = await request('superadmin', 'GET', '/api/admins', 200);
   assert.ok(list.admins.some((a) => a.id === 'u-thao'));
   expectError(await request('thao', 'GET', '/api/admins', 403), 'FORBIDDEN');
-  expectError(await request('linh', 'POST', '/api/admins', 403, {
-    name: 'Test Admin',
-    email: 'test-admin@gradstudio.test',
-    password: 'password-123',
-  }), 'FORBIDDEN');
+  expectError(
+    await request('linh', 'POST', '/api/admins', 403, {
+      name: 'Test Admin',
+      email: 'test-admin@gradstudio.test',
+      password: 'password-123',
+    }),
+    'FORBIDDEN',
+  );
 
   const { admin } = await request('superadmin', 'POST', '/api/admins', 201, {
     name: 'Ngô Minh Quân',
@@ -143,10 +148,7 @@ test('S4 superadmin creates, locks, and unlocks Admins while revoking locked Adm
     }),
     'FORBIDDEN',
   );
-  expectError(
-    await request(null, 'GET', '/api/auth/me', 401, undefined, { token: loginRes.token }),
-    'UNAUTHENTICATED',
-  );
+  expectError(await request(null, 'GET', '/api/auth/me', 401, undefined, { token: loginRes.token }), 'UNAUTHENTICATED');
 
   const unlocked = await request('superadmin', 'PATCH', `/api/admins/${admin.id}`, 200, { active: true });
   assert.equal(unlocked.admin.active, true);

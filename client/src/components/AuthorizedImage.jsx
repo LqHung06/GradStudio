@@ -5,13 +5,7 @@ import { fetchAuthorizedBlob } from '../api/client.js';
  * Loads a protected `/api/...` image using Bearer authentication (`fetchAuthorizedBlob`),
  * turns it into a Blob URL, and revokes the Blob URL cleanly on src change or unmount.
  */
-export function AuthorizedImage({
-  src,
-  alt = '',
-  className = '',
-  loading,
-  fallback = null,
-}) {
+export function AuthorizedImage({ src, alt = '', className = '', loading, fallback = null }) {
   const containerRef = useRef(null);
   const [imageUrl, setImageUrl] = useState(null);
   const [status, setStatus] = useState(() => (src ? 'loading' : 'error'));
@@ -92,15 +86,18 @@ export function AuthorizedImage({
   if (status === 'loaded' && imageUrl) {
     content = <img src={imageUrl} alt={alt} className={className || undefined} loading={loading} />;
   } else if (status === 'error') {
-    content = fallback !== null ? fallback : (
-      <div
-        className={`authorized-image-state authorized-image-error ${className}`.trim()}
-        role="img"
-        aria-label={alt || errorMessage}
-      >
-        <span>{errorMessage || 'Không thể tải ảnh'}</span>
-      </div>
-    );
+    content =
+      fallback !== null ? (
+        fallback
+      ) : (
+        <div
+          className={`authorized-image-state authorized-image-error ${className}`.trim()}
+          role="img"
+          aria-label={alt || errorMessage}
+        >
+          <span>{errorMessage || 'Không thể tải ảnh'}</span>
+        </div>
+      );
   } else {
     content = (
       <div

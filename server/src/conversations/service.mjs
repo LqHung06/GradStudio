@@ -1,5 +1,9 @@
 import {
-  isResourceId, isStudioDate, isStudioTime, requireFreeSchedule, validateSchedule,
+  isResourceId,
+  isStudioDate,
+  isStudioTime,
+  requireFreeSchedule,
+  validateSchedule,
 } from '../availability/service.mjs';
 import { hasCompatibleMakeup, hasMakeupExtra, readExtras, readPackage, validExtraIds } from '../bookings/catalog.mjs';
 import { getServerNow } from '../config.mjs';
@@ -7,8 +11,17 @@ import { withTransaction } from '../db/index.mjs';
 import { AppError, validationError } from '../errors.mjs';
 import { asPlainObject } from '../validation.mjs';
 import {
-  AGREEMENT_CHANGED, AGREEMENT_REQUIRED, BOOKING_ALREADY_LINKED, conversationSummary, latestRequest,
-  lockConversation, nextId, readConversationDetail, readConversations, readMessage, readProposals,
+  AGREEMENT_CHANGED,
+  AGREEMENT_REQUIRED,
+  BOOKING_ALREADY_LINKED,
+  conversationSummary,
+  latestRequest,
+  lockConversation,
+  nextId,
+  readConversationDetail,
+  readConversations,
+  readMessage,
+  readProposals,
 } from './records.mjs';
 
 export const conversationStatuses = ['unanswered', 'consulting', 'scheduled', 'done'];
@@ -43,8 +56,13 @@ async function parseMessage(db, value, role) {
   return {
     text,
     request: {
-      shootType, packageId, packageName: selectedPackage.name, preferredDate, preferredTime,
-      extraIds, extraNames: extras.map(extra => extra.name),
+      shootType,
+      packageId,
+      packageName: selectedPackage.name,
+      preferredDate,
+      preferredTime,
+      extraIds,
+      extraNames: extras.map((extra) => extra.name),
     },
   };
 }
@@ -61,7 +79,9 @@ async function selectDestination(db, auth, selectedId, request) {
 
   const allowLinked = !selectedId && !request;
   for (;;) {
-    const { rows: [candidate] } = await db.query(
+    const {
+      rows: [candidate],
+    } = await db.query(
       `SELECT c.id
        FROM conversations c LEFT JOIN bookings b ON b.conversation_id = c.id
        WHERE c.customer_id = $1 AND c.status <> 'done' AND ($2::boolean OR b.code IS NULL)
@@ -81,9 +101,9 @@ async function changesAgreement(db, row, request) {
   if (!proposal || !['accepted', 'pending'].includes(proposal.status)) return false;
 
   const previous = last?.request_payload;
-  const offeredShoot = proposal.items.find(item => item.kind === 'shoot');
-  const repeatsPreference = previous?.preferredDate === request.preferredDate &&
-    previous?.preferredTime === request.preferredTime;
+  const offeredShoot = proposal.items.find((item) => item.kind === 'shoot');
+  const repeatsPreference =
+    previous?.preferredDate === request.preferredDate && previous?.preferredTime === request.preferredTime;
   const repeatsOffer = proposal.date === request.preferredDate && offeredShoot?.start === request.preferredTime;
   if ((!repeatsPreference && !repeatsOffer) || previous?.packageId !== request.packageId) return true;
 
@@ -111,10 +131,10 @@ async function appendMessage(db, { id, auth, type, text, request = null, proposa
 }
 
 export async function sendMessage(pool, config, auth, body, selectedId = null) {
-  return withTransaction(pool, async db => {
+  return withTransaction(pool, async (db) => {
     const { text, request } = await parseMessage(db, body, auth.role);
     const row = await selectDestination(db, auth, selectedId, request);
-    const id = row?.id ?? await nextId(db, 'conversation');
+    const id = row?.id ?? (await nextId(db, 'conversation'));
     const now = getServerNow(config);
 
     if (!row) {
@@ -125,15 +145,20 @@ export async function sendMessage(pool, config, auth, body, selectedId = null) {
         [id, auth.id, text, now],
       );
     } else {
-      const invalidated = request && await changesAgreement(db, row, request);
+      const invalidated = request && (await changesAgreement(db, row, request));
       if (invalidated) await supersedeProposals(db, id, AGREEMENT_CHANGED);
       const firstStudioReply = row.status === 'unanswered' && auth.role === 'admin';
       await db.query(
         `UPDATE conversations SET status = $2, accepted_proposal_id = $3, booking_lock_reason = $4,
            last_message_text = $5, last_message_at = $6, updated_at = $6 WHERE id = $1`,
-        [id, invalidated || firstStudioReply ? 'consulting' : row.status,
-          invalidated ? null : row.accepted_proposal_id, invalidated ? AGREEMENT_CHANGED : row.booking_lock_reason,
-          text, now],
+        [
+          id,
+          invalidated || firstStudioReply ? 'consulting' : row.status,
+          invalidated ? null : row.accepted_proposal_id,
+          invalidated ? AGREEMENT_CHANGED : row.booking_lock_reason,
+          text,
+          now,
+        ],
       );
     }
 
@@ -142,7 +167,10 @@ export async function sendMessage(pool, config, auth, body, selectedId = null) {
       return { status: row ? 200 : 201, body: { conversation: await readConversationDetail(db, id, auth) } };
     }
     const [updated] = await readConversations(db, { id });
-    return { status: 201, body: { message: await readMessage(db, messageId), conversation: conversationSummary(updated) } };
+    return {
+      status: 201,
+      body: { message: await readMessage(db, messageId), conversation: conversationSummary(updated) },
+    };
   });
 }
 
@@ -152,18 +180,18 @@ export async function proposeSchedule(pool, config, auth, id, body) {
   if (typeof note !== 'string' || note.length > 1000) {
     throw validationError({ note: 'Ghi chú tối đa 1000 ký tự' });
   }
-  return withTransaction(pool, async db => {
+  return withTransaction(pool, async (db) => {
     const row = await lockConversation(db, id);
     if (row.booking_code || row.status === 'done') throw new AppError(409, 'CONFLICT', BOOKING_ALREADY_LINKED);
     const schedule = await validateSchedule(db, input);
     const { date, items } = schedule;
-    if (!items.some(item => item.kind === 'shoot') || new Set(items.map(item => item.kind)).size !== items.length) {
+    if (!items.some((item) => item.kind === 'shoot') || new Set(items.map((item) => item.kind)).size !== items.length) {
       throw validationError({ items: 'Lịch cần một ca chụp và tối đa một ca makeup' });
     }
     const last = (await latestRequest(db, id))?.request_payload;
-    const selectedPackage = last && await readPackage(db, last.packageId);
+    const selectedPackage = last && (await readPackage(db, last.packageId));
     const needsMakeup = selectedPackage?.includes_makeup || hasMakeupExtra(last?.extraIds ?? []);
-    if ((needsMakeup || items.some(item => item.kind === 'makeup')) && !hasCompatibleMakeup(items)) {
+    if ((needsMakeup || items.some((item) => item.kind === 'makeup')) && !hasCompatibleMakeup(items)) {
       throw validationError({ items: 'Lịch cần ca makeup bắt đầu không muộn hơn ca chụp' });
     }
     await requireFreeSchedule(db, schedule);
@@ -199,10 +227,10 @@ export async function answerProposal(pool, config, auth, id, proposalId, body) {
   if (decision !== 'accepted' && decision !== 'declined') {
     throw validationError({ decision: 'Chọn accepted hoặc declined' });
   }
-  return withTransaction(pool, async db => {
+  return withTransaction(pool, async (db) => {
     const row = await lockConversation(db, id, auth.id);
     const proposals = await readProposals(db, id);
-    const proposal = proposals.find(item => item.id === proposalId);
+    const proposal = proposals.find((item) => item.id === proposalId);
     if (!proposal) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy đề xuất');
     if (row.booking_code || row.status === 'done') throw new AppError(409, 'CONFLICT', BOOKING_ALREADY_LINKED);
     if (proposal.status !== 'pending' || proposals[0].id !== proposalId) {
@@ -213,8 +241,13 @@ export async function answerProposal(pool, config, auth, id, proposalId, body) {
     await db.query('UPDATE proposals SET status = $2 WHERE id = $1', [proposalId, decision]);
     await db.query(
       'UPDATE conversations SET status = $2, accepted_proposal_id = $3, booking_lock_reason = $4, updated_at = $5 WHERE id = $1',
-      [id, accepted ? 'scheduled' : 'consulting', accepted ? proposalId : null,
-        accepted ? null : AGREEMENT_REQUIRED, getServerNow(config)],
+      [
+        id,
+        accepted ? 'scheduled' : 'consulting',
+        accepted ? proposalId : null,
+        accepted ? null : AGREEMENT_REQUIRED,
+        getServerNow(config),
+      ],
     );
     const [updated] = await readConversations(db, { id });
     return { proposal: { ...proposal, status: decision }, conversation: conversationSummary(updated) };

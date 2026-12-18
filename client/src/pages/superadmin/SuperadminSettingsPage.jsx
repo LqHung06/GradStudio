@@ -141,10 +141,7 @@ export function SuperadminSettingsPage() {
           isEmpty={!settings}
           emptyMessage="Chưa có dữ liệu cài đặt."
         >
-          <section
-            className="superadmin-panel superadmin-settings-panel"
-            aria-labelledby="settings-form-heading"
-          >
+          <section className="superadmin-panel superadmin-settings-panel" aria-labelledby="settings-form-heading">
             <h2 id="settings-form-heading">Giờ hoạt động &amp; Nhắc lịch</h2>
 
             <form onSubmit={form.handleSubmit} noValidate>
@@ -225,11 +222,7 @@ export function SuperadminSettingsPage() {
               )}
 
               <div className="superadmin-form-actions">
-                <button
-                  type="submit"
-                  className="button button-dark"
-                  disabled={form.submitting}
-                >
+                <button type="submit" className="button button-dark" disabled={form.submitting}>
                   {form.submitting ? 'Đang lưu…' : 'Lưu cài đặt'}
                 </button>
               </div>

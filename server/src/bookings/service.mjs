@@ -1,7 +1,12 @@
 import { isResourceId, validateSchedule } from '../availability/service.mjs';
 import { getServerNow } from '../config.mjs';
 import {
-  AGREEMENT_REQUIRED, BOOKING_ALREADY_LINKED, createBlockedReason, latestRequest, lockConversation, readProposals,
+  AGREEMENT_REQUIRED,
+  BOOKING_ALREADY_LINKED,
+  createBlockedReason,
+  latestRequest,
+  lockConversation,
+  readProposals,
 } from '../conversations/records.mjs';
 import { withTransaction } from '../db/index.mjs';
 import { AppError, validationError } from '../errors.mjs';
@@ -23,13 +28,20 @@ function parseCreate(value) {
 }
 
 function finalSchedule(proposal, needsMakeup) {
-  const items = proposal.items.map(item => ({
-    kind: item.kind, start: item.start, end: item.end, staffId: item.staff.id, roomId: item.room?.id ?? null,
+  const items = proposal.items.map((item) => ({
+    kind: item.kind,
+    start: item.start,
+    end: item.end,
+    staffId: item.staff.id,
+    roomId: item.room?.id ?? null,
   }));
-  const shoot = items.filter(item => item.kind === 'shoot');
+  const shoot = items.filter((item) => item.kind === 'shoot');
   if (needsMakeup && !hasCompatibleMakeup(items)) {
-    throw new AppError(409, 'CONFLICT',
-      'Dịch vụ đã chọn cần có ca makeup và thợ makeup. Hãy gửi đề xuất mới để khách đồng ý.');
+    throw new AppError(
+      409,
+      'CONFLICT',
+      'Dịch vụ đã chọn cần có ca makeup và thợ makeup. Hãy gửi đề xuất mới để khách đồng ý.',
+    );
   }
   if (shoot.length !== 1 || items.length !== (needsMakeup ? 2 : 1)) {
     throw new AppError(409, 'CONFLICT', 'Lịch đã đồng ý không phù hợp dịch vụ. Hãy gửi đề xuất mới để khách đồng ý.');
@@ -39,15 +51,15 @@ function finalSchedule(proposal, needsMakeup) {
 
 async function nextBookingCode(db) {
   await db.query("SELECT pg_advisory_xact_lock(hashtext('gradstudio_booking_id'))");
-  const { rows: [row] } = await db.query(
-    "SELECT MAX(SUBSTRING(code FROM '^GS-([0-9]+)$')::bigint) AS max FROM bookings",
-  );
+  const {
+    rows: [row],
+  } = await db.query("SELECT MAX(SUBSTRING(code FROM '^GS-([0-9]+)$')::bigint) AS max FROM bookings");
   return `GS-${BigInt(row.max ?? 1023) + 1n}`;
 }
 
 export async function createBooking(pool, config, value) {
   const input = parseCreate(value);
-  return withTransaction(pool, async db => {
+  return withTransaction(pool, async (db) => {
     const conversation = await lockConversation(db, input.conversationId);
     if (conversation.booking_code || conversation.status === 'done') {
       throw new AppError(409, 'CONFLICT', BOOKING_ALREADY_LINKED);
@@ -77,7 +89,7 @@ export async function createBooking(pool, config, value) {
     const extras = await readExtras(db, extraIds, 'extraIds');
     const needsMakeup = pkg.includes_makeup || hasMakeupExtra(extraIds);
     const { date, items } = await validateSchedule(db, finalSchedule(proposal, needsMakeup));
-    const shootStart = items.find(item => item.kind === 'shoot').start;
+    const shootStart = items.find((item) => item.kind === 'shoot').start;
     let requestedTime = null;
     if (preference && (preference.preferredDate !== date || preference.preferredTime !== shootStart)) {
       requestedTime = { start: preference.preferredTime, note: proposal.note };
@@ -92,9 +104,27 @@ export async function createBooking(pool, config, value) {
         price, deposit_amount, remaining_amount, status, payment_status, editor_id, created_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13, $14,
                $15, $16, $17, 'awaiting_deposit', 'unpaid', $18, $19)`,
-      [code, conversation.customer_id, conversation.id, pkg.service_id, pkg.service_name, input.shootType,
-        pkg.id, pkg.name, pkg.duration_hours, pkg.edited_photos, needsMakeup, JSON.stringify(extras), date,
-        requestedTime, pkg.price, deposit, pkg.price - deposit, input.editorId, now],
+      [
+        code,
+        conversation.customer_id,
+        conversation.id,
+        pkg.service_id,
+        pkg.service_name,
+        input.shootType,
+        pkg.id,
+        pkg.name,
+        pkg.duration_hours,
+        pkg.edited_photos,
+        needsMakeup,
+        JSON.stringify(extras),
+        date,
+        requestedTime,
+        pkg.price,
+        deposit,
+        pkg.price - deposit,
+        input.editorId,
+        now,
+      ],
     );
     for (const [index, item] of items.entries()) {
       await db.query(

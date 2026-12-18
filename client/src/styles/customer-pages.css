@@ -690,7 +690,6 @@
   }
 }
 
-
 /* G7 bookings, test gateway & payment result */
 .booking-list {
   list-style: none;
@@ -786,7 +785,6 @@
   margin-inline: auto;
 }
 
-
 /* G7 notifications & G9 gallery */
 .reminder-meta {
   margin: 0;
@@ -860,7 +858,6 @@
   height: 20px;
   flex-shrink: 0;
 }
-
 
 .button:disabled {
   opacity: 0.55;

@@ -32,9 +32,5 @@ const TONE_BY_CODE = {
 export function StatusBadge({ map, status, label, tone, className = '' }) {
   const text = label || getStatusLabel(map, status);
   const resolvedTone = tone || TONE_BY_CODE[status] || 'neutral';
-  return (
-    <span className={`status-badge status-badge-${resolvedTone} ${className}`.trim()}>
-      {text}
-    </span>
-  );
+  return <span className={`status-badge status-badge-${resolvedTone} ${className}`.trim()}>{text}</span>;
 }

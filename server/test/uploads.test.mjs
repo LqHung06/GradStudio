@@ -14,10 +14,9 @@ async function uploadPreview(rawRequest, as, code, bytes, { filename, type }) {
 test('S5 upload accepts exact 5 MiB PNG and JPEG with random server paths and rejects 5 MiB + 1 byte', async (t) => {
   const { db, uploadDir, rawRequest } = await startTv1Test(t);
 
-  const { rows: [{ count: initialPhotos }] } = await db.query(
-    'SELECT COUNT(*)::int AS count FROM photos WHERE booking_code = $1',
-    ['GS-1022'],
-  );
+  const {
+    rows: [{ count: initialPhotos }],
+  } = await db.query('SELECT COUNT(*)::int AS count FROM photos WHERE booking_code = $1', ['GS-1022']);
   assert.equal(initialPhotos, 1);
 
   const exactLimit = 5 * 1024 * 1024;

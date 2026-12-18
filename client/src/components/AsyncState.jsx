@@ -1,14 +1,7 @@
 /**
  * Standard loading / error (+ Retry) / empty state wrapper for screens using `useFetch`.
  */
-export function AsyncState({
-  loading,
-  error,
-  onRetry,
-  isEmpty = false,
-  emptyMessage = 'Không có dữ liệu.',
-  children,
-}) {
+export function AsyncState({ loading, error, onRetry, isEmpty = false, emptyMessage = 'Không có dữ liệu.', children }) {
   if (loading) {
     return (
       <p className="async-loading" role="status">

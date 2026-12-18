@@ -8,14 +8,15 @@ import { CLAIM_STAGE_PENDING } from './service.mjs';
 
 export { CLAIM_STAGE_PENDING };
 export const CLAIM_STAGE_SENDING = 'claim:sending';
-const AMBIGUOUS_CRASH_ERROR =
-  'Phiên gửi trước dừng đột ngột khi đang gửi SMTP; đánh dấu thất bại để tránh gửi trùng';
+const AMBIGUOUS_CRASH_ERROR = 'Phiên gửi trước dừng đột ngột khi đang gửi SMTP; đánh dấu thất bại để tránh gửi trùng';
 
 function buildEmailBody(reminder) {
   const lines = [reminder.message];
   if (
     reminder.email_location &&
-    !String(reminder.message || '').toLowerCase().includes(String(reminder.email_location).toLowerCase())
+    !String(reminder.message || '')
+      .toLowerCase()
+      .includes(String(reminder.email_location).toLowerCase())
   ) {
     lines.push(`Địa điểm: ${reminder.email_location}`);
   }
@@ -47,12 +48,7 @@ function createTransport(smtp) {
  * - `retry`: worker crashed before entering SMTP (`claim:pending`) with no replacement -> clear claim so it can be retried safely.
  * - `mark_failed`: worker crashed mid-SMTP (`claim:sending`) or unknown state -> mark failed to avoid duplicate email.
  */
-export function classifyOrphanedClaim({
-  lastError,
-  cancelledAt,
-  bookingStatus,
-  hasNewerQueuedReminder = false,
-}) {
+export function classifyOrphanedClaim({ lastError, cancelledAt, bookingStatus, hasNewerQueuedReminder = false }) {
   if (cancelledAt || bookingStatus === 'cancelled') {
     return 'cancelled';
   }
@@ -63,18 +59,14 @@ export function classifyOrphanedClaim({
 }
 
 async function tryAcquireReminderLock(client, reminderId) {
-  const { rows } = await client.query(
-    'SELECT pg_try_advisory_lock(hashtext($1)) AS locked',
-    [`reminder:${reminderId}`],
-  );
+  const { rows } = await client.query('SELECT pg_try_advisory_lock(hashtext($1)) AS locked', [
+    `reminder:${reminderId}`,
+  ]);
   return Boolean(rows[0]?.locked);
 }
 
 async function releaseReminderLock(client, reminderId) {
-  await client.query(
-    'SELECT pg_advisory_unlock(hashtext($1))',
-    [`reminder:${reminderId}`],
-  );
+  await client.query('SELECT pg_advisory_unlock(hashtext($1))', [`reminder:${reminderId}`]);
 }
 
 /**
@@ -253,10 +245,9 @@ export async function dispatchDueReminders(options = {}) {
 
       claimedCount += 1;
       try {
-        const { rows: userRows } = await client.query(
-          'SELECT email, name FROM users WHERE id = $1',
-          [reminder.customer_id],
-        );
+        const { rows: userRows } = await client.query('SELECT email, name FROM users WHERE id = $1', [
+          reminder.customer_id,
+        ]);
         const recipient = userRows[0];
 
         if (!recipient?.email) {
@@ -345,9 +336,7 @@ export async function dispatchDueReminders(options = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   dispatchDueReminders()
     .then((summary) => {
-      console.log(
-        `Dispatched reminders: claimed=${summary.claimed}, sent=${summary.sent}, failed=${summary.failed}`,
-      );
+      console.log(`Dispatched reminders: claimed=${summary.claimed}, sent=${summary.sent}, failed=${summary.failed}`);
     })
     .catch((error) => {
       console.error(error.message);

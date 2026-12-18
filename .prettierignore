@@ -1,0 +1,38 @@
+# Dependencies and generated output
+**/node_modules/
+**/dist/
+**/coverage/
+**/package-lock.json
+
+# Runtime data
+**/uploads/
+**/.tmp-uploads/
+**/test-uploads/
+*.log
+
+# Environment and credentials
+**/.env
+**/.env.*
+**/marking.env
+
+# Static assets
+client/public/
+**/*.svg
+**/*.png
+**/*.jpg
+**/*.jpeg
+
+# Historical code and separate QA tools
+mock/
+tools/
+
+# Documentation and evidence
+docs/
+checks/
+screenshots/
+UI/
+**/*.md
+
+# Separate configuration scope
+.github/
+server/db/

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiFetch, ApiError } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
@@ -12,6 +12,30 @@ import { CONVERSATION_STATUS } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import { useForm } from '../../hooks/useForm.js';
 import '../../styles/customer-pages.css';
+
+const EMPTY_LIST = Object.freeze([]);
+
+function validateRequest(v) {
+  const errs = {};
+  if (!v.packageId) errs.packageId = 'Vui lòng chọn gói chụp.';
+  if (!v.shootType.trim()) errs.shootType = 'Vui lòng chọn hoặc nhập loại chụp.';
+  if (!v.preferredDate) {
+    errs.preferredDate = 'Vui lòng chọn ngày mong muốn.';
+  } else if (!/^\d{4}-\d{2}-\d{2}$/.test(v.preferredDate)) {
+    errs.preferredDate = 'Ngày không đúng định dạng YYYY-MM-DD.';
+  }
+  if (!v.preferredTime) {
+    errs.preferredTime = 'Vui lòng chọn giờ mong muốn.';
+  } else if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.preferredTime)) {
+    errs.preferredTime = 'Giờ không đúng định dạng HH:mm.';
+  }
+  if (!v.text.trim()) {
+    errs.text = 'Vui lòng nhập lời nhắn kèm yêu cầu.';
+  } else if (v.text.length > 1000) {
+    errs.text = 'Lời nhắn tối đa 1000 ký tự.';
+  }
+  return errs;
+}
 
 function mapRequestServerFields(fields) {
   const mapped = {};
@@ -31,9 +55,9 @@ export function CustomerChatPage() {
   const packagesReq = useFetch('/api/packages');
   const extrasReq = useFetch('/api/extras');
 
-  const conversations = conversationsReq.data?.conversations || [];
-  const services = servicesReq.data?.services || [];
-  const packages = packagesReq.data?.packages || [];
+  const conversations = conversationsReq.data?.conversations || EMPTY_LIST;
+  const services = servicesReq.data?.services || EMPTY_LIST;
+  const packages = packagesReq.data?.packages || EMPTY_LIST;
   const extras = extrasReq.data?.extras || [];
 
   const [selectedId, setSelectedId] = useState('');
@@ -96,10 +120,7 @@ export function CustomerChatPage() {
           updatedAt: created.updatedAt,
         };
         conversationsReq.setData((prev) => ({
-          conversations: [
-            summary,
-            ...(prev?.conversations || []).filter((c) => c.id !== created.id),
-          ],
+          conversations: [summary, ...(prev?.conversations || []).filter((c) => c.id !== created.id)],
         }));
         setSelectedId(created.id);
         detailReq.setData({ conversation: created });
@@ -123,27 +144,7 @@ export function CustomerChatPage() {
       extraIds: [],
       text: '',
     },
-    validate: (v) => {
-      const errs = {};
-      if (!v.packageId) errs.packageId = 'Vui lòng chọn gói chụp.';
-      if (!v.shootType.trim()) errs.shootType = 'Vui lòng chọn hoặc nhập loại chụp.';
-      if (!v.preferredDate) {
-        errs.preferredDate = 'Vui lòng chọn ngày mong muốn.';
-      } else if (!/^\d{4}-\d{2}-\d{2}$/.test(v.preferredDate)) {
-        errs.preferredDate = 'Ngày không đúng định dạng YYYY-MM-DD.';
-      }
-      if (!v.preferredTime) {
-        errs.preferredTime = 'Vui lòng chọn giờ mong muốn.';
-      } else if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.preferredTime)) {
-        errs.preferredTime = 'Giờ không đúng định dạng HH:mm.';
-      }
-      if (!v.text.trim()) {
-        errs.text = 'Vui lòng nhập lời nhắn kèm yêu cầu.';
-      } else if (v.text.length > 1000) {
-        errs.text = 'Lời nhắn tối đa 1000 ký tự.';
-      }
-      return errs;
-    },
+    validate: validateRequest,
     onSubmit: async (v, { reset, setServerErrors }) => {
       if (!selectedId) return;
       setRequestSuccess(null);
@@ -207,34 +208,44 @@ export function CustomerChatPage() {
     },
   });
 
+  const {
+    values: { packageId, shootType },
+    setFieldValue,
+  } = requestForm;
+  // Leave explicitly cleared fields empty for required-field validation.
+  const cleared = useRef({ packageId: false, shootType: false });
+
+  function handleSelectionChange(event) {
+    const { name, value } = event.target;
+    cleared.current[name] = value === '';
+    requestForm.handleChange(event);
+  }
+
   useEffect(() => {
-    if (packages.length === 0) return;
-    const chosen = packages.find((p) => p.id === requestForm.values.packageId) || packages[0];
-    if (!requestForm.values.packageId && chosen) {
-      requestForm.setFieldValue('packageId', chosen.id);
+    if (!packageId && !cleared.current.packageId && packages.length > 0) {
+      setFieldValue('packageId', packages[0].id);
     }
-  }, [packages]);
+  }, [packages, packageId, setFieldValue]);
 
   const shootTypeChoices = useMemo(() => {
-    const chosenPkg = packages.find((p) => p.id === requestForm.values.packageId);
+    const chosenPkg = packages.find((p) => p.id === packageId);
     const chosenService = chosenPkg ? services.find((s) => s.id === chosenPkg.serviceId) : null;
     if (chosenService?.shootTypes?.length) {
       return chosenService.shootTypes;
     }
     return allShootTypes;
-  }, [allShootTypes, packages, requestForm.values.packageId, services]);
+  }, [allShootTypes, packages, packageId, services]);
 
   useEffect(() => {
-    if (shootTypeChoices.length > 0 && !shootTypeChoices.includes(requestForm.values.shootType)) {
-      requestForm.setFieldValue('shootType', shootTypeChoices[0]);
+    if (!shootType && cleared.current.shootType) return;
+    if (shootTypeChoices.length > 0 && !shootTypeChoices.includes(shootType)) {
+      setFieldValue('shootType', shootTypeChoices[0]);
     }
-  }, [shootTypeChoices]);
+  }, [shootTypeChoices, shootType, setFieldValue]);
 
   function toggleExtra(extraId) {
     const current = requestForm.values.extraIds || [];
-    const next = current.includes(extraId)
-      ? current.filter((id) => id !== extraId)
-      : [...current, extraId];
+    const next = current.includes(extraId) ? current.filter((id) => id !== extraId) : [...current, extraId];
     requestForm.setFieldValue('extraIds', next);
   }
 
@@ -246,10 +257,7 @@ export function CustomerChatPage() {
     });
     if (res.conversation.id !== selectedId) {
       conversationsReq.setData((prev) => ({
-        conversations: [
-          res.conversation,
-          ...(prev?.conversations || []).filter((c) => c.id !== res.conversation.id),
-        ],
+        conversations: [res.conversation, ...(prev?.conversations || []).filter((c) => c.id !== res.conversation.id)],
       }));
       setSelectedId(res.conversation.id);
       return;
@@ -267,9 +275,7 @@ export function CustomerChatPage() {
       };
     });
     conversationsReq.setData((prev) => ({
-      conversations: (prev?.conversations || []).map((c) =>
-        c.id === res.conversation.id ? res.conversation : c,
-      ),
+      conversations: (prev?.conversations || []).map((c) => (c.id === res.conversation.id ? res.conversation : c)),
     }));
   }
 
@@ -293,8 +299,7 @@ export function CustomerChatPage() {
             status: res.conversation.status,
             lastMessage: res.conversation.lastMessage,
             updatedAt: res.conversation.updatedAt,
-            acceptedProposalId:
-              decision === 'accepted' ? res.proposal.id : prev.conversation.acceptedProposalId,
+            acceptedProposalId: decision === 'accepted' ? res.proposal.id : prev.conversation.acceptedProposalId,
             messages: prev.conversation.messages.map((msg) =>
               msg.type === 'proposal' && msg.proposal?.id === res.proposal.id
                 ? { ...msg, proposal: res.proposal }
@@ -304,9 +309,7 @@ export function CustomerChatPage() {
         };
       });
       conversationsReq.setData((prev) => ({
-        conversations: (prev?.conversations || []).map((c) =>
-          c.id === res.conversation.id ? res.conversation : c,
-        ),
+        conversations: (prev?.conversations || []).map((c) => (c.id === res.conversation.id ? res.conversation : c)),
       }));
     } catch (err) {
       setProposalError(err?.message || 'Không thể cập nhật phản hồi đề xuất giờ, vui lòng thử lại.');
@@ -381,11 +384,7 @@ export function CustomerChatPage() {
                   {newConvForm.submitError}
                 </p>
               )}
-              <button
-                type="submit"
-                className="button button-dark"
-                disabled={newConvForm.submitting}
-              >
+              <button type="submit" className="button button-dark" disabled={newConvForm.submitting}>
                 {newConvForm.submitting ? 'Đang tạo…' : 'Bắt đầu cuộc trò chuyện'}
               </button>
             </form>
@@ -415,17 +414,15 @@ export function CustomerChatPage() {
                         <StatusBadge map={CONVERSATION_STATUS} status={conversation.status} />
                       </div>
                       {conversation.bookingCode && (
-                        <Link
-                          className="button button-outline"
-                          to={`/my-bookings/${conversation.bookingCode}`}
-                        >
+                        <Link className="button button-outline" to={`/my-bookings/${conversation.bookingCode}`}>
                           Xem booking {conversation.bookingCode}
                         </Link>
                       )}
                     </div>
 
                     <p className="chat-hold-notice">
-                      Đồng ý giờ đề xuất chỉ xác nhận khung giờ hai bên thống nhất; lịch chỉ được giữ chính thức sau khi bạn thanh toán cọc 30% thành công.
+                      Đồng ý giờ đề xuất chỉ xác nhận khung giờ hai bên thống nhất; lịch chỉ được giữ chính thức sau khi
+                      bạn thanh toán cọc 30% thành công.
                     </p>
 
                     {proposalError && (
@@ -476,7 +473,8 @@ export function CustomerChatPage() {
             <section className="booking-request-panel" aria-labelledby="booking-request-heading">
               <h2 id="booking-request-heading">Gửi yêu cầu đặt lịch</h2>
               <p className="extras-note">
-                Yêu cầu sẽ xuất hiện trực tiếp trong cuộc trò chuyện để studio kiểm tra lịch trống và đề xuất giờ phù hợp.
+                Yêu cầu sẽ xuất hiện trực tiếp trong cuộc trò chuyện để studio kiểm tra lịch trống và đề xuất giờ phù
+                hợp.
               </p>
 
               <AsyncState
@@ -492,18 +490,9 @@ export function CustomerChatPage() {
               >
                 <form onSubmit={requestForm.handleSubmit} noValidate>
                   <div className="request-form-grid">
-                    <FormField
-                      name="packageId"
-                      label="Gói chụp"
-                      error={requestForm.errors.packageId}
-                      required
-                    >
+                    <FormField name="packageId" label="Gói chụp" error={requestForm.errors.packageId} required>
                       {(controlProps) => (
-                        <select
-                          {...controlProps}
-                          value={requestForm.values.packageId}
-                          onChange={requestForm.handleChange}
-                        >
+                        <select {...controlProps} value={requestForm.values.packageId} onChange={handleSelectionChange}>
                           <option value="">-- Chọn gói chụp --</option>
                           {packages.map((pkg) => (
                             <option key={pkg.id} value={pkg.id}>
@@ -514,18 +503,13 @@ export function CustomerChatPage() {
                       )}
                     </FormField>
 
-                    <FormField
-                      name="shootType"
-                      label="Loại chụp"
-                      error={requestForm.errors.shootType}
-                      required
-                    >
+                    <FormField name="shootType" label="Loại chụp" error={requestForm.errors.shootType} required>
                       {(controlProps) =>
                         shootTypeChoices.length > 0 ? (
                           <select
                             {...controlProps}
                             value={requestForm.values.shootType}
-                            onChange={requestForm.handleChange}
+                            onChange={handleSelectionChange}
                           >
                             <option value="">-- Chọn loại chụp --</option>
                             {shootTypeChoices.map((st) => (
@@ -539,7 +523,7 @@ export function CustomerChatPage() {
                             {...controlProps}
                             type="text"
                             value={requestForm.values.shootType}
-                            onChange={requestForm.handleChange}
+                            onChange={handleSelectionChange}
                           />
                         )
                       }
@@ -566,15 +550,17 @@ export function CustomerChatPage() {
                     />
                   </div>
 
-                  {requestForm.values.packageId && (() => {
-                    const selectedPkg = packages.find((p) => p.id === requestForm.values.packageId);
-                    if (!selectedPkg) return null;
-                    return (
-                      <p className="extras-note">
-                        Giá trọn gói dự kiến: <Money amount={selectedPkg.price} /> (cọc 30% sau khi studio tạo booking).
-                      </p>
-                    );
-                  })()}
+                  {requestForm.values.packageId &&
+                    (() => {
+                      const selectedPkg = packages.find((p) => p.id === requestForm.values.packageId);
+                      if (!selectedPkg) return null;
+                      return (
+                        <p className="extras-note">
+                          Giá trọn gói dự kiến: <Money amount={selectedPkg.price} /> (cọc 30% sau khi studio tạo
+                          booking).
+                        </p>
+                      );
+                    })()}
 
                   <fieldset className="extras-fieldset">
                     <legend>Dịch vụ thêm (tùy chọn, không tính giá riêng)</legend>
@@ -599,9 +585,7 @@ export function CustomerChatPage() {
                         </label>
                       ))}
                     </AsyncState>
-                    {requestForm.errors.extraIds && (
-                      <p className="field-error">{requestForm.errors.extraIds}</p>
-                    )}
+                    {requestForm.errors.extraIds && <p className="field-error">{requestForm.errors.extraIds}</p>}
                   </fieldset>
 
                   <FormField
@@ -627,11 +611,7 @@ export function CustomerChatPage() {
                     </p>
                   )}
 
-                  <button
-                    type="submit"
-                    className="button button-coral"
-                    disabled={requestForm.submitting}
-                  >
+                  <button type="submit" className="button button-coral" disabled={requestForm.submitting}>
                     {requestForm.submitting ? 'Đang gửi yêu cầu…' : 'Gửi yêu cầu đặt lịch'}
                   </button>
                 </form>

@@ -41,8 +41,7 @@ export function SignInPage() {
     setDismissedNoticeKey(null);
   }, [location.key, routeNotice]);
 
-  const visibleRedirectNotice =
-    routeNotice && dismissedNoticeKey !== location.key ? routeNotice : '';
+  const visibleRedirectNotice = routeNotice && dismissedNoticeKey !== location.key ? routeNotice : '';
 
   const form = useForm({
     initial: { email: '', password: '' },
@@ -120,11 +119,7 @@ export function SignInPage() {
             </p>
           )}
 
-          <button
-            type="submit"
-            className="button button-dark auth-submit"
-            disabled={form.submitting}
-          >
+          <button type="submit" className="button button-dark auth-submit" disabled={form.submitting}>
             {form.submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
           </button>
         </form>

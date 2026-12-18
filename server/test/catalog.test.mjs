@@ -46,10 +46,7 @@ test('R3 S1 catalog serves fixed package pricing, includesMakeup flags, free ext
   expectError(await request(null, 'GET', '/api/packages/pkg-missing', 404), 'NOT_FOUND');
 
   const { extras } = await request(null, 'GET', '/api/extras', 200);
-  assert.deepEqual(
-    extras.map((e) => e.id).sort(),
-    ['ex-costume', 'ex-makeup'],
-  );
+  assert.deepEqual(extras.map((e) => e.id).sort(), ['ex-costume', 'ex-makeup']);
   for (const extra of extras) {
     assert.equal(Object.hasOwn(extra, 'price'), false, 'Extras have no separate surcharge');
   }

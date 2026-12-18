@@ -15,21 +15,38 @@ function requireAllowed(reason, retryAt = null) {
 }
 
 function validateServiceScope(booking, current, items) {
-  const needsMakeup = booking.requires_makeup || hasMakeupExtra(booking.extras.map(extra => extra.id)) ||
-    current.some(item => item.kind === 'makeup');
-  const kinds = new Set(items.map(item => item.kind));
-  if (kinds.size !== items.length || !kinds.has('shoot') ||
-      current.length !== items.length || current.some(item => !kinds.has(item.kind)) ||
-      items.length !== (needsMakeup ? 2 : 1) || (needsMakeup && !hasCompatibleMakeup(items))) {
+  const needsMakeup =
+    booking.requires_makeup ||
+    hasMakeupExtra(booking.extras.map((extra) => extra.id)) ||
+    current.some((item) => item.kind === 'makeup');
+  const kinds = new Set(items.map((item) => item.kind));
+  if (
+    kinds.size !== items.length ||
+    !kinds.has('shoot') ||
+    current.length !== items.length ||
+    current.some((item) => !kinds.has(item.kind)) ||
+    items.length !== (needsMakeup ? 2 : 1) ||
+    (needsMakeup && !hasCompatibleMakeup(items))
+  ) {
     throw new AppError(409, 'CONFLICT', 'Lịch mới phải giữ đúng phạm vi chụp và makeup của booking.');
   }
 }
 
 function sameSchedule(previous, schedule) {
-  return previous.date === schedule.date && previous.items.length === schedule.items.length &&
-    previous.items.every(slot => schedule.items.some(item => item.kind === slot.kind &&
-      item.start === slot.start && item.end === slot.end && item.staffId === slot.staffId &&
-      item.roomId === slot.roomId));
+  return (
+    previous.date === schedule.date &&
+    previous.items.length === schedule.items.length &&
+    previous.items.every((slot) =>
+      schedule.items.some(
+        (item) =>
+          item.kind === slot.kind &&
+          item.start === slot.start &&
+          item.end === slot.end &&
+          item.staffId === slot.staffId &&
+          item.roomId === slot.roomId,
+      ),
+    )
+  );
 }
 
 async function writeSchedule(db, code, date, items) {
@@ -49,15 +66,16 @@ async function writeSchedule(db, code, date, items) {
 }
 
 export async function rescheduleBooking(pool, config, code, body, enqueueReminderForBooking) {
-  return withTransaction(pool, async db => {
+  return withTransaction(pool, async (db) => {
     const row = await lockBooking(db, code);
     const guards = await readBookingGuards(db, row, getServerNow(config));
     requireAllowed(guards.rescheduleBlockedReason, guards.paymentRetryAt);
     const schedule = await validateSchedule(db, body);
     const previous = { date: row.date, items: await readBookingSlots(db, code) };
     validateServiceScope(row, previous.items, schedule.items);
-    const items = schedule.items.map(item => ({
-      ...item, id: previous.items.find(slot => slot.kind === item.kind).id,
+    const items = schedule.items.map((item) => ({
+      ...item,
+      id: previous.items.find((slot) => slot.kind === item.kind).id,
     }));
 
     const recovering = row.status === 'awaiting_deposit' && row.payment_status === 'deposit_paid';
@@ -105,7 +123,7 @@ export async function cancelBooking(pool, config, code, value) {
   if (reason.length < 5 || reason.length > 500) {
     throw validationError({ reason: 'Lý do hủy phải có từ 5 đến 500 ký tự' });
   }
-  return withTransaction(pool, async db => {
+  return withTransaction(pool, async (db) => {
     const row = await lockBooking(db, code);
     const now = getServerNow(config);
     const guards = await readBookingGuards(db, row, now);
@@ -131,7 +149,7 @@ export async function saveFinalLink(pool, config, code, value) {
   if (!parsed || !/^https:\/\//i.test(url) || /\s/.test(url) || parsed.protocol !== 'https:' || url.length > 500) {
     throw validationError({ url: 'Link ảnh phải là URL HTTPS tối đa 500 ký tự' });
   }
-  return withTransaction(pool, async db => {
+  return withTransaction(pool, async (db) => {
     const row = await lockBooking(db, code);
     const guards = await readBookingGuards(db, row, getServerNow(config));
     requireAllowed(guards.finalLinkBlockedReason);
