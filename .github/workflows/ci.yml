@@ -1,29 +1,147 @@
 name: CI Verification Gates
 
+# Keep every push for the PA5 evidence trail, including branch commits.
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  verify:
+  format:
+    name: Formatter / ${{ matrix.package }}
     runs-on: ubuntu-latest
-
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [server, client]
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ matrix.package }}/package-lock.json
+      - name: Install server dependencies
+        if: matrix.package == 'server'
+        run: npm --prefix server ci --ignore-scripts
+      - name: Install client dependencies
+        if: matrix.package == 'client'
+        run: npm --prefix client ci
+      - run: npm --prefix ${{ matrix.package }} run format:check
 
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+  lint:
+    name: ESLint / ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [server, client]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '20'
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ matrix.package }}/package-lock.json
+      - name: Install server dependencies
+        if: matrix.package == 'server'
+        run: npm --prefix server ci --ignore-scripts
+      - name: Install client dependencies
+        if: matrix.package == 'client'
+        run: npm --prefix client ci
+      - run: npm --prefix ${{ matrix.package }} run lint
+
+  http:
+    name: Express HTTP tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: gs_test
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - '127.0.0.1:5432:5432'
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d gs_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm --prefix server ci --ignore-scripts
+      - name: Run Express tests against the disposable database
+        env:
+          DATABASE_URL: postgresql://postgres@127.0.0.1:5432/gs_test
+        run: npm --prefix server test
+
+  build:
+    name: Client production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
           cache: npm
           cache-dependency-path: client/package-lock.json
+      - run: npm --prefix client ci
+      - run: npm --prefix client run build
 
-      - name: Gate 1 - Syntax check and seed JSON validation
+  contracts:
+    name: Contracts, hygiene and legacy PA3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Validate current API contract examples
+        run: node tools/contract-check.mjs --validate-only
+      - name: Reject conflict markers
+        run: |
+          # A broken Git executable can also return the no-match status (1).
+          git rev-parse --verify HEAD > /dev/null
+          if git grep -nE '^(<<<<<<<|=======$|>>>>>>>)' -- client server docs mock tools '*.md' '*.yml' '*.yaml'; then
+            echo "Found unresolved conflict markers" >&2
+            exit 1
+          else
+            rc=$?
+            if [ "$rc" -ne 1 ]; then exit "$rc"; fi
+          fi
+
+      # These checks cover the submitted PA3 mock independently of Express.
+      - name: Legacy PA3 - syntax and seed JSON
         run: |
           for f in mock/server.mjs mock/lib/*.mjs mock/routes/*.mjs tools/*.mjs; do
             node --check "$f"
@@ -31,45 +149,32 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const files = fs.readdirSync("mock/data").filter(f => f.endsWith(".json")).sort();
-            for (const f of files) JSON.parse(fs.readFileSync(`mock/data/${f}`, "utf8"));
-            console.log(`Parsed ${files.length} seed JSON file(s) successfully.`);
+            for (const f of files) JSON.parse(fs.readFileSync("mock/data/" + f, "utf8"));
+            console.log("Parsed", files.length, "seed JSON files");
           '
-
-      - name: Gate 2 - Validate current contract examples
-        run: node tools/contract-check.mjs --validate-only
-
-      - name: Gate 2 - PA3 API compatibility on fresh mock server
+      - name: Legacy PA3 - compatibility with the submitted contract
         env:
           PA3_CONTRACT_REF: 2526dc5c8893594005294b56ff9b0cdccad6d678
         run: |
-          set -o pipefail
-          # Keep exercising the current mock against the submitted PA3 contract during PA4 contract-first work.
-          PA3_CONTRACT_DIR=$(mktemp -d)
-          git archive "$PA3_CONTRACT_REF" docs/api FRONTEND.md | tar -x -C "$PA3_CONTRACT_DIR"
-          PORT=3001 MOCK_MODE=normal node mock/server.mjs > /tmp/ci-mock.log 2>&1 &
-          MOCK_PID=$!
-          trap 'kill "$MOCK_PID" 2>/dev/null || true' EXIT
-          for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:3001/api/services > /dev/null 2>&1; then
-              break
-            fi
-            sleep 0.2
-          done
-          node tools/contract-check.mjs --base http://127.0.0.1:3001 --repo "$PA3_CONTRACT_DIR"
-
-      - name: Gate 3 - Business rules regression tests (node:test)
-        run: node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs
-
-      - name: Gate 4 - Client dependency install and production build
-        working-directory: client
-        run: |
-          npm ci
-          npm run build
-
-      - name: Gate 5 - Repo hygiene (no conflict markers)
-        run: |
-          if git grep -n -E '^(<<<<<<<|=======$|>>>>>>>)' -- client docs mock tools '*.md' '*.yml'; then
-            echo "Found unresolved conflict markers."
-            exit 1
-          fi
-          echo "No conflict markers found."
+          contract_dir="$(mktemp -d)"
+          git archive "$PA3_CONTRACT_REF" docs/api FRONTEND.md | tar -x -C "$contract_dir"
+          PORT=3001 MOCK_MODE=normal node mock/server.mjs &
+          mock_pid=$!
+          trap 'kill "$mock_pid" 2>/dev/null || true; rm -rf -- "$contract_dir"' EXIT
+          node -e '
+            (async () => {
+              for (let i = 0; i < 30; i++) {
+                const res = await fetch("http://127.0.0.1:3001/api/services", {
+                  signal: AbortSignal.timeout(1000)
+                }).catch(() => null);
+                if (res?.ok) return;
+                await new Promise(resolve => setTimeout(resolve, 200));
+              }
+              throw new Error("PA3 mock did not become ready");
+            })();
+          '
+          node tools/contract-check.mjs --base http://127.0.0.1:3001 --repo "$contract_dir"
+      - name: Legacy PA3 - business rules
+        run: >-
+          node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs
+          tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs
