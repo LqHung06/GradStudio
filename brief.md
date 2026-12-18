@@ -11865,3 +11865,13 @@ Bạn và Kiệt đã chốt số mục P5-05 cho brief.md và AI-LOG.md chưa? 
 ````text
 Tôi duyệt kết quả Phase 2.8 và approve toàn bộ 5 Option A. Bạn hãy tách 5 commit, cập nhật SHA vào mục 95, push và mở PR P5-05 mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge PR nhé.
 ````
+
+#### Bổ sung mục 95 · 18/12/2026 · Phản hồi review PR #75
+
+````text
+Kiểm tra review của Nhựt trên PR nhé
+````
+
+````text
+Tôi duyệt cả 5 đề xuất trên. Bạn hãy xử lý lỗi xuống dòng Windows, kiểm chứng RED/GREEN, cập nhật mục 95, commit và push lên PR #75, mời Nhựt review lại. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
+````

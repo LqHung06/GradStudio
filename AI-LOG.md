@@ -2341,3 +2341,13 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Sửa lỗi và cảnh báo lint [`a20f15f4`](https://github.com/LqHung06/GradStudio/commit/a20f15f4b475d133ae8b994f91bf05c0a4dc4777)
   - Định dạng mã, test và cấu hình [`f4f4992b`](https://github.com/LqHung06/GradStudio/commit/f4f4992be098ff197640bde581fc7496785d89e6)
   - Định dạng CSS [`cb4c7fb3`](https://github.com/LqHung06/GradStudio/commit/cb4c7fb32a44abca0e6a1d2ccf8204a05b55c5e1)
+
+#### Bổ sung mục 95 · 18/12/2026 · LF trên checkout có core.autocrlf=true
+
+- **Tool** OpenAI Codex, Git 2.43.0 trên Linux, Docker, Node.js 22 và Prettier 3.10.3.
+- **Request** Xử lý [review của Nhựt trên PR #75](https://github.com/LqHung06/GradStudio/pull/75#pullrequestreview-6412670331) về CRLF khi checkout trên Windows.
+- **Changed** Thêm `.gitattributes` với `text eol=lf` cho các đường dẫn thuộc hai script `format:check`.
+- **Rejected** Không đổi `endOfLine` sang `auto`, không đổi cấu hình Git toàn máy và không chuẩn hóa lại toàn bộ repo. Git đã lưu blob LF, lỗi xuất hiện khi checkout.
+- **Checked** Tạo hai clone sạch trên Linux với `git clone -c core.autocrlf=true`, cài lại từng package bằng `npm ci` (server thêm `--ignore-scripts`). Trên `5a73cdf`, `git ls-files --eol` cho thấy `i/lf w/crlf`. Hai lệnh `npm --prefix client run format:check` và `npm --prefix server run format:check` trả 1, lần lượt báo 64 và 54 file. Sau sửa, cả 118 file có `i/lf w/lf` và cả hai lệnh trả 0. Chờ Nhựt xác nhận trên Windows thật.
+- **Human decision** TV1 duyệt push và yêu cầu review lại, chưa merge.
+- **Commits** Sửa quy tắc checkout tại `7354dfd`.
