@@ -25,7 +25,7 @@
   gap: var(--space-2);
 }
 
-.admin-actions [aria-pressed="true"] {
+.admin-actions [aria-pressed='true'] {
   background: var(--primary-dark);
   border-color: var(--primary-dark);
   color: white;
@@ -50,7 +50,9 @@
   margin-bottom: 0;
 }
 
-.admin-columns, .admin-fields, .admin-columns-side {
+.admin-columns,
+.admin-fields,
+.admin-columns-side {
   display: grid;
   gap: var(--space-4);
   align-items: start;
