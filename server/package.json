@@ -11,7 +11,9 @@
     "start": "node src/start.mjs",
     "seed": "node src/seed.mjs",
     "reminders": "node src/reminders/dispatch.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "format:check": "prettier --config ../.prettierrc.json --ignore-path ../.prettierignore --check \"src/**/*.mjs\" \"test/**/*.mjs\" package.json eslint.config.mjs",
+    "lint": "eslint \"src/**/*.mjs\" \"test/**/*.mjs\" eslint.config.mjs --max-warnings=0"
   },
   "dependencies": {
     "express": "^5.1.0",
@@ -20,5 +22,11 @@
     "nodemailer": "^7.0.11",
     "pg": "^8.16.3",
     "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3"
   }
 }

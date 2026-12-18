@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0 --clearScreen false",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "format:check": "prettier --config ../.prettierrc.json --ignore-path ../.prettierignore --check \"src/**/*.{js,jsx,css}\" vite.config.js index.html package.json eslint.config.mjs",
+    "lint": "eslint \"src/**/*.{js,jsx}\" vite.config.js eslint.config.mjs --max-warnings=0"
   },
   "dependencies": {
     "react": "^19.1.0",
@@ -14,7 +16,12 @@
     "react-router-dom": "^7.18.6"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@vitejs/plugin-react": "^5.0.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
     "vite": "^7.0.0"
   }
 }
