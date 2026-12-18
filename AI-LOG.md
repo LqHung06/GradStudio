@@ -2352,6 +2352,33 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Human decision** TV1 duyệt push và yêu cầu review lại, chưa merge.
 - **Commits** Sửa quy tắc checkout tại `7354dfd`.
 
+
+### 96. [TV2 · 18/12/2026 · Antigravity] PA#5 P5-06 — Chốt test Express và kiểm build trên bản sao sạch
+
+- **Tool** Antigravity, Node.js `v24.16.0`, npm `11.13.0`, PostgreSQL `17.12` (Windows NT `10.0.26300.0`), Git và Vite `7.3.7`.
+- **Request** [brief.md, mục 96](brief.md#L11880). Thực hiện Mốc M1 (`P5-06`): chạy sạch `npm --prefix server ci --ignore-scripts`, `npm --prefix server test`, `npm --prefix client ci`, `npm --prefix client run build` và smoke proxy Express + Vite preview từ bản sao sạch ngoài repo, đối chiếu mốc test đỏ R9 (`AI-LOG.md` mục `71`) và bàn giao kết quả/khác biệt môi trường cho TV1 làm `P5-07` (CI).
+- **Changed**
+  - [brief.md](brief.md#L11880): nối nguyên văn prompt thực hiện và chốt `P5-06` (mục `96`).
+  - [AI-LOG.md](AI-LOG.md): nối mục `96` ghi lại đầy đủ runtime, lệnh, output thật, exit code, khác biệt môi trường Windows so với CI Linux Node 22 và đối chiếu test đỏ/xanh R9; không sửa bất kỳ tệp nào trong `server/`, `client/`, `docs/api/`, `HARNESS.md`.
+- **Rejected**
+  - Không sửa `server/package.json`, `server/test/security.test.mjs` hay bất kỳ assertion nào khi lượt mặc định `npm --prefix server test` trên Windows gặp timeout ở `S2`; giữ nguyên log fail thật (exit `1`) và chạy đối chứng bằng `--test-concurrency=4` để bàn giao đúng nguyên nhân môi trường cho TV1 xử lý trên CI Node 22 (`P5-07`). Không dùng mật khẩu thật của `marking.env` và không lưu bí mật trong log.
+- **Checked**
+  - **Lượt chốt trên nền `origin/main` sau PR #74 và PR #75 (`154b71103601e695b1b422f560b83ee497e3ee2e`, bản xuất sạch ngoài repo, 2 DB tách riêng `gs_test` và `gs_demo` trên PostgreSQL `17.12`):**
+    - `npm --prefix server ci --ignore-scripts`: exit `0`, `21.87s`.
+    - `npm --prefix client ci`: exit `0`, `18.66s`.
+    - Kiểm chéo 4 gate chất lượng mới của PR #75 trên Windows: `npm --prefix server run format:check` (`0`), `npm --prefix client run format:check` (`0`), `npm --prefix server run lint` (`0`), `npm --prefix client run lint` (`0`).
+    - `npm --prefix server test` *(mặc định `node --test test/*.test.mjs` trên `gs_test`)*: **42/43 PASS, 1 FAIL, 0 skip/todo**, exit `1`, `79.57s`. Ca fail duy nhất là `S2` tại `server/test/security.test.mjs:105` (`Server with valid JWT_SECRET did not answer on port 53616`) do nghẽn CPU trên Windows khi 13 tệp test spawn đồng thời schema PostgreSQL và tiến trình Express con.
+    - `node --test --test-concurrency=4 test/*.test.mjs` *(đối chứng trong `server/` trên `gs_test`)*: **43/43 PASS, 0 fail, 0 skipped, 0 todo**, exit `0`, `80.15s`.
+    - `npm --prefix client run build`: exit `0`, `10.35s`, sinh đủ **`47` tệp** trong `client/dist/`.
+    - `npm --prefix server run seed` (2 lần liên tiếp trên `gs_demo`): cả 2 exit `0`, lũy đẳng giữ nguyên **23 bảng**, `10` users, `7` bookings, `17` jobs, `144` photos.
+    - Smoke qua proxy Vite preview (`127.0.0.1:4173`) → Express (`127.0.0.1:3001`, `JWT_SECRET` tạm ngẫu nhiên, `APP_NOW=` trống): `GET /` → `200`; `GET /api/services` qua `:4173` và trực tiếp `:3001` đều `200` và khớp 100% nội dung JSON; `GET /api/auth/me` không token → `401`; `POST /api/auth/login` tài khoản demo `linh@gradstudio.test` → `200` (`role: customer`); `GET /api/auth/me` kèm Bearer token → `200`.
+    - Đã dừng sạch 2 tiến trình Express/Vite, `DROP DATABASE gs_test`, `DROP DATABASE gs_demo` và xóa sạch thư mục tạm ngoài repo.
+  - **Lượt chạy trước đó trên `82443b26648a714599f8005452a4d423bae77090` (trước khi PR #74/#75 merge):** tái hiện cùng hiện tượng (`npm --prefix server test` `42/43` fail `S2` ở `security.test.mjs:101`, exit `1`, `78.11s`; `--test-concurrency=4` đạt `43/43`, exit `0`, `75.73s`; `client build` `47` tệp, `11.53s`; `seed` x2 `23` bảng / `144` ảnh).
+  - **Đối chiếu nguồn test đỏ R9 ([AI-LOG.md, mục 71](AI-LOG.md#L1794)):** commit test đỏ `8e97ad5ebba7f2e48f89c25023404f21fb1a3cf8` (`2026-12-07`, thêm `server/test/R9-reminder-reschedule.test.mjs`, `+97` dòng) → commit sửa xanh `a8367a69a71fbfa2270457ad4aed3f15b5f5512e` (`2026-12-07`, sửa `server/src/reminders/dispatch.mjs` và `service.mjs`).
+  - **Khác biệt môi trường bàn giao TV1 (`P5-07`):** máy TV2 chạy Windows + Node `v24.16.0` (CI dùng Linux `ubuntu-latest` + Node `22` + PostgreSQL `17`); trên CI cần theo dõi startup timeout của `S2` khi chạy song song hoặc cân nhắc giới hạn concurrency nếu runner thiếu CPU.
+  - `git diff --check` sạch; `git diff origin/main -- server/ client/ docs/api/ HARNESS.md` trống hoàn toàn.
+- **Commits** Nền `origin/main` (`154b711`), nhánh `docs/pa5-tv2-p5-06`: `6afa264` (`brief.md`, mục `96`); mục nhật ký này nằm trong commit riêng tiếp theo trên cùng nhánh.
+
 <a id="p5-07-tv1-97"></a>
 
 ### 97. [TV1 · 18/12/2026 · OpenAI Codex] PA#5 P5-07 — Đồng bộ CI với lệnh local

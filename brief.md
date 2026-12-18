@@ -11876,6 +11876,31 @@ Kiểm tra review của Nhựt trên PR nhé
 Tôi duyệt cả 5 đề xuất trên. Bạn hãy xử lý lỗi xuống dòng Windows, kiểm chứng RED/GREEN, cập nhật mục 95, commit và push lên PR #75, mời Nhựt review lại. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
 ````
 
+
+### 96. [TV2 · 18/12/2026 · Antigravity] PA#5 P5-06 — Chốt test Express và kiểm build
+
+```text
+Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy thực hiện và kiểm chứng thật kỹ Mốc M1 — đầu việc P5-06 (Chốt test Express và kiểm build) theo kế hoạch ke-hoach-PA5/TV2-test-ai-log-dong-goi.md và cấu hình môi trường từ P5-04:
+
+1. Xuất một bản sao sạch từ `origin/main` (ghi rõ SHA đầy đủ) sang thư mục tạm ngoài repo, không làm thay đổi mã nguồn, assertion trong `server/test/`, hợp đồng `docs/api/` hay DB làm việc cũ.
+2. Ghi nhận chính xác phiên bản runtime thực tế trên máy (`node -v`, `npm -v`, phiên bản PostgreSQL 17, OS) và tạo 2 cơ sở dữ liệu tách riêng trên PostgreSQL 17: `gs_test` (chạy HTTP test) và `gs_demo` (chạy seed + smoke).
+3. Chạy sạch phần Back end (Express) theo lockfile:
+   - `npm --prefix server ci --ignore-scripts` (ghi rõ exit code và thời gian).
+   - Chạy `npm --prefix server test` trên `gs_test` (ghi nguyên output thật gồm tổng pass/fail/skip/todo, thời gian, exit code). Nếu gặp lỗi hoặc timeout do môi trường Windows chạy song song, giữ nguyên log thất bại đó rồi đối chứng thêm với `--test-concurrency=4` và ghi rõ khác biệt môi trường để TV1 xử lý trên CI Node 22.
+4. Chạy sạch phần Front end (React/Vite) & kiểm smoke tích hợp:
+   - `npm --prefix client ci` và `npm --prefix client run build` (ghi SHA, số tệp sinh ra trong `client/dist/`, exit code).
+   - Seed `gs_demo` bằng `npm --prefix server run seed` (kiểm tính lũy đẳng 2 lần liên tiếp), khởi động Express (`:3001`) với `JWT_SECRET` tạm sinh ngẫu nhiên và `APP_NOW=` trống, khởi động Vite preview (`:4173`) phục vụ `client/dist/`.
+   - Kiểm smoke trực tiếp qua proxy `:4173`: `GET /` (`200`), `GET /api/services` (`200`, so khớp JSON giữa `:4173` và `:3001`), `GET /api/auth/me` không token (`401`), và `POST /api/auth/login` tài khoản demo `linh` (`200`). Sau đó tắt sạch 2 tiến trình, dọn thư mục tạm và 2 DB tạm (hoặc báo trạng thái dọn dẹp).
+5. Đối chiếu mốc test đỏ của ca R9 từ `AI-LOG.md` mục 71 (`8e97ad5` thêm `R9-reminder-reschedule.test.mjs` → `a8367a6` sửa xanh), xác nhận `git diff -- server/test` trống và không rò rỉ bất kỳ bí mật nào trong log.
+6. Kiểm tra trạng thái PR #74 (`P5-04`): nếu PR #74 chưa merge thì chỉ trả báo cáo kết quả chi tiết sẵn sàng bàn giao cho TV1 làm `P5-07` (chưa commit/push); nếu PR #74 đã merge thì báo để chốt nhánh `docs/pa5-tv2-p5-06`, ghi `brief.md` + `AI-LOG.md` và mở PR.
+```
+
+#### Chốt P5-06 sau khi PR #75 merge
+
+```text
+Nhựt đã merge r á
+```
+
 <a id="p5-07-tv1-97"></a>
 
 ### 97. [TV1 · 18/12/2026 · OpenAI Codex] PA#5 P5-07 — Đồng bộ CI với lệnh local
