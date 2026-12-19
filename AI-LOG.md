@@ -2395,3 +2395,14 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Kiểm YAML, bash -n, ShellCheck mức error và git diff --check. Thiếu actionlint. Tại thời điểm ghi mục này chưa có run Actions cho workflow mới. Xem Checks của PR để đối chiếu runner thực tế.
 - **Human decision** TV1 và Kiệt thống nhất mục 97. TV1 duyệt diff, commit, push và mở PR mời Nhựt review, chưa duyệt merge.
 - **Commits** Nền 154b711. Workflow 6abf3a5, prompt 5853b04. Mục nhật ký nằm trong commit tài liệu riêng tiếp theo.
+
+### P5-08 · [TV3 · 19/12/2026 · Codex] Minh chứng gate đỏ và xanh
+
+- **Tool** Codex, Git, GitHub Actions API và log từng job, Chromium DevTools, Node 22.24.0, npm, Bash và Vite.
+- **Request** Đối chiếu tiêu chí 2 của rubric PA5, lập The gates cho Kiệt review và chụp Actions ở hai mốc. [Prompt P5-08](brief.md#p5-08-tv3)
+- **Changed** Thêm 11 dòng vào [HARNESS.md · The gates](HARNESS.md#2-the-gates) và viết kèm ba khối lệnh nhiều dòng từ workflow. Lưu [ảnh Actions](checks/ci-runs.png) do Chromium chụp trực tiếp, 1465 × 1584 px, đọc được tên repo, ngày, trạng thái và các run #19, #20, #48, #49. [Actions đã lọc](https://github.com/LqHung06/GradStudio/actions?query=actor%3Alecongminhnhut+created%3A2026-11-27..2026-12-03)
+- **Rejected** Không tính các bước bị skip ở #19 hoặc #48 là gate đỏ. #48 thuộc Gate 2 trước khi tách. Lượt kiểm tĩnh đầu trên bản xuất chọn lọc thiếu `BACKEND.md` báo alias theo tài khoản demo, nên không dùng kết quả đó. Xuất lại đầy đủ cùng SHA rồi chạy fixture JSON.
+- **Checked** Bắt đầu từ working tree sạch, HEAD và `origin/main` là `4b9c17fccb54fbf7affc432d190cae98bcfcbcef`. `6abf3a5` là tổ tiên và blob workflow tại hai mốc trùng nhau. Đọc log #19/#20 và #48/#49, so diff các commit sửa. Đọc từng bước [run #148](https://github.com/LqHung06/GradStudio/actions/runs/50440520111), 7/7 job qua, Express 43/43 gồm R9/S2, kiểm tĩnh 155/155, 14 JSON, HTTP PA3 112/112, hồi quy PA3 52/52.
+- **Checked** Trên bản xuất Node 22.24.0, `npm --prefix client ci` exit `0`. Fixture import thiếu, JSON contract sai, conflict marker, JSON seed sai và response mock thiếu trường đều làm đúng bước trả `1`. Sau khi phục hồi các file scratch, năm lượt tương ứng trả `0`. Các lượt đối chứng này không dùng DB. Bằng chứng Express lấy từ Actions trên PostgreSQL 17.12 và nhật ký local đã dẫn.
+- **Checked** `git diff --check` sạch. `git diff -- server/test` trống. `git status --short` chỉ có hai nhật ký, `HARNESS.md` và `checks/ci-runs.png` trong phạm vi P5-08.
+- **Commits** Nền `4b9c17fccb54fbf7affc432d190cae98bcfcbcef`. P5-08 đang ở working tree nhánh `docs/pa5-tv3-p5-08` để review diff.
