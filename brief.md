@@ -12671,3 +12671,11 @@ Giới hạn diff ở phần The gates của PA5 trong HARNESS.md, checks/ci-run
 
 Chạy git diff --check, git diff -- server/test và git status --short. Bàn giao SHA đã kiểm, đường dẫn ảnh, bảng gate, các link đỏ/xanh và danh sách ô còn thiếu để Kiệt mở lại từng nguồn. Gửi mình diff để duyệt trước khi commit, push hoặc mở PR.
 ```
+
+<a id="p5-08-tv3-review-pr78"></a>
+
+#### TV3 · Sửa theo review PR #78
+
+```text
+Sửa theo review của Kiệt
+```
