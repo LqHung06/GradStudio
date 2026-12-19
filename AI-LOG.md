@@ -2378,3 +2378,20 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - **Khác biệt môi trường bàn giao TV1 (`P5-07`):** máy TV2 chạy Windows + Node `v24.16.0` (CI dùng Linux `ubuntu-latest` + Node `22` + PostgreSQL `17`); trên CI cần theo dõi startup timeout của `S2` khi chạy song song hoặc cân nhắc giới hạn concurrency nếu runner thiếu CPU.
   - `git diff --check` sạch; `git diff origin/main -- server/ client/ docs/api/ HARNESS.md` trống hoàn toàn.
 - **Commits** Nền `origin/main` (`154b711`), nhánh `docs/pa5-tv2-p5-06`: `6afa264` (`brief.md`, mục `96`); mục nhật ký này nằm trong commit riêng tiếp theo trên cùng nhánh.
+
+<a id="p5-07-tv1-97"></a>
+
+### 97. [TV1 · 18/12/2026 · OpenAI Codex] PA#5 P5-07 — Đồng bộ CI với lệnh local
+
+- **Tool** OpenAI Codex, Git, GitHub CLI, Docker, Node.js 22.23.5, npm 10.9.9, PostgreSQL 17.12, PyYAML, Bash và ShellCheck.
+- **Request** [Prompt và phê duyệt](brief.md#p5-07-tv1-97) cho khảo sát CI, thiết kế, thử nghiệm cô lập và tích hợp sau P5-05, P5-06.
+- **Accepted** Sau khảo sát trên fcc4c1c, TV1 duyệt chạy mỗi push và PR vào main, chỉ đọc nội dung repo, ghim SHA action, cache theo lockfile, tách kiểm tra PA3 khỏi Express. Khi thiếu cache trong thử nghiệm, TV1 chỉ cho tải gói theo lockfile trong npm ci.
+- **Changed** [Workflow](.github/workflows/ci.yml) thay verify Node 20 bằng năm nhóm, bảy lượt Node 22. Hai matrix format và lint không dừng sớm. HTTP dùng PostgreSQL 17 tạm. Giữ build, contract, hygiene, mock và test PA3. Thêm kiểm tra Git trước khi quét dấu xung đột.
+- **Rejected** Không giới hạn concurrency mặc định. [Kiệt, mục 96](https://github.com/LqHung06/GradStudio/blob/56d4a2c3e9f266a55917ff571ca3dbf084e3406e/AI-LOG.md#L2356) ghi nhận S2 timeout trên Windows Node 24 và đạt khi giới hạn 4, còn Linux Node 22 đạt với lệnh mặc định. Không chấp nhận kết quả hygiene đầu tiên vì Git lỗi thư viện cũng trả mã 1 như khi không có kết quả khớp.
+- **Checked**
+  - Phase 3.3 trên 5a73cdf, bốn gate format và lint đều trả 0 → 1 → 0 khi tạo rồi xóa lỗi có chủ đích trên bản sao. Đối chiếu R9 đỏ 8e97ad5 và sửa a8367a6.
+  - Phase 3.4 trên 154b711 sau PR #75, đối chiếu bàn giao 56d4a2c. Cài sạch từng package bằng npm ci, chỉ server bỏ install scripts. Mô phỏng local đạt format/lint 4/4, HTTP 43/43 gồm S2 và R9, không skip/todo, build 47 file.
+  - Git host không tương thích thư viện container làm archive lỗi. Sau khi dùng Git 2.43.0 cùng thư viện tương thích và chạy lại nhóm contract, đạt 155/155 ví dụ, 14 JSON, 112/112 mock và 52/52 test PA3. Bước hygiene cuối trả 0 trên bản sạch, 1 với marker và 1 với Git giả lỗi.
+  - Kiểm YAML, bash -n, ShellCheck mức error và git diff --check. Thiếu actionlint. Tại thời điểm ghi mục này chưa có run Actions cho workflow mới. Xem Checks của PR để đối chiếu runner thực tế.
+- **Human decision** TV1 và Kiệt thống nhất mục 97. TV1 duyệt diff, commit, push và mở PR mời Nhựt review, chưa duyệt merge.
+- **Commits** Nền 154b711. Workflow 6abf3a5, prompt 5853b04. Mục nhật ký nằm trong commit tài liệu riêng tiếp theo.
