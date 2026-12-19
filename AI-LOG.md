@@ -2395,3 +2395,16 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Kiểm YAML, bash -n, ShellCheck mức error và git diff --check. Thiếu actionlint. Tại thời điểm ghi mục này chưa có run Actions cho workflow mới. Xem Checks của PR để đối chiếu runner thực tế.
 - **Human decision** TV1 và Kiệt thống nhất mục 97. TV1 duyệt diff, commit, push và mở PR mời Nhựt review, chưa duyệt merge.
 - **Commits** Nền 154b711. Workflow 6abf3a5, prompt 5853b04. Mục nhật ký nằm trong commit tài liệu riêng tiếp theo.
+
+<a id="p5-11-tv1-98"></a>
+
+### 98. [TV1 · 19/12/2026 · OpenAI Codex] PA#5 P5-11 — Đồng bộ AGENTS.md với CI
+
+- **Tool** OpenAI Codex, Git, GitHub CLI, Python, markdown-it, PyYAML và Bash.
+- **Request** [Lời TV1 trong brief](brief.md#p5-11-tv1-98). Bàn giao log cho Nhựt, đồng bộ rules sau khi P5-07 được tích hợp và mở PR để Nhựt review.
+- **Accepted** Kế thừa bản nháp 4.3. [Bộ log cho P5-08](https://github.com/LqHung06/GradStudio/pull/78#issuecomment-7861645006) được gửi dạng Base64 trên PR #78. Giải mã từ bình luận và so khớp 16.580 byte với ZIP gốc.
+- **Changed** Rút [AGENTS.md](AGENTS.md) từ 1.516 xuống 499 từ tính cả lệnh. Tách lệnh demo và kiểm thử để tránh seed nhầm DB theo [mục 94](brief.md#p5-04-tv1-94). Ghi LF theo sửa lỗi checkout 7354dfd, bốn lệnh format/lint theo c276bab và CI mỗi push theo 6abf3a5. Giữ phân công, contract trước khi sửa, test đỏ trước triển khai, giới hạn Sandbox, quyền duyệt và quy tắc đặt cọc.
+- **Rejected** Dừng hai lần khi #76 còn mở. Sau khi merge, dùng workflow thực tế để xác định Node 22 và PostgreSQL 17. Mô tả Node 20 ở HARNESS.md dòng 40 thuộc bản cũ, để TV3 cập nhật ở P5-12.
+- **Checked** [CI main tại 4b9c17f](https://github.com/LqHung06/GradStudio/actions/runs/50440520111) đạt 7/7 trước khi sửa rules. Đối chiếu tĩnh 8 lệnh CI và 4 lệnh demo với package scripts, workflow và hướng dẫn chạy sạch. Kiểm Markdown, bash -n, đường dẫn, checksum, git diff --check và diff server/test. Chưa đo thời gian đọc hoặc chạy lại ứng dụng local trong Phase 4.4.
+- **Human decision** TV1 duyệt diff và yêu cầu kiểm tra số tiếp theo, commit, push, mời Nhựt review, chưa merge. Main kết thúc ở mục 97, PR #78 dùng tiêu đề P5-08 không đánh số.
+- **Commits** Nền 4b9c17f. [Rules](https://github.com/LqHung06/GradStudio/commit/60ab324b16dc4131768fc2740d58ca144e8855b2) 60ab324, [brief](https://github.com/LqHung06/GradStudio/commit/6d9d35047a9991b8a5926b5ed06271119e80b520) 6d9d350. Mục AI-LOG được ghi trong commit tài liệu kế tiếp.
