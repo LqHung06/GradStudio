@@ -85,6 +85,117 @@ reset seed trước từng file độc lập rồi kiểm HTTP bằng `--only <f
 
 ## PA#5
 
+### 2. The gates
+
+Bản đối chiếu là [`4b9c17fccb54fbf7affc432d190cae98bcfcbcef`](https://github.com/LqHung06/GradStudio/commit/4b9c17fccb54fbf7affc432d190cae98bcfcbcef) sau [PR #76](https://github.com/LqHung06/GradStudio/pull/76). Workflow tại SHA này khớp commit P5-07 [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b). [Actions #148](https://github.com/LqHung06/GradStudio/actions/runs/50440520111) chạy khi push vào `main` ngày 19/12/2026, đạt 7/7 job trên Ubuntu với Node 22.24.0. Job Express dùng PostgreSQL 17.12. [Workflow ở SHA đã kiểm](https://github.com/LqHung06/GradStudio/blob/4b9c17fccb54fbf7affc432d190cae98bcfcbcef/.github/workflows/ci.yml)
+
+CI chạy trên mỗi push và khi có PR vào `main`. Các bước cài từ gốc repo là `npm --prefix server ci --ignore-scripts` và `npm --prefix client ci`. Khi chạy Express, đặt `DATABASE_URL` trỏ vào PostgreSQL 17 test riêng. Hai lệnh format, hai lệnh lint, HTTP và build có job riêng. Năm bước còn lại nằm trong job `Contracts, hygiene and legacy PA3`.
+
+| Gate | Công cụ và mục tiêu | Lệnh từ gốc repo | Nơi chạy | Commit thêm gate và đưa vào CI | Đỏ và bước báo lỗi | Commit sửa hoặc cách khôi phục | Xanh đã kiểm |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Formatter server | Prettier 3.10.3 · Kiểm định dạng mã, test và cấu hình server | `npm --prefix server run format:check` | Local · CI `Formatter / server` | [`c276bab`](https://github.com/LqHung06/GradStudio/commit/c276bab30b96c0dc991a3eb2e7f322984afa5bec) · CI [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) | Local trước format, 38 file lệch, exit `1`. [Log local Phase 2.8 và 3.3](#log-local-formatter-và-eslint). [AI-LOG §95](https://github.com/LqHung06/GradStudio/blob/4b9c17fccb54fbf7affc432d190cae98bcfcbcef/AI-LOG.md#L2333-L2337). Ca CRLF gây 54 lỗi tại [`5a73cdf`](https://github.com/LqHung06/GradStudio/commit/5a73cdf45ae7e79441996f83c23bb8c09c512b2f). [Review #75](https://github.com/LqHung06/GradStudio/pull/75#pullrequestreview-6412670331) | [`f4f4992`](https://github.com/LqHung06/GradStudio/commit/f4f4992be098ff197640bde581fc7496785d89e6) format mã/test. [`7354dfd`](https://github.com/LqHung06/GradStudio/commit/7354dfd5886f84dba900d3ce5c97d41353e383b1) giữ LF khi checkout. | [#148 bước 6](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436345#step:6:1) · [Kiểm lại trên Windows](https://github.com/LqHung06/GradStudio/pull/75#pullrequestreview-6413529714) |
+| Formatter client | Prettier 3.10.3 · Kiểm định dạng JS/JSX, CSS, HTML và cấu hình client | `npm --prefix client run format:check` | Local · CI `Formatter / client` | [`c276bab`](https://github.com/LqHung06/GradStudio/commit/c276bab30b96c0dc991a3eb2e7f322984afa5bec) · CI [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) | Local trước format, 40 file lệch, exit `1`. [Log local Phase 2.8 và 3.3](#log-local-formatter-và-eslint). [AI-LOG §95](https://github.com/LqHung06/GradStudio/blob/4b9c17fccb54fbf7affc432d190cae98bcfcbcef/AI-LOG.md#L2333-L2337). Ca CRLF gây 64 lỗi tại [`5a73cdf`](https://github.com/LqHung06/GradStudio/commit/5a73cdf45ae7e79441996f83c23bb8c09c512b2f). [Review #75](https://github.com/LqHung06/GradStudio/pull/75#pullrequestreview-6412670331) | [`f4f4992`](https://github.com/LqHung06/GradStudio/commit/f4f4992be098ff197640bde581fc7496785d89e6) và [`cb4c7fb`](https://github.com/LqHung06/GradStudio/commit/cb4c7fb32a44abca0e6a1d2ccf8204a05b55c5e1) format mã và CSS. [`7354dfd`](https://github.com/LqHung06/GradStudio/commit/7354dfd5886f84dba900d3ce5c97d41353e383b1) giữ LF khi checkout. | [#148 bước 6](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436280#step:6:1) · [Kiểm lại trên Windows](https://github.com/LqHung06/GradStudio/pull/75#pullrequestreview-6413529714) |
+| ESLint server | ESLint 10 · Kiểm mã và test server, cảnh báo cũng làm gate đỏ | `npm --prefix server run lint` | Local · CI `ESLint / server` | [`c276bab`](https://github.com/LqHung06/GradStudio/commit/c276bab30b96c0dc991a3eb2e7f322984afa5bec) · CI [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) | Local trước sửa lint, `no-unused-vars` tại `server/src/errors.mjs`, 1 lỗi, exit `1`. [Log local Phase 2.8 và 3.3](#log-local-formatter-và-eslint). [AI-LOG §95](https://github.com/LqHung06/GradStudio/blob/4b9c17fccb54fbf7affc432d190cae98bcfcbcef/AI-LOG.md#L2333-L2337) | [`a20f15f`](https://github.com/LqHung06/GradStudio/commit/a20f15f4b475d133ae8b994f91bf05c0a4dc4777) giữ chữ ký middleware và chuyển tiếp lỗi khi đã gửi header. | [#148 bước 6](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436215#step:6:1) |
+| ESLint client | ESLint 10 và React Hooks · Kiểm JS/JSX, cấu hình và dependency của hook | `npm --prefix client run lint` | Local · CI `ESLint / client` | [`c276bab`](https://github.com/LqHung06/GradStudio/commit/c276bab30b96c0dc991a3eb2e7f322984afa5bec) · CI [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) | Local trước sửa lint, `no-useless-assignment`, `preserve-caught-error` và 7 cảnh báo dependency của hook. Exit `1`. [Log local Phase 2.8 và 3.3](#log-local-formatter-và-eslint). [AI-LOG §95](https://github.com/LqHung06/GradStudio/blob/4b9c17fccb54fbf7affc432d190cae98bcfcbcef/AI-LOG.md#L2333-L2337) | [`a20f15f`](https://github.com/LqHung06/GradStudio/commit/a20f15f4b475d133ae8b994f91bf05c0a4dc4777) sửa hai lỗi và các dependency. | [#148 bước 6](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436278#step:6:1) |
+| Express HTTP | Node test runner và PostgreSQL 17 · Kiểm request qua Express trên DB test riêng | `npm --prefix server test` | Local · CI `Express HTTP tests` | [`c7cc6ea`](https://github.com/LqHung06/GradStudio/commit/c7cc6ea44147f446e13086c08e9c6439a9d5c3e9) thêm script, [`3413322`](https://github.com/LqHung06/GradStudio/commit/3413322b31b17c80768bf5a2488fd2cfe596c576) thêm ca HTTP R1. CI [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) | Local, ba ca đổi lịch tái hiện nhắc cũ vẫn gửi. Commit [`8e97ad5`](https://github.com/LqHung06/GradStudio/commit/8e97ad5ebba7f2e48f89c25023404f21fb1a3cf8) thêm `R9-reminder-reschedule.test.mjs`. [Review #55](https://github.com/LqHung06/GradStudio/pull/55#pullrequestreview-6216332231) ghi nhận lượt đỏ trên SHA này. [AI-LOG §71](https://github.com/LqHung06/GradStudio/blob/4b9c17fccb54fbf7affc432d190cae98bcfcbcef/AI-LOG.md#L1794-L1801) | [`a8367a6`](https://github.com/LqHung06/GradStudio/commit/a8367a69a71fbfa2270457ad4aed3f15b5f5512e) sửa `dispatch.mjs` và `service.mjs` để hủy nhắc cũ trước SMTP khi đổi lịch. [`1e707e3`](https://github.com/LqHung06/GradStudio/commit/1e707e31ea7bc306c3584a81724029b8b1dcd5d1) ghi nhật ký. Trên SHA này, cả ba ca qua ở lượt đối chứng local. [Review #55](https://github.com/LqHung06/GradStudio/pull/55#pullrequestreview-6216332231) | [#148 bước 6](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436077#step:6:1) · 43/43, gồm R9 và S2, 0 skip/todo. |
+| Client production build | Vite · Build React thành `client/dist/` từ lockfile | `npm --prefix client run build` | Local · CI `Client production build` | [`88f023d`](https://github.com/LqHung06/GradStudio/commit/88f023d65c53e22f272978215fec931dd456907d) chốt `vite build`. CI PA3 [`18e8aeb`](https://github.com/LqHung06/GradStudio/commit/18e8aeb22adb511a3cb3aa7b1428f7fdeebc844f), job PA5 [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) | Local tại `4b9c17f`. Build báo `Could not resolve "./p508-missing-module.jsx" from "src/main.jsx"`, exit `1`. [Đối chứng P5-08](#đối-chứng-local-p5-08) | Khôi phục bản sao tại `4b9c17f`, exit `0`. | [#148 bước 5](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436375#step:5:1) · Vite 7.3.7, 1,24 giây. |
+| Contract hiện hành | Contract checker · Kiểm tĩnh cấu trúc ví dụ, JSON, alias và độ phủ | `node tools/contract-check.mjs --validate-only` | Local · CI job gộp bước 4 | [`2abb8f4`](https://github.com/LqHung06/GradStudio/commit/2abb8f44dace3e16c4d90876a7d826b61b44a233) thêm chế độ tĩnh. CI [`f7cee23`](https://github.com/LqHung06/GradStudio/commit/f7cee234ea4d35f9103081128f88a91ae2896cfe), giữ tại [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) | Local tại `4b9c17f`. Ví dụ dịch vụ ở `02-catalog.md:26` có JSON sai. 154/155, exit `1`. [Đối chứng P5-08](#đối-chứng-local-p5-08) · [6 fixture PA4](https://github.com/LqHung06/GradStudio/blob/42a479d802576c82d17568132e5fbb8e527900df/AI-LOG.md#L1356-L1369) | Khôi phục bản sao tại `4b9c17f`, exit `0`. | [Actions #49, bước 5](https://github.com/LqHung06/GradStudio/actions/runs/47138000914/job/144365326556#step:5:1) 143/143 · [#148 bước 4](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436315#step:4:1) 155/155. |
+| Repo hygiene | Git · Chặn dấu xung đột còn sót trong file theo pathspec workflow | [Khối Repo hygiene](#repo-hygiene) | Local · CI job gộp bước 5 | CI PA3 [`18e8aeb`](https://github.com/LqHung06/GradStudio/commit/18e8aeb22adb511a3cb3aa7b1428f7fdeebc844f). PA5 [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) kiểm Git và chặn lỗi khi quét. | Local tại `4b9c17f`. Marker trong `FRONTEND.md:172` làm hiện `Found unresolved conflict markers`, exit `1`. [Đối chứng P5-08](#đối-chứng-local-p5-08) · [AI-LOG §97](https://github.com/LqHung06/GradStudio/blob/4b9c17fccb54fbf7affc432d190cae98bcfcbcef/AI-LOG.md#L2391-L2395) | Khôi phục bản sao tại `4b9c17f`, exit `0`. | [#148 bước 5](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436315#step:5:1) |
+| PA3 · Cú pháp và seed JSON | Node `--check` và `JSON.parse` · Kiểm module mock/tools và seed JSON | [Khối cú pháp và seed](#cú-pháp-và-seed-json-pa3) | Local · CI job gộp bước 6 | CI PA3 [`18e8aeb`](https://github.com/LqHung06/GradStudio/commit/18e8aeb22adb511a3cb3aa7b1428f7fdeebc844f), giữ tại [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) | Local tại `4b9c17f`. Dữ liệu sau JSON trong `mock/data/extras.json` gây `SyntaxError`, exit `1`. [Đối chứng P5-08](#đối-chứng-local-p5-08) | Khôi phục bản sao tại `4b9c17f`, exit `0`. | [#148 bước 6](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436315#step:6:1) · Parse đủ 14 JSON. |
+| PA3 · HTTP với contract đã nộp | Node mock và contract checker · Kiểm status và trường response theo snapshot `2526dc5` | [Khối HTTP PA3](#http-pa3-với-contract-đã-nộp) | Local · CI job gộp bước 7 | [`5577bcd`](https://github.com/LqHung06/GradStudio/commit/5577bcdd8c3cc8bf139ccec7808d75cf6f276b70) thêm checker. CI PA3 [`18e8aeb`](https://github.com/LqHung06/GradStudio/commit/18e8aeb22adb511a3cb3aa7b1428f7fdeebc844f), ghim snapshot tại [`f7cee23`](https://github.com/LqHung06/GradStudio/commit/f7cee234ea4d35f9103081128f88a91ae2896cfe), giữ tại [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) | Local tại `4b9c17f`. Response dịch vụ thiếu trường `services`, 111/112, exit `1`. [Đối chứng P5-08](#đối-chứng-local-p5-08) | Fixture khôi phục, exit `0`. Lỗi ghép nhầm contract của [Actions #48](https://github.com/LqHung06/GradStudio/actions/runs/47135936771/job/144357916448#step:5:1) được sửa tại [`2abb8f4`](https://github.com/LqHung06/GradStudio/commit/2abb8f44dace3e16c4d90876a7d826b61b44a233) và [`f7cee23`](https://github.com/LqHung06/GradStudio/commit/f7cee234ea4d35f9103081128f88a91ae2896cfe). | [Actions #49, bước 6](https://github.com/LqHung06/GradStudio/actions/runs/47138000914/job/144365326556#step:6:1) 112/112 · [#148 bước 7](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436315#step:7:1) 112/112. |
+| PA3 · Hồi quy nghiệp vụ | Node test runner trên mock PA3 · Kiểm các bộ TV1, TV2 và TV3 | `node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs` | Local · CI job gộp bước 8 | CI PA3 [`18e8aeb`](https://github.com/LqHung06/GradStudio/commit/18e8aeb22adb511a3cb3aa7b1428f7fdeebc844f), thêm bộ nhắc lịch tại [`7437699`](https://github.com/LqHung06/GradStudio/commit/7437699f8ecfee9790a7391ca8015fab5802a012) và QA9 tại [`64ff752`](https://github.com/LqHung06/GradStudio/commit/64ff75279cf8fb58130fab7f71494710baea6c2a). Giữ tại [`6abf3a5`](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b). | Gate 3 ở [Actions #19](https://github.com/LqHung06/GradStudio/actions/runs/46009173401/job/140539956111) · [`700ebab`](https://github.com/LqHung06/GradStudio/commit/700ebabbb13ae8fa82d266968a5aa9c0db6980c4). Ca ID nhắc lịch nhận `400 VALIDATION` vì fixture thiếu `editorId`. 36/37, exit `1`. | [`c5dead9`](https://github.com/LqHung06/GradStudio/commit/c5dead9f9ec1369782460ed9157a89d1a9e7c6c1) thêm `editorId` vào fixture. | [Actions #20](https://github.com/LqHung06/GradStudio/actions/runs/46009477919/job/140541012677) 37/37 theo lệnh PA3 lúc đó · [#148 bước 8](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436315#step:8:1) 52/52. |
+
+#### Các run đỏ và xanh qua từng mốc
+
+- PA3, ngày 27/11. [Actions #19](https://github.com/LqHung06/GradStudio/actions/runs/46009173401/job/140539956111) dừng ở `Business rules regression tests`. Build và hygiene bị bỏ qua trong run đó. Trên [`c5dead9`](https://github.com/LqHung06/GradStudio/commit/c5dead9f9ec1369782460ed9157a89d1a9e7c6c1), [Actions #20](https://github.com/LqHung06/GradStudio/actions/runs/46009477919/job/140541012677) chạy cùng lệnh Gate 3 và đạt 37/37.
+- PA4, ngày 03/12. [PR #45](https://github.com/LqHung06/GradStudio/pull/45) gửi contract PA4 đến mock PA3 ở Gate 2. [Actions #48](https://github.com/LqHung06/GradStudio/actions/runs/47135936771/job/144357916448#step:5:1) trên [`61c3a3a`](https://github.com/LqHung06/GradStudio/commit/61c3a3a89f5bb305bd9d65dc58926f4a79cb412c) báo 130/143 ví dụ, 13 FAIL, exit `1`. Ví dụ hội thoại còn `scheduled` khi contract yêu cầu `consulting`, và một yêu cầu tạo booking trả `201` thay vì `409`. [`2abb8f4`](https://github.com/LqHung06/GradStudio/commit/2abb8f44dace3e16c4d90876a7d826b61b44a233) sửa checker, [`f7cee23`](https://github.com/LqHung06/GradStudio/commit/f7cee234ea4d35f9103081128f88a91ae2896cfe) đổi workflow để kiểm tĩnh PA4 và chạy HTTP riêng với contract PA3 đã nộp. [`289443b`](https://github.com/LqHung06/GradStudio/commit/289443b06ad59c628fd051018bceef2d20d78f6c) sửa hướng dẫn, [`42a479d`](https://github.com/LqHung06/GradStudio/commit/42a479d802576c82d17568132e5fbb8e527900df) ghi nhật ký. [Actions #49, bước 5](https://github.com/LqHung06/GradStudio/actions/runs/47138000914/job/144365326556#step:5:1) và [Actions #49, bước 6](https://github.com/LqHung06/GradStudio/actions/runs/47138000914/job/144365326556#step:6:1) xác nhận hai bước mới đạt 143/143 và 112/112. Run #48 là lỗi của Gate 2 trước khi tách.
+- PA5. [AI-LOG §95](https://github.com/LqHung06/GradStudio/blob/4b9c17fccb54fbf7affc432d190cae98bcfcbcef/AI-LOG.md#L2333-L2337) ghi bốn lượt format/lint local exit `1` trước sửa và exit `0` sau tích hợp. [Bàn giao P5-06](https://github.com/LqHung06/GradStudio/blob/56d4a2c3e9f266a55917ff571ca3dbf084e3406e/AI-LOG.md#L2366-L2378) giữ kết quả Windows mặc định 42/43 với S2 timeout, và 43/43 khi giới hạn concurrency còn 4. Run #148 chạy lệnh mặc định trên Linux và qua S2. Ca Windows ghi nhận khác biệt môi trường, còn lỗi nghiệp vụ R9 có bằng chứng local riêng tại [`8e97ad5`](https://github.com/LqHung06/GradStudio/commit/8e97ad5ebba7f2e48f89c25023404f21fb1a3cf8). [AI-LOG §97](https://github.com/LqHung06/GradStudio/blob/4b9c17fccb54fbf7affc432d190cae98bcfcbcef/AI-LOG.md#L2391-L2395)
+
+[![Trang Actions của LqHung06/GradStudio hiển thị run PA3 #19 đỏ và PA4 #48 đỏ, #49 xanh](checks/ci-runs.png)](https://github.com/LqHung06/GradStudio/actions?query=actor%3Alecongminhnhut+created%3A2026-11-27..2026-12-03)
+
+Ảnh chụp toàn trang Actions công khai ngày 19/12/2026. Bộ lọc là `actor:lecongminhnhut created:2026-11-27..2026-12-03`. Ảnh hiển thị tên repo `LqHung06/GradStudio`, ngày, trạng thái và số run. [Actions đã lọc](https://github.com/LqHung06/GradStudio/actions?query=actor%3Alecongminhnhut+created%3A2026-11-27..2026-12-03)
+
+#### Đối chứng local P5-08
+
+Các ca dưới đây chạy ở bản xuất riêng từ `4b9c17fccb54fbf7affc432d190cae98bcfcbcef`, Node `v22.24.0` trên Windows. Client cài bằng `npm --prefix client ci`. Các lệnh dùng đúng bước trong bảng. Fixture chỉ được đặt vào bản sao và được khôi phục sau mỗi ca. CI #148 cung cấp bằng chứng xanh phía runner.
+
+| Bước chạy | Thay đổi trong bản sao | Lỗi thực tế | Sau khôi phục |
+| --- | --- | --- | --- |
+| Client production build | Import `./p508-missing-module.jsx` trong `client/src/main.jsx` | `Could not resolve "./p508-missing-module.jsx" from "src/main.jsx"`, exit `1` | Vite build exit `0` |
+| Validate current API contract examples | Chèn `@` vào JSON response mẫu `GET /api/services` trong `02-catalog.md` | `FAIL 02-catalog.md:26`, 154/155 ví dụ hợp lệ, exit `1` | 155/155, exit `0` |
+| Reject conflict markers | Thêm marker `<<<<<<< P5-08-fixture` vào `FRONTEND.md` | `FRONTEND.md:172` và `Found unresolved conflict markers`, exit `1` | Exit `0` |
+| Legacy PA3 - syntax and seed JSON | Thêm nội dung sau JSON hợp lệ trong `mock/data/extras.json` | `SyntaxError: Unexpected non-whitespace character after JSON`, exit `1` | Parse đủ 14 JSON, exit `0` |
+| Legacy PA3 - compatibility with the submitted contract | Đổi khóa response dịch vụ từ `services` thành `serviceList` trong route mock của bản sao | 111/112 ví dụ, 1 FAIL, exit `1` | 112/112, exit `0` |
+
+Lịch sử `ci.yml` đã rà có ba run thất bại (#19, #48 và #50). Các lỗi fixture ở bảng đối chứng là lượt local của P5-08, cùng SHA nền và không có commit sửa riêng.
+
+#### Log local formatter và ESLint
+
+`PR78-Formatter-ESLint.zip` có `exit-codes.tsv`, stdout/stderr cho 20 lượt, trích đoạn lệnh Docker và `SHA256SUMS`. SHA-256 của ZIP là `ccf88c096aa3aef37937a226d25bec16d178f1c66ee9b76f03aaee4ede41ab1e`. Đã kiểm đủ 44 checksum nội bộ và đối chiếu lệnh, mã thoát của cả 20 dòng với hai `run-extract.log`. [Bộ log Hưng bàn giao](https://github.com/LqHung06/GradStudio/pull/78#issuecomment-7861645006)
+
+- Phase 2.8 có 8 lượt trên bản sao từ [`e27926f`](https://github.com/LqHung06/GradStudio/commit/e27926f5fb183fd448b326c1acd461c0f6a65da0) đã áp cấu hình kiểm tra. Bốn lệnh formatter/ESLint ở bảng đều trả `1` trước khi áp sửa tương ứng và `0` trên bản tích hợp. Formatter báo 38 file server và 40 file client. ESLint báo 1 lỗi server, 2 lỗi và 7 cảnh báo client.
+- Phase 3.3 có 12 lượt trên bản sao từ [`5a73cdf`](https://github.com/LqHung06/GradStudio/commit/5a73cdf45ae7e79441996f83c23bb8c09c512b2f). Bốn lệnh đều trả `0 → 1 → 0` khi tạo rồi xóa `ciProbe.mjs` ở server hoặc `ciProbe.js` ở client. Prettier báo lỗi định dạng, ESLint báo biến `unusedCiProbe` không dùng. [Lượt xanh riêng trên Actions #148](https://github.com/LqHung06/GradStudio/actions/runs/50440520111)
+
+#### Nguồn đối chiếu R9
+
+Kiệt xác nhận lượt local ngày 07/12 còn bản tóm tắt ở AI-LOG §71 và review PR #55. TAP stdout, lệnh cụ thể và mã thoát gốc của lượt đó không được lưu. Lượt P5-06 trên `154b711` đạt 43/43 với `--test-concurrency=4`, exit `0`. Actions #148 đạt 43/43, gồm R9, với lệnh mặc định. [Xác nhận của Kiệt](https://github.com/LqHung06/GradStudio/pull/78#issuecomment-7865434445) · [AI-LOG §71](https://github.com/LqHung06/GradStudio/blob/1e707e31ea7bc306c3584a81724029b8b1dcd5d1/AI-LOG.md#L1794-L1801) · [Review #55](https://github.com/LqHung06/GradStudio/pull/55#pullrequestreview-6216332231) · [P5-06 · AI-LOG §96](https://github.com/LqHung06/GradStudio/blob/56d4a2c3e9f266a55917ff571ca3dbf084e3406e/AI-LOG.md#L2366-L2378) · [Actions #148, bước 6](https://github.com/LqHung06/GradStudio/actions/runs/50440520111/job/155635436077#step:6:1)
+
+#### Các bước nhiều dòng trong workflow
+
+Chạy các khối sau từ gốc repo với Bash, dùng tùy chọn `-e -o pipefail` như GitHub Actions.
+
+##### Repo hygiene
+
+```bash
+# A broken Git executable can also return the no-match status (1).
+git rev-parse --verify HEAD > /dev/null
+if git grep -nE '^(<<<<<<<|=======$|>>>>>>>)' -- client server docs mock tools '*.md' '*.yml' '*.yaml'; then
+  echo "Found unresolved conflict markers" >&2
+  exit 1
+else
+  rc=$?
+  if [ "$rc" -ne 1 ]; then exit "$rc"; fi
+fi
+```
+
+##### Cú pháp và seed JSON PA3
+
+```bash
+for f in mock/server.mjs mock/lib/*.mjs mock/routes/*.mjs tools/*.mjs; do
+  node --check "$f"
+done
+node -e '
+  const fs = require("node:fs");
+  const files = fs.readdirSync("mock/data").filter(f => f.endsWith(".json")).sort();
+  for (const f of files) JSON.parse(fs.readFileSync("mock/data/" + f, "utf8"));
+  console.log("Parsed", files.length, "seed JSON files");
+'
+```
+
+##### HTTP PA3 với contract đã nộp
+
+```bash
+export PA3_CONTRACT_REF=2526dc5c8893594005294b56ff9b0cdccad6d678
+contract_dir="$(mktemp -d)"
+git archive "$PA3_CONTRACT_REF" docs/api FRONTEND.md | tar -x -C "$contract_dir"
+PORT=3001 MOCK_MODE=normal node mock/server.mjs &
+mock_pid=$!
+trap 'kill "$mock_pid" 2>/dev/null || true; rm -rf -- "$contract_dir"' EXIT
+node -e '
+  (async () => {
+    for (let i = 0; i < 30; i++) {
+      const res = await fetch("http://127.0.0.1:3001/api/services", {
+        signal: AbortSignal.timeout(1000)
+      }).catch(() => null);
+      if (res?.ok) return;
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    throw new Error("PA3 mock did not become ready");
+  })();
+'
+node tools/contract-check.mjs --base http://127.0.0.1:3001 --repo "$contract_dir"
+```
+
 ### 4. Rules file timeline
 
 | Ngày | Mốc | Tác giả | SHA | Quy tắc thêm, sửa hoặc bỏ | Lý do và nguồn đối chứng |

@@ -12628,3 +12628,54 @@ Tôi duyệt cả 3 bộ nháp A1, A2 và A3. Bạn hãy kiểm tra lại bàn g
 ````text
 Tôi duyệt kết quả Phase 3.4 và cả 3 đề xuất trên. Đã thống nhất mục 97 với Kiệt. Bạn hãy tích hợp nhật ký, commit, push và mở PR P5-07 mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
 ````
+
+<a id="p5-08-tv3"></a>
+
+### P5-08 · [TV3 · 19/12/2026 · Codex] Minh chứng gate đỏ và xanh
+
+```text
+# GradStudio PA#5 · P5-08 · Gom minh chứng gate đỏ và xanh
+
+Mình là Lê Công Minh Nhựt, MSSV 24120211, TV3 GradStudio. Hãy thực hiện P5-08 theo kế hoạch TV3 và tiêu chí 2 của rubric PA5. TV2 Đặng Hoàng Tuấn Kiệt review. Hạn nội bộ là 22:00 ngày 20/12/2026, giờ Việt Nam.
+
+## 1. Chốt SHA và nguồn đối chiếu
+
+Đọc AGENTS.md, mục P5-08 trong ../ke-hoach-PA5/TV3-harness-minh-chung-tu-cham.md, rubric PA5, HARNESS.md, .github/workflows/ci.yml và AI-LOG.md mục 95–97.
+
+Kiểm working tree, ghi SHA đầy đủ của bản dùng để đối chiếu và xác nhận SHA đó đã chứa workflow P5-07. Mốc tham chiếu là 4b9c17f sau PR #76, với run Actions #148 (run ID 50440520111). Dùng git log và git show để kiểm diff của từng commit được dẫn.
+
+## 2. Lập bảng The gates cho PA5
+
+Mỗi gate có một dòng gồm mục tiêu, công cụ, lệnh chạy từ gốc repo, nơi chạy, SHA thêm gate, SHA đưa vào CI nếu khác, run hoặc SHA đỏ, bước báo lỗi, commit sửa và run xanh nếu có.
+
+Đối chiếu đủ formatter và ESLint cho cả server lẫn client, Express HTTP tests, client production build, contract hiện hành, repo hygiene và các bước hồi quy PA3 trong job Contracts, hygiene and legacy PA3. Dùng đúng lệnh trong workflow. Với job gộp, đọc kết quả đến từng bước trước khi gắn bằng chứng cho gate tương ứng.
+
+## 3. Kiểm bằng chứng đỏ và xanh
+
+- PA3 · Mở run #19 (ID 46009173401, SHA 700ebab). Xác nhận bước Business rules regression tests báo lỗi và tra lượt sửa tương ứng.
+- PA4 · Mở PR #45. Đối chiếu Gate 2 đỏ tại 61c3a3a (run ID 47135936771) với lượt xanh tại 42a479d (run ID 47138000914). Đọc diff để xác định commit nào thực sự sửa checker hoặc workflow.
+- PA5 · Đối chiếu mục 95 và 97 với log Hưng bàn giao cho formatter/ESLint. Kiểm c276bab để tìm commit thêm cấu hình và 6abf3a5 để xác định lúc đưa các lệnh vào CI. Với Express, đối chiếu log Kiệt bàn giao ở mục 96, ca R9 đỏ 8e97ad5 và bản sửa a8367a6. Mở run #148 để đối chiếu từng job trên bản đã tích hợp.
+
+Ghi rõ nguồn nào là GitHub Actions và nguồn nào là lượt chạy local. Chỉ tính bằng chứng đỏ khi bước gate thực sự chạy và báo lỗi đúng mục tiêu. Với ô còn thiếu, ghi chính xác bằng chứng thiếu và nguồn cần Kiệt hoặc Hưng cung cấp. Nếu cần chạy đối chứng, dùng bản sao sạch, Node 22, PostgreSQL 17 với DB test riêng và lệnh cài từ lockfile theo workflow. Lưu lệnh, SHA, thông báo lỗi và exit code thực tế.
+
+## 4. Chụp ảnh Actions thật
+
+Mở Actions của LqHung06/GradStudio và lọc:
+actor:lecongminhnhut created:2026-11-27..2026-12-03
+
+Chụp toàn trang để thấy run PA3 #19 và cặp PA4 #48 đỏ → #49 xanh. Kiểm ảnh đủ rõ để đọc tên repo, ngày, trạng thái và số run. Lưu tại checks/ci-runs.png. Gắn ảnh và permalink các run trong HARNESS.md, kèm link run PA5 #148. Nếu phiên làm việc thiếu quyền chụp ảnh, ghi đúng phần còn thiếu và đưa Nhựt bộ lọc cùng link để chụp từ GitHub.
+
+## 5. Bàn giao cho Kiệt review
+
+Giới hạn diff ở phần The gates của PA5 trong HARNESS.md, checks/ci-runs.png và mục PA#5 trong brief.md, AI-LOG.md. Ghi prompt đã dùng nguyên văn vào brief.md. Ghi Tool, Request, Changed, Rejected, Checked và Commits theo việc thực tế vào AI-LOG.md. Lượt chạy từ tag final và checks/gates-final.txt thuộc P5-17.
+
+Chạy git diff --check, git diff -- server/test và git status --short. Bàn giao SHA đã kiểm, đường dẫn ảnh, bảng gate, các link đỏ/xanh và danh sách ô còn thiếu để Kiệt mở lại từng nguồn. Gửi mình diff để duyệt trước khi commit, push hoặc mở PR.
+```
+
+<a id="p5-08-tv3-review-pr78"></a>
+
+#### TV3 · Sửa theo review PR #78
+
+```text
+Sửa theo review của Kiệt
+```
