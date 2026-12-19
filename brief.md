@@ -12628,3 +12628,29 @@ Tôi duyệt cả 3 bộ nháp A1, A2 và A3. Bạn hãy kiểm tra lại bàn g
 ````text
 Tôi duyệt kết quả Phase 3.4 và cả 3 đề xuất trên. Đã thống nhất mục 97 với Kiệt. Bạn hãy tích hợp nhật ký, commit, push và mở PR P5-07 mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
 ````
+
+<a id="p5-11-tv1-98"></a>
+
+### 98. [TV1 · 19/12/2026 · OpenAI Codex] PA#5 P5-11 — Đồng bộ AGENTS.md với CI
+
+Các lượt yêu cầu và phê duyệt của TV1 cho Phase 4.4 theo thứ tự thực hiện.
+
+```text
+Tôi duyệt cả 3 bộ nháp trên. Bạn hãy soạn prompt P5-11 Phase 4.4 theo khung 7 phần, ngắn gọn nhưng đầy đủ, có điều kiện chờ PR #76 merge trước khi tích hợp AGENTS.md. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-11 Phase 4.4 theo đúng khung 7 phần, kiểm tra PR #76 trước khi tích hợp AGENTS.md. Xong dừng báo cáo ngắn gọn để tôi review diff, chưa commit, push hay mở PR nhé.
+```
+
+```text
+Tiếp tục Phase 4.4 theo prompt đã duyệt nhé
+```
+
+```text
+Tôi duyệt bộ evidence trên. Bạn hãy gửi cho Nhựt ở PR #78 kèm lời nhắn đã đề xuất, sau đó tiếp tục P5-11 Phase 4.4 theo prompt đã duyệt. Xong dừng để tôi review diff, chưa commit, push hay mở PR nhé.
+```
+
+```text
+Tôi duyệt kết quả Phase 4.4 và cả 3 đề xuất trên. Bạn hãy kiểm tra số mục nhật ký tiếp theo, tích hợp nhật ký, commit, push và mở PR P5-11 mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
+```
