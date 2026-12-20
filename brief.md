@@ -12810,3 +12810,11 @@ có, nhưng tôi tưởng human gates của Hưng làm mới đúng, chưa hiể
 ```text
 Hưng đã review r, đọc rồi fix tiếp
 ```
+
+<a id="p5-10-tv2-review-pr82-r2"></a>
+
+#### TV2 · Sửa lượt 2 theo review PR #82 (`20/12/2026`)
+
+```text
+FIx tiếp cía PR của t đi,
+```
