@@ -12706,6 +12706,28 @@ Tôi duyệt bộ evidence trên. Bạn hãy gửi cho Nhựt ở PR #78 kèm l�
 Tôi duyệt kết quả Phase 4.4 và cả 3 đề xuất trên. Bạn hãy kiểm tra số mục nhật ký tiếp theo, tích hợp nhật ký, commit, push và mở PR P5-11 mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
 ```
 
+<a id="tv1-98-review"></a>
+
+#### 19–20/12/2026 · Đồng bộ và sửa theo review #79
+
+[Nhật ký mục 98](AI-LOG.md#p5-11-tv1-98)
+
+```text
+Tôi duyệt cả 3 đề xuất trên. Bạn hãy gửi A1 cho Kiệt và A2 cho Nhựt kèm lời nhắn đã đề xuất. Kiểm tra lại PR #78, nếu đã merge thì xử lý conflict trên #79, commit, push và theo dõi CI. Chưa merge #79 nhé.
+```
+
+```text
+Bạn kiểm tra lại PR #78 nhé, nếu đã merge thì xử lý conflict trên PR #79, giữ nguyên P5-08 của Nhựt và mục 98 của tôi, commit, push và theo dõi CI rồi báo cáo ngắn gọn, chưa merge #79 nhé.
+```
+
+```text
+Bạn rà soát review của Nhựt và tiến hành sửa đồng thời reivew PR mới của Nhựt nhé
+```
+
+```text
+Tôi duyệt cả 3 đề xuất trên. Bạn hãy commit và push bản sửa #79, mời Nhựt review lại, approve #80 kèm góp ý nhỏ. Bảo toàn diff A1.1, theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
+```
+
 <a id="p5-09-tv3"></a>
 
 ### P5-09 · [TV3 · 20/12/2026 · Codex] Self-review
@@ -12817,6 +12839,230 @@ Hưng đã review r, đọc rồi fix tiếp
 
 ```text
 FIx tiếp cía PR của t đi,
+```
+
+<a id="p5-14-tv1-101"></a>
+
+### 101. [TV1 · 19–20/12/2026 · OpenAI Codex] PA#5 Quick Start và P5-14
+
+[Nhật ký mục 101](AI-LOG.md#p5-14-tv1-101)
+
+Các lượt giao việc của TV1 được nhóm theo nội dung. Chỉ bỏ khoảng trắng cuối dòng.
+
+#### Quick Start và Phase 5.1–5.3
+
+```text
+Tôi duyệt đề xuất triển khai A1 trước. Bạn hãy soạn prompt kiểm chứng Quick Start end-to-end theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ trên môi trường cô lập, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1 kiểm chứng Quick Start end-to-end theo đúng khung 7 phần, chỉ trên môi trường cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+```
+
+```text
+Tôi duyệt có điều kiện kết quả A1. Bạn hãy soạn prompt bổ sung hướng dẫn xử lý Docker hết subnet vào Quick Start theo khung 7 phần, ngắn gọn nhưng đầy đủ. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1.1 theo đúng khung 7 phần, chỉ chỉnh sửa tài liệu ở local, bảo toàn evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review diff, chưa commit, push hay mở PR nhé.
+```
+
+```text
+Tôi duyệt kết quả A1.1. Bạn hãy kiểm tra lại PR #79 xem Nhựt đã review chưa và rà soát phần công việc tiếp theo của TV1 theo kế hoạch nhé.
+```
+
+```text
+Tôi duyệt cả 3 đề xuất trên. Bạn hãy soạn prompt P5-14 kiểm tra sơ bộ lịch sử Git và nguy cơ lọt dữ liệu nhạy cảm khi đóng ZIP theo khung 7 phần, chỉ đọc local, lưu kết quả ngoài repo. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-14 Phase 5.1 theo đúng khung 7 phần, chỉ đọc local, lưu kết quả ngoài repo, bảo toàn diff A1.1 và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+```
+
+```text
+Ưu tiên Phase 5.2 rà soát .env.example để đáp ứng rubic mới nhất né
+```
+
+```text
+Tôi duyệt kết quả Phase 5.2 và approve phương án A. Bạn hãy soạn prompt P5-14 Phase 5.3 theo khung 7 phần, ngắn gọn nhưng đầy đủ, bảo toàn diff A1.1 và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt Phase 5.3 đã soạn trước đó. Bạn hãy triển khai theo đúng khung 7 phần, bảo toàn diff A1.1 và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review diff, chưa commit, push hay mở PR nhé.
+```
+
+```text
+Tôi duyệt kết quả Phase 5.3. Bạn hãy kiểm tra lại PR #79, nếu đã merge thì đồng bộ main, tách A1.1 và Phase 5.3 thành 2 commit, push và mở PR mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
+```
+
+```text
+Bạn kiểm tra lại PR #79 nhé, nếu đã merge thì đồng bộ main, tách A1.1 và Phase 5.3 thành 2 commit, push và mở PR mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
+```
+
+#### Bàn giao, review P5-10 và Phase 5.4–5.5
+
+```text
+Tôi duyệt đề xuất gộp A1, A2 và A3. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ lưu bản nháp ngoài repo, chưa cấp số AI-LOG, bảo toàn evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1, A2 và A3 theo đúng khung 7 phần, chỉ lưu bản nháp ngoài repo, chưa cấp số AI-LOG, bảo toàn evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước khi gửi Kiệt và Nhựt nhé.
+```
+
+```text
+Tôi duyệt cả 3 bộ nháp trên. Bạn hãy gửi A2 cho Kiệt và A3 cho Nhựt kèm lời nhắn đã đề xuất, đồng thời kiểm tra lại PR #81 xem Nhựt đã review chưa nhé.
+```
+
+```text
+Trong lúc chờ Nhựt review PR #81, bạn hãy soạn prompt A4 — P5-14 Phase 5.4 diễn tập kiểm tra cấu trúc gói nộp theo khung 7 phần, chỉ trên bản sao cô lập, chưa tạo ZIP chính thức. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Rà soát PR xem review mới nhé
+```
+
+```text
+Bạn hãy review chi tiết PR #82 của Kiệt theo rubric P5-10, đồng thời xác minh và chuẩn bị bổ sung hai SHA còn thiếu ở mục 95. Xong báo cáo ngắn gọn để tôi duyệt trước khi approve nhé.
+```
+
+```text
+Tôi duyệt các đề xuất trên. Bạn hãy gửi review yêu cầu Kiệt sửa các điểm đã nêu trên PR #82, chưa approve hay merge nhé. Đồng thời kiểm tra lại PR #81 xem Nhựt đã review chưa nhé.
+```
+
+```text
+Tôi duyệt prompt A4 — P5-14 Phase 5.4 đã soạn trước đó. Bạn hãy triển khai trên bản sao cô lập, bảo toàn repo chính và evidence cũ, chưa tạo ZIP chính thức. Xong dừng báo cáo ngắn gọn để tôi review nhé.
+```
+
+```text
+Tôi duyệt có điều kiện kết quả Phase 5.4. Bạn hãy gửi checklist bàn giao cho Kiệt và Nhựt, đồng thời kiểm tra lại PR #81 và #82 xem có review hoặc cập nhật mới chưa nhé.
+```
+
+```text
+Trong lúc chờ Nhựt review #81 và Kiệt sửa #82, bạn hãy rà soát xem tôi còn có thể triển khai độc lập phần nào của TV1 theo kế hoạch ở local, chưa commit, push hay mở PR nhé.
+```
+
+```text
+Tôi duyệt đề xuất gộp A1, A2 và A3. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ triển khai ngoài repo, chưa cấp số AI-LOG, bảo toàn evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1, A2 và A3 theo đúng khung 7 phần, chỉ thực hiện ngoài repo, chưa cấp số AI-LOG, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+```
+
+```text
+Tôi duyệt A1, A3 và duyệt có điều kiện A2. Bạn hãy kiểm tra lại PR #81 xem Nhựt đã review chưa và PR #82 xem Kiệt đã sửa chưa nhé.
+```
+
+```text
+Tôi duyệt đề xuất trên. Bạn hãy review lại PR #82 và gửi góp ý cho Kiệt lược bỏ số thẻ và OTP sandbox ở mục 100, chưa approve hay merge nhé.
+```
+
+```text
+Bạn kiểm tra lại PR #81 xem Nhựt đã review chưa và PR #82 xem Kiệt đã lược bỏ số thẻ và OTP sandbox chưa, nếu đã sửa đúng thì approve #82 giúp tôi, chưa merge nhé.
+```
+
+```text
+Bạn kiểm tra lại PR #81 và #82 nhé, nếu Kiệt đã lược bỏ số thẻ và OTP sandbox đúng yêu cầu thì approve #82 giúp tôi, chưa merge nhé.
+```
+
+#### Chốt số và chuẩn bị tích hợp
+
+```text
+Tôi chốt mục 101 cho Quick Start và P5-14. Bạn hãy soạn prompt tích hợp nhật ký mục 95, 98 và 101 theo khung 7 phần, ngắn gọn nhưng đầy đủ, cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy kiểm tra PR #81 và #82 rồi triển khai tích hợp nhật ký mục 95, 98 và 101 theo đúng khung 7 phần. Nếu chưa merge thì chỉ làm trên bản sao cô lập. Xong dừng để tôi review diff, chưa commit, push hay mở PR nhé.
+```
+
+#### Cập nhật sau review và diễn tập Phase 5.6
+
+```text
+kiểm tra lại các PR nhé, xem sẵn sàng merge chưa
+```
+
+```text
+Bạn hãy sửa góp ý của Nhựt về TARGET_SHA trên PR #81, kiểm chứng, commit và push rồi mời Nhựt review lại. Đồng thời review chi tiết PR #83 theo rubric P5-12, báo cáo ngắn gọn để tôi duyệt trước, chưa merge nhé, của Kiệt bạn hãy approve và merge luon nhé
+```
+
+```text
+Tôi duyệt cả 3 đề xuất trên. Bạn hãy gửi review yêu cầu Nhựt sửa các điểm đã nêu trên PR #83, chưa approve hay merge nhé. Đồng thời kiểm tra lại PR #81 xem Nhựt đã review lại chưa nhé.
+```
+
+```text
+Trong lúc đợi review và approve có công việc nào tông có thể triển khai độc lập tiếp hay không
+```
+
+```text
+Tôi duyệt đề xuất gộp A1, A2 và A3. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ triển khai ngoài repo, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1, A2 và A3 theo đúng khung 7 phần, chỉ thực hiện ngoài repo, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+```
+
+#### Phase 5.7, bàn giao P5-13 và P5-17, cập nhật bản nháp v3
+
+```text
+Tôi duyệt A1, A3 và duyệt có điều kiện A2. Bạn hãy gửi bộ A3 cho Kiệt, đồng thời kiểm tra lại PR #81 xem Nhựt đã review lại chưa và PR #83 đã sửa theo góp ý chưa nhé.
+```
+
+```text
+Trong lúc đợi review và approve có công việc nào tông có thể triển khai độc lập tiếp hay không
+```
+
+```text
+Tôi duyệt đề xuất gộp A1 và A2. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ triển khai ngoài repo, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1 và A2 theo đúng khung 7 phần, chỉ thực hiện ngoài repo, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+```
+
+```text
+Tôi duyệt A1 và A2, đồng ý sử dụng audit_v2.py. Bạn hãy gửi bộ A2 cho Kiệt, đồng thời kiểm tra lại PR #81 xem Nhựt đã review lại chưa và PR #83 đã sửa theo góp ý chưa nhé.
+```
+
+```text
+Trong lúc chờ Nhựt review lại #81 và sửa #83, bạn hãy rà soát xem tôi còn công việc nào của TV1 có thể triển khai độc lập ở local không nhé.
+```
+
+```text
+Tôi duyệt đề xuất cập nhật bản nháp nhật ký mục 101 lên v3. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ thực hiện ngoài repo, bảo toàn evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+```
+
+```text
+Tôi duyệt prompt trên. Bạn hãy cập nhật bản nháp nhật ký mục 101 lên v3 theo đúng khung 7 phần, chỉ thực hiện ngoài repo, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+```
+
+#### Rà lại #83, bổ sung timeout cho #81 và tích hợp nhật ký
+
+```text
+Tôi duyệt bản nháp nhật ký v3. Bạn hãy kiểm tra lại PR #81 xem Nhựt đã review lại chưa và PR #83 đã sửa theo góp ý chưa, nếu đã sửa thì review lại và báo cáo ngắn gọn để tôi duyệt trước nhé.
+```
+
+```text
+Bạn kiểm tra lại PR #81 và #83 nhé, nếu Nhựt đã sửa #83 thì review lại và báo cáo ngắn gọn để tôi duyệt trước, chưa approve hay merge nhé.
+```
+
+```text
+Khi nào 2 PR mới sẵn sàng merge
+```
+
+```text
+#83 bạn hãy approve và merge nhé
+```
+
+```text
+Bạn kiểm tra lại PR #81 xem Nhựt đã approve chưa nhé. Nếu đủ điều kiện thì merge và tiếp tục tích hợp nhật ký mục 95, 98 và 101 theo bản nháp v3. Xong dừng để tôi review diff, chưa commit, push hay mở PR nhé.
+```
+
+```text
+Tôi duyệt đề xuất trên. Bạn hãy bổ sung timeout kết nối và truy vấn PostgreSQL trong check_db() trên PR #81, kiểm chứng, commit và push rồi mời Nhựt review lại. Theo dõi CI và báo cáo ngắn gọn, chưa merge nhé.
+```
+
+```text
+Bạn hãy kiểm tra lại PR #81 xem Nhựt đã approve chưa nhé. Nếu đủ điều kiện thì merge và tiếp tục tích hợp nhật ký mục 95, 98 và 101 theo bản nháp v3, bổ sung phần sửa timeout. Xong dừng để tôi review diff, chưa commit, push hay mở PR nhé.
 ```
 
 <a id="p5-12-tv3"></a>
