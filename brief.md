@@ -12900,3 +12900,18 @@ COMMIT MỖI FILE 1 COMMIT, GỬI COMMENT XÁC NHẬN $humanizer:humanizer
 ```text
 sau đó review PR của Hưng $humanizer:humanizer
 ```
+
+<a id="p5-13-tv2-102"></a>
+
+### 102. [TV2 · 20/12/2026 · Antigravity] PA#5 P5-13 — Diễn tập từ bản sao sạch theo `HARNESS.md`
+
+```text
+Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy thực hiện trọn vẹn Mốc M3 — đầu việc P5-13 (Diễn tập từ bản sao sạch theo HARNESS.md) trên nền origin/main mới nhất (`6695b4d`) theo đúng kế hoạch ke-hoach-PA5/TV2-test-ai-log-dong-goi.md, mục 3 của HARNESS.md và phiếu nghiệm thu A3 v2 của TV1 trên PR #81:
+
+1. Chuẩn bị bản sao sạch độc lập ngoài repository bằng `git clone` (giữ đủ lịch sử `.git` để chạy Gate 8 & Gate 10 `2526dc5`), xác nhận `HEAD` trùng khớp 40 ký tự SHA ứng viên `origin/main` (`6695b4d`), ghi nhận OS, Node, npm, PostgreSQL 17 và SHA-256 của 2 lockfile (`server/package-lock.json`, `client/package-lock.json`). Không chỉnh sửa mã nguồn, assertion trong `server/test/`, hợp đồng `docs/api/` hay DB làm việc.
+2. Tạo 2 DB tạm tách riêng trên PostgreSQL 17 (`gs_test` và `gs_demo`) cùng thư mục `UPLOAD_DIR` tách biệt ngoài source. Kiểm tra cơ chế chặn DSN sai trong `HARNESS.md` mục 3 (nhập chéo `gs_test`/`gs_demo` hoặc DSN rỗng phải dừng trước `npm`, không in DSN).
+3. Cài sạch theo lockfile (`npm --prefix server ci --ignore-scripts` và `npm --prefix client ci`), ghi riêng exit code và thời gian.
+4. Chạy lần lượt đủ **11 gates** trong `HARNESS.md` mục 3 (Gate 1–4 format/lint, Gate 5 Express HTTP test trên `gs_test`, Gate 6 client build, Gate 7 contract `--validate-only`, Gate 8 repo hygiene, Gate 9 cú pháp & seed JSON PA3, Gate 10 HTTP PA3 `2526dc5` trên cổng 3001 + dọn mock sau lượt, Gate 11 4 bộ test mock PA3). Ghi rõ lệnh, RC, thời gian và output rút gọn đã che bí mật cho từng gate; nếu Gate 5 mặc định trên Windows gặp timeout `S2`, giữ nguyên kết quả FAIL của lệnh mặc định (không hạ cấp thành warning), chạy thêm đối chứng `--test-concurrency=4` và ghi tách rõ 2 dòng.
+5. Chạy smoke tích hợp trên `gs_demo`: xác nhận `gs_demo` rỗng trước/sau Gate 5, chạy `npm --prefix server run seed` x2 kiểm lũy đẳng (23 bảng, số dòng, 144 ảnh), khởi động Express (`:3001`) với `JWT_SECRET` tạm và `APP_NOW=` trống + Vite preview (`:4173`), kiểm `GET /` (`200`), `GET /api/services` (`200`, khớp trực tiếp `:3001` vs proxy `:4173`), `GET /api/auth/me` không token (`401`), đăng nhập `linh@gradstudio.test` (`200`) và `/api/auth/me` có Bearer token (`200`). Nếu máy có Mailpit (hoặc Docker Mailpit), chạy luôn kiểm R9 3 mốc `0/1/0`; nếu máy không có Mailpit/Docker sẵn, ghi trung thực trạng thái `PENDING` / giới hạn môi trường. Sau đó dọn sạch tiến trình, 2 DB tạm và thư mục tạm.
+6. Điền đầy đủ **Phiếu Kiệt bàn giao TV1 · P5-13** theo đúng mẫu A3 trên PR #81 (phân loại rõ `BLOCKER`/`WARNING`/`PENDING`, không lộ DSN hay bí mật), tạo nhánh `docs/pa5-tv2-p5-13` từ `origin/main` (`6695b4d`), nối nguyên văn prompt này vào `brief.md` và ghi mục nhật ký `P5-13` (đối chiếu số mục mới nhất trên `origin/main`) vào `AI-LOG.md`. Chạy kiểm tra biên (`git diff --check`, `0` CRLF, đúng SHA/anchor, `git diff origin/main -- server/ client/ docs/api/ HARNESS.md AGENTS.md` trống) rồi báo tôi xem trước khi commit/push.
+```
