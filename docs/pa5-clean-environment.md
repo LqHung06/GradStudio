@@ -542,25 +542,27 @@ Chỉ [server/src/config.mjs](../server/src/config.mjs) đọc `process.env` (t�
 
 ### Ma trận 17 biến trong `server/.env.example`
 
-| Variable | Purpose | Test (`npm test`) | Demo (`seed`/`start`/`reminders`) | CI dự kiến *(chưa triển khai)* | Required / Optional | Safe configuration |
-|---|---|---|---|---|---|---|
-| `PORT` | Cổng HTTP Express | Không cần | Bật (`3001`) | Nếu chạy smoke CI (`3001`) | Optional (fallback `3001`) | `3001` (khớp proxy Vite) |
-| `DATABASE_URL` | Chuỗi kết nối PostgreSQL 17 duy nhất | **Bắt buộc** (`.../gs_test`) | **Bắt buộc** (`.../gs_demo`) | **Bắt buộc** (service PG17) | **Required** | Dùng user/pass tạm theo phiên (`PG_TMP_USER`, `PG_TMP_PASS`) |
-| `JWT_SECRET` | Khóa ký & xác minh JWT | Test tự sinh; S2 kiểm nhánh thiếu | **Bắt buộc** khi `start.mjs` chạy | Đặt tạm khi chạy `start` | **Required** (`start`) | Sinh ngẫu nhiên ≥ 32 byte cục bộ, không lưu file Git |
-| `APP_NOW` | Đồng hồ nghiệp vụ giả lập (`ISO +07:00`) | Test tự truyền trong từng ca | Trống ở `start`; truyền theo tiến trình cho 3 mốc `reminders` | Trống | Optional | Để trống mặc định; chỉ truyền tạm khi test R9 |
-| `UPLOAD_DIR` | Thư mục lưu PNG preview | Test tự tạo `os.tmpdir()` | Nên tách ngoài `server/src/` (`/work/uploads`) | Thư mục tạm trên runner | Optional (mặc định `./uploads`) | `/work/uploads` (ngoài repo) |
-| `SMTP_HOST` | Host SMTP gửi nhắc lịch | Test tự mở mock TCP `127.0.0.1` | `mailpit` (nếu chạy Mailpit nội bộ) | Không cần nếu không smoke SMTP | Optional (fallback `127.0.0.1`) | `mailpit` (alias mạng nội bộ Docker) |
-| `SMTP_PORT` | Cổng SMTP | Test tự gán | `1025` | Không cần | Optional (mặc định `1025`) | `1025` (không publish host) |
-| `SMTP_USER` | User SMTP | Không dùng | Trống với Mailpit | Trống | Optional | Để trống |
-| `SMTP_PASS` | Mật khẩu SMTP | Không dùng | Trống với Mailpit | Trống | Optional | Để trống |
-| `MAIL_FROM` | Địa chỉ gửi email nhắc lịch | Test tự cấu hình | `studio@gradstudio.test` | Giá trị mẫu `.env.example` | Optional | `studio@gradstudio.test` |
-| `CORS_ORIGIN` | Origin cho CORS | Không cần | Trống (Vite proxy cùng origin `/api`) | Trống | Optional | Để trống |
-| `PAYMENT_PROVIDER` | Tên provider thanh toán | Test tự gán | `vnpay` | `vnpay` | Optional | `vnpay` |
-| `PAYMENT_TTL_MINUTES` | Thời hạn giao dịch (phút) | Test tự truyền | `15` | `15` | Optional (fallback `15`) | `15` |
-| `VNP_TMN_CODE` | Mã merchant VNPAY Sandbox | Test tự gán giả lập | Placeholder giả nếu không test Sandbox | Placeholder giả | Required nếu ký VNPAY thật | `DEMO_TMN` *(tuyệt đối không lấy từ `marking.env`)* |
-| `VNP_HASH_SECRET` | Khóa HMAC VNPAY Sandbox | Test tự sinh ngẫu nhiên | Placeholder giả nếu không test Sandbox | Placeholder giả | Required nếu ký/kiểm VNPAY thật | `DEMO_SECRET` *(tuyệt đối không lấy từ `marking.env`)* |
-| `VNP_PAY_URL` | URL redirect VNPAY | Giá trị mẫu | Mặc định `.env.example` | Mặc định `.env.example` | Optional | `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` |
-| `VNP_RETURN_URL` | URL return sau thanh toán | Giá trị mẫu | `http://localhost:4173/thanh-toan/ket-qua` | `http://localhost:4173/thanh-toan/ket-qua` | Optional | `http://localhost:4173/thanh-toan/ket-qua` |
+Ở bản PA#5 này, cả 17 dòng `KEY=` đều trống. Bảng dưới mô tả cách cấp biến khi chạy. Phần A tự tạo khóa JWT tạm và truyền `DATABASE_URL` riêng cho từng DB. Nếu chạy trực tiếp, xem [cách tạo khóa và chọn DB](../BACKEND.md#2-how-to-run-it). Chỉ bật SMTP cho Mailpit nội bộ và chỉ cấp biến thanh toán khi thử VNPAY Sandbox. Không đưa tệp môi trường thật vào Git hay ZIP.
+
+| Variable | Purpose | Test (`npm test`) | Demo (`seed`/`start`/`reminders`) | Required / Optional | Cấu hình khi chạy |
+|---|---|---|---|---|---|
+| `PORT` | Cổng HTTP Express | Không cần | `3001` cho proxy | Optional (fallback `3001`) | `3001` (khớp proxy Vite) |
+| `DATABASE_URL` | Chuỗi kết nối PostgreSQL 17 duy nhất | **Bắt buộc** (`.../gs_test`) | **Bắt buộc** (`.../gs_demo`) | **Required** | Dùng user/pass tạm theo phiên (`PG_TMP_USER`, `PG_TMP_PASS`) |
+| `JWT_SECRET` | Khóa ký & xác minh JWT | Test tự sinh; S2 kiểm nhánh thiếu | **Bắt buộc** khi `start.mjs` chạy | **Required** (`start`) | Sinh ngẫu nhiên ≥ 32 byte cục bộ, không lưu file Git |
+| `APP_NOW` | Đồng hồ nghiệp vụ giả lập (`ISO +07:00`) | Test tự truyền trong từng ca | Trống ở `start`; truyền theo tiến trình cho 3 mốc `reminders` | Optional | Để trống mặc định; chỉ truyền tạm khi test R9 |
+| `UPLOAD_DIR` | Thư mục lưu PNG preview | Test tự tạo `os.tmpdir()` | Nên tách ngoài `server/src/` (`/work/uploads`) | Optional (mặc định `./uploads`) | `/work/uploads` (ngoài repo) |
+| `SMTP_HOST` | Host SMTP gửi nhắc lịch | Test tự mở mock TCP `127.0.0.1` | `mailpit` (nếu chạy Mailpit nội bộ) | Optional (fallback `127.0.0.1`) | `mailpit` (alias mạng nội bộ Docker) |
+| `SMTP_PORT` | Cổng SMTP | Test tự gán | `1025` | Optional (mặc định `1025`) | `1025` (không publish host) |
+| `SMTP_USER` | User SMTP | Không dùng | Trống với Mailpit | Optional | Để trống |
+| `SMTP_PASS` | Mật khẩu SMTP | Không dùng | Trống với Mailpit | Optional | Để trống |
+| `MAIL_FROM` | Địa chỉ gửi email nhắc lịch | Test tự cấu hình | `studio@gradstudio.test` | Optional | `studio@gradstudio.test` |
+| `CORS_ORIGIN` | Origin cho CORS | Không cần | Trống (Vite proxy cùng origin `/api`) | Optional | Để trống |
+| `PAYMENT_PROVIDER` | Tên provider thanh toán | Test tự gán | `vnpay` | Optional (fallback `vnpay`) | `vnpay` |
+| `PAYMENT_TTL_MINUTES` | Thời hạn giao dịch (phút) | Test tự truyền | `15` | Optional (fallback `15`) | `15` |
+| `VNP_TMN_CODE` | Mã merchant VNPAY Sandbox | Test tự gán giả lập | Trống khi smoke catalogue | Cần khi dùng Sandbox | Cấp riêng ngoài Git |
+| `VNP_HASH_SECRET` | Khóa HMAC VNPAY Sandbox | Test tự sinh ngẫu nhiên | Trống khi smoke catalogue | Cần khi dùng Sandbox | Cấp riêng ngoài Git |
+| `VNP_PAY_URL` | URL redirect VNPAY | Giá trị mẫu | Dùng mặc định của dịch vụ | Optional | `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` |
+| `VNP_RETURN_URL` | URL return sau thanh toán | Giá trị mẫu | `http://localhost:4173/thanh-toan/ket-qua` | Cần khi dùng Sandbox | `http://localhost:4173/thanh-toan/ket-qua` |
 
 ---
 

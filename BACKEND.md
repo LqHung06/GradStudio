@@ -15,36 +15,49 @@
 - **Runtime:** Node.js 22 (`v22.23.4` / `node:22-slim`)
 - **Database:** PostgreSQL 17 (`postgres:17`)
 
-```sh
-cd server
-npm ci --ignore-scripts
-cp .env.example .env   # điền DATABASE_URL, JWT_SECRET và thông số SMTP/sandbox
-npm run seed
-npm start
-npm test
+**PA#5.** [Quick Start](docs/pa5-clean-environment.md) hướng dẫn dựng PostgreSQL và chạy trong Docker. Nếu chạy trực tiếp, chuẩn bị hai DB PostgreSQL 17 riêng, rỗng và có thể xóa. Chạy script Bash dưới đây từ gốc repo và nhập `TEST_DSN` và `DEMO_DSN` dưới dạng hai chuỗi kết nối cục bộ tương ứng với `gs_test` và `gs_demo`. Kiểm tra đúng tên DB trước khi chạy. Dùng dạng `postgresql://<user>:<password>@<host>:<port>/<database>` không kèm query string và mã hóa URL các ký tự đặc biệt trong tên đăng nhập hoặc mật khẩu. Không ghi bí mật vào lệnh lưu trong lịch sử shell.
+
+```bash
+set +x
+set -euo pipefail
+read -rs -p 'DSN gs_test: ' TEST_DSN
+printf '\n'
+read -rs -p 'DSN gs_demo: ' DEMO_DSN
+printf '\n'
+[[ "$TEST_DSN" == */gs_test && "$DEMO_DSN" == */gs_demo ]] || exit 1
+npm --prefix server ci --ignore-scripts
+DATABASE_URL="$TEST_DSN" npm --prefix server test
+export DATABASE_URL="$DEMO_DSN"
+UPLOAD_DIR="$(mktemp -d)"
+JWT_SECRET="$(node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))")"
+export UPLOAD_DIR JWT_SECRET
+npm --prefix server run seed
+npm --prefix server start
 ```
 
-Biến môi trường trong `server/.env.example`:
+`TEST_DSN` và `DEMO_DSN` chỉ là biến Bash dùng trong ví dụ. Ứng dụng đọc `DATABASE_URL`. Chạy ví dụ bằng script riêng, tắt shell tracing và giữ thư mục ảnh cho đến khi kết thúc demo. Dọn thư mục tạm của phiên sau khi dừng server.
 
-| Biến | Ý nghĩa | Giá trị mẫu trong `.env.example` |
+`server/.env.example` chỉ liệt kê 17 biến trống. Không cần sao chép tệp nếu đã truyền biến cho tiến trình. Khi chạy qua npm trong `server/`, Node có thể nạp `server/.env` nếu có. Không dùng tệp môi trường cá nhân trong phiên thử sạch. Chỉ dùng SMTP với Mailpit và chỉ cấp thông tin VNPAY Sandbox khi thử thanh toán. Các ghi nhận PA#4 bên dưới phản ánh lần chạy lịch sử.
+
+| Biến | Ý nghĩa | Mặc định khi bỏ trống hoặc cách cấp |
 |---|---|---|
 | `PORT` | Cổng Express server lắng nghe trên mọi interface | `3001` |
-| `DATABASE_URL` | Chuỗi kết nối duy nhất tới PostgreSQL 17 | `postgres://postgres:postgres@localhost:5432/gradstudio` |
-| `JWT_SECRET` | Khóa ký JWT (placeholder, bắt buộc thay bằng chuỗi ngẫu nhiên khi chạy) | `replace-with-random-secret` |
-| `APP_NOW` | Mốc thời gian nghiệp vụ tùy chọn (ISO 8601 +07:00); để trống mặc định dùng đồng hồ thực cho VNPAY Sandbox, có thể đặt `2026-10-23T14:00:00+07:00` khi mô phỏng nhắc lịch/hạn tháng 10/2026 | *(trống)* |
-| `UPLOAD_DIR` | Thư mục lưu file preview ngoài `server/src/` | `./uploads` |
-| `SMTP_HOST` | Host máy chủ SMTP (Mailpit khi chấm) | `localhost` |
+| `DATABASE_URL` | PostgreSQL 17 cho test, seed, server và dispatcher | Bắt buộc, truyền theo từng DB như trên |
+| `JWT_SECRET` | Ký và xác minh JWT | Bắt buộc khi khởi động, sinh 32 byte ngẫu nhiên như trên |
+| `APP_NOW` | Đồng hồ nghiệp vụ | Trống dùng giờ thực. Chỉ đặt thời điểm ISO 8601 có múi giờ khi mô phỏng |
+| `UPLOAD_DIR` | Lưu ảnh preview | Mặc định `./uploads` theo thư mục chạy. Dùng thư mục riêng ngoài repo |
+| `SMTP_HOST` | Mailpit | Dispatcher dùng `127.0.0.1`. Trong mạng Docker dùng alias `mailpit` |
 | `SMTP_PORT` | Cổng SMTP | `1025` |
-| `SMTP_USER` | Tên đăng nhập SMTP (để trống nếu không xác thực) | *(trống)* |
-| `SMTP_PASS` | Mật khẩu SMTP (để trống nếu không xác thực) | *(trống)* |
-| `MAIL_FROM` | Địa chỉ người gửi e-mail nhắc lịch | `studio@gradstudio.test` |
-| `CORS_ORIGIN` | Origin được phép nếu cần bật CORS (mặc định tắt, dùng same-origin Vite proxy) | *(trống)* |
-| `PAYMENT_PROVIDER` | Cổng thanh toán sandbox | `vnpay` |
-| `PAYMENT_TTL_MINUTES` | Thời hạn giao dịch thanh toán tính bằng phút (cọc 30% và 70%) | `15` |
-| `VNP_TMN_CODE` | Mã terminal sandbox cổng thanh toán (nộp thật trong `marking.env`) | `replace-with-tmn-code` |
-| `VNP_HASH_SECRET` | Khóa bí mật ký sandbox cổng thanh toán (nộp thật trong `marking.env`) | `replace-with-hash-secret` |
-| `VNP_PAY_URL` | URL trang thanh toán sandbox | `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` |
-| `VNP_RETURN_URL` | URL trình duyệt quay về trên static server chấm | `http://localhost:4173/thanh-toan/ket-qua` |
+| `SMTP_USER` | Tên đăng nhập SMTP | Trống khi Mailpit không yêu cầu xác thực |
+| `SMTP_PASS` | Mật khẩu SMTP | Trống khi không xác thực |
+| `MAIL_FROM` | Người gửi | Dispatcher dùng `studio@gradstudio.test` |
+| `CORS_ORIGIN` | Origin cho CORS | Để trống khi dùng proxy cùng origin |
+| `PAYMENT_PROVIDER` | Cổng thanh toán | Dịch vụ dùng `vnpay` |
+| `PAYMENT_TTL_MINUTES` | Thời hạn giao dịch (phút) | `15` |
+| `VNP_TMN_CODE` | Mã terminal | Cấp riêng khi thử Sandbox |
+| `VNP_HASH_SECRET` | Khóa ký | Cấp riêng khi thử Sandbox |
+| `VNP_PAY_URL` | URL thanh toán | Mặc định `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` |
+| `VNP_RETURN_URL` | URL quay lại khi dùng Sandbox | Cần đặt theo môi trường, ví dụ `http://localhost:4173/thanh-toan/ket-qua` |
 
 ### M6 TV1 — Bản sạch và giới hạn tài nguyên (08/12/2026)
 
