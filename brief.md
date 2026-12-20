@@ -12802,3 +12802,11 @@ Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy thực hiện và r
 ```text
 có, nhưng tôi tưởng human gates của Hưng làm mới đúng, chưa hiểu lắm
 ```
+
+<a id="p5-10-tv2-review-pr82"></a>
+
+#### TV2 · Sửa theo review PR #82 (`20/12/2026`)
+
+```text
+Hưng đã review r, đọc rồi fix tiếp
+```
