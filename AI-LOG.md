@@ -2602,3 +2602,61 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Phép so ba phiên bản ở nền cũ báo xung đột trên cả hai nhật ký. Giữ lịch sử đã công bố của PR #83 và dùng nền đã có #82 cho các commit cục bộ.
 - **Checked** So nội dung với diff bàn giao, kiểm từng tệp được stage và chạy `git diff --check`. Ca kiểm DB bằng PostgreSQL 17.12 thuộc lượt sửa review ở trên.
 - **Commits** `50d3dbe` cho HARNESS.md, `fac95c0` cho brief.md. Nhật ký nằm trong commit kế tiếp.
+
+<a id="p5-13-tv2-102"></a>
+
+### 102. [TV2 · 20/12/2026 · Antigravity] PA#5 P5-13 — Diễn tập từ bản sao sạch theo `HARNESS.md`
+
+- **Tool** Antigravity, Git `2.55.0.windows.5`, Git Bash `5.3.15`, Node.js `v24.16.0`, npm `11.13.0`, PostgreSQL `17.12`, Vite `7.3.7`, Mailpit `v1.34.1` và GitHub CLI (`gh`).
+- **Request** [brief.md, mục 102](brief.md#p5-13-tv2-102). Thực hiện Mốc M3 (`P5-13`): diễn tập từ bản sao sạch có đủ lịch sử `.git` trên `origin/main` (`6695b4d`) theo [HARNESS.md mục 3](https://github.com/LqHung06/GradStudio/blob/6695b4d1b698526e0ab38b733188272fa0b6b8ac/HARNESS.md#L157-L348) và [Phiếu nghiệm thu A3 v2](https://github.com/LqHung06/GradStudio/pull/81#issuecomment-7887586808) của TV1 (giữ số mục `101` cho phần `A1`/`P5-14` của TV1 theo thống nhất trên PR #81 và PR #83).
+- **Changed**
+  - [brief.md](brief.md#p5-13-tv2-102): nối nguyên văn prompt diễn tập `P5-13` (mục `102`).
+  - [AI-LOG.md](AI-LOG.md#p5-13-tv2-102): nối mục `102` kèm đầy đủ **Phiếu Kiệt bàn giao TV1 · P5-13** theo mẫu A3 v2 (11 gates, chặn DSN sai, seed x2, smoke proxy Express/Vite, Mailpit R9 3 mốc `0/1/0`, cleanup và giới hạn môi trường). Không sửa bất kỳ tệp nào trong `server/`, `client/`, `docs/api/`, `HARNESS.md`, `AGENTS.md`.
+- **Rejected**
+  - Không hạ cấp kết quả fail của Gate 5 mặc định trên Windows (`42/43 PASS, 1 FAIL timeout S2`, `RC=1`) thành `WARNING` dù lượt đối chứng `--test-concurrency=4` đạt `43/43` (`RC=0`) và CI Linux Node 22 `#186` đạt `43/43` với lệnh mặc định; ghi tách hai dòng rõ ràng để TV1/TV3 đánh giá trung thực.
+  - Không sửa mã nguồn, assertion trong `server/test/`, lockfile hay DB làm việc; không in DSN, mật khẩu DB hay `JWT_SECRET` ra log hoặc phiếu bàn giao.
+  - Lượt đầu chuẩn bị reminder cho Mailpit R9 dùng sai payload `PATCH /api/bookings/GS-1021` (thiếu mảng `items`, trả `400 VALIDATION`) và truy vấn nhầm tên cột `status` thay vì `email_status` trong script kiểm tạm; đồng thời lượt smoke đầu dùng `node server/src/start.mjs` và chưa so tập khóa chính PK của 23 bảng. Đã chạy lại trọn vẹn trên bản clone sạch độc lập mới của `6695b4d` bằng đúng lệnh `HARNESS.md` (`npm --prefix server start`, `npm --prefix client run preview -- --port 4173 --strictPort --host 127.0.0.1`), so đủ tập khóa chính PK 23 bảng (`pk_exact_match=true`) và chạy đủ Mailpit R9 (`0 / 1 / 0`).
+
+#### Phiếu Kiệt bàn giao TV1 · P5-13
+
+| Trường | Kết quả |
+| --- | --- |
+| Người chạy, thời gian, OS, Node, npm và PG | TV2 Đặng Hoàng Tuấn Kiệt (`24120354`) · `20/12/2026` (UTC+7) · Windows (`win32`), Git Bash `5.3.15`, Node `v24.16.0`, npm `11.13.0`, PostgreSQL `17.12`, Mailpit `v1.34.1` |
+| SHA, bản HARNESS, lockfile, trạng thái checkout | SHA `6695b4d1b698526e0ab38b733188272fa0b6b8ac` (khớp `origin/main` và `HEAD` bản `git clone` + `git switch --detach` sạch ngoài repo có đủ `.git`) · [HARNESS mục 3](https://github.com/LqHung06/GradStudio/blob/6695b4d1b698526e0ab38b733188272fa0b6b8ac/HARNESS.md#L157-L348) · `server/package-lock.json` SHA-256 `8c49fd0130bd9552a68e7624fb5cb92117f71052c795aef70a347f4f07caf155` · `client/package-lock.json` SHA-256 `968a519e9dc9a44796672e7793219c91179accdf785f5ec31902ba50c9d7073a` |
+| Đích DB và upload đã xác nhận, không ghi chuỗi kết nối | Hai DB tạm riêng trên PostgreSQL `17.12` local: `gs_test` (chỉ cho Gate 5, `0` bảng và `0` schema `tv*` sau chạy) và `gs_demo` (`0` bảng trước & sau Gate 5, chỉ dùng cho `seed` x2/smoke/Mailpit) · `UPLOAD_DIR` tạo bằng `mktemp -d` ngoài repo · không lưu hay in DSN/mật khẩu |
+| Liên kết CI, log đã che và checksum | [CI Actions #186 trên `6695b4d`](https://github.com/LqHung06/GradStudio/actions/runs/50639194779) (`success`, 7/7 job trên `ubuntu-latest` Node 22 + PG 17: Express `43/43`, `0 fail/skip/todo`, contract `155/155`, `Parsed 14`, HTTP PA3 `112/112`, mock rules `52/52`) · log đã che (`94.920` bytes, `0` DSN/đường dẫn cá nhân) lưu cục bộ ngoài repo, SHA-256 `87332903fe4377ef96aac0cf1d567b8a3bf9a5d5cd60d74153f114d71642aa60` |
+
+| Mục theo ma trận A3 | Lệnh, bản chạy | RC | Kết quả và log | Mức, owner và hạn |
+| --- | --- | :---: | --- | --- |
+| Cài server | `npm --prefix server ci --ignore-scripts` | `0` | Hoàn tất trong `26.03s`, cài đúng theo lockfile `8c49fd01...` | Đạt · TV2 |
+| Cài client | `npm --prefix client ci` | `0` | Hoàn tất trong `21.92s`, cài đúng theo lockfile `968a519e...` | Đạt · TV2 |
+| Chặn DSN sai | Khối `verify_pa5_db` ([HARNESS@6695b4d#L194-L224](https://github.com/LqHung06/GradStudio/blob/6695b4d1b698526e0ab38b733188272fa0b6b8ac/HARNESS.md#L194-L224)) | `1`/`0` | Rỗng → `RC 1` (`Thiếu DSN cục bộ cho gs_test.`); nhập chéo `gs_demo` vào `gs_test` → `RC 1`; nhập chéo `gs_test` vào `gs_demo` → `RC 1` (`Dừng trước khi chạy npm.`); DSN đúng `gs_test`/`gs_demo` → `RC 0`/`RC 0`, không lộ DSN | Đạt · TV3/TV1 |
+| Gate 1 | `npm --prefix server run format:check` | `0` | `4.21s`, Prettier 0 tệp lệch | Đạt · TV1 |
+| Gate 2 | `npm --prefix client run format:check` | `0` | `4.73s`, Prettier 0 tệp lệch (không auto-fix) | Đạt · TV1 |
+| Gate 3 | `npm --prefix server run lint` | `0` | `4.63s`, ESLint 0 lỗi, 0 cảnh báo | Đạt · TV1 |
+| Gate 4 | `npm --prefix client run lint` | `0` | `7.77s`, ESLint 0 lỗi, 0 cảnh báo | Đạt · TV1 |
+| Gate 5 (mặc định) | `DATABASE_URL="$P5_TEST_DSN" npm --prefix server test` | `1` | `87.83s`, **42/43 PASS, 1 FAIL, 0 skipped, 0 todo**; ca fail duy nhất `S2` (`test/security.test.mjs:105`, `Server with valid JWT_SECRET did not answer on port 57278`, timeout `7006.9ms` trên Windows Node `v24.16.0`) | **BLOCKER (trên Windows mặc định)** · TV1/TV2 · đối chiếu CI `#186` Linux Node 22 đạt 43/43 |
+| Gate 5 (đối chứng Windows) | `node --test --test-concurrency=4 test/*.test.mjs` (trong `server/`) | `0` | `85.24s`, **43/43 PASS, 0 fail, 0 skipped, 0 todo** (gồm `S2` và 3 ca con `R9`); sau chạy `gs_demo=0` bảng, `gs_test=0` bảng, `0` schema `tv*` | Đối chứng môi trường (không thay thế kết quả mặc định) · TV2 |
+| Gate 6 | `npm --prefix client run build` | `0` | `10.98s` (Vite `built in 6.20s`), sinh mới `47` tệp trong `client/dist/`; kiểm `index.html` có đủ `3/3` asset tham chiếu (`0` thiếu: `/favicon.svg`, JS/CSS bundle) | Đạt · TV2 |
+| Gate 7 | `node tools/contract-check.mjs --validate-only` | `0` | `0.50s`, **155/155** examples hợp lệ (`42/42` endpoints), `0` FAIL | Đạt · TV3 |
+| Gate 8 | Khối Repo hygiene ([HARNESS@6695b4d#L300-L310](https://github.com/LqHung06/GradStudio/blob/6695b4d1b698526e0ab38b733188272fa0b6b8ac/HARNESS.md#L300-L310), `bash -e -o pipefail`) | `0` | `0.46s`, `git rev-parse --verify HEAD` đạt, `0` conflict marker | Đạt · TV1 |
+| Gate 9 | Khối Cú pháp & seed JSON PA3 ([HARNESS@6695b4d#L314-L324](https://github.com/LqHung06/GradStudio/blob/6695b4d1b698526e0ab38b733188272fa0b6b8ac/HARNESS.md#L314-L324), `bash -e -o pipefail`) | `0` | `7.32s`, `node --check` sạch tất cả `.mjs` và `Parsed 14 seed JSON files` | Đạt · TV1 |
+| Gate 10 | Khối HTTP PA3 `2526dc5` ([HARNESS@6695b4d#L328-L348](https://github.com/LqHung06/GradStudio/blob/6695b4d1b698526e0ab38b733188272fa0b6b8ac/HARNESS.md#L328-L348), `bash -e -o pipefail`) | `0` | `21.97s`, mock trên `:3001` sẵn sàng, **112/112** examples (`40/40` endpoints), `0` FAIL, trap dọn mock & thư mục snapshot | Đạt · TV1 |
+| Gate 11 | `node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-qa9.test.mjs tools/tv3-booking-rules.test.mjs` | `0` | `42.01s`, **52/52 PASS, 0 fail, 0 skipped, 0 todo** | Đạt · TV1–TV3 |
+| Seed x2 | `npm --prefix server run seed` (2 lần liên tiếp trên `gs_demo`, bản clone sạch `6695b4d`) | `0` / `0` | `6.25s` và `6.23s`; kiểm đủ **23/23** bảng khớp 100% tập khóa chính PK (`pk_exact_match=true`), `144/144` ảnh PNG khớp `storage_key` trên `UPLOAD_DIR` (`0` thiếu, `0` rỗng, `0` mồ côi) | Đạt · TV2 |
+| Express và preview | `npm --prefix server start` (`:3001`, `JWT_SECRET` tạm, `APP_NOW=` trống) + `npm --prefix client run preview -- --port 4173 --strictPort --host 127.0.0.1` | `0` | `GET /` `200`; `GET /api/services` trực tiếp `:3001` và qua proxy `:4173` đều `200` (`json_match=true`); `GET /api/auth/me` không token `401`; `POST /api/auth/login` (`linh@gradstudio.test`) `200`; `GET /api/auth/me` Bearer `200` (`role=customer`); Admin `thao@gradstudio.test` qua proxy `:4173` kiểm `POST /api/availability/check` `200` (`available=true`) và `PATCH /api/bookings/GS-1021` `200` | Đạt · TV2 |
+| Mailpit | Mailpit `v1.34.1` (`127.0.0.1:1025`/`8025`) + `npm --prefix server run reminders` (3 mốc `APP_NOW` trên `rm-3fab3cfe-c89`, `send_at=2026-10-27T06:00:00.000Z`, chạy trong bản clone sạch `6695b4d`) | `0` / `0` / `0` | `INITIAL_TOTAL=0`; `T1` (`05:59:00Z`) `claimed=0, sent=0, failed=0`, thư mới `0` (tổng `0`); `T2` (`06:00:00Z`) `claimed=1, sent=1, failed=0`, thư mới `1` (tổng `1`); `T3` (`06:10:00Z`) `claimed=0, sent=0, failed=0`, thư mới `0` (tổng `1`) — đúng chuỗi **`0 / 1 / 0`** | Đạt · TV2 |
+| Cleanup | Dừng Express/Vite/Mailpit (gồm tiến trình con `node`/`esbuild` do `npm preview` sinh trên Windows), `DROP DATABASE gs_test`, `DROP DATABASE gs_demo`, xóa thư mục clone & `UPLOAD_DIR` | `0` | `DB_CLEANUP_RC=0`, `TEMP_REMOVED=True`, `SMOKE_CLONE_REMOVED=True`, các cổng `3001`/`4173`/`1025`/`8025` đều trống, không còn DB tạm tồn dư | Đạt · TV2 |
+| Kiểm lại sau sửa | Chưa phát sinh vòng sửa mã nguồn mới sau `6695b4d` | — | Đợi TV1 kết luận hướng xử lý `S2` Windows (hoặc chốt dùng Linux Node 22 làm môi trường chuẩn) ở `P5-14` | `PENDING` · TV1 |
+
+| Xác nhận | Nội dung |
+| --- | --- |
+| Lỗi chặn chuyển TV1 P5-14 | **1 điểm cần TV1 chốt:** Trên Windows (`Node v24.16.0`), lệnh mặc định Gate 5 (`npm --prefix server test`) tái hiện timeout ở `S2` (`security.test.mjs:105`, `42/43 PASS, 1 FAIL`, `RC 1`), trong khi chạy `--test-concurrency=4` trên cùng máy đạt `43/43` (`RC 0`) và CI Linux Node 22 `#186` đạt `43/43` (`RC 0`). Không phát hiện lỗi ở 10 gate còn lại, `verify_pa5_db`, `seed` x2, smoke proxy hay Mailpit `0/1/0`. |
+| Việc còn chờ và giới hạn | (1) Máy TV2 chạy Windows + Node `v24.16.0` (chưa khớp đúng Node `22` / Linux của CI); (2) Chạy trực tiếp trên host nên không ngắt card mạng vật lý sau `npm ci` (các gate không gọi mạng ngoài); (3) Không chạy Quick Start Docker hay VNPAY Sandbox thật trong lượt `P5-13` này (thuộc phạm vi tách biệt theo `HARNESS.md` mục 3); (4) Chờ TV1 review `P5-13` và TV3 đưa giới hạn môi trường vào `SELF_ASSESSMENT_REPORT.md` (`P5-15`). |
+| Kết luận của TV1, thời gian và SHA | *(Chờ TV1 review PR `P5-13` và điền kết luận trên nền `6695b4d`.)* |
+
+- **Checked**
+  - Toàn bộ 11 gate, `verify_pa5_db`, `seed` x2, Express + Vite preview proxy smoke, Mailpit R9 (`0/1/0`) và cleanup đã chạy thực tế trên bản clone sạch của `6695b4d1b698526e0ab38b733188272fa0b6b8ac`.
+  - Đối chiếu trực tiếp log [CI Actions #186](https://github.com/LqHung06/GradStudio/actions/runs/50639194779) trên cùng SHA `6695b4d`: 7/7 job `success` (Express `43/43`, `0 fail/skip/todo`, contract `155/155`, `Parsed 14`, HTTP PA3 `112/112`, mock rules `52/52`).
+  - `git diff --check` sạch, `0` CRLF, `git diff origin/main -- server/ client/ docs/api/ HARNESS.md AGENTS.md` trống hoàn toàn, không chứa DSN hay bí mật.
+- **Commits** Nền `origin/main` (`6695b4d`), nhánh `docs/pa5-tv2-p5-13`: `111d490` (`brief.md`, mục `102`); mục nhật ký này nằm trong commit riêng tiếp theo trên cùng nhánh.
