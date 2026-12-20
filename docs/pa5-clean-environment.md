@@ -2,13 +2,15 @@
 
 Tài liệu này mô tả quy trình dựng, cài đặt, kiểm thử và dọn dẹp môi trường sạch cho **GradStudio** (Express + PostgreSQL 17 + React/Vite) trong phạm vi **P5-04** (`TV1 — Lê Quốc Hưng`). Các lệnh mẫu sử dụng biến môi trường tạm sinh cục bộ, không chứa thông tin xác thực thật và chạy cô lập trong Docker `--internal` để không xung đột với dịch vụ khác trên máy.
 
-> **Phân biệt bằng chứng đã chạy và văn bản đã rà tĩnh:** Các số liệu kỹ thuật trong tài liệu (`43/43` HTTP tests, `47` tệp build Vite `7.3.7`, `seed` x2 `23/23` bảng / `144` ảnh, Express + Vite proxy và Mailpit 3 mốc `APP_NOW`) đã được đo thực tế trên baseline `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` qua các bước thực thi riêng lẻ của `P5-04`. Riêng chuỗi lệnh gộp trong *Quick Start* (đã rà lại ở Phase 1.5D với script tách biệt ngoài terminal tương tác, thư mục container `/work` cô lập tại `${WORK_ROOT}/work`, parser metadata không thực thi shell, nhãn phiên `gradstudio.session`, kiểm tra `pg_isready` TCP, `AbortSignal.timeout` và `body.total === 0` cho Mailpit) mới được **kiểm tra tĩnh**, chưa chạy lại toàn chuỗi một lượt dưới dạng script duy nhất.
+> **Trạng thái kiểm chứng.** P5-04 kiểm từng bước trên `aa92db2`. A1 chạy toàn chuỗi trên `6101e69` và **đạt có điều kiện** khi chỉ định subnet trống. Trên máy thử, Docker không tự cấp được subnet ở bước 3. Quick Start nguyên văn chưa được xác nhận chạy thành công từ đầu đến cuối. Xem chi tiết ở Mục 15.
 
 Tham chiếu trong repository: [Project rules](../AGENTS.md) · [Backend](../BACKEND.md) · [Harness](../HARNESS.md) · [API contract](api/README.md)
 
 ---
 
 ## Quick Start (Tái lập trên môi trường sạch bằng Docker)
+
+Giữ mặc định để Docker tự cấp subnet. Nếu bước 3 báo `all predefined address pools have been fully subnetted`, xem [Docker hết subnet](#docker-hết-subnet) trước khi thử lại.
 
 ### Phần A — Thiết lập, kiểm thử, build và smoke tích hợp
 
@@ -443,6 +445,34 @@ fi
 echo "CLEANUP_OK RUN_ID=${RUN_ID}"
 ```
 
+### Docker hết subnet
+
+Lỗi trên có nghĩa là Docker không tìm được dải địa chỉ trống trong các pool tự cấp. Chỉ áp dụng các bước sau khi gặp đúng lỗi này.
+
+1. Chạy **Phần B** với đường dẫn `SESSION_WORK_ROOT` của phiên lỗi, kể cả khi mới tạo được một mạng. Chờ `CLEANUP_OK`. Nếu cleanup lỗi, giữ metadata và xem Mục 14. Không chạy `docker network prune`, xóa mạng khác hay sửa cấu hình daemon.
+2. Kiểm tra các subnet Docker đang dùng và bảng định tuyến trên máy chạy Docker Engine. Trên Linux, chạy các lệnh chỉ đọc sau khi đã kết nối VPN cần dùng.
+
+   ```sh
+   docker network ls
+   docker network ls -q | xargs -r docker network inspect \
+     --format '{{.Name}} {{range .IPAM.Config}}{{.Subnet}} {{end}}'
+   ip -4 route show table all
+   ```
+
+3. Chọn hai dải IPv4 riêng (ví dụ hai mạng `/28` trong `10.0.0.0/8`). Chúng phải tách biệt và không chồng lấn với subnet Docker hoặc tuyến LAN/VPN, kể cả tuyến rộng hơn bao trùm dải định chọn. Bỏ qua tuyến mặc định khi so sánh. Nếu chưa xác nhận được hai dải trống, hãy dừng. Không sao chép subnet của A1.
+4. Trong **bản sao script Phần A**, chỉ thay hai lệnh tạo mạng ở bước 3 bằng đoạn dưới. Khi chạy lại từ bước 1 trong terminal, nhập hai dải đã kiểm tra theo dạng CIDR. Giữ cùng `TARGET_SHA` và để script tạo phiên mới.
+
+   ```sh
+   read -r -p 'CIDR cho mạng nội bộ: ' SUBNET_INTERNAL
+   read -r -p 'CIDR cho mạng tải gói: ' SUBNET_EGRESS
+   docker network create --internal --subnet "${SUBNET_INTERNAL:?Thiếu CIDR nội bộ}" \
+     --label "gradstudio.session=${RUN_ID}" "${NET_INTERNAL}"
+   docker network create --subnet "${SUBNET_EGRESS:?Thiếu CIDR tải gói}" \
+     --label "gradstudio.session=${RUN_ID}" "${NET_EGRESS}"
+   ```
+
+5. Giữ bước gỡ `NET_EGRESS` ngay sau `npm ci`. Khi Phần A kết thúc hoặc gặp lỗi, chạy Phần B với `SESSION_WORK_ROOT` **mới**.
+
 ---
 
 ## 1. Scope và baseline
@@ -737,7 +767,8 @@ Thực hiện đúng trình tự an toàn để xử lý cả lượt chạy th�
   - *Trong Quick Start:* gồm export vào `${WORK_ROOT}/work`, PostgreSQL 17, `npm ci`, `esbuild` offline, `npm test` trên `gs_test`, `npm run build`, `seed` x2 trên `gs_demo`, smoke Express + Vite preview (`/` và `/api/services`) và cleanup tách biệt an toàn.
   - *Kiểm chứng bổ sung đã chạy riêng ở Phase 1.2–1.4 (không nằm trong Quick Start tối giản):* đối chiếu `324/324` Git blob hash, `npm ls --offline` trước/sau, `23` bảng PK hash & `144` PNG `storage_key` check, đổi lịch `GS-1021` qua API Admin, tính độc lập `expectedSendAt`, Mailpit + `APP_NOW` 3 mốc (thư mới từng lượt `0 → 1 → 0`, tổng thư `0 → 1 → 1`), và bộ manifest `SHA256SUMS`.
   - *Trạng thái chưa kiểm / giới hạn:* `GET /api/reminders` phiên `u-bao` = `NOT RUN`; smoke HTTP chưa thay thế browser E2E; chưa chạy VNPAY Sandbox thật với `marking.env`; chưa xử lý `2 high` (`server`) và `1 critical` (`client`) từ lockfile hiện hữu; chưa thay thế `P5-06`, `P5-13` và lượt chạy trên `final` (`P5-17`).
-  - Chuỗi lệnh *Quick Start* vừa chỉnh ở Phase 1.5D (chạy bằng script Bash độc lập, cô lập `${WORK_ROOT}/work`, parser metadata không thực thi shell, nhãn phiên `gradstudio.session`, `pg_isready` TCP, `AbortSignal.timeout`, Mailpit `body.total === 0` và cleanup giữ metadata khi lỗi) mới được **kiểm tra tĩnh**, chưa chạy lại end-to-end thành một script duy nhất (chờ `P5-13`).
+- **A1 trên `6101e69` (19/12/2026) — đạt có điều kiện.** Lượt 1 dừng ở bước 3 do Docker hết subnet tự cấp. Lượt 2 dừng do script kiểm chứng đọc sai trường khách hàng. Sau khi sửa phép kiểm thành `customer.id`, lượt 3 đạt `43/43` HTTP tests, build, seed hai lần, smoke Express/Vite và Mailpit. Phần B nguyên văn dọn sạch cả ba phiên.
+  - A1 chỉ định subnet trống, dùng thêm proxy giới hạn tải gói và các phép kiểm riêng. Proxy này không bắt buộc trong Quick Start. Đoạn thay thế ở mục [Docker hết subnet](#docker-hết-subnet) mới được kiểm tra tĩnh.
 - **Phạm vi bàn giao dự kiến *(trạng thái chờ xác nhận từ thành viên nhận)*:**
 
 | Thành viên & Task | Nội dung bàn giao từ `P5-04` |
