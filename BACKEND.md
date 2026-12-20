@@ -32,21 +32,27 @@ read -rs -p 'DSN gs_demo: ' DEMO_DSN
 printf '\n'
 check_db() {
   DATABASE_URL="$1" node --input-type=module - "$2" <<'NODE'
-import { createPool } from './server/src/db/index.mjs';
+import { createRequire } from 'node:module';
 
+const { Client } = createRequire(new URL('./server/package.json', import.meta.url))('pg');
 const expected = process.argv[2];
 const dsn = process.env.DATABASE_URL;
-let pool;
+let client;
 try {
   if (!dsn || /[?#]/.test(dsn) || !/^postgres(ql)?:\/\//.test(dsn)) throw new Error();
-  pool = createPool(dsn);
-  const { rows } = await pool.query('SELECT current_database() AS name');
+  client = new Client({
+    connectionString: dsn,
+    connectionTimeoutMillis: 3000,
+    query_timeout: 3000,
+  });
+  await client.connect();
+  const { rows } = await client.query('SELECT current_database() AS name');
   if (rows[0]?.name !== expected) throw new Error();
 } catch {
   console.error(`Không xác nhận được DB ${expected}. Dừng trước khi ghi dữ liệu.`);
   process.exitCode = 1;
 } finally {
-  await pool?.end();
+  await client?.end();
 }
 NODE
 }
@@ -63,6 +69,8 @@ export UPLOAD_DIR JWT_SECRET
 npm --prefix server run seed
 npm --prefix server start
 ```
+
+Mỗi lần `check_db` giới hạn thời gian chờ kết nối và chờ kết quả truy vấn ở 3 giây cho từng bước. Nếu quá hạn, script dừng trước lệnh npm tiếp theo. Các giới hạn này chỉ áp dụng cho bước xác minh DB.
 
 `TEST_DSN` và `DEMO_DSN` chỉ là biến Bash dùng trong ví dụ. Ứng dụng đọc `DATABASE_URL`. Chạy ví dụ bằng script riêng, tắt shell tracing và giữ thư mục ảnh cho đến khi kết thúc demo. Dọn thư mục tạm của phiên sau khi dừng server.
 
