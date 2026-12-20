@@ -2,7 +2,7 @@
 
 Tài liệu này mô tả quy trình dựng, cài đặt, kiểm thử và dọn dẹp môi trường sạch cho **GradStudio** (Express + PostgreSQL 17 + React/Vite) trong phạm vi **P5-04** (`TV1 — Lê Quốc Hưng`). Các lệnh mẫu sử dụng biến môi trường tạm sinh cục bộ, không chứa thông tin xác thực thật và chạy cô lập trong Docker `--internal` để không xung đột với dịch vụ khác trên máy.
 
-> **Phân biệt bằng chứng đã chạy và văn bản đã rà tĩnh:** Các số liệu kỹ thuật trong tài liệu (`43/43` HTTP tests, `47` tệp build Vite `7.3.7`, `seed` x2 `23/23` bảng / `144` ảnh, Express + Vite proxy và Mailpit 3 mốc `APP_NOW`) đã được đo thực tế trên baseline `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` qua các bước thực thi riêng lẻ của `P5-04`. Riêng chuỗi lệnh gộp trong *Quick Start* (đã rà lại ở Phase 1.5D với script tách biệt ngoài terminal tương tác, thư mục container `/work` cô lập tại `${WORK_ROOT}/work`, parser metadata không thực thi shell, nhãn phiên `gradstudio.session`, kiểm tra `pg_isready` TCP, `AbortSignal.timeout` và `body.total === 0` cho Mailpit) mới được **kiểm tra tĩnh**, chưa chạy lại toàn chuỗi một lượt dưới dạng script duy nhất.
+> **Trạng thái kiểm chứng.** P5-04 kiểm từng bước trên `aa92db2`. A1 chạy toàn chuỗi trên `6101e69` và **đạt có điều kiện** khi chỉ định subnet trống. Trên máy thử, Docker không tự cấp được subnet ở bước 3. Quick Start nguyên văn chưa được xác nhận chạy thành công từ đầu đến cuối. Xem chi tiết ở Mục 15.
 
 Tham chiếu trong repository: [Project rules](../AGENTS.md) · [Backend](../BACKEND.md) · [Harness](../HARNESS.md) · [API contract](api/README.md)
 
@@ -10,9 +10,15 @@ Tham chiếu trong repository: [Project rules](../AGENTS.md) · [Backend](../BAC
 
 ## Quick Start (Tái lập trên môi trường sạch bằng Docker)
 
+Giữ mặc định để Docker tự cấp subnet. Nếu bước 3 báo `all predefined address pools have been fully subnetted`, xem [Docker hết subnet](#docker-hết-subnet) trước khi thử lại.
+
 ### Phần A — Thiết lập, kiểm thử, build và smoke tích hợp
 
-Thực hiện từ thư mục gốc repository `GradStudio/` bằng **file script Bash độc lập** (ví dụ lưu ra `/tmp/gs-clean-run.sh` và chạy `bash /tmp/gs-clean-run.sh`; **không** dán trực tiếp `set -euo pipefail` vào terminal tương tác để tránh làm đóng shell khi có lỗi). Yêu cầu sẵn trên host: `bash` >= 4.4, `git`, Docker Engine đang hoạt động, `tar`, `grep` và GNU coreutils (gồm `mktemp`, `chmod`, `wc`, `sha256sum`, `realpath`); không giả định host cài sẵn Node.js 22 hoặc PostgreSQL.
+Sau khi checkout đúng commit ứng viên, đứng ở thư mục gốc `GradStudio/` và đối chiếu `git rev-parse HEAD` với SHA đã chốt. Lưu khối Bash dưới đây thành script riêng `/tmp/gs-clean-run.sh`. Không dán trực tiếp `set -euo pipefail` vào terminal tương tác vì lỗi có thể làm đóng phiên.
+
+Chạy `TARGET_SHA="$(git rev-parse HEAD)" bash /tmp/gs-clean-run.sh`. Kiểm tra dòng `TARGET_SHA=` in ra phải khớp SHA đầy đủ của ứng viên. Nếu bỏ biến này, script chọn mốc lịch sử `aa92db2`, trước khi có các script format và lint.
+
+Yêu cầu sẵn trên host: `bash` >= 4.4, `git`, Docker Engine đang hoạt động, `tar`, `grep` và GNU coreutils (gồm `mktemp`, `chmod`, `wc`, `sha256sum`, `realpath`); không giả định host cài sẵn Node.js 22 hoặc PostgreSQL.
 
 Thư mục phiên `${WORK_ROOT}` được tách làm hai phần: `${WORK_ROOT}/session-ids.env` (`chmod 600`, nằm **ngoài** mount của container) lưu ID tài nguyên không nhạy cảm để Phần B cleanup dùng lại nếu Phần A lỗi giữa chừng; toàn bộ tệp build/test được gắn vào `${WORK_ROOT}/work` (ánh xạ `/work` trong container):
 
@@ -443,6 +449,34 @@ fi
 echo "CLEANUP_OK RUN_ID=${RUN_ID}"
 ```
 
+### Docker hết subnet
+
+Lỗi trên có nghĩa là Docker không tìm được dải địa chỉ trống trong các pool tự cấp. Chỉ áp dụng các bước sau khi gặp đúng lỗi này.
+
+1. Chạy **Phần B** với đường dẫn `SESSION_WORK_ROOT` của phiên lỗi, kể cả khi mới tạo được một mạng. Chờ `CLEANUP_OK`. Nếu cleanup lỗi, giữ metadata và xem Mục 14. Không chạy `docker network prune`, xóa mạng khác hay sửa cấu hình daemon.
+2. Kiểm tra các subnet Docker đang dùng và bảng định tuyến trên máy chạy Docker Engine. Trên Linux, chạy các lệnh chỉ đọc sau khi đã kết nối VPN cần dùng.
+
+   ```sh
+   docker network ls
+   docker network ls -q | xargs -r docker network inspect \
+     --format '{{.Name}} {{range .IPAM.Config}}{{.Subnet}} {{end}}'
+   ip -4 route show table all
+   ```
+
+3. Chọn hai dải IPv4 riêng (ví dụ hai mạng `/28` trong `10.0.0.0/8`). Chúng phải tách biệt và không chồng lấn với subnet Docker hoặc tuyến LAN/VPN, kể cả tuyến rộng hơn bao trùm dải định chọn. Bỏ qua tuyến mặc định khi so sánh. Nếu chưa xác nhận được hai dải trống, hãy dừng. Không sao chép subnet của A1.
+4. Trong **bản sao script Phần A**, chỉ thay hai lệnh tạo mạng ở bước 3 bằng đoạn dưới. Khi chạy lại từ bước 1 trong terminal, nhập hai dải đã kiểm tra theo dạng CIDR. Giữ cùng `TARGET_SHA` và để script tạo phiên mới.
+
+   ```sh
+   read -r -p 'CIDR cho mạng nội bộ: ' SUBNET_INTERNAL
+   read -r -p 'CIDR cho mạng tải gói: ' SUBNET_EGRESS
+   docker network create --internal --subnet "${SUBNET_INTERNAL:?Thiếu CIDR nội bộ}" \
+     --label "gradstudio.session=${RUN_ID}" "${NET_INTERNAL}"
+   docker network create --subnet "${SUBNET_EGRESS:?Thiếu CIDR tải gói}" \
+     --label "gradstudio.session=${RUN_ID}" "${NET_EGRESS}"
+   ```
+
+5. Giữ bước gỡ `NET_EGRESS` ngay sau `npm ci`. Khi Phần A kết thúc hoặc gặp lỗi, chạy Phần B với `SESSION_WORK_ROOT` **mới**.
+
 ---
 
 ## 1. Scope và baseline
@@ -451,7 +485,7 @@ echo "CLEANUP_OK RUN_ID=${RUN_ID}"
 - **SHA lịch sử đã kiểm chứng:** `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` (thực hiện ngày `17/12/2026`, UTC+7).
 - **Phân biệt SHA:**
   - `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` là SHA mã nguồn được đo kiểm tại `P5-04`.
-  - Nếu bỏ qua `TARGET_SHA`, Phần A dùng baseline trên. Để kiểm tra commit ứng viên, chạy `TARGET_SHA=82443b2 bash /tmp/gs-clean-run.sh` (thay `82443b2` bằng SHA cần kiểm). Đối chiếu dòng `TARGET_SHA=` in SHA đầy đủ trước khi export. Giá trị rỗng, mơ hồ hoặc không trỏ tới commit sẽ làm script dừng.
+  - Nếu bỏ qua `TARGET_SHA`, Phần A dùng baseline trên. Để kiểm tra commit ứng viên, chạy `TARGET_SHA="$(git rev-parse HEAD)" bash /tmp/gs-clean-run.sh` sau khi checkout đúng ứng viên. Đối chiếu dòng `TARGET_SHA=` in SHA đầy đủ trước khi export. Giá trị rỗng, mơ hồ hoặc không trỏ tới commit sẽ làm script dừng.
   - Lượt chốt nộp cuối tại `P5-17` bắt buộc chạy lại toàn bộ gates trên checkout sạch của tag `final`, không thay bằng kết quả `P5-04`.
 - **Phạm vi đã kiểm chứng ở `P5-04`:** Cài từ lockfile, HTTP tests (`server/test/`), production build (`client/`), seed idempotency x2, Express + Vite preview proxy (`GET /`, `GET /api/services`), luồng Admin đổi lịch `GS-1021` + tính `expectedSendAt` + Mailpit 3 mốc `APP_NOW`, cleanup có kiểm kê.
 - **Ngoài phạm vi `P5-04`:** Formatter/linter (`P5-05`), đồng bộ GitHub Actions CI (`P5-07`), VNPAY Sandbox thật với `marking.env`, browser E2E đầy đủ.
@@ -512,25 +546,27 @@ Chỉ [server/src/config.mjs](../server/src/config.mjs) đọc `process.env` (t�
 
 ### Ma trận 17 biến trong `server/.env.example`
 
-| Variable | Purpose | Test (`npm test`) | Demo (`seed`/`start`/`reminders`) | CI dự kiến *(chưa triển khai)* | Required / Optional | Safe configuration |
-|---|---|---|---|---|---|---|
-| `PORT` | Cổng HTTP Express | Không cần | Bật (`3001`) | Nếu chạy smoke CI (`3001`) | Optional (fallback `3001`) | `3001` (khớp proxy Vite) |
-| `DATABASE_URL` | Chuỗi kết nối PostgreSQL 17 duy nhất | **Bắt buộc** (`.../gs_test`) | **Bắt buộc** (`.../gs_demo`) | **Bắt buộc** (service PG17) | **Required** | Dùng user/pass tạm theo phiên (`PG_TMP_USER`, `PG_TMP_PASS`) |
-| `JWT_SECRET` | Khóa ký & xác minh JWT | Test tự sinh; S2 kiểm nhánh thiếu | **Bắt buộc** khi `start.mjs` chạy | Đặt tạm khi chạy `start` | **Required** (`start`) | Sinh ngẫu nhiên ≥ 32 byte cục bộ, không lưu file Git |
-| `APP_NOW` | Đồng hồ nghiệp vụ giả lập (`ISO +07:00`) | Test tự truyền trong từng ca | Trống ở `start`; truyền theo tiến trình cho 3 mốc `reminders` | Trống | Optional | Để trống mặc định; chỉ truyền tạm khi test R9 |
-| `UPLOAD_DIR` | Thư mục lưu PNG preview | Test tự tạo `os.tmpdir()` | Nên tách ngoài `server/src/` (`/work/uploads`) | Thư mục tạm trên runner | Optional (mặc định `./uploads`) | `/work/uploads` (ngoài repo) |
-| `SMTP_HOST` | Host SMTP gửi nhắc lịch | Test tự mở mock TCP `127.0.0.1` | `mailpit` (nếu chạy Mailpit nội bộ) | Không cần nếu không smoke SMTP | Optional (fallback `127.0.0.1`) | `mailpit` (alias mạng nội bộ Docker) |
-| `SMTP_PORT` | Cổng SMTP | Test tự gán | `1025` | Không cần | Optional (mặc định `1025`) | `1025` (không publish host) |
-| `SMTP_USER` | User SMTP | Không dùng | Trống với Mailpit | Trống | Optional | Để trống |
-| `SMTP_PASS` | Mật khẩu SMTP | Không dùng | Trống với Mailpit | Trống | Optional | Để trống |
-| `MAIL_FROM` | Địa chỉ gửi email nhắc lịch | Test tự cấu hình | `studio@gradstudio.test` | Giá trị mẫu `.env.example` | Optional | `studio@gradstudio.test` |
-| `CORS_ORIGIN` | Origin cho CORS | Không cần | Trống (Vite proxy cùng origin `/api`) | Trống | Optional | Để trống |
-| `PAYMENT_PROVIDER` | Tên provider thanh toán | Test tự gán | `vnpay` | `vnpay` | Optional | `vnpay` |
-| `PAYMENT_TTL_MINUTES` | Thời hạn giao dịch (phút) | Test tự truyền | `15` | `15` | Optional (fallback `15`) | `15` |
-| `VNP_TMN_CODE` | Mã merchant VNPAY Sandbox | Test tự gán giả lập | Placeholder giả nếu không test Sandbox | Placeholder giả | Required nếu ký VNPAY thật | `DEMO_TMN` *(tuyệt đối không lấy từ `marking.env`)* |
-| `VNP_HASH_SECRET` | Khóa HMAC VNPAY Sandbox | Test tự sinh ngẫu nhiên | Placeholder giả nếu không test Sandbox | Placeholder giả | Required nếu ký/kiểm VNPAY thật | `DEMO_SECRET` *(tuyệt đối không lấy từ `marking.env`)* |
-| `VNP_PAY_URL` | URL redirect VNPAY | Giá trị mẫu | Mặc định `.env.example` | Mặc định `.env.example` | Optional | `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` |
-| `VNP_RETURN_URL` | URL return sau thanh toán | Giá trị mẫu | `http://localhost:4173/thanh-toan/ket-qua` | `http://localhost:4173/thanh-toan/ket-qua` | Optional | `http://localhost:4173/thanh-toan/ket-qua` |
+Ở bản PA#5 này, cả 17 dòng `KEY=` đều trống. Bảng dưới mô tả cách cấp biến khi chạy. Phần A tự tạo khóa JWT tạm và truyền `DATABASE_URL` riêng cho từng DB. Nếu chạy trực tiếp, xem [cách tạo khóa và chọn DB](../BACKEND.md#2-how-to-run-it). Chỉ bật SMTP cho Mailpit nội bộ và chỉ cấp biến thanh toán khi thử VNPAY Sandbox. Không đưa tệp môi trường thật vào Git hay ZIP.
+
+| Variable | Purpose | Test (`npm test`) | Demo (`seed`/`start`/`reminders`) | Required / Optional | Cấu hình khi chạy |
+|---|---|---|---|---|---|
+| `PORT` | Cổng HTTP Express | Không cần | `3001` cho proxy | Optional (fallback `3001`) | `3001` (khớp proxy Vite) |
+| `DATABASE_URL` | Chuỗi kết nối PostgreSQL 17 duy nhất | **Bắt buộc** (`.../gs_test`) | **Bắt buộc** (`.../gs_demo`) | **Required** | Dùng user/pass tạm theo phiên (`PG_TMP_USER`, `PG_TMP_PASS`) |
+| `JWT_SECRET` | Khóa ký & xác minh JWT | Test tự sinh; S2 kiểm nhánh thiếu | **Bắt buộc** khi `start.mjs` chạy | **Required** (`start`) | Sinh ngẫu nhiên ≥ 32 byte cục bộ, không lưu file Git |
+| `APP_NOW` | Đồng hồ nghiệp vụ giả lập (`ISO +07:00`) | Test tự truyền trong từng ca | Trống ở `start`; truyền theo tiến trình cho 3 mốc `reminders` | Optional | Để trống mặc định; chỉ truyền tạm khi test R9 |
+| `UPLOAD_DIR` | Thư mục lưu PNG preview | Test tự tạo `os.tmpdir()` | Nên tách ngoài `server/src/` (`/work/uploads`) | Optional (mặc định `./uploads`) | `/work/uploads` (ngoài repo) |
+| `SMTP_HOST` | Host SMTP gửi nhắc lịch | Test tự mở mock TCP `127.0.0.1` | `mailpit` (nếu chạy Mailpit nội bộ) | Optional (fallback `127.0.0.1`) | `mailpit` (alias mạng nội bộ Docker) |
+| `SMTP_PORT` | Cổng SMTP | Test tự gán | `1025` | Optional (mặc định `1025`) | `1025` (không publish host) |
+| `SMTP_USER` | User SMTP | Không dùng | Trống với Mailpit | Optional | Để trống |
+| `SMTP_PASS` | Mật khẩu SMTP | Không dùng | Trống với Mailpit | Optional | Để trống |
+| `MAIL_FROM` | Địa chỉ gửi email nhắc lịch | Test tự cấu hình | `studio@gradstudio.test` | Optional | `studio@gradstudio.test` |
+| `CORS_ORIGIN` | Origin cho CORS | Không cần | Trống (Vite proxy cùng origin `/api`) | Optional | Để trống |
+| `PAYMENT_PROVIDER` | Tên provider thanh toán | Test tự gán | `vnpay` | Optional (fallback `vnpay`) | `vnpay` |
+| `PAYMENT_TTL_MINUTES` | Thời hạn giao dịch (phút) | Test tự truyền | `15` | Optional (fallback `15`) | `15` |
+| `VNP_TMN_CODE` | Mã merchant VNPAY Sandbox | Test tự gán giả lập | Trống khi smoke catalogue | Cần khi dùng Sandbox | Cấp riêng ngoài Git |
+| `VNP_HASH_SECRET` | Khóa HMAC VNPAY Sandbox | Test tự sinh ngẫu nhiên | Trống khi smoke catalogue | Cần khi dùng Sandbox | Cấp riêng ngoài Git |
+| `VNP_PAY_URL` | URL redirect VNPAY | Giá trị mẫu | Dùng mặc định của dịch vụ | Optional | `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` |
+| `VNP_RETURN_URL` | URL return sau thanh toán | Giá trị mẫu | `http://localhost:4173/thanh-toan/ket-qua` | Cần khi dùng Sandbox | `http://localhost:4173/thanh-toan/ket-qua` |
 
 ---
 
@@ -737,7 +773,8 @@ Thực hiện đúng trình tự an toàn để xử lý cả lượt chạy th�
   - *Trong Quick Start:* gồm export vào `${WORK_ROOT}/work`, PostgreSQL 17, `npm ci`, `esbuild` offline, `npm test` trên `gs_test`, `npm run build`, `seed` x2 trên `gs_demo`, smoke Express + Vite preview (`/` và `/api/services`) và cleanup tách biệt an toàn.
   - *Kiểm chứng bổ sung đã chạy riêng ở Phase 1.2–1.4 (không nằm trong Quick Start tối giản):* đối chiếu `324/324` Git blob hash, `npm ls --offline` trước/sau, `23` bảng PK hash & `144` PNG `storage_key` check, đổi lịch `GS-1021` qua API Admin, tính độc lập `expectedSendAt`, Mailpit + `APP_NOW` 3 mốc (thư mới từng lượt `0 → 1 → 0`, tổng thư `0 → 1 → 1`), và bộ manifest `SHA256SUMS`.
   - *Trạng thái chưa kiểm / giới hạn:* `GET /api/reminders` phiên `u-bao` = `NOT RUN`; smoke HTTP chưa thay thế browser E2E; chưa chạy VNPAY Sandbox thật với `marking.env`; chưa xử lý `2 high` (`server`) và `1 critical` (`client`) từ lockfile hiện hữu; chưa thay thế `P5-06`, `P5-13` và lượt chạy trên `final` (`P5-17`).
-  - Chuỗi lệnh *Quick Start* vừa chỉnh ở Phase 1.5D (chạy bằng script Bash độc lập, cô lập `${WORK_ROOT}/work`, parser metadata không thực thi shell, nhãn phiên `gradstudio.session`, `pg_isready` TCP, `AbortSignal.timeout`, Mailpit `body.total === 0` và cleanup giữ metadata khi lỗi) mới được **kiểm tra tĩnh**, chưa chạy lại end-to-end thành một script duy nhất (chờ `P5-13`).
+- **A1 trên `6101e69` (19/12/2026) — đạt có điều kiện.** Lượt 1 dừng ở bước 3 do Docker hết subnet tự cấp. Lượt 2 dừng do script kiểm chứng đọc sai trường khách hàng. Sau khi sửa phép kiểm thành `customer.id`, lượt 3 đạt `43/43` HTTP tests, build, seed hai lần, smoke Express/Vite và Mailpit. Phần B nguyên văn dọn sạch cả ba phiên.
+  - A1 chỉ định subnet trống, dùng thêm proxy giới hạn tải gói và các phép kiểm riêng. Proxy này không bắt buộc trong Quick Start. Đoạn thay thế ở mục [Docker hết subnet](#docker-hết-subnet) mới được kiểm tra tĩnh.
 - **Phạm vi bàn giao dự kiến *(trạng thái chờ xác nhận từ thành viên nhận)*:**
 
 | Thành viên & Task | Nội dung bàn giao từ `P5-04` |
