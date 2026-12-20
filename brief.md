@@ -12760,3 +12760,13 @@ Chạy git diff --check. So diff với SHA nền để xác nhận đúng ba t�
 
 Trả SHA nền, nhánh, các tệp đã sửa và bảng ba dòng gồm sự cố, check phát hiện, SHA sửa và nguồn chính. Ghi riêng điểm Kiệt cần xác nhận, nhất là cách mô tả bằng chứng R9. Tôi cần dùng phần bàn giao này để Kiệt review P5-09 và để ghép hồ sơ ở P5-12.
 ```
+
+<a id="p5-09-tv3-review-pr80"></a>
+
+#### TV3 · Sửa theo review PR #80
+
+```text
+fix theo review của Kiệt cho PR 80
+
+sau đó comment xác nhận lại $humanizer:humanizer
+```
