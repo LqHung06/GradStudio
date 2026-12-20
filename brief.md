@@ -12770,3 +12770,35 @@ fix theo review của Kiệt cho PR 80
 
 sau đó comment xác nhận lại $humanizer:humanizer
 ```
+
+<a id="p5-10-tv2-99"></a>
+
+### 99. [TV2 · 20/12/2026 · Antigravity] PA#5 P5-10 — Ghi Human gates và nhật ký PA#5
+
+```text
+Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy thực hiện và rà soát trọn vẹn Mốc M2 — đầu việc P5-10 (Ghi Human gates và nhật ký PA#5) theo đúng kế hoạch trong ke-hoach-PA5/TV2-test-ai-log-dong-goi.md và rubric PA#5 trên nền origin/main mới nhất:
+
+1. Kiểm tra trạng thái `origin/main` và các PR M2 đang mở (đặc biệt PR #79 `P5-11` của TV1 và PR `P5-09` của TV3):
+   - Rà soát toàn bộ các mục dưới `## PA#5` trong `AI-LOG.md` và `brief.md` hiện có trên `origin/main` (mục 93, 94, 95, 96, 97, `P5-08` và các mục M2 mới nhất nếu đã merge), đối chiếu chéo các trường bắt buộc: ngày, tác giả, `Tool`, `Request` (có link sang `brief.md`), `Changed`, `Rejected`, `Checked`, `Commits` (SHA thật tồn tại trong `git log`).
+   - Đối chiếu riêng mục `96` (`P5-06`) và mục `97` (`P5-07`) cùng ghi chú Human gates mà TV1 Hưng đã cập nhật từ PR #76. Liệt kê rõ mục nào đã đủ, mục nào còn thiếu trường/anchor/SHA để bàn giao lại cho đúng owner.
+
+2. Tổng hợp bảng **Human gates** đầy đủ để bàn giao cho TV3 điền mục 6 trong `HARNESS.md` (`P5-12`), ghi rõ cho từng gate: **tên thao tác**, **ai thực hiện / ai duyệt**, **chạy trước bước nào**, **môi trường áp dụng**, **nơi lưu bằng chứng (SHA / PR / file / mục AI-LOG)**. Bắt buộc phủ đủ 5 nhóm trọng tâm:
+   - Seed / reset cơ sở dữ liệu (`gs_test` / `gs_demo`, không chạm DB làm việc).
+   - Review, merge PR, gắn tag `final` và nộp bài Classroom.
+   - Bảo vệ bí mật (`.env`, `marking.env`, khóa VNPAY Sandbox, mật khẩu DB — không commit, không in log, không đưa vào ZIP).
+   - Chọn môi trường SMTP / Mailpit cho nhắc lịch (`R9`).
+   - Chạy và đối chứng thanh toán VNPAY Sandbox thật (`R8`).
+
+3. Xác nhận và truy nguồn **ít nhất 1 việc nhóm chủ động giữ lại cho người thực hiện** (không giao trọn cho AI) kèm lý do cụ thể, người thực hiện, ngày và đối chiếu với mục `Tool: none` hoặc `Rejected` thật trong `AI-LOG.md` (hoặc ghi mới mục `Tool: none` có ngày nếu là việc người thật đã tự làm như bàn giao/bảo mật `marking.env`, duyệt merge/tag, hoặc chốt điểm tự chấm).
+
+4. Kiểm tra điều kiện mở PR:
+   - Không sửa mã nguồn (`server/`, `client/`, `docs/api/`) và không sửa `HARNESS.md` (tránh xung đột với `P5-09` / `P5-12` của TV3).
+   - Nếu `P5-09` của TV3 chưa merge vào `origin/main`: chỉ trả báo cáo tổng hợp chi tiết (bảng Human gates, bảng rà soát mục PA#5, mục việc giữ cho người, và danh sách câu hỏi xác nhận gửi TV1/TV3), **chưa** tạo nhánh hay commit.
+   - Nếu `P5-09` đã merge vào `origin/main`: tạo nhánh `docs/pa5-tv2-p5-10` từ `origin/main`, nối nguyên văn prompt này vào `brief.md`, ghi mục `P5-10` đầy đủ vào `AI-LOG.md`, kiểm tra `git diff --check` và `git diff origin/main -- server/ client/ docs/api/ HARNESS.md` trống, sau đó báo tôi xem diff trước khi commit/push (2 commit tách riêng `brief.md` và `AI-LOG.md` với author `Đặng Hoàng Tuấn Kiệt <24120354@student.hcmus.edu.vn>`).
+```
+
+#### Chốt tạo nhánh `docs/pa5-tv2-p5-10` sau khi PR #79 và PR #80 merge vào `main` (`ab19112`)
+
+```text
+có, nhưng tôi tưởng human gates của Hưng làm mới đúng, chưa hiểu lắm
+```
