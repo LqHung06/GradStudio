@@ -2456,3 +2456,149 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Giữ giới hạn nguồn của lượt local 07/12. Kết quả 43/43 thuộc các lượt hồi quy sau.
 - **Checked** Đối chiếu ba SHA với lịch sử PR, cấu trúc test tại `8e97ad5` và ba subtest trong log Actions #148. `git diff --check` sạch và diff `server/test` trống.
 - **Commits** Đồng bộ `main` tại `6d0e7dee76ea7a15aec301be1a137862851dc0c3` qua `7d114e767f9d2a4c6553b1c443779b51f6ae729c`.
+
+<a id="p5-10-tv2-99"></a>
+
+### 99. [TV2 · 20/12/2026 · Antigravity] PA#5 P5-10 — Ghi Human gates và tổng hợp nhật ký PA#5
+
+- **Tool** Antigravity, Git, GitHub CLI (`gh`) và Python.
+- **Request** [brief.md, mục 99](brief.md#p5-10-tv2-99). Thực hiện Mốc M2 (`P5-10`): rà soát toàn bộ các mục PA#5 trong `AI-LOG.md` và `brief.md` trên `origin/main` sau khi PR #79 (`P5-11`) và PR #80 (`P5-09`) đã merge (`ab19112`), đối chiếu riêng mục `96–97`, tổng hợp bảng **Human gates** bàn giao cho TV3 điền mục 6 `HARNESS.md` (`P5-12`) và ghi nhận việc nhóm chủ động giữ lại cho người thực hiện.
+- **Changed**
+  - [brief.md](brief.md#p5-10-tv2-99): nối nguyên văn prompt `P5-10` và xác nhận mở nhánh sau khi PR #80 merge (mục `99`).
+  - [AI-LOG.md](AI-LOG.md#p5-10-tv2-99): nối mục `99` kèm Bảng 1 (rà soát toàn bộ 9 mục PA#5 hiện có trên `ab19112`) và Bảng 2 (7 Human gates `HG-1`–`HG-7`), cùng mục [`100`](AI-LOG.md#p5-10-tv2-100-human-only) (`Tool: none`) cho các thao tác TV2 tự thực hiện hoàn toàn bằng tay; không sửa `HARNESS.md`, `AGENTS.md`, `server/`, `client/`, `docs/api/`.
+- **Rejected**
+  - Ở lượt rà đầu lúc `03:05` ngày `20/12/2026` khi `P5-09` chưa mở PR và `P5-11` còn mở trên `6101e69`, dừng ở bản nháp báo cáo, không tạo nhánh hay commit trước điều kiện tiên quyết.
+  - Không sửa trực tiếp các mục PA#5 đã nộp của TV1/TV3 hoặc `HARNESS.md` trong PR này; liệt kê rõ các thiếu sót nhỏ (như `Commits` bổ sung của mục `95` và `Tool`/`Commits` mục con sửa review PR #78 dưới `P5-08`) để bàn giao lại cho đúng owner.
+  - Không suy diễn hay tự điền các dòng chưa xác nhận trong bảng Human gates nội bộ mà TV1 giữ ngoài repo; tổng hợp từ nguồn đã kiểm chứng trên `main` và mời TV1 đối chiếu/bổ sung trực tiếp khi review PR `P5-10`.
+
+#### Bảng 1 — Rà soát toàn bộ mục dưới `## PA#5` trong `AI-LOG.md` trên `origin/main` (`ab19112`)
+
+| Mục `AI-LOG.md` | Tác giả · Ngày · PR | `Tool` | `Request` → `brief.md` | `Changed` / `Rejected` / `Checked` | `Commits` & SHA đối chiếu | Tình trạng & điểm bàn giao |
+| --- | --- | :---: | --- | :---: | --- | --- |
+| **`P5-03`** + sửa review (`#L2215–2231`) | TV3 Nhựt · `17/12` · [PR #72](https://github.com/LqHung06/GradStudio/pull/72) (`ad6dc6a`) | Đủ | Link slug heading (`brief.md#L1257`) + link review PR #72 | Đủ | `9232994`, `f40ac2e`, `27718e7`, `7a4e101` (log ở `4f44510`, `5599a53`) | **Đạt.** Không đánh số mục; nếu chuẩn hóa anchor về sau nên dùng `<a id>` như `P5-08`/`P5-09`. |
+| **`93`** (`P5-02`, `#L2233–2267`) | TV2 Kiệt · `17/12` · [PR #73](https://github.com/LqHung06/GradStudio/pull/73) (`82443b2`) | Đủ | `brief.md#L1302` | Đủ | `b417bf8` (`brief.md`); log ở `921b7cc`, sync `1fae80a` | **Đạt.** 9/9 anchor dòng nội bộ hợp lệ. |
+| **`94`** (`P5-04`) + bổ sung review (`#L2269–2316`) | TV1 Hưng · `17–18/12` · [PR #74](https://github.com/LqHung06/GradStudio/pull/74) (`e27926f`) | Đủ | `brief.md#p5-04-tv1-94` (`#L1316`) + mục bổ sung | Đủ (+ `Accepted`, `Human decision`) | `e28b1c1`, `062f869`, `f71811f` (log ở `fcc4c1c`, `d527d2f`) | **Đạt.** Ghi chú giữ bảng Human gates nội bộ ngoài repo cho `P5-10`. |
+| **`95`** (`P5-05`) + bổ sung LF (`#L2318–2353`) | TV1 Hưng · `17–18/12` · [PR #75](https://github.com/LqHung06/GradStudio/pull/75) (`154b711`) | Đủ | `brief.md#p5-05-tv1-95` (`#L7629`) + link review PR #75 | Đủ (+ `Accepted`, `Human decision`) | `c276bab3`, `a20f15f4`, `f4f4992b`, `cb4c7fb3`, `7354dfd` | **Lưu ý nhỏ (TV1):** Phần `Commits` chưa nhắc 2 commit nhật ký `5a73cdf` và `e107aa6` (TV1 xác nhận tự bổ sung riêng, TV2 không sửa thay). |
+| **`96`** (`P5-06`, `#L2356–2380`) | TV2 Kiệt · `18/12` · [PR #77](https://github.com/LqHung06/GradStudio/pull/77) (`e04c515`) | Đủ | `brief.md#L11880` | Đủ | `6afa264` (`brief.md`); log ở `56d4a2c` | **Đạt.** Khớp đối chiếu sang mục `97` (`P5-07`). |
+| **`97`** (`P5-07`, `#L2382–2397`) | TV1 Hưng · `18/12` · [PR #76](https://github.com/LqHung06/GradStudio/pull/76) (`4b9c17f`) | Đủ | `brief.md#p5-07-tv1-97` (`#L11904`) | Đủ (+ `Accepted`, `Human decision`) | `6abf3a5`, `5853b04` (log ở `c661108`, merge `748ec76`) | **Đạt.** Dẫn trực tiếp mục `96` (`56d4a2c:AI-LOG.md#L2356`) về khác biệt `S2` Windows/Linux. |
+| **`P5-08`** + sửa review (`#L2399–2420`) | TV3 Nhựt · `19/12` · [PR #78](https://github.com/LqHung06/GradStudio/pull/78) (`6101e69`) | Gốc đủ; **mục con thiếu `Tool`** | `brief.md#p5-08-tv3` (`#L12632`) & `#p5-08-tv3-review-pr78` (`#L12675`) | Đủ | Gốc ghi đủ 4 SHA; **mục con thiếu `Commits`** (`824df98`, `714c19f`, `8f6b851`) | **Lưu ý nhỏ (TV3):** Mục con `#### Sửa theo review PR #78` thiếu trường `Tool` và `Commits` (3 SHA sửa review). |
+| **`98`** (`P5-11`, `#L2422–2433`) | TV1 Hưng · `19–20/12` · [PR #79](https://github.com/LqHung06/GradStudio/pull/79) (`6d0e7de`) | Đủ | `brief.md#p5-11-tv1-98` | Đủ (+ `Accepted`, `Human decision`) | `60ab324`, `6d9d350` (log ở `ea94e9f`, sửa review `389fe7f`) | **Đạt.** Đã đồng bộ `AGENTS.md` với CI Node 22 & PG 17. |
+| **`P5-09`** + sửa review (`#L2435–2458`) | TV3 Nhựt · `20/12` · [PR #80](https://github.com/LqHung06/GradStudio/pull/80) (`ab19112`) | Đủ | `brief.md#p5-09-tv3` & `#p5-09-tv3-review-pr80` | Đủ | `041c426`, `42a235f`, `744f69f` + merge `7d114e7` (sửa review `04a62e2`, `9b97a7f`, `913a8e0`) | **Đạt.** Đủ 3 sự cố PA3/PA4, 32/32 SHA & 13/13 permalink dòng khớp Git. |
+
+- **Đối chiếu riêng mục `96` (`P5-06`) ↔ mục `97` (`P5-07`):** Mục `96` (`56d4a2c`) ghi rõ khác biệt môi trường Windows Node `v24.16.0` (`npm --prefix server test` mặc định đạt **42/43 PASS, 1 FAIL do timeout** ở `S2`, exit `1`; giới hạn `--test-concurrency=4` đạt **43/43 PASS**, exit `0`), và mục `97` (`c661108`) trích dẫn trực tiếp mục `96`, giải thích trong `Rejected` lý do giữ nguyên concurrency mặc định trên Linux Node 22 CI (đạt `43/43` ở Actions `#148` run `50440520111`). Các quyết định duyệt diff, mở PR và tách quyền merge của TV1/TV2 được ghi nhất quán trong trường `Human decision` ở mục `94`, `95`, `97`, `98`.
+
+#### Bảng 2 — Tổng hợp Human gates (bàn giao cho TV3 điền mục 6 `HARNESS.md` ở `P5-12`)
+
+| Mã | Thao tác / Human gate | Ai thực hiện | Ai duyệt | Chạy trước bước nào | Môi trường áp dụng | Nơi lưu bằng chứng |
+| --- | --- | --- | --- | --- | --- | --- |
+| **HG-1** | **Seed / reset DB (`gs_test`, `gs_demo`) & tách `UPLOAD_DIR`** — xác nhận đúng DB tạm, không chạm DB làm việc, kiểm `seed` lũy đẳng | TV1 (`P5-04`), TV2 (`P5-06`, `P5-13`, `P5-17`), TV3 (`P5-18`) | Người chạy xác nhận đích DB & thư mục trước khi tạo/xóa | Trước khi chạy `npm --prefix server test`, `npm --prefix server run seed` hoặc smoke `:3001`/`:4173` | PostgreSQL 17 local hoặc Docker nội bộ (`--internal`), tách riêng `gs_test` và `gs_demo` | [docs/pa5-clean-environment.md](docs/pa5-clean-environment.md), [AGENTS.md](AGENTS.md), `AI-LOG.md` mục `94` (`fcc4c1c`) & `96` (`56d4a2c`) |
+| **HG-2** | **Review diff, merge PR, gắn tag `final` & nộp Classroom** — tách người mở, người review và người merge; TV1 giữ quyền quyết định cho phép merge vì thay đổi ảnh hưởng `main` (assistant chỉ được push hoặc gửi review khi được duyệt rõ ràng) | Tác giả mở PR (Kiệt mở `#73`, `#77`, `#82`; Nhựt mở `#72`, `#78`, `#80`; Hưng mở `#74–#76`, `#79`, `#81`); Kiệt approve & merge `#72`, `#80`, comment góp ý `#78`; Hưng merge `#73`, `#77`, `#78`, gắn tag `final` (`P5-16`) & nộp Classroom (`P5-19`) | Review chéo cố định (TV1 duyệt TV2, TV2 duyệt TV3, TV3 duyệt TV1); cả 3 chốt trước tag `final` | Trước khi merge vào `main`, trước khi đóng gói ZIP (`P5-17`) và trước khi nộp Classroom (`P5-19`) | Git local, GitHub PR/Checks, Classroom | Lịch sử PR `#72–#82`, [AGENTS.md](AGENTS.md), `AI-LOG.md` mục `94`, `95`, `97`, `98` (`Human decision`) & mục [`100`](AI-LOG.md#p5-10-tv2-100-human-only) |
+| **HG-3** | **Bảo vệ bí mật (`.env`, `marking.env`, khóa VNPAY Sandbox, mật khẩu DB)** — giữ ngoài repo, ngoài log và ngoài ZIP; bàn giao `marking.env` qua kênh riêng | TV2 tạo/giữ `marking.env`; TV1 & TV3 đối chứng độc lập không rò rỉ | TV2 kiểm định dạng & quét blob Git; TV1 & TV3 xác nhận độc lập trước khi nộp | Trước mọi commit/push, trước khi chạy Sandbox (`R8`) và trước khi đóng gói ZIP (`P5-17`) | Máy cục bộ ngoài repo (`marking.env`), `.gitignore`, lịch sử Git (`git rev-list --objects --all`) | `.gitignore`, `server/.env.example`, [BACKEND.md](BACKEND.md) §2 & §10, `AI-LOG.md` mục `87`, `88`, `91`, `94`, `96` & [`100`](AI-LOG.md#p5-10-tv2-100-human-only) |
+| **HG-4** | **Chọn môi trường SMTP / Mailpit cho nhắc lịch (`R9`)** — chỉ gửi tới Mailpit cục bộ/nội bộ, không gửi SMTP thật ra ngoài | TV2 (`R9` PA#4), TV1 (`P5-04` Docker Mailpit) | TV1 chốt quy trình môi trường sạch; cả nhóm áp dụng thống nhất | Trước khi chạy `npm --prefix server run reminders` với các mốc `APP_NOW` | Mailpit cục bộ (`localhost:1025`/`8025`) hoặc container `axllent/mailpit` trên mạng `--internal` | [BACKEND.md](BACKEND.md) §8.2, [docs/pa5-clean-environment.md](docs/pa5-clean-environment.md), [AGENTS.md](AGENTS.md), `AI-LOG.md` mục `71`, `94` |
+| **HG-5** | **Chạy & đối chứng thanh toán VNPAY Sandbox thật (`R8`)** — dùng `APP_NOW=` trống (đồng hồ thực), thẻ thử nghiệm NCB & nhập OTP thủ công trên trình duyệt | TV2 chạy live ngày `11/12/2026` (`PAY-1`, `PAY-2`) & ghi Sandbox hosts; TV3 chạy đối chứng live độc lập ngày `12/12/2026` | TV2 & TV3 xác nhận chéo giao dịch; TV1 xác nhận `APP_NOW=` trống (`Option B3`) | Trước khi chốt báo cáo `R8` (`BACKEND.md` §8.1) và trước khi bàn giao `marking.env` | Express + Vite preview + `sandbox.vnpaytest.vn` + `marking.env` cục bộ | [BACKEND.md §8.1](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/BACKEND.md#L961-L963) (`PAY-1`, `PAY-2`, `11/12`), [AI-LOG.md §87](AI-LOG.md#L2135), [AI-LOG.md §88](AI-LOG.md#L2151) (TV3 đối chứng `12/12`), `AI-LOG.md` mục `91` & [`100`](AI-LOG.md#p5-10-tv2-100-human-only) |
+| **HG-6** | **Phê duyệt phạm vi sở hữu file & thay đổi rules/gate** — xin phép owner trước khi sửa file người khác; xác nhận test đỏ trước khi triển khai | Người đề xuất thay đổi (vd TV1 xin TV2/TV3 sửa lint & format ở `P5-05`) | Owner file theo [AGENTS.md](AGENTS.md) & reviewer PR | Trước khi sửa file thuộc thành viên khác, trước khi sửa `AGENTS.md` hoặc thay đổi phạm vi gate | Nhánh làm việc / PR GitHub | [AGENTS.md](AGENTS.md), `AI-LOG.md` mục `95` (`a20f15f`, `5a73cdf`), mục `71` (`8e97ad5` → `a8367a6`) |
+| **HG-7** | **Chốt điểm tự chấm & tên tệp ZIP nộp bài** — đối chiếu từng tiêu chí rubric với bằng chứng thật, không để AI tự nâng điểm | TV3 tổng hợp (`P5-15`); TV2 dựng ZIP (`P5-17`); TV3 giải nén kiểm độc lập (`P5-18`) | Cả 3 thành viên (TV2 review `P5-15`, TV1 duyệt cuối trước `P5-19`) | Trước khi đóng gói `24120184-24120211-24120354_<tổng>.zip` và nộp bài | `SELF_ASSESSMENT_REPORT.md` & checkout sạch từ tag `final` | `SELF_ASSESSMENT_REPORT.md`, `AI-LOG.md` mục `88` (PA#4), lộ trình `P5-15`–`P5-19` |
+
+- **Checked**
+  - Xác nhận nền `origin/main` = `ab191126a98549365fcc433637293632558675aa` (đã gồm PR #72–#80).
+  - Kiểm chứng tự động bằng script đối chiếu Git cho toàn bộ SHA và anchor `brief.md` / `AI-LOG.md` trong các mục PA#5 (`P5-03`, `93`–`98`, `P5-08`, `P5-09`): tất cả SHA commit dẫn trong `AI-LOG.md` đều tồn tại hợp lệ trong lịch sử Git.
+  - Xác nhận trước `P5-10` chưa có mục `Tool: none` nào trong `AI-LOG.md`, nên đã bổ sung mục [`100`](AI-LOG.md#p5-10-tv2-100-human-only) cho các thao tác thực tế TV2 tự làm tay.
+  - `git diff --check` sạch; `git diff origin/main -- server/ client/ docs/api/ HARNESS.md AGENTS.md` trống hoàn toàn.
+- **Commits** Nền `origin/main` (`ab19112`), nhánh `docs/pa5-tv2-p5-10`: `136210d` (`brief.md`, mục `99`); mục nhật ký này (`99–100`) nằm trong commit riêng tiếp theo trên cùng nhánh.
+
+<a id="p5-10-tv2-100-human-only"></a>
+
+### 100. [TV2 · 11–20/12/2026 · Tool: none] Việc nhóm chủ động giữ cho người thực hiện — Bảo mật `marking.env`, thao tác VNPAY Sandbox thủ công và duyệt PR
+
+- **Tool** none
+- **Request** Thực hiện trực tiếp bằng tay bởi TV2 (Đặng Hoàng Tuấn Kiệt — `24120354`), không giao cho assistant, theo quy tắc bảo mật và phân quyền duyệt trong [AGENTS.md](AGENTS.md) và tiêu chí Human gates của PA#5 (`P5-10`).
+- **Changed**
+  - **11–14/12/2026 (PA#4 — Bảo mật & bàn giao `marking.env`):** TV2 tự tạo, lưu cục bộ ngoài repository (`marking.env`), kiểm tra thủ công 7 biến khớp `server/.env.example` và gửi trực tiếp qua kênh riêng cho TV1 (nộp cạnh ZIP) và TV3 (đối chứng `R8`), không đưa giá trị bí mật vào prompt, log hay Git. *Lý do giữ cho người:* tránh rò rỉ khóa bí mật (`VNP_TMN_CODE`, `VNP_HASH_SECRET`) qua nhật ký hoặc lịch sử commit.
+  - **11/12/2026 (PA#4 — Thanh toán VNPAY Sandbox thủ công với `APP_NOW=` trống):** TV2 tự nhập thông tin thẻ thử nghiệm NCB và OTP trên cổng `sandbox.vnpaytest.vn` cho hai lượt thật: **`PAY-1`** (`GS-1023`, cọc 30% `540.000đ`, `gateway_tx_id: 15766899`) và **`PAY-2`** (`GS-1017`, trả 70% `1.260.000đ`, `gateway_tx_id: 15766901`) tại [BACKEND.md §8.1](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/BACKEND.md#L961-L963) *(tách riêng lượt đối chứng live ngày `12/12/2026` của TV3 Nhựt ở [AI-LOG.md §88](AI-LOG.md#L2151) và cặp lịch sử `PAY-4`/`PAY-5` ngày `08–09/12` có đồng hồ thử nghiệm ở [BACKEND.md §8.1](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/BACKEND.md#L967-L971))*. *Lý do giữ cho người:* kiểm chứng luồng người dùng thật trên cổng thanh toán ngoài mà không tự động hóa hay giả lập chữ ký.
+  - **17–20/12/2026 (PA#5 — Thao tác mở, review và merge PR trên GitHub):**
+    - Kiệt tự **approve và merge** [PR #72](https://github.com/LqHung06/GradStudio/pull/72) (`ad6dc6a`) và [PR #80](https://github.com/LqHung06/GradStudio/pull/80) (`ab19112`) của TV3 Nhựt.
+    - Ở [PR #78](https://github.com/LqHung06/GradStudio/pull/78) (`6101e69`), Kiệt gửi góp ý review bằng comment ([`#issuecomment-7865434445`](https://github.com/LqHung06/GradStudio/pull/78#issuecomment-7865434445)), còn TV1 Hưng thực hiện merge.
+    - Kiệt tự mở [PR #73](https://github.com/LqHung06/GradStudio/pull/73) (`82443b2`), [PR #77](https://github.com/LqHung06/GradStudio/pull/77) (`e04c515`) và [PR #82](https://github.com/LqHung06/GradStudio/pull/82); TV1 Hưng review và thực hiện merge cho `#73` và `#77`.
+    - *Lý do giữ cho người:* quyền quyết định hợp nhất thay đổi vào `main` thuộc trách nhiệm thành viên (TV1 giữ quyền quyết định cho phép merge vì thay đổi ảnh hưởng `main`; assistant chỉ được push hoặc gửi review khi được duyệt rõ ràng).
+- **Rejected** Không giao cho AI lưu/chép khóa bí mật `VNP_TMN_CODE`/`VNP_HASH_SECRET`, không dùng script tự bấm cổng thanh toán ngoài, và không gộp chung vai trò mở/review/merge của các thành viên khác nhau.
+- **Checked**
+  - Đối chiếu trực tiếp trên GitHub: lịch sử mở/review/merge PR `#72`, `#73`, `#77`, `#78`, `#80` khớp phân tách vai trò ở trên; cặp `PAY-1`/`PAY-2` ngày `11/12/2026` khớp [BACKEND.md §8.1](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/BACKEND.md#L961-L963) và [AI-LOG.md §87](AI-LOG.md#L2135); lượt đối chứng ngày `12/12/2026` của TV3 khớp [AI-LOG.md §88](AI-LOG.md#L2151); tệp `marking.env` nằm ngoài repo và đã quét sạch trên toàn bộ blob Git ở mục `88` và `91`.
+- **Commits** Không phát sinh commit mã nguồn riêng; thao tác diễn ra ngoài repository và trên GitHub, được ghi nhận trong cùng đợt tài liệu `P5-10` trên nhánh `docs/pa5-tv2-p5-10`.
+
+#### Sửa theo review PR #82 (`20/12/2026`)
+
+- **Tool** Antigravity, Git, GitHub CLI (`gh`) và Python.
+- **Request** [brief.md](brief.md#p5-10-tv2-review-pr82) · [Review của TV3 Nhựt](https://github.com/LqHung06/GradStudio/pull/82#pullrequestreview-6428932042) · [Review của TV1 Hưng](https://github.com/LqHung06/GradStudio/pull/82#pullrequestreview-6428968434).
+- **Changed** Cập nhật mục `99` (`8` → `9` mục PA#5 khớp Bảng 1; ghi rõ `S2` Windows mặc định `42/43 PASS, 1 FAIL do timeout` và `--test-concurrency=4` đạt `43/43 PASS`; ghi chú TV1 tự bổ sung 2 SHA mục `95`), tách rõ người mở/review/merge và quyền quyết định merge của TV1 ở `HG-2` và mục `100`, cập nhật `HG-5` và mục `100` sang cặp `PAY-1`/`PAY-2` ngày `11/12/2026` với `APP_NOW=` trống (tách lượt TV3 đối chứng ngày `12/12` ở `§88` và cặp lịch sử `08–09/12`), đồng bộ khoảng ngày tiêu đề mục `100` thành `11–20/12/2026`.
+- **Rejected** Không sửa thay 2 SHA mục `95` của TV1; không gộp lượt đối chứng `12/12` của TV3 hoặc cặp `PAY-4`/`PAY-5` (`08–09/12`, đồng hồ thử nghiệm) vào thao tác nhập tay `APP_NOW=` trống của TV2.
+- **Checked** Đối chiếu trực tiếp [BACKEND.md §8.1](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/BACKEND.md#L961-L971), [AI-LOG.md §87–§88](AI-LOG.md#L2135-L2151) và lịch sử review/merge PR `#72`, `#73`, `#77`, `#78`, `#80` trên GitHub; `git diff --check` sạch, `git diff origin/main -- server/ client/ docs/api/ HARNESS.md AGENTS.md` trống, `0` CRLF.
+- **Commits** Hai commit trước review trên [PR #82](https://github.com/LqHung06/GradStudio/pull/82): `136210d` (`brief.md`) và `9db4483` (`AI-LOG.md`); lượt sửa review 1: `430a288` (`brief.md`) và `e364232` (`AI-LOG.md`).
+
+#### Sửa lượt 2 theo review PR #82 (`20/12/2026`)
+
+- **Tool** Antigravity, Git, GitHub CLI (`gh`) và Python.
+- **Request** [brief.md](brief.md#p5-10-tv2-review-pr82-r2) · [Review lượt 2 của TV1 Hưng](https://github.com/LqHung06/GradStudio/pull/82#pullrequestreview-6429036606) · [Review lượt 2 của TV3 Nhựt](https://github.com/LqHung06/GradStudio/pull/82#pullrequestreview-6429194163).
+- **Changed** Gỡ số thẻ thử nghiệm và giá trị OTP khỏi mục `100` (giữ mô tả nhập thủ công, `APP_NOW=` trống, `PAY-1`/`PAY-2` ngày `11/12/2026` và lý do giữ cho người); cố định toàn bộ link dòng `BACKEND.md#L961-L963`, `#L967-L971`, `#L961-L971` bằng permalink theo SHA `ab191126a98549365fcc433637293632558675aa` để không bị lệch dòng khi PR #81 merge; hiệu chỉnh khít dải dòng `#L...` của 7/9 hàng trong Bảng 1 (`#L2215–2231` đến `#L2399–2420`).
+- **Rejected** Không giữ giá trị dữ liệu nhập thẻ/OTP trong nhật ký `AI-LOG.md` và không dùng đường dẫn tương đối theo số dòng cho `BACKEND.md` đang thay đổi ở PR #81.
+- **Checked** Quét biên tự động toàn bộ diff mục `99–100`: `0` số thẻ/OTP, `0` link dòng tương đối tới `BACKEND.md`, 9/9 dải dòng Bảng 1 khớp chính xác dòng đầu–cuối, mọi permalink `ab19112:BACKEND.md#L...` trỏ đúng nguồn, `0` lỗi cột bảng/backtick, `git diff --check` sạch, `git diff origin/main -- server/ client/ docs/api/ HARNESS.md AGENTS.md` trống, `0` CRLF.
+- **Commits** Lượt sửa review 2 trên `docs/pa5-tv2-p5-10`: `267eee5` (`brief.md`), mục nhật ký này nằm trong commit riêng tiếp theo trên cùng nhánh.
+
+<a id="p5-12-tv3"></a>
+
+### P5-12 · [TV3 · 20/12/2026 · Codex] Hoàn thiện HARNESS.md
+
+- **Tool** Codex, Git, GitHub REST, pdftotext, Node.js và Bash.
+- **Request** [Prompt nguyên văn](brief.md#p5-12-tv3). Hoàn thiện bảy mục HARNESS.md để Kiệt review và dùng cho diễn tập P5-13.
+- **Changed**
+  - [HARNESS.md](HARNESS.md#p5-12-tv3) ghi công việc thực tế của ba thành viên, đối chiếu bảng P5-08 với workflow, bổ sung cách chạy 11 gate từ bản sao sạch và đánh dấu chỉ dẫn Node 20 là lịch sử PA3.
+  - Giữ ba ca P5-09 và giới hạn nguồn R9. Nối `60ab324` và `389fe7f` vào timeline rules. Soạn HG-1–HG-7 theo [bàn giao P5-10 sau review lượt 2](https://github.com/LqHung06/GradStudio/blob/68270a3fd623090cee64f71b22542d615623e5af/AI-LOG.md#p5-10-tv2-99). Mục 7 ghi đề xuất dựng gate contract sớm sau sự cố ở PR #45.
+- **Rejected** Giữ phần prompt và nhật ký P5-12 dưới dạng bản nháp cục bộ tới khi `main` có mục 99–100. Hướng dẫn chạy dùng env và Quick Start tại SHA nền, còn lượt Docker A1 có điều kiện trong PR #81 được dẫn theo đúng SHA của tài liệu thử. Diễn tập sạch thuộc P5-13 và lượt lấy output tag `final` thuộc P5-17.
+- **Checked**
+  - `git status` sạch trước khi tạo nhánh. `git fetch origin`, `git rev-parse HEAD origin/main`, `git for-each-ref --no-merged=origin/main refs/heads refs/remotes/origin`, `git diff --name-status origin/main...<ref>` và GitHub xác nhận P5-08, P5-09, P5-11 đã vào main. PR #81 ở `784d30e` sửa BACKEND.md, hướng dẫn chạy sạch và env mẫu. PR #82 ở `68270a3` chỉ nối hai nhật ký. Đã đọc lại thay đổi `e364232..68270a3` về mục 99–100, permalink và ghi nhận thao tác người dùng Sandbox.
+  - Bảy mục PA5, 11 dòng bảng gate, 17 tên biến env, 9 khối lệnh PA5 và 6 khối Bash trong hai phiên bản hướng dẫn Docker đã qua kiểm tĩnh. Ảnh `checks/ci-runs.png` còn nguyên. GitHub Actions #148 có 7/7 job thành công, gồm cả năm bước gate của job gộp. Kết luận #19, #48 và #49 khớp SHA và trạng thái trên Actions.
+  - `git log --follow` và `git log --full-history -c` đối chiếu đủ 14 dòng, gồm 13 commit thường và merge `d0ff80a`. Mở lại diff và AI-LOG §16 cho `6b5b394`, §29 và §30 cùng CI `7437699` cho `879f2b6`. Kiểm anchor P5-12, ba ca Self-review, permalink P5-10 §99–100 và các nguồn GitHub Actions.
+  - `git diff --check` exit 0. `git diff -- server/test` trống. `git diff --exit-code origin/main -- brief.md AI-LOG.md` exit 0. `git status --short` chỉ có HARNESS.md.
+- **Commits** Nền `ab191126a98549365fcc433637293632558675aa`. Nhánh `docs/pa5-tv3-p5-12` có diff cục bộ để review.
+
+#### Công bố P5-12 và review lại PR của Kiệt
+
+- **Tool** Codex, Humanizer, Git, GitHub REST và Node.js.
+- **Request** [Prompt](brief.md#p5-12-tv3-publish). Commit, push và mở PR P5-12, rồi review lại PR của Kiệt.
+- **Changed** Commit HARNESS.md và push nhánh `docs/pa5-tv3-p5-12`. Mở [PR #83](https://github.com/LqHung06/GradStudio/pull/83) với mô tả hướng dẫn Kiệt đối chiếu trước P5-13.
+- **Rejected** Giữ hai mục nhật ký P5-12 ngoài diff trong lúc [PR #82](https://github.com/LqHung06/GradStudio/pull/82) còn mở.
+- **Checked** Diff trước commit khớp bản đã bàn giao. `git diff --check origin/main...HEAD` exit 0, diff `server/test` trống. [CI PR #83](https://github.com/LqHung06/GradStudio/actions/runs/50605212785) và [CI PR #82](https://github.com/LqHung06/GradStudio/actions/runs/50604527627) cùng qua 7/7 job. Review `68270a3` xác nhận hai nhật ký chỉ nối thêm, 9 dải dòng và 7 Human gates khớp nguồn. Mục 100 đã gỡ dữ liệu nhập thẻ/OTP và dùng permalink cố định. Mô tả GitHub #82 còn ghi `PAY-4`/`PAY-5` và gán việc merge #78 cho Kiệt. Nguồn đúng là `PAY-1`/`PAY-2` ngày 11/12 và Hưng merge #78 sau khi Kiệt góp ý.
+- **Commits** [689e47e](https://github.com/LqHung06/GradStudio/commit/689e47edcc6bbf79f0c8801da14ddd66d238a974) (HARNESS.md).
+
+#### Đăng review PR #82
+
+- **Tool** Codex và GitHub REST.
+- **Request** [Prompt](brief.md#p5-12-tv3-post-review-82).
+- **Changed** Đăng nhận xét về dòng mục 100 trong mô tả PR #82. [Review](https://github.com/LqHung06/GradStudio/pull/82#pullrequestreview-6429357442)
+- **Rejected** Giữ review ở dạng Comment.
+- **Checked** Đọc lại review trên GitHub, xác nhận đúng tác giả, nội dung và commit `68270a3`.
+- **Commits** Thao tác trên GitHub.
+
+<a id="p5-12-tv3-review-pr83"></a>
+
+#### Sửa theo review PR #83
+
+- **Tool** Codex, Git, GitHub REST, Bash, Docker, Node.js 22.23.5 và PostgreSQL 17.12.
+- **Request** [Prompt](brief.md#p5-12-tv3-review-pr83) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/83#pullrequestreview-6429590253).
+- **Changed**
+  - Mục 3 của HARNESS.md dùng cùng một hàm kết nối PostgreSQL để kiểm `current_database()` trước test và seed. Dùng `gs_test` cho lệnh test và `gs_demo` cho seed/start. Dừng nếu DSN trống, tên DB sai hoặc kết nối lỗi.
+  - Quick Start đặt `TARGET_SHA` từ checkout đã chọn, yêu cầu so SHA in ra và dẫn điều kiện A1 ở head #81 `386d33f`. Mục 6 dẫn P5-10 đã vào main tại `73fe61c` và giữ các mốc gắn tag, đóng gói và nộp Classroom trong cột dự kiến.
+  - Nối hai nhật ký P5-12 sau nội dung của #82 trên `main`. Dùng mã P5-12 ở cả hai tiêu đề để mục 101 dành cho P5-14 của TV1.
+- **Rejected** Hai lệnh test và seed chỉ chạy khi PostgreSQL xác nhận đúng tên DB. Diễn tập đầy đủ và lấy log cuối vẫn thuộc P5-13 và P5-17.
+- **Checked**
+  - Trích nguyên khối Bash trong HARNESS.md và chạy với PostgreSQL 17.12 trong phiên Docker tạm, Node 22.23.5, mạng ngoài tắt. Test trỏ `gs_demo`, seed trỏ `gs_test`, hai ca DSN trống và hai ca không kết nối được đều exit 1 và gọi npm 0 lần. Test trỏ `gs_test` exit 0 và ghi đúng một lệnh test. Seed trỏ `gs_demo` exit 0 và ghi đúng hai lệnh seed cùng một lệnh start. Dùng hàm ghi lệnh thay npm trong phép đối chứng và kiểm output không chứa DSN.
+  - Kiểm Bash 12 khối lệnh, bảng 11 gate, 14 mốc rules, 7 Human gates và liên kết mục 99–100 ở SHA merge. Chạy `git diff --check origin/main` và `git diff -- server/test`, kiểm phần thêm vào mỗi nhật ký có nguyên nội dung `origin/main` ở trước.
+- **Commits** Head PR đã công bố `689e47e`. Diff sửa review nằm trên máy cục bộ, đối chiếu với `main` tại `73fe61c7ff190b772c9b57969b7ca5dd91c21524`.
+
+#### Tách mỗi tệp thành một commit
+
+- **Tool** Codex, Git và Humanizer.
+- **Request** [Prompt](brief.md#p5-12-tv3-commit-review).
+- **Changed** Chuẩn bị ba commit cục bộ trên `docs/pa5-tv3-p5-12-review` từ `73fe61c`. Hai nhật ký nối sau mục 99–100 đã có trên `main`.
+- **Rejected** Phép so ba phiên bản ở nền cũ báo xung đột trên cả hai nhật ký. Giữ lịch sử đã công bố của PR #83 và dùng nền đã có #82 cho các commit cục bộ.
+- **Checked** So nội dung với diff bàn giao, kiểm từng tệp được stage và chạy `git diff --check`. Ca kiểm DB bằng PostgreSQL 17.12 thuộc lượt sửa review ở trên.
+- **Commits** `50d3dbe` cho HARNESS.md, `fac95c0` cho brief.md. Nhật ký nằm trong commit kế tiếp.

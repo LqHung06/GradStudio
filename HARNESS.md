@@ -94,7 +94,7 @@ reset seed trước từng file độc lập rồi kiểm HTTP bằng `--only <f
 | Thành viên | Phần đã làm trong GradStudio |
 | --- | --- |
 | Lê Quốc Hưng · 24120184 · TV1 | Dựng nền Express/PostgreSQL, xác thực và vòng đời job/preview. Ở PA5, kiểm môi trường sạch P5-04, thiết lập Prettier/ESLint, đưa gates vào Actions và đồng bộ `AGENTS.md`. [Setup PA4](https://github.com/LqHung06/GradStudio/commit/c7cc6ea44147f446e13086c08e9c6439a9d5c3e9) · [Jobs và preview](https://github.com/LqHung06/GradStudio/commit/72f6a4fb1445e3e3596fa5989d942d81cca2a1f6) · [AI-LOG §94–95](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2269-L2347) · [P5-07](https://github.com/LqHung06/GradStudio/pull/76) · [P5-11](https://github.com/LqHung06/GradStudio/pull/79) |
-| Đặng Hoàng Tuấn Kiệt · 24120354 · TV2 | Triển khai thanh toán cho khách, bổ sung tiếp tục giao dịch đang chờ và xử lý nhắc lịch cũ khi đổi lịch. Ở PA5, kiểm lại bộ HTTP Express và build trên bản sao sạch, rà hồ sơ AI và bàn giao Human gates. [Thanh toán](https://github.com/LqHung06/GradStudio/commit/89612f412c7776686c763409b93265c486ae7057) · [Sửa R9](https://github.com/LqHung06/GradStudio/commit/a8367a69a71fbfa2270457ad4aed3f15b5f5512e) · [AI-LOG §96](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2356-L2378) · [Bàn giao P5-10](https://github.com/LqHung06/GradStudio/blob/68270a3fd623090cee64f71b22542d615623e5af/AI-LOG.md#p5-10-tv2-99) |
+| Đặng Hoàng Tuấn Kiệt · 24120354 · TV2 | Triển khai thanh toán cho khách, bổ sung tiếp tục giao dịch đang chờ và xử lý nhắc lịch cũ khi đổi lịch. Ở PA5, kiểm lại bộ HTTP Express và build trên bản sao sạch, rà hồ sơ AI và bàn giao Human gates. [Thanh toán](https://github.com/LqHung06/GradStudio/commit/89612f412c7776686c763409b93265c486ae7057) · [Sửa R9](https://github.com/LqHung06/GradStudio/commit/a8367a69a71fbfa2270457ad4aed3f15b5f5512e) · [AI-LOG §96](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2356-L2378) · [Bàn giao P5-10](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/AI-LOG.md#p5-10-tv2-99) |
 | Lê Công Minh Nhựt · 24120211 · TV3 | Triển khai hội thoại, kiểm lịch, tạo booking và thao tác Admin G4–G6/G10. Ở PA5, rà lịch sử rules, gom bằng chứng gates, viết ba ca Self-review và tổng hợp chúng vào P5-12. [AI-LOG §72](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L1803-L1824) · [Thao tác G10](https://github.com/LqHung06/GradStudio/commit/3314fe897ded1b76a151f1a81ef56292fb0d9fb7) · [P5-03](https://github.com/LqHung06/GradStudio/pull/72) · [P5-08](https://github.com/LqHung06/GradStudio/pull/78) · [P5-09](https://github.com/LqHung06/GradStudio/pull/80) |
 
 ### 2. The gates
@@ -103,7 +103,7 @@ Bản đối chiếu là [`4b9c17fccb54fbf7affc432d190cae98bcfcbcef`](https://gi
 
 CI chạy trên mỗi push và khi có PR vào `main`. Các bước cài từ gốc repo là `npm --prefix server ci --ignore-scripts` và `npm --prefix client ci`. Khi chạy Express, đặt `DATABASE_URL` trỏ vào PostgreSQL 17 test riêng. Hai lệnh format, hai lệnh lint, HTTP và build có job riêng. Năm bước còn lại nằm trong job `Contracts, hygiene and legacy PA3`.
 
-Workflow và các script `format:check`, `lint`, `test`, `build` được đối chiếu lại ở nền P5-12 `ab191126a98549365fcc433637293632558675aa`. Các kết quả đỏ/xanh trong bảng vẫn dẫn về SHA thực tế của từng lượt. [Workflow tại nền P5-12](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/.github/workflows/ci.yml) · [Scripts server](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/server/package.json) · [Scripts client](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/client/package.json)
+Workflow và các script `format:check`, `lint`, `test`, `build` được đối chiếu lại ở nền P5-12 `73fe61c7ff190b772c9b57969b7ca5dd91c21524`. Các kết quả đỏ/xanh trong bảng vẫn dẫn về SHA thực tế của từng lượt. [Workflow tại nền P5-12](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/.github/workflows/ci.yml) · [Scripts server](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/server/package.json) · [Scripts client](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/client/package.json)
 
 | Gate | Công cụ và mục tiêu | Lệnh từ gốc repo | Nơi chạy | Commit thêm gate và đưa vào CI | Đỏ và bước báo lỗi | Commit sửa hoặc cách khôi phục | Xanh đã kiểm |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -158,12 +158,12 @@ Kiệt xác nhận lượt local ngày 07/12 còn bản tóm tắt ở AI-LOG §
 
 #### Chọn SHA và cài từ lockfile
 
-Dùng Bash, Node.js 22 và PostgreSQL 17. CI #148 dùng Node 22.24.0. Chạy từ gốc bản sao sạch có đầy đủ lịch sử Git để lấy được snapshot PA3. P5-12 đối chiếu trên `ab191126a98549365fcc433637293632558675aa`. Nếu P5-13 nhận SHA mới, thay `P5_REVIEW_SHA` bằng SHA đầy đủ đã chốt và so với kết quả `git rev-parse HEAD` trước khi cài.
+Dùng Bash, Node.js 22 và PostgreSQL 17. CI #148 dùng Node 22.24.0. Chạy từ gốc bản sao sạch có đầy đủ lịch sử Git để lấy được snapshot PA3. P5-12 đối chiếu trên `73fe61c7ff190b772c9b57969b7ca5dd91c21524`. Nếu P5-13 nhận SHA mới, thay `P5_REVIEW_SHA` bằng SHA đầy đủ đã chốt và so với kết quả `git rev-parse HEAD` trước khi cài.
 
 ```bash
 git clone https://github.com/LqHung06/GradStudio.git GradStudio-p5-13
 cd GradStudio-p5-13
-P5_REVIEW_SHA=ab191126a98549365fcc433637293632558675aa
+P5_REVIEW_SHA=73fe61c7ff190b772c9b57969b7ca5dd91c21524
 git switch --detach "$P5_REVIEW_SHA"
 git rev-parse HEAD
 node --version
@@ -171,11 +171,11 @@ npm --prefix server ci --ignore-scripts
 npm --prefix client ci
 ```
 
-Cài theo hai lockfile rồi ngắt mạng ngoài cho các gate. Khi đối chiếu CI, mở run của chính SHA đang chạy và xem từng bước trong job gộp. [Workflow trên SHA nền](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/.github/workflows/ci.yml) · [GitHub Actions](https://github.com/LqHung06/GradStudio/actions)
+Cài theo hai lockfile rồi ngắt mạng ngoài cho các gate. Khi đối chiếu CI, mở run của chính SHA đang chạy và xem từng bước trong job gộp. [Workflow trên SHA nền](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/.github/workflows/ci.yml) · [GitHub Actions](https://github.com/LqHung06/GradStudio/actions)
 
 #### Môi trường test và demo
 
-Tạo hai DB PostgreSQL 17 rỗng trong môi trường tạm. Gán `gs_test` cho `npm test` vì suite tạo và dọn schema, và dùng `gs_demo` riêng cho seed, Express, preview và reminders. Xác nhận đích DB trước mỗi lượt. Test dùng `DATABASE_URL` và tự tạo cấu hình test cho JWT và uploads.
+Tạo hai DB rỗng trên một PostgreSQL 17 cục bộ dành riêng cho lượt kiểm. Dùng `gs_test` cho HTTP tests vì suite tạo và dọn schema. Dùng `gs_demo` cho seed, Express, preview và reminders. Test tự tạo cấu hình JWT và uploads riêng.
 
 | Khi chạy | Biến trong `server/.env.example` |
 | --- | --- |
@@ -184,20 +184,69 @@ Tạo hai DB PostgreSQL 17 rỗng trong môi trường tạm. Gán `gs_test` cho
 | Smoke nhắc lịch | Đặt `SMTP_HOST` và `SMTP_PORT` vào Mailpit nội bộ trước khi chạy reminders. Để `SMTP_USER`, `SMTP_PASS` trống với Mailpit mặc định và đặt `MAIL_FROM` theo mẫu. Chỉ đặt `APP_NOW` theo từng lệnh khi kiểm mốc nhắc. |
 | VNPAY Sandbox | Dùng `PAYMENT_PROVIDER=vnpay`, `PAYMENT_TTL_MINUTES=15` và cấu hình `VNP_TMN_CODE`, `VNP_HASH_SECRET`, `VNP_PAY_URL`, `VNP_RETURN_URL` do Kiệt bàn giao riêng khi cần kiểm Sandbox thật. Giữ `APP_NOW=` trống. |
 
-Điền cấu hình cục bộ theo mẫu trên SHA đã chọn và giữ giá trị kết nối, khóa bên ngoài Git. [Env mẫu trên SHA nền](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/server/.env.example) · [Tách DB test/demo](docs/pa5-clean-environment.md#5-database-isolation)
+Điền cấu hình cục bộ theo mẫu trên SHA đã chọn và giữ giá trị kết nối, khóa bên ngoài Git. [Env mẫu trên SHA nền](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/server/.env.example) · [Tách DB test/demo](docs/pa5-clean-environment.md#5-database-isolation)
+
+#### Xác nhận DB trước test và seed
+
+Nạp hàm sau vào terminal Bash ở gốc repo sau khi cài server theo lockfile. Hàm kết nối bằng chính DSN sẽ truyền cho npm và kiểm tra tên DB do PostgreSQL trả về. Hai khối chạy bên dưới dừng khi DSN rỗng, tên DB sai hoặc truy vấn xác nhận thất bại. DSN được nhập ẩn và lỗi kết nối chỉ hiện thông báo chung.
+
+```bash
+verify_pa5_db() {
+  local expected="$1" dsn="$2"
+
+  if [[ -z "$dsn" ]]; then
+    printf 'Thiếu DSN cục bộ cho %s.\n' "$expected" >&2
+    return 1
+  fi
+
+  if ! DATABASE_URL="$dsn" node --input-type=module - "$expected" >/dev/null 2>&1 <<'NODE'
+import { createRequire } from 'node:module';
+
+const { Client } = createRequire(new URL('./server/package.json', import.meta.url))('pg');
+const client = new Client({
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 3000,
+  query_timeout: 3000
+});
+
+try {
+  await client.connect();
+  const { rows } = await client.query('SELECT current_database() AS name');
+  if (rows[0]?.name !== process.argv[2]) process.exitCode = 1;
+} finally {
+  await client.end();
+}
+NODE
+  then
+    printf 'Không xác minh được đích PostgreSQL là %s. Dừng trước khi chạy npm.\n' "$expected" >&2
+    return 1
+  fi
+}
+```
 
 #### Chạy 11 gate
 
-Chạy từng lệnh sau từ gốc repo. Nhập DSN của `gs_test` trong Bash trước khi chạy test. Dừng ở gate trả mã khác 0 để ghi lỗi của bước đó.
+Chạy từng lệnh từ gốc repo và dừng ở gate trả mã khác 0 để ghi lỗi của bước đó.
 
 ```bash
 npm --prefix server run format:check
 npm --prefix client run format:check
 npm --prefix server run lint
 npm --prefix client run lint
-read -r -s -p 'Nhập DSN cục bộ của gs_test: ' P5_TEST_DSN
-printf '\n'
-DATABASE_URL="$P5_TEST_DSN" npm --prefix server test
+```
+
+Chạy test trong cùng terminal đã nạp `verify_pa5_db`.
+
+```bash
+(
+  read -r -s -p 'Nhập DSN cục bộ của gs_test: ' P5_TEST_DSN || exit 1
+  printf '\n'
+  verify_pa5_db gs_test "$P5_TEST_DSN" || exit 1
+  DATABASE_URL="$P5_TEST_DSN" npm --prefix server test
+)
+```
+
+```bash
 npm --prefix client run build
 node tools/contract-check.mjs --validate-only
 ```
@@ -210,30 +259,37 @@ node --test tools/tv1-rules.test.mjs tools/tv2-reminders-id.test.mjs tools/tv2-q
 
 #### Smoke trên DB demo
 
-Sau các gate, ở gốc repo, nhập DSN của `gs_demo` và chạy seed hai lần. So số dòng và ID ở hai lượt theo [hướng dẫn seed](docs/pa5-clean-environment.md#8-seed-database-và-idempotency-nhóm-smoke--integration). Giữ Express chạy trên `3001`.
+Sau các gate, chạy khối sau trong terminal đã nạp `verify_pa5_db`. Nhập DSN của `gs_demo`, so số dòng và ID sau hai lượt theo [hướng dẫn seed](docs/pa5-clean-environment.md#8-seed-database-và-idempotency-nhóm-smoke--integration), rồi giữ Express chạy trên `3001`.
 
 ```bash
-read -r -s -p 'Nhập DSN cục bộ của gs_demo: ' P5_DEMO_DSN
-printf '\n'
-export DATABASE_URL="$P5_DEMO_DSN" PORT=3001 APP_NOW= CORS_ORIGIN=
-export JWT_SECRET="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
-export UPLOAD_DIR="$(mktemp -d)"
-npm --prefix server run seed
-npm --prefix server run seed
-npm --prefix server start
+(
+  read -r -s -p 'Nhập DSN cục bộ của gs_demo: ' P5_DEMO_DSN || exit 1
+  printf '\n'
+  verify_pa5_db gs_demo "$P5_DEMO_DSN" || exit 1
+
+  JWT_SECRET="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')" || exit 1
+  UPLOAD_DIR="$(mktemp -d)" || exit 1
+  export JWT_SECRET UPLOAD_DIR
+  export DATABASE_URL="$P5_DEMO_DSN" PORT=3001 APP_NOW= CORS_ORIGIN=
+  npm --prefix server run seed || exit 1
+  npm --prefix server run seed || exit 1
+  npm --prefix server start
+)
 ```
 
 Trong terminal khác ở gốc cùng bản sao, mở build bằng `npm --prefix client run preview -- --port 4173 --strictPort --host 127.0.0.1`. Kiểm trang `http://127.0.0.1:4173/` tải được và `http://127.0.0.1:4173/api/services` trả HTTP 200 với JSON qua proxy. Nếu kiểm nhắc lịch, dùng DB demo và Mailpit nội bộ cho `npm --prefix server run reminders`. [Hướng dẫn smoke và Mailpit](docs/pa5-clean-environment.md#10-vite-preview-và-api-proxy-nhóm-smoke--integration)
 
 #### Quick Start bằng Docker
 
-Lấy script Phần A và B từ tài liệu ở SHA đã chọn. Chuẩn bị Docker, mạng nội bộ cho DB test/demo và mạng tải gói tạm mà Phần A tháo sau khi cài. Sau khi lưu Phần A thành `/tmp/gs-clean-run.sh`, chạy lệnh dưới đây từ gốc bản sao Git, đối chiếu dòng `TARGET_SHA=` được in và dùng `SESSION_WORK_ROOT` của đúng phiên khi chạy Phần B. Nếu bỏ biến, tài liệu ở SHA nền chọn `aa92db2`, mốc trước khi có script format/lint.
+Lấy script Phần A và B từ tài liệu ở SHA đã chọn. Chuẩn bị Docker, mạng nội bộ cho DB test/demo và mạng tải gói tạm mà Phần A tháo sau khi cài. Sau khi checkout đúng ứng viên, lưu Phần A thành `/tmp/gs-clean-run.sh` và chạy từ gốc bản sao Git.
 
 ```bash
-TARGET_SHA="$P5_REVIEW_SHA" bash /tmp/gs-clean-run.sh
+TARGET_SHA="$(git rev-parse HEAD)" bash /tmp/gs-clean-run.sh
 ```
 
-Trên phiên bản tài liệu của P5-12, P5-04 đã chạy từng bước với `aa92db2`, còn các script gộp Phase 1.5D mới được rà tĩnh. Bản hướng dẫn đang review ở PR #81 ghi thêm lượt A1 trên `6101e69` đạt có điều kiện khi chỉ định subnet trống, dùng proxy tải gói và phép kiểm riêng sau khi Docker hết dải cấp tự động. Đoạn xử lý subnet ở PR đó mới được rà tĩnh. Chạy các gate cần lịch sử Git trong bản clone vì thư mục export của Quick Start chỉ chứa source. [Quick Start trên SHA nền](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/docs/pa5-clean-environment.md#quick-start-tái-lập-trên-môi-trường-sạch-bằng-docker) · [Điều kiện A1 trong PR #81](https://github.com/LqHung06/GradStudio/blob/784d30e0d984c54213454809d60b38e69012afcc/docs/pa5-clean-environment.md#15-verification-results-limitations-và-handover)
+So dòng `TARGET_SHA=` được in với SHA đầy đủ đã chốt. Nếu bỏ biến, script chọn `aa92db2`, mốc trước khi có format/lint. Dùng `SESSION_WORK_ROOT` của đúng phiên khi chạy Phần B.
+
+P5-04 chạy từng bước trên `aa92db2`. Script gộp ở bản hướng dẫn trên `main` mới được rà tĩnh. PR #81 đang review tại `386d33f`, đã cập nhật lệnh chọn SHA theo checkout và ghi lượt A1 trên `6101e69` đạt có điều kiện khi chỉ định subnet trống, dùng proxy tải gói và phép kiểm riêng. Đoạn xử lý subnet ở PR đó mới được rà tĩnh. Chạy các gate cần lịch sử Git trong bản clone vì bản export của Quick Start chỉ chứa source. [Quick Start trên SHA nền](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/docs/pa5-clean-environment.md#quick-start-tái-lập-trên-môi-trường-sạch-bằng-docker) · [Điều kiện A1 tại PR #81](https://github.com/LqHung06/GradStudio/blob/386d33f79e86041ad7d2572aed3106e97303ca88/docs/pa5-clean-environment.md#15-verification-results-limitations-và-handover)
 
 #### Các bước nhiều dòng trong workflow
 
@@ -310,12 +366,12 @@ node tools/contract-check.mjs --base http://127.0.0.1:3001 --repo "$contract_dir
 | 2026-12-19 | PA5 · P5-11 | Lê Quốc Hưng | [60ab324b16dc4131768fc2740d58ca144e8855b2](https://github.com/LqHung06/GradStudio/commit/60ab324b16dc4131768fc2740d58ca144e8855b2) | Rút gọn rules theo phân công ba thành viên. Đưa lệnh cài, format, lint, HTTP test và build vào nhóm chạy từ gốc với Node 22/PostgreSQL 17. Tách DB và thư mục upload của test/demo, chỉ chạy reminders với Mailpit và giữ LF theo `.gitattributes`. Giữ contract trước test đỏ, quyền duyệt và quy tắc sản phẩm. | Hưng đồng bộ rules với các gate đã tích hợp ở P5-07 và đưa cách tách môi trường của P5-04 vào lệnh hằng ngày. Lỗi Prettier khi checkout CRLF là căn cứ cho quy tắc LF. [AI-LOG §98](https://github.com/LqHung06/GradStudio/blob/ea94e9f01c632fc10185789950310e6be06cc51f/AI-LOG.md#p5-11-tv1-98) · [Workflow P5-07](https://github.com/LqHung06/GradStudio/commit/6abf3a50153ad9dbf06d5acbfdbe23b1708cce4b) · [Sửa checkout LF](https://github.com/LqHung06/GradStudio/commit/7354dfd5886f84dba900d3ce5c97d41353e383b1) |
 | 2026-12-20 | PA5 · Review P5-11 | Lê Quốc Hưng | [389fe7f69fb4dc1817402c22ebc35c25c3e22ac7](https://github.com/LqHung06/GradStudio/commit/389fe7f69fb4dc1817402c22ebc35c25c3e22ac7) | Yêu cầu đặt `TARGET_SHA` và so SHA in ra vì fallback cũ thiếu format/lint. Làm rõ yêu cầu có cấu trúc đổi ngày/giờ/gói mới làm đề xuất đang chờ hoặc đã đồng ý mất hiệu lực, chat thường giữ đề xuất, makeup đổi người/giờ cần đề xuất mới. Giữ `shoot` và `makeup` ở `done` khi lượt 70% còn hạn, sau trả đủ hoặc khi hoàn tất. Chỉ mở edit sau trả đủ và có lựa chọn đã lưu, khóa lại khi giao link hoặc hoàn tất. | Nhựt rà PR #79, chỉ ra Quick Start có thể chọn SHA cũ và yêu cầu ghi đúng điều kiện thay đề xuất, mở/khóa job và lựa chọn ảnh. [Review PR #79](https://github.com/LqHung06/GradStudio/pull/79#pullrequestreview-6425164153) |
 
-P5-03 đối chiếu trên `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` và ghi 12 lần đổi nội dung. Rà lại đến nền P5-12 `ab191126a98549365fcc433637293632558675aa` có 14 lần đổi, từ `384b437` đến `389fe7f`. Lệnh `--follow` cho 13 commit thường, còn `--full-history -c` bổ sung merge `d0ff80a`. Hai commit cha của merge có cùng blob `a107481` và blob sau merge là `ec79cc5`. Với kết quả `--name-only`, đếm các commit có dòng `AGENTS.md` rồi mở diff để xác nhận. [P5-03](https://github.com/LqHung06/GradStudio/pull/72) · [Merge P5-11](https://github.com/LqHung06/GradStudio/commit/6d0e7dee76ea7a15aec301be1a137862851dc0c3)
+P5-03 đối chiếu trên `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` và ghi 12 lần đổi nội dung. Rà lại đến nền P5-12 `73fe61c7ff190b772c9b57969b7ca5dd91c21524` có 14 lần đổi, từ `384b437` đến `389fe7f`. Lệnh `--follow` cho 13 commit thường, còn `--full-history -c` bổ sung merge `d0ff80a`. Hai commit cha của merge có cùng blob `a107481` và blob sau merge là `ec79cc5`. Với kết quả `--name-only`, đếm các commit có dòng `AGENTS.md` rồi mở diff để xác nhận. [P5-03](https://github.com/LqHung06/GradStudio/pull/72) · [Merge P5-11](https://github.com/LqHung06/GradStudio/commit/6d0e7dee76ea7a15aec301be1a137862851dc0c3)
 
 ```sh
-git log --follow --format="%H | %as | %an | %s" "ab191126a98549365fcc433637293632558675aa" -- AGENTS.md
-git log --follow -p "ab191126a98549365fcc433637293632558675aa" -- AGENTS.md
-git log --full-history -c --name-only --format="%H | %as | %an | %s" "ab191126a98549365fcc433637293632558675aa" -- AGENTS.md
+git log --follow --format="%H | %as | %an | %s" "73fe61c7ff190b772c9b57969b7ca5dd91c21524" -- AGENTS.md
+git log --follow -p "73fe61c7ff190b772c9b57969b7ca5dd91c21524" -- AGENTS.md
+git log --full-history -c --name-only --format="%H | %as | %an | %s" "73fe61c7ff190b772c9b57969b7ca5dd91c21524" -- AGENTS.md
 git show --cc "d0ff80a73575b4a03def1fac17a729ef42750376" -- AGENTS.md
 ```
 
@@ -356,17 +412,17 @@ Commit [`a8367a6`](https://github.com/LqHung06/GradStudio/commit/a8367a69a71fbfa
 
 ### 6. Human gates
 
-Bản nháp theo bàn giao sau review của Kiệt ở PR #82 trên `68270a3fd623090cee64f71b22542d615623e5af`. Cột việc đã làm dùng chứng cứ hiện có. Các mốc cuối PA5 cần được xác nhận lại trên ứng viên bàn giao. [AI-LOG §99 · HG-1–HG-7](https://github.com/LqHung06/GradStudio/blob/68270a3fd623090cee64f71b22542d615623e5af/AI-LOG.md#p5-10-tv2-99)
+Bảng dùng nguồn P5-10 đã vào `main` tại `73fe61c`. Mục 99 ghi HG-1 đến HG-7 và mục 100 ghi các việc Kiệt tự làm. Cột dự kiến ghi các mốc còn chờ, gồm gắn tag `final` ở P5-16 và nộp Classroom ở P5-19. [Bàn giao P5-10](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/AI-LOG.md#p5-10-tv2-99)
 
 | Việc người thực hiện | Đã làm | Ai xác nhận và trước bước nào | Việc còn dự kiến |
 | --- | --- | --- | --- |
 | HG-1 · Xác nhận đích DB và thư mục upload | Hưng chốt tách `gs_test`, `gs_demo` và uploads trong P5-04. Kiệt kiểm HTTP trên DB thử riêng ở P5-06. [AI-LOG §94](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2269-L2286) · [§96](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2356-L2378) | Người chạy xác nhận đúng DB và đường dẫn của phiên trước khi tạo/xóa, chạy test hoặc seed. | Kiệt kiểm lại khi diễn tập P5-13 và chạy tag ở P5-17. Nhựt đối chứng ở P5-18. |
-| HG-2 · Duyệt diff, merge, chốt tag và nộp bài | Kiệt approve và merge #72, #80 của Nhựt. Kiệt góp ý #78, Hưng merge. [PR #72](https://github.com/LqHung06/GradStudio/pull/72) · [PR #78](https://github.com/LqHung06/GradStudio/pull/78#issuecomment-7865434445) · [PR #80](https://github.com/LqHung06/GradStudio/pull/80) | Review chéo Hưng → Kiệt → Nhựt → Hưng trước khi merge. Hưng giữ quyền quyết định cho phép merge vào `main`. [AI-LOG §100](https://github.com/LqHung06/GradStudio/blob/68270a3fd623090cee64f71b22542d615623e5af/AI-LOG.md#p5-10-tv2-100-human-only) | Cả nhóm chốt ứng viên, Hưng gắn tag `final` ở P5-16 trước khi Kiệt đóng gói, rồi nộp Classroom ở P5-19 sau kiểm độc lập. |
-| HG-3 · Giữ và bàn giao cấu hình riêng | Kiệt tự giữ `marking.env` ngoài repo và bàn giao riêng cho Hưng và Nhựt trong PA4 để khóa Sandbox không lọt vào prompt, log hoặc Git. [AI-LOG §100 · Tool: none](https://github.com/LqHung06/GradStudio/blob/68270a3fd623090cee64f71b22542d615623e5af/AI-LOG.md#p5-10-tv2-100-human-only) | Kiệt so tên biến với env mẫu và kiểm Git trước khi gửi. Hưng và Nhựt đối chứng trước khi nộp. [Kiểm độc lập PA4 · §88](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2139-L2153) · [§91](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2173-L2189) | Lặp kiểm ZIP và tệp cấu hình đính kèm riêng trên bản PA5. |
+| HG-2 · Duyệt diff, merge, chốt tag và nộp bài | Kiệt approve và merge #72, #80 của Nhựt. Kiệt góp ý #78, Hưng merge. [PR #72](https://github.com/LqHung06/GradStudio/pull/72) · [PR #78](https://github.com/LqHung06/GradStudio/pull/78#issuecomment-7865434445) · [PR #80](https://github.com/LqHung06/GradStudio/pull/80) | Review chéo Hưng → Kiệt → Nhựt → Hưng trước khi merge. Hưng giữ quyền quyết định cho phép merge vào `main`. [AI-LOG §100](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/AI-LOG.md#p5-10-tv2-100-human-only) | Cả nhóm chốt ứng viên, Hưng gắn tag `final` ở P5-16 trước khi Kiệt đóng gói, rồi nộp Classroom ở P5-19 sau kiểm độc lập. |
+| HG-3 · Giữ và bàn giao cấu hình riêng | Kiệt tự giữ `marking.env` ngoài repo và bàn giao riêng cho Hưng và Nhựt trong PA4 để khóa Sandbox không lọt vào prompt, log hoặc Git. [AI-LOG §100 · Tool: none](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/AI-LOG.md#p5-10-tv2-100-human-only) | Kiệt so tên biến với env mẫu và kiểm Git trước khi gửi. Hưng và Nhựt đối chứng trước khi nộp. [Kiểm độc lập PA4 · §88](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2139-L2153) · [§91](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2173-L2189) | Lặp kiểm ZIP và tệp cấu hình đính kèm riêng trên bản PA5. |
 | HG-4 · Chọn SMTP cho R9 | Kiệt dùng Mailpit cho R9. Hưng kiểm Mailpit trên mạng nội bộ ở P5-04. [AI-LOG §94](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2269-L2286) · [Lượt Mailpit PA4 §91](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2184-L2189) | Hưng chốt môi trường sạch. Người chạy so `SMTP_HOST` và `SMTP_PORT` với Mailpit trước khi chạy reminders. | Kiệt kiểm lại nhắc trước/đến hạn và chạy lặp trong P5-13 trên DB demo. |
-| HG-5 · Thực hiện và đối chứng giao dịch Sandbox | Kiệt chạy cọc 30% và khoản 70% ngày 11/12. Nhựt đối chứng độc lập ngày 12/12. Kiệt giữ bước tự nhập thẻ thử và OTP để kiểm luồng người dùng trên cổng ngoài. [PAY-1/PAY-2](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/BACKEND.md#L961-L963) · [AI-LOG §88](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2149-L2153) · [§100 · Tool: none](https://github.com/LqHung06/GradStudio/blob/68270a3fd623090cee64f71b22542d615623e5af/AI-LOG.md#p5-10-tv2-100-human-only) | Kiệt và Nhựt đối chứng kết quả trước khi chốt bằng chứng R8. Hưng chốt ở B3 để `APP_NOW=` trống, dùng giờ thật cho Sandbox. [AI-LOG §91](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2173-L2189) | Xác nhận lại cấu hình riêng và ứng viên được chọn khi chạy Sandbox. |
+| HG-5 · Thực hiện và đối chứng giao dịch Sandbox | Kiệt chạy cọc 30% và khoản 70% ngày 11/12. Nhựt đối chứng độc lập ngày 12/12. Kiệt giữ bước tự nhập thẻ thử và OTP để kiểm luồng người dùng trên cổng ngoài. [PAY-1/PAY-2](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/BACKEND.md#L961-L963) · [AI-LOG §88](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2149-L2153) · [§100 · Tool: none](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/AI-LOG.md#p5-10-tv2-100-human-only) | Kiệt và Nhựt đối chứng kết quả trước khi chốt bằng chứng R8. Hưng chốt ở B3 để `APP_NOW=` trống, dùng giờ thật cho Sandbox. [AI-LOG §91](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2173-L2189) | Xác nhận lại cấu hình riêng và ứng viên được chọn khi chạy Sandbox. |
 | HG-6 · Duyệt phạm vi sửa và điểm đỏ | Hưng xin phép Kiệt và Nhựt trước khi sửa lint/format các file họ sở hữu ở P5-05. Với R9, Kiệt lưu ca đỏ trước bản sửa và Nhựt đối chứng trên PR #55. [AI-LOG §95](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2320-L2347) · [Lượt đối chứng R9](https://github.com/LqHung06/GradStudio/pull/55#pullrequestreview-6216332231) | Chủ file duyệt phạm vi trước khi sửa. Reviewer kiểm thay đổi rules/gate và đối chiếu test đỏ trước khi nhận bản triển khai. [Rules](AGENTS.md) | Áp dụng khi có thay đổi sau diễn tập. |
-| HG-7 · Chốt điểm tự chấm và kiểm gói nộp | Nhựt từng kiểm độc lập ZIP và bảng điểm PA4. [AI-LOG §88](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2139-L2153) | Kiệt review điểm và chứng cứ do Nhựt tổng hợp ở P5-15. Cả nhóm thống nhất tổng để đặt tên ZIP trước P5-17. Hưng duyệt bản cuối trước khi nộp. [Bàn giao P5-10](https://github.com/LqHung06/GradStudio/blob/68270a3fd623090cee64f71b22542d615623e5af/AI-LOG.md#p5-10-tv2-99) | Kiệt đóng gói từ tag `final` ở P5-17. Nhựt kiểm độc lập ở P5-18 rồi bàn giao Hưng nộp ở P5-19. |
+| HG-7 · Chốt điểm tự chấm và kiểm gói nộp | Nhựt từng kiểm độc lập ZIP và bảng điểm PA4. [AI-LOG §88](https://github.com/LqHung06/GradStudio/blob/ab191126a98549365fcc433637293632558675aa/AI-LOG.md#L2139-L2153) | Kiệt review điểm và chứng cứ do Nhựt tổng hợp ở P5-15. Cả nhóm thống nhất tổng để đặt tên ZIP trước P5-17. Hưng duyệt bản cuối trước khi nộp. [Bàn giao P5-10](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/AI-LOG.md#p5-10-tv2-99) | Kiệt đóng gói từ tag `final` ở P5-17. Nhựt kiểm độc lập ở P5-18 rồi bàn giao Hưng nộp ở P5-19. |
 
 ### 7. What we would change
 

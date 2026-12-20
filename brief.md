@@ -12770,3 +12770,133 @@ fix theo review của Kiệt cho PR 80
 
 sau đó comment xác nhận lại $humanizer:humanizer
 ```
+
+<a id="p5-10-tv2-99"></a>
+
+### 99. [TV2 · 20/12/2026 · Antigravity] PA#5 P5-10 — Ghi Human gates và nhật ký PA#5
+
+```text
+Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy thực hiện và rà soát trọn vẹn Mốc M2 — đầu việc P5-10 (Ghi Human gates và nhật ký PA#5) theo đúng kế hoạch trong ke-hoach-PA5/TV2-test-ai-log-dong-goi.md và rubric PA#5 trên nền origin/main mới nhất:
+
+1. Kiểm tra trạng thái `origin/main` và các PR M2 đang mở (đặc biệt PR #79 `P5-11` của TV1 và PR `P5-09` của TV3):
+   - Rà soát toàn bộ các mục dưới `## PA#5` trong `AI-LOG.md` và `brief.md` hiện có trên `origin/main` (mục 93, 94, 95, 96, 97, `P5-08` và các mục M2 mới nhất nếu đã merge), đối chiếu chéo các trường bắt buộc: ngày, tác giả, `Tool`, `Request` (có link sang `brief.md`), `Changed`, `Rejected`, `Checked`, `Commits` (SHA thật tồn tại trong `git log`).
+   - Đối chiếu riêng mục `96` (`P5-06`) và mục `97` (`P5-07`) cùng ghi chú Human gates mà TV1 Hưng đã cập nhật từ PR #76. Liệt kê rõ mục nào đã đủ, mục nào còn thiếu trường/anchor/SHA để bàn giao lại cho đúng owner.
+
+2. Tổng hợp bảng **Human gates** đầy đủ để bàn giao cho TV3 điền mục 6 trong `HARNESS.md` (`P5-12`), ghi rõ cho từng gate: **tên thao tác**, **ai thực hiện / ai duyệt**, **chạy trước bước nào**, **môi trường áp dụng**, **nơi lưu bằng chứng (SHA / PR / file / mục AI-LOG)**. Bắt buộc phủ đủ 5 nhóm trọng tâm:
+   - Seed / reset cơ sở dữ liệu (`gs_test` / `gs_demo`, không chạm DB làm việc).
+   - Review, merge PR, gắn tag `final` và nộp bài Classroom.
+   - Bảo vệ bí mật (`.env`, `marking.env`, khóa VNPAY Sandbox, mật khẩu DB — không commit, không in log, không đưa vào ZIP).
+   - Chọn môi trường SMTP / Mailpit cho nhắc lịch (`R9`).
+   - Chạy và đối chứng thanh toán VNPAY Sandbox thật (`R8`).
+
+3. Xác nhận và truy nguồn **ít nhất 1 việc nhóm chủ động giữ lại cho người thực hiện** (không giao trọn cho AI) kèm lý do cụ thể, người thực hiện, ngày và đối chiếu với mục `Tool: none` hoặc `Rejected` thật trong `AI-LOG.md` (hoặc ghi mới mục `Tool: none` có ngày nếu là việc người thật đã tự làm như bàn giao/bảo mật `marking.env`, duyệt merge/tag, hoặc chốt điểm tự chấm).
+
+4. Kiểm tra điều kiện mở PR:
+   - Không sửa mã nguồn (`server/`, `client/`, `docs/api/`) và không sửa `HARNESS.md` (tránh xung đột với `P5-09` / `P5-12` của TV3).
+   - Nếu `P5-09` của TV3 chưa merge vào `origin/main`: chỉ trả báo cáo tổng hợp chi tiết (bảng Human gates, bảng rà soát mục PA#5, mục việc giữ cho người, và danh sách câu hỏi xác nhận gửi TV1/TV3), **chưa** tạo nhánh hay commit.
+   - Nếu `P5-09` đã merge vào `origin/main`: tạo nhánh `docs/pa5-tv2-p5-10` từ `origin/main`, nối nguyên văn prompt này vào `brief.md`, ghi mục `P5-10` đầy đủ vào `AI-LOG.md`, kiểm tra `git diff --check` và `git diff origin/main -- server/ client/ docs/api/ HARNESS.md` trống, sau đó báo tôi xem diff trước khi commit/push (2 commit tách riêng `brief.md` và `AI-LOG.md` với author `Đặng Hoàng Tuấn Kiệt <24120354@student.hcmus.edu.vn>`).
+```
+
+#### Chốt tạo nhánh `docs/pa5-tv2-p5-10` sau khi PR #79 và PR #80 merge vào `main` (`ab19112`)
+
+```text
+có, nhưng tôi tưởng human gates của Hưng làm mới đúng, chưa hiểu lắm
+```
+
+<a id="p5-10-tv2-review-pr82"></a>
+
+#### TV2 · Sửa theo review PR #82 (`20/12/2026`)
+
+```text
+Hưng đã review r, đọc rồi fix tiếp
+```
+
+<a id="p5-10-tv2-review-pr82-r2"></a>
+
+#### TV2 · Sửa lượt 2 theo review PR #82 (`20/12/2026`)
+
+```text
+FIx tiếp cía PR của t đi,
+```
+
+<a id="p5-12-tv3"></a>
+
+### P5-12 · [TV3 · 20/12/2026] Hoàn thiện HARNESS.md
+
+```text
+Mình là Lê Công Minh Nhựt, TV3 GradStudio. Hãy hoàn thiện HARNESS.md cho P5-12 để Kiệt review và dùng cho lượt diễn tập P5-13. Hạn nội bộ là 20:00 ngày 22/12/2026, giờ Việt Nam. Đọc AGENTS.md, mục P5-12 trong kế hoạch TV3 và phần yêu cầu HARNESS.md trong rubric PA5.
+
+1. Đọc các nhánh đang làm trước khi sửa
+
+Kiểm git status và SHA của origin/main. Nếu kết nối được GitHub, chạy git fetch origin để cập nhật ref, rồi xác nhận P5-08, P5-09, P5-10 và P5-11 đã vào main tới đâu. Nếu chỉ có ref cục bộ, ghi rõ SHA dùng để đối chiếu.
+
+Dùng git for-each-ref --no-merged=origin/main refs/heads refs/remotes/origin để tìm các nhánh chưa merge. Với nhánh PA5 đang hoạt động, xem git diff --name-status origin/main...<ref>, rồi đọc diff thực tế ở các tệp liên quan đến HARNESS.md, brief.md, AI-LOG.md, AGENTS.md, workflow, hướng dẫn chạy sạch và env mẫu. Kiểm cả nhánh mới phát sinh.
+
+Rà kỹ hai nhánh đã thấy trong repo.
+- origin/docs/pa5-tv2-p5-10, mốc đã rà e364232, PR #82. Đọc bản sau review của mục 99, bảng HG-1 đến HG-7 và mục 100 ghi Tool: none. Nhánh này nối vào cùng hai nhật ký mà P5-12 sẽ dùng.
+- origin/docs/pa5-tv1-p5-14-env-template, mốc đã rà 784d30e. Đọc thay đổi ở BACKEND.md, docs/pa5-clean-environment.md và server/.env.example. Chú ý cấu hình biến môi trường và điều kiện của lượt Quick Start trên Docker.
+
+Ghi ngắn nhánh nào chạm cùng tệp hoặc làm đổi chỉ dẫn. Dùng diff và git show để đối chiếu, giữ các nhánh của Hưng và Kiệt ở chế độ chỉ đọc. Làm phần mình trên nhánh riêng docs/pa5-tv3-p5-12.
+
+Nếu PR #82 còn mở, tiếp tục các mục đã có nguồn và soạn nháp mục Human gates từ bản Kiệt đã bàn giao. Giữ hai mục nhật ký P5-12 ở bản nháp cho đến khi lấy được nền main đã có mục 99–100, rồi nối cuối. Khi chốt hướng dẫn chạy sạch, dùng cấu hình thực sự có trên SHA sẽ bàn giao cho P5-13.
+
+2. Hoàn thiện bảy mục PA5 trong HARNESS.md
+
+1. Team. Ghi họ tên, MSSV và phần mỗi người thực sự làm trong GradStudio. Đối chiếu phân công với commit và AI-LOG.
+
+2. The gates. Dùng bảng đã review ở P5-08. So từng lệnh với workflow và package scripts hiện hành. Mỗi gate có mục đích, công cụ, lệnh, nơi chạy, commit thêm gate và run hoặc commit đỏ. Giữ đúng SHA của các lần chạy và dẫn ảnh checks/ci-runs.png.
+
+3. How to run them. Viết để Kiệt làm theo từ bản sao sạch. Ghi cách chọn SHA, Node 22, PostgreSQL 17, lệnh cài theo lockfile, các biến cần thiết từ .env.example, và cách dùng DB test riêng với DB demo. Từ gốc repo, chỉ rõ cách chạy từng gate, thư mục chạy nếu có và Bash cho các khối lệnh cũ. Dẫn trang Actions. Nếu dùng Quick Start, ghi cách đặt TARGET_SHA và điều kiện đã kiểm chứng trên đúng phiên bản tài liệu. Gắn nhãn lịch sử cho các chỉ dẫn PA3 còn dùng Node 20.
+
+4. Rules file timeline. Giữ timeline P5-03, kể cả thay đổi từng phát sinh trong merge. Mở diff 60ab324 và 389fe7f của P5-11, rồi thêm các dòng có ngày, SHA, nội dung đổi và nguồn lý do. Rà lịch sử đến SHA đang dùng và kiểm lại ít nhất hai liên kết từ rules đến sự cố hoặc AI-LOG.
+
+5. Self-review. Dùng ba ca đã review ở PR #80. Kiểm anchor và permalink. Giữ giới hạn bằng chứng R9 đã ghi, gồm nguồn tóm tắt của lượt 07/12 và kết quả hồi quy ở những lượt sau.
+
+6. Human gates. Dùng bản bàn giao sau review của Kiệt. Với mỗi thao tác, ghi ai thực hiện, ai duyệt nếu có, làm trước bước nào và bằng chứng ở đâu. Ghi rõ việc đã xảy ra và việc còn dự kiến, chẳng hạn gắn tag final hoặc nộp Classroom. Dẫn mục 100 cho ít nhất một việc nhóm giữ lại để người thực hiện, kèm lý do.
+
+7. What we would change. Viết một đoạn ngắn chọn gate nhóm muốn dựng đầu tiên ở dự án sau. Giải thích bằng một sự cố GradStudio đã có nguồn. Nếu nhóm chưa chốt lựa chọn, ghi đoạn đó dưới dạng đề xuất để Kiệt review.
+
+3. Kiểm diff và bàn giao
+
+Giới hạn thay đổi ở HARNESS.md và phần nối thêm vào brief.md, AI-LOG.md. Dùng anchor p5-12-tv3. Ghi prompt nguyên văn trong brief.md và chỉ ghi những lệnh, kiểm tra và kết quả thực tế vào AI-LOG.md.
+
+Trước khi bàn giao, kiểm lại origin/main và các nhánh liên quan một lần nữa. Nếu main đã nhận bàn giao mới, đọc lại đoạn bị ảnh hưởng trước khi chốt. Chạy git diff --check, kiểm bảy mục, link, anchor, SHA và lệnh chạy. So diff để bảo đảm nhật ký của các thành viên vẫn đầy đủ. Lượt diễn tập sạch thuộc P5-13, còn output của tag final được thu ở P5-17.
+
+Gửi mình SHA nền, bảng ngắn các nhánh đã đọc và nơi có thể xung đột, phần HARNESS.md đã hoàn tất và điểm Kiệt cần kiểm khi diễn tập. Dừng ở diff cục bộ để mình review trước khi stage, commit, push hoặc mở PR.
+```
+
+<a id="p5-12-tv3-publish"></a>
+
+#### Công bố P5-12 và review lại PR của Kiệt
+
+```text
+commit vàpush, tạo PR, mô tả PR $humanizer:humanizer. Sau đó review lại PR của Kiệt
+```
+
+<a id="p5-12-tv3-post-review-82"></a>
+
+#### Đăng review PR #82
+
+```text
+đăng review lên
+```
+
+<a id="p5-12-tv3-review-pr83"></a>
+
+#### Sửa theo review PR #83
+
+```text
+Sửa lại theo review của Hưng và Kiệt
+```
+
+<a id="p5-12-tv3-commit-review"></a>
+
+#### Tách commit, gửi xác nhận và review PR của Hưng
+
+```text
+COMMIT MỖI FILE 1 COMMIT, GỬI COMMENT XÁC NHẬN $humanizer:humanizer
+```
+
+```text
+sau đó review PR của Hưng $humanizer:humanizer
+```
