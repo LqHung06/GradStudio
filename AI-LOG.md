@@ -2441,6 +2441,18 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Changed** Nối [Self-review](HARNESS.md#p5-09-tv3) sau Rules file timeline. Ghi nguồn phát hiện, diff sửa và biện pháp sau lỗi cho ca ID nhắc PA3, Gate 2 PA4 và thư nhắc sai giờ PA4. Nối prompt vào `brief.md`.
 - **Rejected** Actions #19 báo lỗi fixture thiếu `editorId`. Ca trùng ID dùng kết quả tích hợp TV3 trong AI-LOG §26. Lượt đỏ/xanh R9 ngày 07/12 dùng tóm tắt §71 và review của Nhựt trên PR #55. TAP stdout, lệnh và mã thoát gốc của lượt đó không được lưu. [Xác nhận của Kiệt](https://github.com/LqHung06/GradStudio/pull/78#issuecomment-7865434445)
 - **Checked** Working tree sạch lúc bắt đầu. HEAD và `origin/main` sau fetch cùng ở `6101e6917d01bf10dfdb7b31ef4f465ae765b6b8`, có timeline P5-03 sau #72 và bằng chứng gate P5-08 sau #78. Đọc mục 93, 96 và P5-08, đối chiếu diff các SHA theo từng ca và kiểm lại mốc dòng của nguồn.
-- **Checked** Đọc log job #19, #48, #49 và #148. Bước 5 của #48 ghi `201` thay `409` và 13 FAIL. Bước 5–6 của #49 đạt 143/143 và 112/112. Bước Express của #148 đạt 43/43, gồm ba ca R9. Các lượt này lấy từ Actions. Bằng chứng local cũ lấy từ nhật ký và review đã dẫn.
-- **Checked** `git diff --check` sạch và `git diff -- server/test` trống. Diff so với SHA nền chỉ thêm mục Self-review và nối hai nhật ký. Diff ở working tree để Kiệt review.
-- **Commits** Nền `6101e6917d01bf10dfdb7b31ef4f465ae765b6b8`. Lượt P5-09 đang ở working tree của `docs/pa5-tv3-p5-09` để Nhựt duyệt diff.
+- **Checked** Đọc log job #19, #48, #49 và #148. Bước 5 của #48 ghi `201` thay `409` và 13 FAIL. Bước 5–6 của #49 đạt 143/143 và 112/112. Bước Express của #148 đạt 43/43, gồm ba ca con của R9. Các lượt này lấy từ Actions. Bằng chứng local cũ lấy từ nhật ký và review đã dẫn.
+- **Checked** `git diff --check` sạch và `git diff -- server/test` trống. Diff trước review so với SHA nền chỉ thêm mục Self-review và nối hai nhật ký.
+- **Commits** Nền `6101e6917d01bf10dfdb7b31ef4f465ae765b6b8`. Ba commit của [PR #80](https://github.com/LqHung06/GradStudio/pull/80) trước lượt sửa review.
+  - `041c42642b20f765344b84602dbc574b03d39598` · `brief.md`
+  - `42a235ff0c3e100982cb9ee081ec2c0959e4d826` · `HARNESS.md`
+  - `744f69ff4d00428056df54c88610a3f889bb5a2f` · `AI-LOG.md`
+
+#### Sửa theo review PR #80
+
+- **Tool** Codex, Git, Node.js và GitHub REST.
+- **Request** Đối chiếu và sửa hai góp ý của Kiệt. [Prompt](brief.md#p5-09-tv3-review-pr80) · [Review của Kiệt](https://github.com/LqHung06/GradStudio/pull/80#pullrequestreview-6428775281) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/80#pullrequestreview-6428743098)
+- **Changed** Ghi ba SHA đã được review vào trường `Commits` và làm rõ R9 có một `test()` cha với ba ca con (`t.test()`). Giữ đủ mục 98 và P5-09 trong hai nhật ký sau khi đồng bộ `main`.
+- **Rejected** Giữ giới hạn nguồn của lượt local 07/12. Kết quả 43/43 thuộc các lượt hồi quy sau.
+- **Checked** Đối chiếu ba SHA với lịch sử PR, cấu trúc test tại `8e97ad5` và ba subtest trong log Actions #148. `git diff --check` sạch và diff `server/test` trống.
+- **Commits** Đồng bộ `main` tại `6d0e7dee76ea7a15aec301be1a137862851dc0c3` qua `7d114e767f9d2a4c6553b1c443779b51f6ae729c`.
