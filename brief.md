@@ -12705,3 +12705,68 @@ Tôi duyệt bộ evidence trên. Bạn hãy gửi cho Nhựt ở PR #78 kèm l�
 ```text
 Tôi duyệt kết quả Phase 4.4 và cả 3 đề xuất trên. Bạn hãy kiểm tra số mục nhật ký tiếp theo, tích hợp nhật ký, commit, push và mở PR P5-11 mời Nhựt review. Theo dõi CI rồi báo cáo ngắn gọn, chưa merge nhé.
 ```
+
+<a id="p5-09-tv3"></a>
+
+### P5-09 · [TV3 · 20/12/2026 · Codex] Self-review
+
+```text
+1. Mục tiêu
+
+Tôi là Lê Công Minh Nhựt, MSSV 24120211, TV3 GradStudio. Hãy hoàn thành P5-09 theo tiêu chí Self-review của rubric PA5. Hạn nội bộ là 20:00 ngày 21/12/2026, giờ Việt Nam. TV2 Đặng Hoàng Tuấn Kiệt review.
+
+Đầu ra là mục “5. Self-review” dưới phần PA#5 trong HARNESS.md. Mục này cần ba sự cố thật từ ít nhất hai mốc, trong đó ít nhất một lỗi do kiểm tra tự động phát hiện. Với mỗi ca, ghi assistant đã tạo ra gì, check nào phát hiện, commit nào sửa và nhóm đã đổi quy tắc nào hoặc vì sao giữ quy tắc cũ.
+
+2. Kiểm tra nền làm việc
+
+Đọc AGENTS.md, mục P5-09 trong kế hoạch TV3 và đoạn Self-review trong rubric PA5. Kiểm git status, SHA của HEAD và origin/main. Mốc tham chiếu đã rà là 6101e69, chứa P5-03 sau PR #72 và P5-08 sau PR #78. Nếu main đã tiến, ghi SHA thực tế và xác nhận vẫn có hai phần bằng chứng đó.
+
+Đọc The gates và Rules file timeline trong HARNESS.md, cùng AI-LOG mục 93, 96 và P5-08. Làm trên nhánh docs/pa5-tv3-p5-09 từ nền đã kiểm. Nếu checkout hiện tại có việc đang làm, dùng bản làm việc cô lập.
+
+3. Đối chứng ba sự cố
+
+A. PA3 · ID nhắc lịch bị trùng sau khi hủy booking
+- Đọc AI-LOG mục 26, 29 và 30. Mở diff 84a9c34 và 4c3fa2e để xác nhận lỗi cấp ID, cách sửa và ca hồi quy được thêm.
+- Mở 7437699 để xác nhận test được đưa vào CI và 879f2b6 để nối sự cố với dòng tương ứng trong Rules file timeline.
+- Ghi đúng check phát hiện lỗi ID trùng. Actions #19 trong P5-08 là lần fixture thiếu editorId, nên dành kết quả đó cho đúng sự cố của fixture.
+
+B. PA4 · Gate 2 gửi contract PA4 vào mock PA3
+- Đối chiếu AI-LOG mục 47–49 và bằng chứng PR #45 trong The gates. Run Actions #48 trên 61c3a3a ghi 130/143 ví dụ, 13 FAIL. Kiểm một triệu chứng cụ thể có trong log.
+- Mở 2abb8f4 để xác nhận thay đổi checker, f7cee23 để xác nhận tách kiểm tĩnh PA4 và HTTP trên contract PA3, và 289443b để xác nhận hướng dẫn được cập nhật.
+- Dẫn run #49 trên 42a479d làm bằng chứng xanh sau sửa. Ghi rõ SHA chạy CI, SHA sửa và SHA cập nhật hướng dẫn.
+
+C. PA4 · Nhắc lịch cũ vẫn có thể gửi khi đổi giờ
+- Đọc AI-LOG mục 70–71, review PR #55 và phần “Nguồn đối chiếu R9” trong HARNESS.md. Mở b9792c5, ca hồi quy ở 8e97ad5 và bản sửa ở a8367a6.
+- Mô tả tình huống đã được kiểm, phần bản vá đầu còn bỏ sót và điều kiện mà bản sửa xử lý.
+- Lượt ngày 07/12 còn bản tóm tắt trong AI-LOG và review PR. Ghi rõ giới hạn nguồn vì TAP stdout, lệnh và mã thoát gốc không được lưu. P5-06 và Actions #148 là bằng chứng hồi quy ở các lượt sau.
+
+4. Viết mục Self-review
+
+Viết mỗi ca thành một đoạn ngắn hoặc tiểu mục, theo thứ tự ngày. Mỗi ca phải có đủ đầu ra của assistant, biểu hiện sai quan sát được, check đã bắt lỗi, SHA sửa và biện pháp sau đó. Dùng permalink theo commit cho diff và nhật ký khi có thể.
+
+Nếu ca dẫn đến đổi AGENTS.md, nối về đúng dòng timeline. Nếu nhóm bổ sung test hoặc sửa workflow theo quy tắc đã có, giải thích lý do có nguồn. Nếu một ca thiếu căn cứ về phần assistant đã làm, chỉ rõ khoảng trống và chọn ca khác có bằng chứng đủ mạnh để vẫn đạt yêu cầu rubric.
+
+5. Phạm vi và nhật ký
+
+Giới hạn diff ở mục Self-review trong HARNESS.md và các mục nối thêm trong brief.md, AI-LOG.md. Dùng anchor p5-09-tv3 để dẫn prompt và kết quả. Ghi nguyên văn prompt vào brief.md. Ghi Tool, Request, Changed, Rejected, Checked và Commits theo việc thực tế vào AI-LOG.md. Dùng mã P5-09 làm tiêu đề để tránh đụng số mục đang được nhóm sử dụng.
+
+Chuẩn bị diff cục bộ cho Kiệt review. Việc stage, commit, push và mở PR thực hiện sau khi tôi duyệt.
+
+6. Kiểm trước khi bàn giao
+
+Chạy git diff --check. So diff với SHA nền để xác nhận đúng ba tệp trong phạm vi và hai nhật ký chỉ nối thêm. Mở lại từng commit, anchor và nguồn CI được trích. Kiểm đủ ba ca, ít nhất hai mốc và ít nhất một check tự động. Với link hoặc log chưa đọc được, ghi đúng phần đã kiểm và phần còn thiếu.
+
+7. Báo cáo
+
+Trả SHA nền, nhánh, các tệp đã sửa và bảng ba dòng gồm sự cố, check phát hiện, SHA sửa và nguồn chính. Ghi riêng điểm Kiệt cần xác nhận, nhất là cách mô tả bằng chứng R9. Tôi cần dùng phần bàn giao này để Kiệt review P5-09 và để ghép hồ sơ ở P5-12.
+```
+
+<a id="p5-09-tv3-review-pr80"></a>
+
+#### TV3 · Sửa theo review PR #80
+
+```text
+fix theo review của Kiệt cho PR 80
+
+sau đó comment xác nhận lại $humanizer:humanizer
+```
