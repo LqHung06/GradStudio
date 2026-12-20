@@ -10,7 +10,9 @@ Use Node.js 22, npm, Express, PostgreSQL 17, React 19 and Vite 7. Ask the owner 
 
 ## Run from the repository root
 
-Follow `docs/pa5-clean-environment.md`. Set `DATABASE_URL` to an empty disposable local database and `UPLOAD_DIR` to a dedicated empty directory outside source. Keep server installs compatible with disabled scripts. Run HTTP tests offline.
+Follow `docs/pa5-clean-environment.md`. Set `TARGET_SHA` to the commit under review when running Quick Start Part A. For the current checkout, use `TARGET_SHA="$(git rev-parse HEAD)" bash /tmp/gs-clean-run.sh`. Verify the printed SHA. The default `aa92db2` predates the format and lint scripts.
+
+Set `DATABASE_URL` to an empty disposable local database and `UPLOAD_DIR` to a dedicated empty directory outside source. Keep server installs compatible with disabled scripts. Run HTTP tests offline.
 
 ```sh
 npm --prefix server ci --ignore-scripts
@@ -45,6 +47,7 @@ After each task review `git diff -- server/test`, the full diff and untracked fi
 - Never skip or weaken tests, change contracts or seed data to pass, relax lint or claim unrun checks passed.
 - Never commit secrets, log tokens, hardcode secret fallbacks or include credentials in ZIPs. Reject wildcard or reflected CORS origins. Parameterize SQL and allowlist dynamic identifiers.
 - Use relative API paths via `client/src/api/client.js`. Clear auth on 401. Hash passwords with scrypt and limit JWT lifetime to 24 hours. Authorize via verified JWTs. Require authenticated previews. Verify JPEG/PNG signatures and the 5 MiB limit. Randomize filenames and serve the verified image type.
-- Use only the payment sandbox. Reject client prices and unsigned results. Recheck resources before reserving after verified 30% payment. Reconcile late captures separately. Pending, unexpired 70% payments block reopening completed shoots or makeup. Full payment locks selections and unlocks editing. See `BACKEND.md`.
-- In unbooked conversations, date, time or package changes invalidate accepted proposals. Recheck availability before adding makeup.
+- Use only the payment sandbox. Reject client prices and unsigned results. Recheck resources before reserving after verified 30% payment. Reconcile late captures separately. See `BACKEND.md`.
+- Keep `shoot` and `makeup` jobs at `done` during an unexpired pending 70% payment, after full payment or when the booking is completed. Full payment locks photo selections. Editing requires full payment and a saved selection, and locks again on final link or completion.
+- Before booking, a structured request changing the date, preferred time or package supersedes a pending or accepted proposal. Ordinary chat, even a question about another time, preserves it. If adding makeup requires another person or different hours, supersede the proposal, recheck availability and get the customer's acceptance of a new proposal before booking.
 - Obtain explicit approval before resets, migrations, external sends, staging, commits, pushes, merges or tags.
