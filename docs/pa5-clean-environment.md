@@ -14,7 +14,11 @@ Giữ mặc định để Docker tự cấp subnet. Nếu bước 3 báo `all pr
 
 ### Phần A — Thiết lập, kiểm thử, build và smoke tích hợp
 
-Thực hiện từ thư mục gốc repository `GradStudio/` bằng **file script Bash độc lập** (ví dụ lưu ra `/tmp/gs-clean-run.sh` và chạy `bash /tmp/gs-clean-run.sh`; **không** dán trực tiếp `set -euo pipefail` vào terminal tương tác để tránh làm đóng shell khi có lỗi). Yêu cầu sẵn trên host: `bash` >= 4.4, `git`, Docker Engine đang hoạt động, `tar`, `grep` và GNU coreutils (gồm `mktemp`, `chmod`, `wc`, `sha256sum`, `realpath`); không giả định host cài sẵn Node.js 22 hoặc PostgreSQL.
+Sau khi checkout đúng commit ứng viên, đứng ở thư mục gốc `GradStudio/` và đối chiếu `git rev-parse HEAD` với SHA đã chốt. Lưu khối Bash dưới đây thành script riêng `/tmp/gs-clean-run.sh`. Không dán trực tiếp `set -euo pipefail` vào terminal tương tác vì lỗi có thể làm đóng phiên.
+
+Chạy `TARGET_SHA="$(git rev-parse HEAD)" bash /tmp/gs-clean-run.sh`. Kiểm tra dòng `TARGET_SHA=` in ra phải khớp SHA đầy đủ của ứng viên. Nếu bỏ biến này, script chọn mốc lịch sử `aa92db2`, trước khi có các script format và lint.
+
+Yêu cầu sẵn trên host: `bash` >= 4.4, `git`, Docker Engine đang hoạt động, `tar`, `grep` và GNU coreutils (gồm `mktemp`, `chmod`, `wc`, `sha256sum`, `realpath`); không giả định host cài sẵn Node.js 22 hoặc PostgreSQL.
 
 Thư mục phiên `${WORK_ROOT}` được tách làm hai phần: `${WORK_ROOT}/session-ids.env` (`chmod 600`, nằm **ngoài** mount của container) lưu ID tài nguyên không nhạy cảm để Phần B cleanup dùng lại nếu Phần A lỗi giữa chừng; toàn bộ tệp build/test được gắn vào `${WORK_ROOT}/work` (ánh xạ `/work` trong container):
 
@@ -481,7 +485,7 @@ Lỗi trên có nghĩa là Docker không tìm được dải địa chỉ trốn
 - **SHA lịch sử đã kiểm chứng:** `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` (thực hiện ngày `17/12/2026`, UTC+7).
 - **Phân biệt SHA:**
   - `aa92db2e11a70cdf8ea8dd05a75a52e8fce65e0d` là SHA mã nguồn được đo kiểm tại `P5-04`.
-  - Nếu bỏ qua `TARGET_SHA`, Phần A dùng baseline trên. Để kiểm tra commit ứng viên, chạy `TARGET_SHA=82443b2 bash /tmp/gs-clean-run.sh` (thay `82443b2` bằng SHA cần kiểm). Đối chiếu dòng `TARGET_SHA=` in SHA đầy đủ trước khi export. Giá trị rỗng, mơ hồ hoặc không trỏ tới commit sẽ làm script dừng.
+  - Nếu bỏ qua `TARGET_SHA`, Phần A dùng baseline trên. Để kiểm tra commit ứng viên, chạy `TARGET_SHA="$(git rev-parse HEAD)" bash /tmp/gs-clean-run.sh` sau khi checkout đúng ứng viên. Đối chiếu dòng `TARGET_SHA=` in SHA đầy đủ trước khi export. Giá trị rỗng, mơ hồ hoặc không trỏ tới commit sẽ làm script dừng.
   - Lượt chốt nộp cuối tại `P5-17` bắt buộc chạy lại toàn bộ gates trên checkout sạch của tag `final`, không thay bằng kết quả `P5-04`.
 - **Phạm vi đã kiểm chứng ở `P5-04`:** Cài từ lockfile, HTTP tests (`server/test/`), production build (`client/`), seed idempotency x2, Express + Vite preview proxy (`GET /`, `GET /api/services`), luồng Admin đổi lịch `GS-1021` + tính `expectedSendAt` + Mailpit 3 mốc `APP_NOW`, cleanup có kiểm kê.
 - **Ngoài phạm vi `P5-04`:** Formatter/linter (`P5-05`), đồng bộ GitHub Actions CI (`P5-07`), VNPAY Sandbox thật với `marking.env`, browser E2E đầy đủ.
