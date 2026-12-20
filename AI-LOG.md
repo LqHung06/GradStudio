@@ -2542,3 +2542,63 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Không giữ giá trị dữ liệu nhập thẻ/OTP trong nhật ký `AI-LOG.md` và không dùng đường dẫn tương đối theo số dòng cho `BACKEND.md` đang thay đổi ở PR #81.
 - **Checked** Quét biên tự động toàn bộ diff mục `99–100`: `0` số thẻ/OTP, `0` link dòng tương đối tới `BACKEND.md`, 9/9 dải dòng Bảng 1 khớp chính xác dòng đầu–cuối, mọi permalink `ab19112:BACKEND.md#L...` trỏ đúng nguồn, `0` lỗi cột bảng/backtick, `git diff --check` sạch, `git diff origin/main -- server/ client/ docs/api/ HARNESS.md AGENTS.md` trống, `0` CRLF.
 - **Commits** Lượt sửa review 2 trên `docs/pa5-tv2-p5-10`: `267eee5` (`brief.md`), mục nhật ký này nằm trong commit riêng tiếp theo trên cùng nhánh.
+
+<a id="p5-12-tv3"></a>
+
+### P5-12 · [TV3 · 20/12/2026 · Codex] Hoàn thiện HARNESS.md
+
+- **Tool** Codex, Git, GitHub REST, pdftotext, Node.js và Bash.
+- **Request** [Prompt nguyên văn](brief.md#p5-12-tv3). Hoàn thiện bảy mục HARNESS.md để Kiệt review và dùng cho diễn tập P5-13.
+- **Changed**
+  - [HARNESS.md](HARNESS.md#p5-12-tv3) ghi công việc thực tế của ba thành viên, đối chiếu bảng P5-08 với workflow, bổ sung cách chạy 11 gate từ bản sao sạch và đánh dấu chỉ dẫn Node 20 là lịch sử PA3.
+  - Giữ ba ca P5-09 và giới hạn nguồn R9. Nối `60ab324` và `389fe7f` vào timeline rules. Soạn HG-1–HG-7 theo [bàn giao P5-10 sau review lượt 2](https://github.com/LqHung06/GradStudio/blob/68270a3fd623090cee64f71b22542d615623e5af/AI-LOG.md#p5-10-tv2-99). Mục 7 ghi đề xuất dựng gate contract sớm sau sự cố ở PR #45.
+- **Rejected** Giữ phần prompt và nhật ký P5-12 dưới dạng bản nháp cục bộ tới khi `main` có mục 99–100. Hướng dẫn chạy dùng env và Quick Start tại SHA nền, còn lượt Docker A1 có điều kiện trong PR #81 được dẫn theo đúng SHA của tài liệu thử. Diễn tập sạch thuộc P5-13 và lượt lấy output tag `final` thuộc P5-17.
+- **Checked**
+  - `git status` sạch trước khi tạo nhánh. `git fetch origin`, `git rev-parse HEAD origin/main`, `git for-each-ref --no-merged=origin/main refs/heads refs/remotes/origin`, `git diff --name-status origin/main...<ref>` và GitHub xác nhận P5-08, P5-09, P5-11 đã vào main. PR #81 ở `784d30e` sửa BACKEND.md, hướng dẫn chạy sạch và env mẫu. PR #82 ở `68270a3` chỉ nối hai nhật ký. Đã đọc lại thay đổi `e364232..68270a3` về mục 99–100, permalink và ghi nhận thao tác người dùng Sandbox.
+  - Bảy mục PA5, 11 dòng bảng gate, 17 tên biến env, 9 khối lệnh PA5 và 6 khối Bash trong hai phiên bản hướng dẫn Docker đã qua kiểm tĩnh. Ảnh `checks/ci-runs.png` còn nguyên. GitHub Actions #148 có 7/7 job thành công, gồm cả năm bước gate của job gộp. Kết luận #19, #48 và #49 khớp SHA và trạng thái trên Actions.
+  - `git log --follow` và `git log --full-history -c` đối chiếu đủ 14 dòng, gồm 13 commit thường và merge `d0ff80a`. Mở lại diff và AI-LOG §16 cho `6b5b394`, §29 và §30 cùng CI `7437699` cho `879f2b6`. Kiểm anchor P5-12, ba ca Self-review, permalink P5-10 §99–100 và các nguồn GitHub Actions.
+  - `git diff --check` exit 0. `git diff -- server/test` trống. `git diff --exit-code origin/main -- brief.md AI-LOG.md` exit 0. `git status --short` chỉ có HARNESS.md.
+- **Commits** Nền `ab191126a98549365fcc433637293632558675aa`. Nhánh `docs/pa5-tv3-p5-12` có diff cục bộ để review.
+
+#### Công bố P5-12 và review lại PR của Kiệt
+
+- **Tool** Codex, Humanizer, Git, GitHub REST và Node.js.
+- **Request** [Prompt](brief.md#p5-12-tv3-publish). Commit, push và mở PR P5-12, rồi review lại PR của Kiệt.
+- **Changed** Commit HARNESS.md và push nhánh `docs/pa5-tv3-p5-12`. Mở [PR #83](https://github.com/LqHung06/GradStudio/pull/83) với mô tả hướng dẫn Kiệt đối chiếu trước P5-13.
+- **Rejected** Giữ hai mục nhật ký P5-12 ngoài diff trong lúc [PR #82](https://github.com/LqHung06/GradStudio/pull/82) còn mở.
+- **Checked** Diff trước commit khớp bản đã bàn giao. `git diff --check origin/main...HEAD` exit 0, diff `server/test` trống. [CI PR #83](https://github.com/LqHung06/GradStudio/actions/runs/50605212785) và [CI PR #82](https://github.com/LqHung06/GradStudio/actions/runs/50604527627) cùng qua 7/7 job. Review `68270a3` xác nhận hai nhật ký chỉ nối thêm, 9 dải dòng và 7 Human gates khớp nguồn. Mục 100 đã gỡ dữ liệu nhập thẻ/OTP và dùng permalink cố định. Mô tả GitHub #82 còn ghi `PAY-4`/`PAY-5` và gán việc merge #78 cho Kiệt. Nguồn đúng là `PAY-1`/`PAY-2` ngày 11/12 và Hưng merge #78 sau khi Kiệt góp ý.
+- **Commits** [689e47e](https://github.com/LqHung06/GradStudio/commit/689e47edcc6bbf79f0c8801da14ddd66d238a974) (HARNESS.md).
+
+#### Đăng review PR #82
+
+- **Tool** Codex và GitHub REST.
+- **Request** [Prompt](brief.md#p5-12-tv3-post-review-82).
+- **Changed** Đăng nhận xét về dòng mục 100 trong mô tả PR #82. [Review](https://github.com/LqHung06/GradStudio/pull/82#pullrequestreview-6429357442)
+- **Rejected** Giữ review ở dạng Comment.
+- **Checked** Đọc lại review trên GitHub, xác nhận đúng tác giả, nội dung và commit `68270a3`.
+- **Commits** Thao tác trên GitHub.
+
+<a id="p5-12-tv3-review-pr83"></a>
+
+#### Sửa theo review PR #83
+
+- **Tool** Codex, Git, GitHub REST, Bash, Docker, Node.js 22.23.5 và PostgreSQL 17.12.
+- **Request** [Prompt](brief.md#p5-12-tv3-review-pr83) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/83#pullrequestreview-6429590253).
+- **Changed**
+  - Mục 3 của HARNESS.md dùng cùng một hàm kết nối PostgreSQL để kiểm `current_database()` trước test và seed. Dùng `gs_test` cho lệnh test và `gs_demo` cho seed/start. Dừng nếu DSN trống, tên DB sai hoặc kết nối lỗi.
+  - Quick Start đặt `TARGET_SHA` từ checkout đã chọn, yêu cầu so SHA in ra và dẫn điều kiện A1 ở head #81 `386d33f`. Mục 6 dẫn P5-10 đã vào main tại `73fe61c` và giữ các mốc gắn tag, đóng gói và nộp Classroom trong cột dự kiến.
+  - Nối hai nhật ký P5-12 sau nội dung của #82 trên `main`. Dùng mã P5-12 ở cả hai tiêu đề để mục 101 dành cho P5-14 của TV1.
+- **Rejected** Hai lệnh test và seed chỉ chạy khi PostgreSQL xác nhận đúng tên DB. Diễn tập đầy đủ và lấy log cuối vẫn thuộc P5-13 và P5-17.
+- **Checked**
+  - Trích nguyên khối Bash trong HARNESS.md và chạy với PostgreSQL 17.12 trong phiên Docker tạm, Node 22.23.5, mạng ngoài tắt. Test trỏ `gs_demo`, seed trỏ `gs_test`, hai ca DSN trống và hai ca không kết nối được đều exit 1 và gọi npm 0 lần. Test trỏ `gs_test` exit 0 và ghi đúng một lệnh test. Seed trỏ `gs_demo` exit 0 và ghi đúng hai lệnh seed cùng một lệnh start. Dùng hàm ghi lệnh thay npm trong phép đối chứng và kiểm output không chứa DSN.
+  - Kiểm Bash 12 khối lệnh, bảng 11 gate, 14 mốc rules, 7 Human gates và liên kết mục 99–100 ở SHA merge. Chạy `git diff --check origin/main` và `git diff -- server/test`, kiểm phần thêm vào mỗi nhật ký có nguyên nội dung `origin/main` ở trước.
+- **Commits** Head PR đã công bố `689e47e`. Diff sửa review nằm trên máy cục bộ, đối chiếu với `main` tại `73fe61c7ff190b772c9b57969b7ca5dd91c21524`.
+
+#### Tách mỗi tệp thành một commit
+
+- **Tool** Codex, Git và Humanizer.
+- **Request** [Prompt](brief.md#p5-12-tv3-commit-review).
+- **Changed** Chuẩn bị ba commit cục bộ trên `docs/pa5-tv3-p5-12-review` từ `73fe61c`. Hai nhật ký nối sau mục 99–100 đã có trên `main`.
+- **Rejected** Phép so ba phiên bản ở nền cũ báo xung đột trên cả hai nhật ký. Giữ lịch sử đã công bố của PR #83 và dùng nền đã có #82 cho các commit cục bộ.
+- **Checked** So nội dung với diff bàn giao, kiểm từng tệp được stage và chạy `git diff --check`. Ca kiểm DB bằng PostgreSQL 17.12 thuộc lượt sửa review ở trên.
+- **Commits** `50d3dbe` cho HARNESS.md, `fac95c0` cho brief.md. Nhật ký nằm trong commit kế tiếp.
