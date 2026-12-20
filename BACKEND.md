@@ -15,7 +15,13 @@
 - **Runtime:** Node.js 22 (`v22.23.4` / `node:22-slim`)
 - **Database:** PostgreSQL 17 (`postgres:17`)
 
-**PA#5.** [Quick Start](docs/pa5-clean-environment.md) hướng dẫn dựng PostgreSQL và chạy trong Docker. Nếu chạy trực tiếp, chuẩn bị hai DB PostgreSQL 17 riêng, rỗng và có thể xóa. Chạy script Bash dưới đây từ gốc repo và nhập `TEST_DSN` và `DEMO_DSN` dưới dạng hai chuỗi kết nối cục bộ tương ứng với `gs_test` và `gs_demo`. Kiểm tra đúng tên DB trước khi chạy. Dùng dạng `postgresql://<user>:<password>@<host>:<port>/<database>` không kèm query string và mã hóa URL các ký tự đặc biệt trong tên đăng nhập hoặc mật khẩu. Không ghi bí mật vào lệnh lưu trong lịch sử shell.
+**PA#5.** [Quick Start](docs/pa5-clean-environment.md) hướng dẫn dựng PostgreSQL và chạy trong Docker. Nếu chạy trực tiếp, chuẩn bị hai DB PostgreSQL 17 riêng, rỗng và có thể xóa. Từ gốc repo, cài dependency trước khi nhập thông tin kết nối.
+
+```bash
+npm --prefix server ci --ignore-scripts
+```
+
+Khi cài thành công, **ngắt kết nối mạng ngoài trước khi chạy HTTP test**. Giữ kết nối đến PostgreSQL cục bộ và xác nhận đúng máy chủ tạm. Chạy khối sau bằng script Bash riêng từ gốc repo. Nhập `TEST_DSN` cho `gs_test` và `DEMO_DSN` cho `gs_demo`. Dùng dạng `postgresql://<user>:<password>@<host>:<port>/<database>` không kèm query string và mã hóa URL các ký tự đặc biệt trong tên đăng nhập hoặc mật khẩu. Không ghi bí mật vào lệnh lưu trong lịch sử shell.
 
 ```bash
 set +x
@@ -24,9 +30,32 @@ read -rs -p 'DSN gs_test: ' TEST_DSN
 printf '\n'
 read -rs -p 'DSN gs_demo: ' DEMO_DSN
 printf '\n'
-[[ "$TEST_DSN" == */gs_test && "$DEMO_DSN" == */gs_demo ]] || exit 1
-npm --prefix server ci --ignore-scripts
+check_db() {
+  DATABASE_URL="$1" node --input-type=module - "$2" <<'NODE'
+import { createPool } from './server/src/db/index.mjs';
+
+const expected = process.argv[2];
+const dsn = process.env.DATABASE_URL;
+let pool;
+try {
+  if (!dsn || /[?#]/.test(dsn) || !/^postgres(ql)?:\/\//.test(dsn)) throw new Error();
+  pool = createPool(dsn);
+  const { rows } = await pool.query('SELECT current_database() AS name');
+  if (rows[0]?.name !== expected) throw new Error();
+} catch {
+  console.error(`Không xác nhận được DB ${expected}. Dừng trước khi ghi dữ liệu.`);
+  process.exitCode = 1;
+} finally {
+  await pool?.end();
+}
+NODE
+}
+
+# Kiểm cả hai đích trước test, rồi xác nhận lại DB demo ngay trước seed.
+check_db "$TEST_DSN" gs_test
+check_db "$DEMO_DSN" gs_demo
 DATABASE_URL="$TEST_DSN" npm --prefix server test
+check_db "$DEMO_DSN" gs_demo
 export DATABASE_URL="$DEMO_DSN"
 UPLOAD_DIR="$(mktemp -d)"
 JWT_SECRET="$(node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))")"
