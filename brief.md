@@ -12915,3 +12915,11 @@ Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy thực hiện trọ
 5. Chạy smoke tích hợp trên `gs_demo`: xác nhận `gs_demo` rỗng trước/sau Gate 5, chạy `npm --prefix server run seed` x2 kiểm lũy đẳng (23 bảng, số dòng, 144 ảnh), khởi động Express (`:3001`) với `JWT_SECRET` tạm và `APP_NOW=` trống + Vite preview (`:4173`), kiểm `GET /` (`200`), `GET /api/services` (`200`, khớp trực tiếp `:3001` vs proxy `:4173`), `GET /api/auth/me` không token (`401`), đăng nhập `linh@gradstudio.test` (`200`) và `/api/auth/me` có Bearer token (`200`). Nếu máy có Mailpit (hoặc Docker Mailpit), chạy luôn kiểm R9 3 mốc `0/1/0`; nếu máy không có Mailpit/Docker sẵn, ghi trung thực trạng thái `PENDING` / giới hạn môi trường. Sau đó dọn sạch tiến trình, 2 DB tạm và thư mục tạm.
 6. Điền đầy đủ **Phiếu Kiệt bàn giao TV1 · P5-13** theo đúng mẫu A3 trên PR #81 (phân loại rõ `BLOCKER`/`WARNING`/`PENDING`, không lộ DSN hay bí mật), tạo nhánh `docs/pa5-tv2-p5-13` từ `origin/main` (`6695b4d`), nối nguyên văn prompt này vào `brief.md` và ghi mục nhật ký `P5-13` (đối chiếu số mục mới nhất trên `origin/main`) vào `AI-LOG.md`. Chạy kiểm tra biên (`git diff --check`, `0` CRLF, đúng SHA/anchor, `git diff origin/main -- server/ client/ docs/api/ HARNESS.md AGENTS.md` trống) rồi báo tôi xem trước khi commit/push.
 ```
+
+<a id="p5-13-tv2-review-pr85"></a>
+
+#### TV2 · Sửa theo review PR #85 (`20/12/2026`)
+
+```text
+đọc review của Hưng r sửa kĩ lại
+```
