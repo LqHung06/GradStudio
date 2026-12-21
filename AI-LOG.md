@@ -2730,3 +2730,17 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Dùng tar đọc AI-LOG và HEAD trực tiếp từ hai ZIP lưu tại máy. PA3 HEAD `33acb6a`, 1.241 dòng bằng blob `2526dc5`. PA4 HEAD `00f5512`, 2.171 dòng là phần đầu của blob `aa92db2` có 2.211 dòng. Cả hai phần nhật ký khớp phần đầu bản hiện tại. PA2 dùng blob `e6b1a7d` và đối chiếu P5-02, có chênh hai dòng trình bày ở 198 và 252.
   - Xem ảnh Actions và mở lại run đỏ #48, run xanh #49, PR #80, nguồn rules và liên kết trong báo cáo. Kiểm sáu dòng, tổng và tên ZIP. Tra tag `final` và `checks/gates-final.txt` trên bản đang rà. Phần chạy P5-17 và nghiệm thu ZIP được ghi là còn chờ.
 - **Commits** Nền `b83ebfa`. [Báo cáo](https://github.com/LqHung06/GradStudio/commit/3a8b96300541fff08591aa58ea243fa42a9591ed) `3a8b963` và [brief](https://github.com/LqHung06/GradStudio/commit/88f175714a75611234facbd9e21e053920dad8a9) `88f1757` nằm ở hai commit riêng. Phần nhật ký ở commit kế tiếp.
+
+<a id="p5-15-tv3-review-pr86"></a>
+
+#### Sửa theo review PR #86 (21/12/2026)
+
+- **Tool** Codex, PowerShell, Git, GitHub REST, Node.js, `tar.exe` và Humanizer cho phản hồi PR.
+- **Request** [Prompt sửa](brief.md#p5-15-tv3-review-pr86) · [Yêu cầu commit và phản hồi](brief.md#p5-15-tv3-publish-review-pr86) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/86#pullrequestreview-6436399545).
+- **Changed** Bổ sung bảng nguồn, HEAD và số dòng `AI-LOG.md` trong [báo cáo](SELF_ASSESSMENT_REPORT.md#p5-15-ai-log-archives). Ghi kết quả ZIP nộp theo P5-02 và Hưng, kết quả đọc hai ZIP cá nhân tại máy TV3, cùng hai dẫn chứng riêng cho PA2. Tổng dự kiến 90/100 và tên ZIP `24120184-24120211-24120354_90.zip` theo mức Hưng xác nhận. Còn chờ Kiệt đối chứng lại hai ZIP trên Classroom và ghi SHA-256 nếu có.
+- **Rejected** Loại cách ghi chung hai nguồn ZIP và cách dẫn cả hai thay đổi trình bày PA2 về một commit.
+- **Checked**
+  - `tar.exe -xOf` đọc `.git/HEAD`, ref tương ứng và `AI-LOG.md` của hai ZIP cá nhân. Node.js so từng dòng sau chuẩn hóa LF với blob Git và nhật ký tại `b83ebfa`. PA3 có HEAD `33acb6a`, 1.241 dòng khớp `2526dc5`. PA4 có HEAD `00f5512`, 2.171 dòng khớp blob tại HEAD và phần đầu của `aa92db2`.
+  - `git blame` và `git show` xác nhận dòng 198 bỏ đường dẫn ảnh cục bộ ở [`2be3286`](https://github.com/LqHung06/GradStudio/commit/2be32869c2d1a09201834776e57982fb3e08d89c), dòng 252 đổi dấu in nghiêng ở [`03e65cf`](https://github.com/LqHung06/GradStudio/commit/03e65cf660bc7d93a9c8c181926014e9a96ab267). So blob PA2 tại `e6b1a7d` với `b83ebfa` được 281/283 dòng khớp.
+  - Rà diff, `git diff --check` đạt, `git diff -- server/test` trống và cộng lại sáu mức điểm. [Actions của head PR `0996077`](https://github.com/LqHung06/GradStudio/actions/runs/50744458391) đạt 7/7 job trước lượt sửa tài liệu này.
+- **Commits** Nền `b83ebfa`, head đã review `0996077`. [Báo cáo `98f73dc`](https://github.com/LqHung06/GradStudio/commit/98f73dc91c7477eae5e217081a724f5f7faeab2d) và [brief `ee8f901`](https://github.com/LqHung06/GradStudio/commit/ee8f9016e1694f7fc438f16fb51e1caf7739a75e) ở hai commit riêng. Mục nhật ký này nằm ở commit tiếp theo.
