@@ -13220,3 +13220,19 @@ tiep tuc
 ```text
 commit moi file 1 commit, tao PR, mo ta PR $humanizer:humanizer, yeu cau 2 thanh vien review
 ```
+
+<a id="p5-15-tv3-review-pr86"></a>
+
+#### Sửa theo review PR #86
+
+```text
+fix theo review tren github
+```
+
+<a id="p5-15-tv3-publish-review-pr86"></a>
+
+#### Commit và phản hồi PR #86
+
+```text
+commit moi file 1 commit, comment xac nhan $humanizer:humanizer
+```
