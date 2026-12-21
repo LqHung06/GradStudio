@@ -13236,3 +13236,1538 @@ fix theo review tren github
 ```text
 commit moi file 1 commit, comment xac nhan $humanizer:humanizer
 ```
+
+<a id="p5-14-tv1-103"></a>
+
+### 103. [TV1 · 20–21/12/2026 · OpenAI Codex] PA#5 P5-14, review P5-15 và chuẩn bị P5-16, P5-17
+
+Nguyên văn các lượt liên quan trong phiên GradStudio, giờ Việt Nam năm 2026. Các khung do Codex soạn được ghi riêng theo đúng thời điểm, kể cả khi nội dung sau đó được cập nhật. TV1 giữ bản đồ nguồn và SHA-256 của từng lượt trong hồ sơ nội bộ.
+
+#### 5.8 · Rà main sau merge và bàn giao P5-13 v3
+
+<a id="p514-t2012215043"></a>
+##### 20/12 21:50:43 · Hưng
+
+````text
+Trong lúc chờ Nhựt review PR #84, bạn hãy rà soát xem tôi còn công việc nào của TV1 có thể triển khai độc lập ở local không nhé.
+
+````
+
+<a id="p514-t2012215938"></a>
+##### 20/12 21:59:38 · Hưng
+
+````text
+Tôi duyệt đề xuất gộp A1 và A2. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ triển khai ngoài repo, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2012220001"></a>
+##### 20/12 22:00:01 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — P5-14 Phase 5.8
+# Kiểm chứng sau merge và đồng bộ checklist P5-13
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Release Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng chuẩn bị nghiệm thu PA#5.
+
+## 2. Context
+- Repository: PA5/GradStudio/
+- PR #81 và #83 đã merge.
+- PR #84 đang chờ Nhựt review.
+- Phase 5.6 còn hai lỗi tracked_clean và harness_refs
+  do giới hạn của bản mô phỏng.
+- audit_v2.py đã đạt 29/29 ca giả lập ở Phase 5.7.
+- Đọc AGENTS.md, rubric mới nhất, kế hoạch TV1/TV2,
+  HARNESS.md, evidence Phase 5.6–5.7 và checklist P5-13 v2.
+
+## 3. Objective
+Xác minh lại các lỗi sau khi tích hợp thực tế và cập nhật
+checklist P5-13 để Kiệt diễn tập đúng phiên bản tài liệu.
+
+## 4. Tasks
+
+### A1 — Phase 5.8 · Kiểm chứng sau merge
+- Kiểm tra trạng thái PR #81, #83, #84 bằng GitHub read-only.
+- Tạo clone độc lập bằng git clone --no-local.
+- Chọn origin/main mới nhất trong clone, ghi SHA đầy đủ.
+- Xác minh lịch sử chứa các commit của #81 và #83.
+- Chạy audit_v2.py --mode rehearsal trên clone sạch.
+- Đối chiếu tracked_clean, harness_refs, .env.example,
+  Git integrity và 7 phần HARNESS.
+- So sánh kết quả với Phase 5.6, phân loại
+  PASS/FAIL/WARN/PENDING và ghi exit code thực tế.
+- Nếu #84 chưa merge, phân biệt rõ phạm vi chưa tích hợp.
+- Không tự sửa lỗi hoặc thay đổi audit_v2.py.
+
+### A2 — Đồng bộ checklist P5-13 v3
+- Kế thừa checklist v2, tạo phiên bản mới ngoài repo.
+- Đối chiếu đủ 11 gate với HARNESS và CI hiện tại.
+- Cập nhật tham chiếu các khối Repo hygiene,
+  cú pháp/seed JSON PA3 và HTTP contract PA3.
+- Ưu tiên permalink ghim SHA và Markdown anchor.
+- Làm rõ cách chọn P5_REVIEW_SHA và TARGET_SHA.
+- Bổ sung kiểm tra current_database(), timeout,
+  chạy test offline và tách gs_test/gs_demo.
+- Giữ checklist seed, build, preview proxy,
+  Mailpit, cleanup và phân loại lỗi.
+- Cập nhật mẫu bàn giao và soạn lời nhắn cho Kiệt,
+  chưa gửi.
+
+## 5. Constraints
+- Chỉ tạo mới ngoài repo tại:
+  PA5/P5-14/evidence/phase-5.8/
+  PA5/TV1-review/P5-13-v3/
+- Không ghi đè evidence hoặc checklist cũ.
+- Repo chính chỉ đọc, không fetch hoặc đổi branch.
+- GitHub chỉ đọc, fetch Git chỉ trong clone cô lập.
+- Không npm, Docker, test ứng dụng hoặc build.
+- Không đọc hoặc xuất credential, dữ liệu nhạy cảm.
+- Không sửa brief.md, AI-LOG.md hoặc cấp số mới.
+- Không commit, push, merge, tạo tag, ZIP hoặc PR.
+- Không gửi bình luận hay tài liệu cho nhóm.
+
+## 6. Acceptance Criteria
+- Có kết quả audit thực tế và bảng so sánh Phase 5.6–5.8.
+- Xác định rõ hai lỗi cũ đã được giải quyết hay chưa.
+- Checklist v3 đủ 11 gate, liên kết và SHA hợp lệ.
+- Có README.md, kết quả audit, mẫu bàn giao
+  và SHA256SUMS cho từng bộ tài liệu.
+- HEAD, working tree và checksum evidence cũ không đổi.
+- Dọn sạch clone và tài nguyên tạm.
+- Không tuyên bố hoàn thành P5-13 hoặc P5-14 chính thức.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Trạng thái PR và SHA sử dụng.
+2. Kết quả audit và so sánh với Phase 5.6.
+3. Nội dung cập nhật checklist P5-13 v3.
+4. Đường dẫn evidence và tài liệu mới.
+5. Rủi ro, công việc còn phụ thuộc.
+6. Đề xuất bàn giao cho Kiệt.
+
+DỪNG để TV1 review.
+Không tự gửi tài liệu hoặc chuyển sang phase tiếp theo.
+````
+
+<a id="p514-t2012220013"></a>
+##### 20/12 22:00:13 · Hưng
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1 và A2 theo đúng khung 7 phần, chỉ thực hiện ngoài repo, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước khi gửi Kiệt nhé.
+
+````
+
+<a id="p514-t2012220709"></a>
+##### 20/12 22:07:09 · Hưng
+
+````text
+Tôi duyệt A1 và A2. Bạn hãy gửi checklist P5-13 v3 cho Kiệt kèm lời nhắn đã đề xuất, đồng thời kiểm tra lại PR #84 xem Nhựt đã review chưa nhé.
+
+````
+
+#### 5.9 · Git history và HARNESS
+
+<a id="p514-t2012220920"></a>
+##### 20/12 22:09:20 · Hưng
+
+````text
+Trong lúc chờ Nhựt review PR #84 và Kiệt chạy P5-13, bạn hãy rà soát xem tôi còn công việc nào của TV1 có thể triển khai độc lập ở local không nhé.
+
+````
+
+<a id="p514-t2012221150"></a>
+##### 20/12 22:11:50 · Hưng
+
+````text
+Tôi duyệt đề xuất gộp A1 và A2. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ đọc local, lưu kết quả ngoài repo, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2012221214"></a>
+##### 20/12 22:12:14 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — P5-14 Phase 5.9
+# A1 + A2 — Audit Git History & HARNESS Consistency
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Security & Quality Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng chuẩn bị nghiệm thu PA#5.
+
+## 2. Context
+- Repo chính: PA5/GradStudio/
+- Baseline main gần nhất: 6695b4d.
+- PR #84: 3869c97, đang chờ Nhựt review.
+- P5-13 đang chờ Kiệt diễn tập.
+- Phase 5.8 đã hoàn thành kiểm tra sơ bộ.
+- Đọc AGENTS.md, kế hoạch TV1, rubric mới nhất và evidence liên quan.
+
+## 3. Objective
+Rà nguy cơ lọt dữ liệu nhạy cảm phát sinh sau Phase 5.1
+và tính nhất quán của HARNESS với trạng thái dự án hiện tại.
+
+## 4. Tasks
+
+### A1 — Audit Git history
+- Xác minh HEAD, baseline, working tree và phạm vi thay đổi.
+- Đối chiếu Phase 5.1, 5.8 và audit_v2.py.
+- Rà commit, blob, lịch sử tệp và metadata phát sinh,
+  bao gồm AI-LOG.md và brief.md của PR #84.
+- Kiểm tra dấu hiệu credential, token, đường dẫn cá nhân,
+  dữ liệu xác thực và tệp không phù hợp khi đóng ZIP.
+- Chỉ ghi loại rủi ro, số lượng và vị trí đã che dữ liệu.
+- Phân loại PASS/FAIL/WARN/PENDING và mức độ ảnh hưởng.
+
+### A2 — HARNESS Consistency
+- Đối chiếu HARNESS.md với Quick Start, AGENTS.md,
+  workflow CI, npm scripts và lịch sử Git local.
+- Kiểm tra SHA ví dụ, TARGET_SHA, trạng thái #81,
+  11 gate và hướng dẫn tái lập môi trường.
+- Phân biệt thông tin lịch sử hợp lệ với nội dung lỗi thời.
+- Chuẩn bị danh sách góp ý và lời nhắn nháp cho Nhựt.
+- Không tự sửa HARNESS.md hoặc gửi góp ý.
+
+## 5. Constraints
+- Repo chính LOCAL READ-ONLY.
+- Chỉ tạo kết quả mới ngoài repo tại
+  PA5/P5-14/evidence/phase-5.9/.
+- Không ghi đè evidence, script hoặc bản nháp cũ.
+- Không đọc .env thật, marking.env hoặc credential cá nhân.
+- Không xuất giá trị nhạy cảm vào terminal hay báo cáo.
+- Không Internet, GitHub, Docker, npm install, test hoặc build.
+- Không fetch, checkout, add, commit, push, merge, tag hoặc PR.
+- Không chỉnh sửa AI-LOG.md, brief.md hay cấp số nhật ký.
+- Không tạo ZIP hoặc kết luận P5-14 chính thức hoàn tất.
+
+## 6. Acceptance Criteria
+- Có phạm vi audit, SHA và số liệu thực tế truy xuất được.
+- Có bảng rủi ro và đối chiếu HARNESS kèm vị trí cụ thể.
+- Phân biệt phát hiện mới, tồn tại cũ và giới hạn kiểm tra.
+- Evidence mới có SHA256SUMS và kiểm tra toàn vẹn.
+- HEAD, git status trước/sau không đổi.
+- Bảo toàn repo chính và toàn bộ evidence cũ.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Baseline và trạng thái repo trước/sau.
+2. Kết quả A1 và A2.
+3. Phát hiện High/Medium/Low và hướng xử lý.
+4. Lời nhắn nháp cho Nhựt.
+5. Đường dẫn evidence và checksum.
+6. Các quyết định cần TV1 phê duyệt.
+
+DỪNG để TV1 review.
+Không tự gửi tin nhắn hoặc triển khai bước tiếp theo.
+````
+
+<a id="p514-t2012221349"></a>
+##### 20/12 22:13:49 · Hưng
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-14 Phase 5.9 gồm A1 và A2 theo đúng khung 7 phần, chỉ đọc local, lưu kết quả ngoài repo, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+
+````
+
+<a id="p514-t2012222310"></a>
+##### 20/12 22:23:10 · Hưng
+
+````text
+Tôi duyệt có điều kiện kết quả Phase 5.9. Bạn hãy gửi lời nhắn góp ý cho Nhựt, đồng thời kiểm tra lại PR #84 xem Nhựt đã review chưa và Kiệt đã bàn giao P5-13 chưa nhé.
+
+````
+
+#### 5.10 · Chuẩn bị kiểm log
+
+<a id="p514-t2012225240"></a>
+##### 20/12 22:52:40 · Hưng
+
+````text
+Trong lúc chờ Nhựt review PR #84 và Kiệt bàn giao P5-13, bạn hãy rà soát xem tôi còn công việc nào của TV1 có thể triển khai độc lập ở local không nhé.
+
+````
+
+<a id="p514-t2012225314"></a>
+##### 20/12 22:53:14 · Hưng
+
+````text
+Tôi duyệt đề xuất gộp A1 và A2. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ triển khai ngoài repo, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2012225334"></a>
+##### 20/12 22:53:34 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — P5-17 & P5-14 Phase 5.10
+# A1 + A2 — Checklist đồng bộ và diễn tập kiểm log
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Release Quality Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng chuẩn bị nghiệm thu PA#5.
+
+## 2. Context
+- Repo chính: PA5/GradStudio/
+- Baseline gần nhất: main 6695b4d, PR #84 tại 3869c97.
+- Phase 5.9 đã được duyệt có điều kiện.
+- Đang chờ Nhựt review #84 và Kiệt bàn giao P5-13.
+- Đọc AGENTS.md, kế hoạch TV1, rubric mới, checklist P5-13 v3,
+  P5-17 hiện tại, audit_v2.py và evidence Phase 5.7–5.9.
+
+## 3. Objective
+Đồng bộ checklist P5-17 và kiểm chứng khả năng phát hiện
+bằng chứng gate không hợp lệ trước khi nhận bàn giao thực tế.
+
+## 4. Tasks
+
+### A1 — Cập nhật checklist P5-17 v2
+- Tạo phiên bản mới từ checklist P5-17 hiện tại.
+- Đồng bộ P5-13 v3, HARNESS, CI và kết quả Phase 5.9.
+- Rà đủ 11 gate, SHA, TARGET_SHA, timeout PostgreSQL,
+  DB test/demo, build, smoke, checksum và điều kiện bàn giao.
+- Phân biệt yêu cầu rubric với quy ước nội bộ.
+- Ghi rõ nội dung thay đổi và phần còn chờ xác nhận.
+
+### A2 — Diễn tập kiểm gates-final.txt
+- Tạo script Python độc lập bằng thư viện chuẩn,
+  bổ trợ audit_v2.py, không sửa script cũ.
+- Thiết kế dữ liệu giả lập có nhãn SIMULATION.
+- Kiểm thử tối thiểu các trường hợp:
+  + Log hợp lệ đủ 11 gate.
+  + Log trống, thiếu gate hoặc trùng gate.
+  + SHA thiếu hoặc không khớp.
+  + RC khác 0 hoặc thiếu RC.
+  + Chỉ ghi PASS nhưng thiếu output thực.
+  + Log bị cắt hoặc có dấu hiệu dữ liệu nhạy cảm giả lập.
+- Ghi expected/actual, PASS/FAIL và exit code.
+- Nêu giới hạn kiểm tra tự động và nội dung cần người duyệt.
+- Không áp đặt định dạng log mới lên Kiệt khi chưa thống nhất.
+
+## 5. Constraints
+- Repo chính LOCAL READ-ONLY.
+- Chỉ tạo kết quả mới tại:
+  PA5/TV1-review/P5-17-v2/
+  PA5/P5-14/evidence/phase-5.10/
+- Không ghi đè evidence, checklist hoặc script cũ.
+- Không Internet, GitHub, Docker, npm, test/build ứng dụng.
+- Không đọc credential thật, .env hoặc marking.env.
+- Không tạo gates-final.txt trong repo hoặc giả mạo evidence thật.
+- Không sửa AI-LOG.md, brief.md hoặc cấp số nhật ký.
+- Không commit, push, merge, tag, mở PR hoặc tạo ZIP.
+- Không gửi tin nhắn cho thành viên khác.
+
+## 6. Acceptance Criteria
+- Checklist P5-17 v2 đủ 11 gate và truy xuất được nguồn.
+- Các ca giả lập có kết quả đối chiếu expected/actual.
+- Script phân biệt kết quả kiểm tra và lỗi thực thi.
+- Không coi kết quả mô phỏng là nghiệm thu chính thức.
+- Hai bộ kết quả có SHA256SUMS và kiểm tra toàn vẹn.
+- HEAD, git status và evidence cũ không thay đổi.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Trạng thái repo trước/sau.
+2. Nội dung cập nhật A1.
+3. Tổng số ca mô phỏng A2, kết quả và giới hạn.
+4. Đường dẫn hai bộ kết quả và checksum.
+5. Các quyết định cần TV1 phê duyệt.
+
+DỪNG để TV1 review.
+Không tự chuyển phase hoặc gửi tài liệu.
+````
+
+#### Review #85 và ưu tiên 5.11 · S2
+
+<a id="p514-t2012225848"></a>
+##### 20/12 22:58:48 · Hưng
+
+````text
+Rà soát các PR hiện xem có review hay có gì cần chỉnh sửa không nehs
+
+````
+
+<a id="p514-t2012225957"></a>
+##### 20/12 22:59:57 · Hưng
+
+````text
+Tôi duyệt cả 3 đề xuất trên. Bạn hãy gửi review yêu cầu Kiệt bổ sung các điểm đã nêu trên PR #85, chưa approve hay merge. Đồng thời soạn prompt P5-14 kiểm chứng S2 trên Node 22 cô lập theo khung 7 phần để tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2012230039"></a>
+##### 20/12 23:00:39 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — P5-14 Phase 5.11
+# Kiểm chứng hồi quy Gate 5 — S2 trên Node 22
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm QA Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng kiểm chứng lỗi S2 từ P5-13.
+
+## 2. Context
+- P5-13 của Kiệt tại PR #85, baseline 6695b4d.
+- Windows Node 24 mặc định: 42/43 PASS, S2 timeout.
+- Đối chứng concurrency=4: 43/43 PASS.
+- CI Linux Node 22: 43/43 PASS theo báo cáo.
+- PR #84 đã merge tại ed966b5.
+- Đọc AGENTS.md, HARNESS.md, rubric, kế hoạch TV1,
+  server/test/security.test.mjs và evidence liên quan.
+
+## 3. Objective
+Xác định khả năng tái hiện S2 trên môi trường chuẩn,
+đánh giá rủi ro và đề xuất hướng xử lý cho P5-14.
+
+## 4. Tasks
+
+### 4.1. Khảo sát
+- Kiểm tra HEAD, working tree và baseline.
+- Phân tích S2, spawnStart, readiness, timeout,
+  cổng tạm, cleanup và ảnh hưởng concurrency.
+- Đối chiếu thay đổi liên quan giữa 6695b4d và ed966b5
+  nếu cả hai SHA có sẵn local.
+
+### 4.2. Dựng môi trường cô lập
+- Dùng bản export đúng SHA 6695b4d từ Git local.
+- Docker node:22-slim + postgres:17, mạng nội bộ riêng.
+- DB gs_test và upload tạm độc lập, không publish port.
+- Chạy npm --prefix server ci --ignore-scripts.
+- Ưu tiên cache offline. Nếu thiếu dependency,
+  dừng xin phép trước khi tải mạng.
+
+### 4.3. Kiểm chứng
+- Chạy npm --prefix server test mặc định 5 lượt.
+- Chạy riêng S2 5 lượt.
+- Nếu có lỗi, chạy đối chứng concurrency=4 thêm 3 lượt.
+- Bảo đảm trạng thái DB và tiến trình sạch giữa các lượt.
+- Ghi phiên bản, tài nguyên CPU/RAM, thời gian,
+  pass/fail/skip/todo, exit code và output đã che.
+- Phân biệt lỗi readiness, assertion, DB và môi trường.
+- Không kết luận nguyên nhân khi chưa đủ bằng chứng.
+
+### 4.4. Đánh giá
+- Đối chiếu với P5-13 và CI theo cùng SHA.
+- Phân loại BLOCKER/WARNING/PENDING.
+- Đề xuất giữ nguyên hoặc sửa test có căn cứ.
+- Chuẩn bị kết luận nháp để phản hồi PR #85.
+
+## 5. Constraints
+- Repo chính LOCAL READ-ONLY.
+- Chỉ chạy trên môi trường cô lập.
+- Lưu evidence mới tại:
+  PA5/P5-14/evidence/phase-5.11/
+- Không sửa source, test, timeout, assertion,
+  package.json, lockfile hoặc CI.
+- Không đọc credential thật, .env hoặc marking.env.
+- Không ghi đè evidence cũ.
+- Không fetch, commit, push, merge, tag hoặc mở PR.
+- Không gửi review hay cấp số AI-LOG.
+- Cleanup tài nguyên do phase này tạo kể cả khi lỗi.
+
+## 6. Acceptance Criteria
+- Xác minh đúng SHA và môi trường Node 22/PG17.
+- Có kết quả thực tế từng lượt và log truy xuất được.
+- Có bảng so sánh với P5-13, nêu rõ giới hạn.
+- Evidence có SHA256SUMS được kiểm tra.
+- Repo chính và evidence cũ không thay đổi.
+- Không tuyên bố đã khắc phục S2 chỉ vì chưa tái hiện lỗi.
+
+## 7. Output
+Báo cáo ngắn gọn:
+1. Baseline và môi trường.
+2. Bảng kết quả các lượt kiểm thử.
+3. Phân tích S2 và mức độ ảnh hưởng.
+4. Đề xuất xử lý PR #85.
+5. Evidence, checksum và cleanup.
+6. Các quyết định cần TV1 duyệt.
+
+DỪNG để TV1 review.
+Không tự sửa test hoặc chuyển phase.
+````
+
+<a id="p514-t2012230201"></a>
+##### 20/12 23:02:01 · Hưng
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-14 Phase 5.11 kiểm chứng S2 trên Node 22 theo đúng khung 7 phần, chỉ trên môi trường cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+
+````
+
+<a id="p514-t2012230238"></a>
+##### 20/12 23:02:38 · Hưng · lựa chọn cài gói
+
+````text
+Cho phép riêng npm ci theo lockfile
+````
+
+<a id="p514-t2012230721"></a>
+##### 20/12 23:07:21 · Hưng
+
+````text
+Tôi duyệt kết quả Phase 5.11 và cả 3 đề xuất trên. Bạn hãy gửi kết quả kiểm chứng S2 cho Kiệt trên PR #85, đồng thời kiểm tra xem Kiệt đã bổ sung các điểm yêu cầu chưa nhé. Chưa approve hay merge.
+
+````
+
+#### 5.10 · Triển khai và bàn giao P5-17 v2
+
+<a id="p514-t2012231124"></a>
+##### 20/12 23:11:24 · Hưng
+
+````text
+Trong lúc chờ Kiệt cập nhật PR #85, bạn hãy triển khai Phase 5.10 gồm A1 và A2 theo prompt đã soạn trước đó, chỉ thực hiện ngoài repo, bảo toàn evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review nhé.
+
+````
+
+<a id="p514-t2012231454"></a>
+##### 20/12 23:14:54 · Hưng
+
+````text
+Tôi duyệt cả A1 và A2. Bạn hãy gửi checklist P5-17 v2 cho Kiệt, đồng thời kiểm tra lại PR #85 xem Kiệt đã bổ sung các điểm yêu cầu chưa nhé. Chưa approve hay merge.
+
+````
+
+#### Lập bản nháp đầu tiên
+
+<a id="p514-t2012231552"></a>
+##### 20/12 23:15:52 · Hưng
+
+````text
+Trong lúc chờ Kiệt cập nhật PR #85, bạn hãy rà soát xem tôi còn công việc nào của TV1 có thể triển khai độc lập ở local không nhé.
+
+````
+
+<a id="p514-t2012231957"></a>
+##### 20/12 23:19:57 · Hưng
+
+````text
+Tôi duyệt đề xuất gộp A1 và A2. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ lưu bản nháp ngoài repo, chưa cấp số AI-LOG, bảo toàn evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2012232012"></a>
+##### 20/12 23:20:12 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — P5-14
+# A1 + A2 — Bổ sung nhật ký và chuẩn bị nghiệm thu
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Release Quality Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng hoàn thiện hồ sơ P5-14.
+
+## 2. Context
+- Repo chính: PA5/GradStudio/
+- PR #84 đã merge, mục 101 đã tích hợp.
+- PR #85 đang CHANGES_REQUESTED, chờ Kiệt cập nhật.
+- Phase 5.8–5.11 đã có evidence ngoài repo.
+- Checklist P5-17 v2 đã bàn giao cho Kiệt.
+- Đọc AGENTS.md, kế hoạch TV1, rubric mới, mục 101
+  và các evidence liên quan trước khi thực hiện.
+
+## 3. Objective
+Chuẩn bị nhật ký bổ sung và hồ sơ nghiệm thu P5-14,
+sẵn sàng tích hợp sau khi nhận đủ bàn giao từ Kiệt.
+
+## 4. Tasks
+
+### A1 — Bản nháp nhật ký bổ sung
+- Rà nội dung mục 101 để tránh ghi trùng.
+- Tổng hợp Phase 5.8, 5.9, 5.10, 5.11,
+  review PR #85 và bàn giao checklist P5-17 v2.
+- Soạn brief-draft.md và AI-LOG-draft.md.
+- Giữ nguyên văn prompt thực tế có nguồn xác minh.
+  Nếu thiếu nguồn, đánh dấu PENDING, không tự dựng lại.
+- Đủ Tool, Request, Changed, Rejected, Checked,
+  Human decision và Commits.
+- Phân biệt kết quả thực tế, mô phỏng và phần chưa nghiệm thu.
+- Chưa cấp số mục nhật ký.
+
+### A2 — Hồ sơ nghiệm thu P5-14
+- Tổng hợp bảng đối chiếu S2 trên Windows Node 24,
+  Linux Node 22, CI và lượt giảm concurrency.
+- Ghi rõ SHA, môi trường, lệnh, RC, kết quả và nguồn evidence.
+- Tổng hợp kết quả audit Phase 5.8–5.9,
+  giới hạn Phase 5.10 và kiểm chứng Phase 5.11.
+- Phân loại BLOCKER/WARNING/PENDING.
+- Ghi rõ ba yêu cầu còn chờ Kiệt tại PR #85.
+- Chuẩn bị checklist nghiệm thu sau khi nhận bàn giao
+  và bản nháp kết luận gửi Kiệt, Nhựt.
+- Không kết luận S2 đã được khắc phục hoặc P5-14 hoàn tất.
+
+## 5. Constraints
+- Repo chính LOCAL READ-ONLY.
+- Chỉ tạo bản nháp mới tại:
+  PA5/P5-14/drafts/TV1-journal-supplement/
+  PA5/P5-14/drafts/acceptance-preparation/
+- Không ghi đè evidence, script hoặc bản nháp cũ.
+- Không Internet, GitHub, Docker, npm, test hoặc build.
+- Không đọc credential thật, .env hoặc marking.env.
+- Không sửa brief.md, AI-LOG.md hoặc cấp số nhật ký.
+- Không commit, push, merge, tag, mở PR hoặc tạo ZIP.
+- Không gửi tin nhắn cho thành viên khác.
+
+## 6. Acceptance Criteria
+- Nội dung nhật ký có nguồn truy xuất, không trùng mục 101.
+- Bảng nghiệm thu phản ánh đúng kết quả và giới hạn.
+- Phân biệt yêu cầu rubric với quy ước nội bộ.
+- Hai bộ nháp có SHA256SUMS và kiểm tra toàn vẹn.
+- HEAD, git status và evidence cũ không thay đổi.
+- Giữ trạng thái P5-14 chờ bàn giao đầy đủ.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Trạng thái repo trước/sau.
+2. Nội dung bản nháp A1 và A2.
+3. Các thông tin còn thiếu hoặc chờ xác nhận.
+4. Đường dẫn hai bộ nháp và checksum.
+5. Các quyết định cần TV1 phê duyệt.
+
+DỪNG để TV1 review.
+Không tự tích hợp nhật ký hoặc chuyển phase.
+````
+
+<a id="p514-t2012232023"></a>
+##### 20/12 23:20:23 · Hưng
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1 và A2 theo đúng khung 7 phần, chỉ lưu bản nháp ngoài repo, chưa cấp số AI-LOG, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+
+````
+
+#### Đối chiếu log, duyệt và merge #85
+
+<a id="p514-t2012234122"></a>
+##### 20/12 23:41:22 · Hưng
+
+````text
+review PR của Kiệt giúp tôi nhé
+
+````
+
+<a id="p514-t2012234233"></a>
+##### 20/12 23:42:33 · Hưng
+
+````text
+Tôi duyệt đề xuất trên. Bạn hãy gửi góp ý cho Kiệt chỉnh hai điểm nhỏ trên PR #85 và gửi file p5-13-redacted-log.txt để đối chiếu lần cuối nhé. Chưa approve hay merge.
+
+````
+
+<a id="p514-t2012235457"></a>
+##### 20/12 23:54:57 · Hưng
+
+<pre><code>Bạn kiểm tra lại PR #85 xem Kiệt đã chỉnh hai điểm góp ý và gửi file p5-13-redacted-log.txt chưa nhé. Nếu có thì đối chiếu và báo cáo ngắn gọn để tôi duyệt trước, chưa approve hay merge, ở download có file p5-13.txt do Kiệt gửi rồi&#32;
+</code></pre>
+
+<a id="p514-t2012235541"></a>
+##### 20/12 23:55:41 · Hưng
+
+````text
+Tôi duyệt đề xuất trên. Bạn hãy approve và merge PR #85 của Kiệt, theo dõi CI rồi báo cáo ngắn gọn và rà soát phần công việc tiếp theo của TV1 nhé.
+
+````
+
+#### 5.12 · Nghiệm thu có điều kiện
+
+<a id="p514-t2012235828"></a>
+##### 20/12 23:58:28 · Hưng
+
+````text
+Tôi duyệt đề xuất trên. Bạn hãy soạn prompt P5-14 Phase 5.12 theo khung 7 phần, ngắn gọn nhưng đầy đủ, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2012235848"></a>
+##### 20/12 23:58:48 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — P5-14 Phase 5.12
+# Nghiệm thu P5-13, rà Git History và chuẩn bị bàn giao P5-15
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Release Quality Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng nghiệm thu P5-14 theo rubric PA#5.
+
+## 2. Context
+- Repo chính: PA5/GradStudio/
+- PR #85 đã merge tại b83ebfa, CI main 7/7 PASS.
+- P5-13 diễn tập tại 6695b4d, nhật ký mục 102.
+- Phase 5.8–5.11 và hai bộ nháp bổ sung đã có ngoài repo.
+- Log Kiệt bàn giao: ~/Downloads/p5-13-redacted-log.txt.
+- Đọc AGENTS.md, kế hoạch TV1, rubric mới nhất,
+  HARNESS.md, mục 101–102 và evidence liên quan.
+
+## 3. Objective
+Nghiệm thu kết quả P5-13, rà phạm vi dữ liệu Git sau merge,
+xác định điều kiện hoàn thành P5-14 và chuẩn bị bàn giao Nhựt
+thực hiện P5-15.
+
+## 4. Tasks
+
+### 4.1. Xác minh baseline
+- Kiểm tra trạng thái repo chính và SHA main hiện tại.
+- Tạo clone độc lập ngoài repo, đầy đủ lịch sử Git.
+- Xác minh b83ebfa, CI, ancestry #84/#85 và diff từ 6695b4d.
+- Nếu main tiến thêm, báo rõ phạm vi thay đổi và ảnh hưởng.
+
+### 4.2. Nghiệm thu P5-13
+- Kiểm SHA-256, UTF-8 LF, 746 dòng, 49.538 byte của log.
+- Đối chiếu mục 102, checklist P5-13 v3 và 11 gate.
+- Kiểm RC, output, lockfile LF/CRLF, DB isolation,
+  seed x2, build, smoke, Mailpit và cleanup.
+- Đối chiếu thủ công bằng chứng thật.
+- Không dùng script mô phỏng 5.10 để chứng nhận log thật.
+
+### 4.3. Tổng hợp lỗi và giới hạn
+- Đối chiếu S2 Windows Node 24 mặc định, concurrency=4,
+  CI và kết quả Linux Node 22 Phase 5.11.
+- Giữ nguyên lỗi Windows 42/43 và kết quả Linux 43/43.
+- Ghi rõ query_timeout còn PENDING và giới hạn mạng.
+- Phân loại BLOCKER/WARNING/PENDING theo môi trường.
+- Không tuyên bố S2 đã được khắc phục khi chưa đủ bằng chứng.
+
+### 4.4. Audit Git và phạm vi đóng gói
+- Chạy audit_v2.py nguyên bản ở chế độ rehearsal
+  trên clone cô lập.
+- Đối chiếu Phase 5.8–5.9 và rà phần lịch sử phát sinh.
+- Kiểm tracked files, refs, Git objects, metadata,
+  .env.example, credential indicators và đường dẫn cá nhân.
+- Kiểm tính nhất quán AGENTS, HARNESS, CI,
+  brief.md và AI-LOG.md mục 101–102.
+- Chỉ ghi loại phát hiện, số lượng và vị trí đã che.
+- Phân biệt hạng mục P5-14 với phần chờ P5-15–P5-18.
+
+### 4.5. Chuẩn bị bàn giao
+- Tạo phiếu nghiệm thu P5-14 theo SHA đã kiểm.
+- Tổng hợp bằng chứng, giới hạn và nội dung Nhựt cần
+  phản ánh trong SELF_ASSESSMENT_REPORT.md.
+- Soạn lời nhắn bàn giao Nhựt, chưa gửi.
+- Đề xuất kết luận PASS / CONDITIONAL PASS / BLOCKED
+  kèm căn cứ và điều kiện còn lại.
+
+## 5. Constraints
+- Repo chính LOCAL READ-ONLY.
+- Chỉ cho phép truy cập GitHub để đọc PR, CI và clone độc lập.
+- Lưu kết quả mới tại PA5/P5-14/evidence/phase-5.12/.
+- Không ghi đè evidence, script, log gốc hoặc bản nháp cũ.
+- Không sửa source, test, config, tài liệu hay lockfile.
+- Không đọc .env thật, marking.env hoặc credential cá nhân.
+- Không npm install, Docker, test hoặc build lại ứng dụng.
+- Không fetch/pull/checkout trên repo chính.
+- Không commit, push, merge, tag, mở PR hoặc tạo ZIP.
+- Không sửa nhật ký, cấp số AI-LOG hoặc gửi tin nhắn.
+- Cleanup clone tạm sau khi lưu đủ bằng chứng.
+
+## 6. Acceptance Criteria
+- Baseline và lịch sử Git được xác minh.
+- Log P5-13 được đối chiếu đầy đủ với nguồn thực tế.
+- Có bảng nghiệm thu lỗi, rủi ro và giới hạn theo SHA.
+- Có kết luận P5-14 và điều kiện chuyển P5-15 rõ ràng.
+- Evidence mới có SHA256SUMS được kiểm tra toàn vẹn.
+- HEAD, git status và evidence cũ không thay đổi.
+- Không tuyên bố gói nộp final đã sẵn sàng.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Baseline, CI và trạng thái repo trước/sau.
+2. Kết quả nghiệm thu P5-13 và S2.
+3. Kết quả audit Git và các rủi ro còn lại.
+4. Kết luận đề xuất P5-14.
+5. Đường dẫn evidence và lời nhắn nháp cho Nhựt.
+6. Các quyết định cần TV1 phê duyệt.
+
+DỪNG để TV1 review.
+Không tự chuyển P5-15 hoặc thực hiện bước tiếp theo.
+````
+
+<a id="p514-t2112004227"></a>
+##### 21/12 00:42:27 · Hưng
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-14 Phase 5.12 theo đúng khung 7 phần, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước khi gửi Nhựt nhé.
+
+````
+
+#### 5.13 · Query timeout và quyết định TV1
+
+<a id="p514-t2112125236"></a>
+##### 21/12 12:52:36 · Hưng
+
+````text
+Tôi duyệt có điều kiện kết quả Phase 5.12. Bạn hãy gửi lời nhắn bàn giao cho Nhựt chuẩn bị P5-15, đồng thời soạn prompt kiểm chứng query_timeout tại local theo khung 7 phần để tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2112125346"></a>
+##### 21/12 12:53:46 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — P5-14 Phase 5.13
+# Kiểm chứng PostgreSQL query_timeout trên môi trường cô lập
+
+## 1. Role
+Đóng vai Senior Backend Engineer kiêm QA Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng kiểm chứng timeout truy vấn PostgreSQL.
+
+## 2. Context
+- Baseline đã nghiệm thu có điều kiện: b83ebfa.
+- Phase 5.12 ghi nhận query_timeout còn PENDING.
+- Kiệt đã kiểm chứng connectionTimeoutMillis 3000ms.
+- PostgreSQL 17, Node.js 22.
+- Đọc AGENTS.md, BACKEND.md, HARNESS.md, package-lock.json,
+  mục 102 và evidence Phase 5.11–5.12.
+
+## 3. Objective
+Kiểm chứng query_timeout 3000ms trên PostgreSQL thật,
+xác nhận cơ chế dừng an toàn trước khi gọi npm.
+
+## 4. Tasks
+
+### 4.1. Khảo sát
+- Xác minh HEAD, baseline và working tree.
+- Rà check_db(), verify_pa5_db() và phiên bản pg.
+- Phân biệt timeout kết nối, timeout truy vấn
+  và thời gian kết thúc toàn bộ tiến trình.
+- Nếu thiếu b83ebfa local, dùng bản tương đương
+  khi xác minh được các tệp liên quan trùng khớp.
+
+### 4.2. Dựng môi trường
+- Docker node:22-slim và postgres:17 cô lập.
+- Mạng internal, không publish port, DB tạm riêng.
+- Cài server theo lockfile với --ignore-scripts.
+- Ưu tiên cache offline, thiếu gói thì xin phép trước khi tải.
+
+### 4.3. Kiểm chứng
+- Trích nguyên bản hai hàm kiểm DB từ tài liệu.
+- Dùng PostgreSQL thật và cơ chế tạo độ trễ có kiểm soát
+  sau khi kết nối thành công, ưu tiên proxy TCP nội bộ.
+- Có ca đối chứng chứng minh truy vấn thực sự bị trì hoãn.
+- Kiểm tối thiểu các trường hợp:
+  + DB đúng, phản hồi bình thường.
+  + DB sai tên.
+  + Kết nối quá hạn.
+  + Truy vấn phản hồi dưới ngưỡng 3 giây.
+  + Truy vấn phản hồi vượt ngưỡng 3 giây.
+  + Kết nối và truy vấn bình thường sau lỗi.
+- Lặp ít nhất 3 lần cho mỗi ca timeout truy vấn.
+- Dùng npm giả để đếm số lần gọi, không chạy seed/test thật.
+- Ghi expected/actual, thời gian, RC và npm_calls.
+- Không coi timeout bên ngoài là bằng chứng query_timeout.
+- Nếu chỉ kiểm được pg độc lập, ghi rõ giới hạn,
+  không kết luận hai hàm tài liệu đã PASS.
+
+### 4.4. Tổng hợp
+- Đối chiếu với mục 102 và Phase 5.12.
+- Đánh giá có đủ điều kiện đóng PENDING query_timeout không.
+- Chuẩn bị kết luận và lời nhắn nháp cho Nhựt, Kiệt.
+
+## 5. Constraints
+- Repo chính LOCAL READ-ONLY.
+- Chỉ sử dụng môi trường tạm cô lập.
+- Lưu evidence tại PA5/P5-14/evidence/phase-5.13/.
+- Không sửa source, tài liệu, test, lockfile hay timeout gốc.
+- Không đọc credential thật, .env hoặc marking.env.
+- Không ghi đè evidence cũ.
+- Không commit, push, merge, tag, tạo ZIP hoặc gửi tin nhắn.
+- Cleanup toàn bộ tài nguyên của phase kể cả khi lỗi.
+
+## 6. Acceptance Criteria
+- Chứng minh được kết nối thành công trước khi truy vấn chậm.
+- Phân biệt chính xác nguyên nhân timeout.
+- Ca lỗi phải trả RC khác 0 và npm_calls=0.
+- Ca hợp lệ có kết quả đúng kỳ vọng.
+- Evidence có SHA256SUMS được kiểm tra.
+- Repo chính và evidence cũ nguyên vẹn.
+- Không tự kết luận hoàn tất P5-14.
+
+## 7. Output
+Báo cáo ngắn gọn:
+1. Baseline và môi trường.
+2. Bảng kết quả từng ca kiểm chứng.
+3. Kết luận query_timeout PASS/FAIL/PENDING.
+4. Giới hạn và ảnh hưởng tới P5-14, P5-15.
+5. Evidence, checksum và cleanup.
+6. Đề xuất cần TV1 duyệt.
+
+DỪNG để TV1 review.
+Không tự sửa code hoặc chuyển phase.
+````
+
+<a id="p514-t2112125404"></a>
+##### 21/12 12:54:04 · Hưng
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai P5-14 Phase 5.13 kiểm chứng query_timeout theo đúng khung 7 phần, chỉ trên môi trường cô lập, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+
+````
+
+<a id="p514-t2112125440"></a>
+##### 21/12 12:54:40 · Hưng · lựa chọn cài gói
+
+````text
+Cho phép riêng npm ci theo lockfile
+````
+
+<a id="p514-t2112125756"></a>
+##### 21/12 12:57:56 · Hưng
+
+````text
+Tôi duyệt kết quả Phase 5.13 và đồng ý đóng mục PENDING query_timeout phía client. Bạn hãy gửi kết quả bổ sung cho Nhựt và Kiệt theo lời nhắn đã soạn, đồng thời rà soát xem P5-14 đã đủ điều kiện hoàn tất chưa nhé.
+
+````
+
+<a id="p514-t2112125901"></a>
+##### 21/12 12:59:01 · Hưng
+
+````text
+Tôi duyệt chốt P5-14 ở mức CONDITIONAL PASS, chọn Linux Node 22 làm môi trường nghiệm thu chuẩn và giữ nguyên hai giới hạn trên. Bạn hãy nhờ Nhựt review xác nhận P5-14, đồng thời rà soát công việc tiếp theo của TV1 nhé.
+
+````
+
+#### Cập nhật nhật ký v2
+
+<a id="p514-t2112130010"></a>
+##### 21/12 13:00:10 · Hưng
+
+````text
+Tôi duyệt đề xuất trên. Bạn hãy soạn prompt cập nhật bản nháp nhật ký v2 theo khung 7 phần, bổ sung Phase 5.12–5.13 và xác minh nguồn prompt 5.8, chỉ lưu ngoài repo, chưa cấp số AI-LOG. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2112130033"></a>
+##### 21/12 13:00:33 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — P5-14
+# Cập nhật bản nháp nhật ký bổ sung v2
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm AI Documentation Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng hoàn thiện nhật ký PA#5.
+
+## 2. Context
+- Repo chính: PA5/GradStudio/
+- Main gần nhất: b83ebfa, PR #85 đã merge.
+- Mục 101 của TV1 và mục 102 của TV2 đã tích hợp.
+- Bản nháp v1: PA5/P5-14/drafts/TV1-journal-supplement/
+- Phase 5.12 được duyệt CONDITIONAL PASS.
+- Phase 5.13 đạt 22/22, đã đóng query_timeout phía client.
+- TV1 chọn Linux Node 22 làm môi trường nghiệm thu chuẩn.
+- Đang chờ Nhựt review xác nhận P5-14.
+
+Đọc AGENTS.md, rubric, kế hoạch TV1, bản nháp v1
+và evidence Phase 5.8–5.13 trước khi thực hiện.
+
+## 3. Objective
+Hoàn thiện bản nháp nhật ký v2, bảo đảm trung thực,
+truy xuất được nguồn và sẵn sàng tích hợp sau khi TV1 duyệt.
+
+## 4. Tasks
+
+### 4.1. Rà soát bản nháp v1
+- Kiểm tra nội dung, checksum và nguồn evidence.
+- Đối chiếu mục 101–102 nếu có sẵn local.
+- Xác định nội dung thiếu, trùng hoặc lỗi thời.
+
+### 4.2. Xác minh prompt Phase 5.8
+- Tìm trong lịch sử hội thoại và nguồn local liên quan
+  đến GradStudio PA#5 có thể truy cập hợp lệ.
+- Chỉ sử dụng nguyên văn prompt có nguồn xác minh.
+- Ghi nguồn, thời điểm và mức độ xác nhận.
+- Nếu không tìm được, giữ PENDING, không tự phục dựng.
+
+### 4.3. Cập nhật nhật ký v2
+- Giữ đầy đủ nội dung hợp lệ của Phase 5.8–5.11.
+- Bổ sung nghiệm thu P5-13, audit Git Phase 5.12,
+  kiểm chứng query_timeout Phase 5.13.
+- Ghi nhận review, approve, merge #85 và bàn giao TV2, TV3.
+- Ghi quyết định CONDITIONAL PASS của TV1.
+- Giữ nguyên giới hạn S2 Windows Node 24 và mạng host.
+- Phân biệt bằng chứng thực tế, mô phỏng và quyết định con người.
+- Đủ Tool, Request, Changed, Rejected, Checked,
+  Human decision và Commits.
+- Không ghi Nhựt đã xác nhận khi chưa có bằng chứng.
+
+### 4.4. Chuẩn bị tích hợp
+Tạo mới tại PA5/P5-14/drafts/TV1-journal-supplement-v2/:
+- brief-draft.md
+- AI-LOG-draft.md
+- source-map.md
+- README.md (thay đổi v1 → v2 và nội dung còn chờ)
+- SHA256SUMS
+
+## 5. Constraints
+- Repo chính LOCAL READ-ONLY.
+- Chỉ ghi vào thư mục v2 mới ngoài repo.
+- Không ghi đè bản v1 hoặc evidence cũ.
+- Không Internet, GitHub, Docker, npm, test hoặc build.
+- Không đọc credential, .env hoặc hội thoại không liên quan.
+- Không sửa brief.md và AI-LOG.md trong repo.
+- Không tự cấp số mục nhật ký.
+- Không commit, push, merge, tag hoặc mở PR.
+- Không gửi tin nhắn hay tự chuyển phase.
+
+## 6. Acceptance Criteria
+- Bao phủ Phase 5.8–5.13, không trùng mục 101–102.
+- Prompt nguyên văn có nguồn hoặc trạng thái PENDING rõ ràng.
+- SHA, kết quả kiểm chứng và quyết định khớp evidence.
+- Không chứa dữ liệu nhạy cảm hoặc đường dẫn cá nhân.
+- SHA256SUMS được kiểm tra toàn vẹn.
+- HEAD, git status, bản v1 và evidence cũ không thay đổi.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Kết quả xác minh prompt Phase 5.8.
+2. Nội dung cập nhật v1 → v2.
+3. Các điểm còn PENDING.
+4. Đường dẫn bản nháp và checksum.
+5. Đề xuất cần TV1 phê duyệt trước khi tích hợp.
+
+DỪNG để TV1 review.
+Không tự cấp số AI-LOG hoặc tích hợp vào repo.
+````
+
+<a id="p514-t2112130046"></a>
+##### 21/12 13:00:46 · Hưng
+
+````text
+Tôi duyệt prompt trên. Bạn hãy cập nhật bản nháp nhật ký v2 theo đúng khung 7 phần, xác minh nguồn prompt 5.8, chỉ lưu ngoài repo, chưa cấp số AI-LOG, bảo toàn evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review nhé.
+
+````
+
+#### Chuẩn bị mục 103 và kiểm tra trước khi gắn tag
+
+<a id="p514-t2112130357"></a>
+##### 21/12 13:03:57 · Hưng
+
+````text
+Tôi duyệt bản nháp nhật ký v2. Bạn hãy kiểm tra xem Nhựt đã xác nhận P5-14 chưa, đồng thời đối chiếu mục 102 trên main mới nhất và đề xuất số mục AI-LOG để tôi thống nhất với Kiệt nhé. Chưa tích hợp vào repo.
+
+````
+
+<a id="p514-t2112130514"></a>
+##### 21/12 13:05:14 · Hưng
+
+````text
+Tôi duyệt đề xuất trên. Bạn hãy gửi lời nhắn cho Kiệt để thống nhất mục 103 của tôi và dự kiến mục 104 cho Nhựt, đồng thời kiểm tra lại xem Nhựt đã xác nhận P5-14 chưa nhé. Chưa tích hợp vào repo.
+
+````
+
+<a id="p514-t2112130619"></a>
+##### 21/12 13:06:19 · Hưng
+
+````text
+Trong lúc chờ Kiệt xác nhận mục 103 và Nhựt review P5-14, bạn hãy rà soát xem tôi còn công việc nào của TV1 có thể triển khai độc lập ở local không nhé.
+
+````
+
+<a id="p514-t2112130825"></a>
+##### 21/12 13:08:25 · Hưng
+
+````text
+Tôi duyệt đề xuất gộp A1 và A2. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ triển khai ngoài repo, chưa cấp số AI-LOG, bảo toàn evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2112130847"></a>
+##### 21/12 13:08:47 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — Chuẩn bị tích hợp nhật ký và P5-16
+# A1 + A2 — LOCAL ONLY
+
+## 1. Role
+Đóng vai Senior Software Engineer kiêm Release Quality Reviewer,
+hỗ trợ TV1 Lê Quốc Hưng chuẩn bị tích hợp nhật ký và khóa bản PA#5.
+
+## 2. Context
+- Main gần nhất: b83ebfa, PR #85 đã merge.
+- P5-14 được TV1 chốt CONDITIONAL PASS.
+- Phase 5.13 đạt 22/22, đã đóng query_timeout phía client.
+- Đang chờ Kiệt xác nhận mục 103 và Nhựt review P5-14.
+- Nhật ký bổ sung v2 đã được TV1 duyệt.
+- Đọc AGENTS.md, rubric mới, kế hoạch TV1, bản nháp v2,
+  checklist P5-16 và evidence Phase 5.8–5.13.
+
+## 3. Objective
+Chuẩn bị nội dung nhật ký sẵn sàng tích hợp và checklist
+P5-16 v2, bảo đảm truy xuất nguồn và đúng điều kiện phát hành.
+
+## 4. Tasks
+
+### A1 — Chuẩn bị tích hợp nhật ký
+- Xác minh checksum bản nháp v2 và evidence liên quan.
+- Rà 9 liên kết ngoài repo, thay bằng tham chiếu phù hợp
+  hoặc mô tả evidence nội bộ có thể truy xuất.
+- Chuẩn hóa Markdown, anchor, LF và whitespace.
+- Bảo toàn nguyên văn prompt, đặc biệt dòng 619 có
+  whitespace cuối dòng. Ghi rõ phương án xử lý.
+- Kiểm tra trùng lặp với mục 101–102 theo nguồn sẵn có.
+- Giữ số mục và anchor ở dạng placeholder chưa xác nhận.
+- Tạo brief-ready.md, AI-LOG-ready.md, source-map.md
+  và README.md mô tả thay đổi so với v2.
+
+### A2 — Cập nhật checklist P5-16 v2
+- Kế thừa checklist P5-16 hiện tại.
+- Đồng bộ SHA b83ebfa, kết quả P5-12–P5-14
+  và evidence Phase 5.12–5.13.
+- Ghi rõ Linux Node 22 là môi trường nghiệm thu chuẩn.
+- Giữ giới hạn S2 Windows Node 24 và mạng host của Kiệt.
+- Phân biệt điều kiện đã đạt với phần chờ Nhựt,
+  P5-15, nhật ký và sự phê duyệt của cả nhóm.
+- Rà điều kiện kiểm SHA, CI, working tree, tag final
+  local/remote và phương án xử lý khi SHA thay đổi.
+- Chuẩn bị phiếu bàn giao P5-17 cho Kiệt và Nhựt.
+- Chỉ soạn lệnh dự kiến, không chạy lệnh tạo hoặc push tag.
+
+## 5. Constraints
+- Repo chính LOCAL READ-ONLY.
+- Chỉ tạo hai thư mục mới ngoài repo:
+  PA5/P5-14/drafts/TV1-journal-integration-ready/
+  PA5/P5-16/drafts/release-preparation-v2/
+- Không ghi đè bản nháp hoặc evidence cũ.
+- Không Internet, GitHub, Docker, npm, test hoặc build.
+- Không đọc credential, .env hoặc marking.env.
+- Không sửa brief.md, AI-LOG.md hoặc tự cấp số mục.
+- Không fetch, checkout, commit, push, merge, tag hoặc tạo ZIP.
+- Không gửi tin nhắn hay tự chuyển phase.
+
+## 6. Acceptance Criteria
+- Nhật ký không còn liên kết local không hợp lệ khi tích hợp.
+- Nội dung có nguồn, không tự dựng prompt hoặc bằng chứng.
+- Checklist P5-16 phản ánh đúng trạng thái và dependency.
+- Không tuyên bố đủ điều kiện gắn tag final.
+- Hai bộ tài liệu có SHA256SUMS được kiểm tra.
+- HEAD, git status và evidence cũ không thay đổi.
+
+## 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt:
+1. Trạng thái repo trước/sau.
+2. Kết quả A1 và phương án xử lý liên kết, whitespace.
+3. Kết quả A2 và điều kiện còn chờ.
+4. Đường dẫn hai bộ tài liệu và checksum.
+5. Các quyết định cần TV1 phê duyệt.
+
+DỪNG để TV1 review.
+Không tích hợp vào repo hoặc thực hiện bước tiếp theo.
+````
+
+<a id="p514-t2112130922"></a>
+##### 21/12 13:09:22 · Hưng
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1 và A2 theo đúng khung 7 phần, chỉ thực hiện ngoài repo, chưa cấp số AI-LOG, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+
+````
+
+#### Review #86, đối chứng ZIP và diễn tập P5-16
+
+<a id="p514-t2112141001"></a>
+##### 21/12 14:10:01 · Hưng
+
+````text
+Tôi duyệt cả A1 và A2. Bạn hãy kiểm tra lại xem Kiệt đã xác nhận mục 103 và Nhựt đã review xác nhận P5-14 chưa nhé. Nếu đủ điều kiện thì đề xuất bước tích hợp tiếp theo để tôi duyệt trước.
+
+````
+
+<a id="p514-t2112141104"></a>
+##### 21/12 14:11:04 · Hưng
+
+````text
+Tôi duyệt cả 3 đề xuất trên. Bạn hãy review chi tiết PR #86 của Nhựt theo rubric mới, đặc biệt phần tự chấm 90/100 và kết luận P5-14. Xong báo cáo ngắn gọn để tôi duyệt trước, chưa approve hay merge nhé.
+
+````
+
+<a id="p514-t2112143253"></a>
+##### 21/12 14:32:53 · Hưng
+
+````text
+Tôi duyệt cả 3 đề xuất trên. Bạn hãy gửi review yêu cầu Nhựt chỉnh hai điểm trên PR #86, xác nhận phần P5-14 đã đúng và nhờ Kiệt đối chứng ZIP PA3, PA4 nhé. Chưa approve hay merge.
+
+````
+
+<a id="p514-t2112143509"></a>
+##### 21/12 14:35:09 · Hưng
+
+````text
+Trong lúc chờ Nhựt chỉnh PR #86 và Kiệt đối chứng ZIP PA3, PA4, bạn hãy rà soát xem tôi còn công việc nào của TV1 có thể triển khai độc lập ở local không nhé.
+
+````
+
+<a id="p514-t2112143623"></a>
+##### 21/12 14:36:23 · Hưng
+
+````text
+Tôi duyệt đề xuất gộp A1 và A2. Bạn hãy soạn prompt theo khung 7 phần, ngắn gọn nhưng đầy đủ, chỉ triển khai ngoài repo, bảo toàn repo chính và evidence cũ. Cho tôi review trước, chưa thực thi nhé.
+
+````
+
+<a id="p514-t2112143648"></a>
+##### 21/12 14:36:48 · Codex · khung được duyệt
+
+````text
+# GradStudio PA#5 — TV1 — A1 + A2
+## Đối chứng ZIP PA3, PA4 và diễn tập P5-16
+
+### 1. Role
+Đóng vai Senior Software Engineer kiêm Release Engineer, hỗ trợ TV1 Lê Quốc Hưng chuẩn bị nghiệm thu PA#5.
+
+### 2. Context
+- P5-14 đã đạt CONDITIONAL PASS.
+- PR #86 đang chờ Nhựt chỉnh sửa và Kiệt đối chứng ZIP.
+- P5-16 đã có bộ tài liệu chuẩn bị v2.
+- Hạn nộp chính thức 22:00 ngày 30/12/2026.
+
+Đọc kế hoạch TV1, rubric mới, AGENTS.md và các tài liệu chuẩn bị liên quan.
+
+### 3. Objective
+Chuẩn bị bằng chứng đối chứng lịch sử AI-LOG và kiểm chứng độ tin cậy của quy trình khóa phiên bản trước P5-16.
+
+### 4. Tasks
+
+**A1 — Đối chứng ZIP PA3, PA4**
+- Kiểm tra hai ZIP local, ghi tên, dung lượng, SHA-256, HEAD và số dòng AI-LOG.md.
+- Đối chiếu với P5-02 và nội dung liên quan của PR #86 đã lưu local nếu có.
+- Phân biệt bản ZIP local với bản thực tế đã nộp Classroom.
+- Tạo bảng đối chứng, để trạng thái chờ Kiệt xác nhận và soạn sẵn lời nhắn nếu cần.
+
+**A2 — Diễn tập P5-16**
+- Sử dụng repo Git giả lập và bare remote riêng biệt ngoài repo chính.
+- Kiểm chứng các điều kiện trong bộ P5-16 v2.
+
+| Tình huống | Kỳ vọng |
+|---|---|
+| SHA đúng, cây sạch, remote đồng bộ | PASS |
+| SHA sai hoặc thiếu | BLOCK |
+| Có file modified hoặc untracked | BLOCK |
+| Local và remote main lệch nhau | BLOCK |
+| Shallow clone | BLOCK |
+| Tag final đã tồn tại | BLOCK |
+| Remote không truy cập được | BLOCK |
+
+- Chỉ mô phỏng trạng thái tag tồn tại bằng dữ liệu giả lập, không tạo hoặc push tag thật.
+- Lưu exit code, kết quả thực tế và kiến nghị cải thiện nếu có.
+
+### 5. Constraints
+- Chỉ đọc repo chính, mọi đầu ra lưu ngoài repo trong thư mục mới.
+- Không ghi đè evidence hoặc bản nháp cũ.
+- Không Internet, GitHub, Docker hoặc npm.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Chỉ cho phép thao tác Git phục vụ diễn tập trong môi trường giả lập.
+- Không chỉnh sửa repo chính, tạo tag chính thức, đóng ZIP nộp hoặc cấp số AI-LOG.
+- Không gửi tin nhắn cho thành viên.
+
+### 6. Acceptance Criteria
+- A1 có số liệu thực tế, truy xuất được nguồn và phân biệt rõ trạng thái xác nhận.
+- A2 có kết quả từng tình huống, expected/actual và exit code.
+- Có SHA256SUMS cho đầu ra mới.
+- Git status, HEAD và tag repo chính trước/sau không thay đổi.
+- Không tuyên bố P5-16 chính thức hoàn tất.
+
+### 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt gồm:
+
+1. Kết quả đối chứng A1.
+2. Bảng kết quả diễn tập A2.
+3. Đường dẫn tài liệu và evidence mới.
+4. Các vấn đề phát hiện và đề xuất xử lý.
+5. Những điều kiện còn chờ trước P5-16.
+
+**DỪNG để TV1 review. Không tự chuyển phase, tích hợp vào repo hoặc gửi kết quả cho nhóm.**
+````
+
+<a id="p514-t2112143701"></a>
+##### 21/12 14:37:01 · Hưng
+
+````text
+Tôi duyệt prompt trên. Bạn hãy triển khai A1 và A2 theo đúng khung 7 phần, chỉ thực hiện ngoài repo, bảo toàn repo chính và evidence cũ. Xong dừng báo cáo ngắn gọn để tôi review trước nhé.
+
+````
+
+#### Kiểm tra phản hồi và bàn giao phiên PA5
+
+<a id="p514-t2112161322"></a>
+##### 21/12 16:13:22 · Hưng
+
+````text
+kiểm tra lại PR #86 xem Nhựt đã chỉnh sửa và Kiệt đã đối chứng ZIP PA3, PA4 chưa nhé.
+
+````
+
+<a id="p514-t2112161432"></a>
+##### 21/12 16:14:32 · Hưng
+
+````text
+Tôi duyệt đề xuất trên. Bạn hãy kiểm tra lại PR #86, nếu Kiệt đã đối chứng ZIP PA3, PA4 và kết quả khớp thì approve và merge giúp tôi, theo dõi CI rồi báo cáo ngắn gọn nhé.
+
+````
+
+<a id="p514-t2112161758"></a>
+##### 21/12 16:17:58 · Hưng
+
+````text
+Vậy bạn hãy cho tôi đoạn prompt bắt đầu Chat mới bàn giao công việc hiện tại, đồng thời khi xử lý 1 vấn đề thì sử dungj Spanner nhé (Spanner theo bạn test thì có thực sự hiệu quả ?? )
+
+````
+
+<a id="p514-t2112161902"></a>
+##### 21/12 16:19:02 · Hưng
+
+````text
+\# HANDOFF — GradStudio PA#5 — TV1 Lê Quốc Hưng\
+\# Ngày bàn giao: 21/12/2026\
+\
+\## 1. Role\
+Đóng vai Senior Software Engineer, Release Engineer và\
+Code Quality Reviewer, hỗ trợ TV1 hoàn thành PA#5.\
+\
+Giao tiếp bằng tiếng Việt, ngắn gọn, tập trung vào\
+kết quả, rủi ro và quyết định cần tôi duyệt.\
+\
+\## 2. Context\
+Workspace: \~/Documents/User/hc tap/hk1-3/Web/\
+Repository: PA5/GradStudio/\
+GitHub: LqHung06/GradStudio\
+\
+Thành viên:\
+\- TV1 Hưng (@LqHung06): Infrastructure, gates, CI, release.\
+\- TV2 Kiệt (@kikimeomeo): Backend, AI-LOG, packaging.\
+\- TV3 Nhựt (@lecongminhnhut): Frontend, harness, assessment.\
+\
+Hạn nộp chính thức: 22:00 ngày 30/12/2026.\
+Mục tiêu nội bộ: 25/12/2026.\
+\
+Đọc trước:\
+\- PA5/GradStudio/AGENTS.md\
+\- PA5/ke-hoach-PA5/TV1-nen-tang-gates-ci.md\
+\- PA5/PA5-rubric-harness-and-ai-dossier.pdf\
+\- PA5/lo-trinh-PA5.html\
+\- HARNESS.md, AI-LOG.md, brief.md\
+\- Các evidence và drafts liên quan ngoài repo.\
+\
+Ưu tiên rubric mới và trạng thái GitHub thực tế.\
+\
+\## 3. Current Progress\
+\
+Đã hoàn thành:\
+\- P5-01: Baseline aa92db2.\
+\- P5-04: Clean environment, PR #74.\
+\- P5-05: Formatter và ESLint, PR #75.\
+\- P5-07: CI, PR #76.\
+\- P5-11: AGENTS.md, PR #79.\
+\- Quick Start và env template, PR #81.\
+\- Nhật ký mục 95, 98, 101, PR #84.\
+\- P5-13 của Kiệt, PR #85.\
+\
+P5-14: CONDITIONAL PASS.\
+\- Linux Node 22, PostgreSQL 17 làm chuẩn.\
+\- HTTP tests 43/43, kiểm chứng 5 lượt.\
+\- query_timeout phía client đã kiểm chứng.\
+\- Windows Node 24 còn lỗi S2 mặc định 42/43.\
+\- Máy Kiệt chưa ngắt hoàn toàn mạng ngoài khi diễn tập.\
+\- Giữ nguyên hai giới hạn, không tuyên bố đã khắc phục.\
+\
+P5-15: PR #86 của Nhựt.\
+\- Commit gần nhất đã kiểm tra: cec4dfb.\
+\- Nhựt đã sửa đúng hai góp ý về ZIP và SHA PA2.\
+\- Tự chấm dự kiến 90/100.\
+\- CI gần nhất 14/14 checks thành công.\
+\- Đang chờ Kiệt đối chứng ZIP Classroom.\
+\- Trạng thái gần nhất CHANGES REQUESTED.\
+\
+Đối chứng ZIP local:\
+\- PA3 \_98.zip: HEAD 2526dc5, 1.241 dòng AI-LOG.\
+\- PA4 \_92.zip: HEAD aa92db2, 2.211 dòng AI-LOG.\
+\- Không mặc định ZIP local là ZIP Classroom.\
+\
+\## 4. Pending Tasks\
+\
+Ưu tiên theo thứ tự:\
+1\. Kiểm tra lại PR #86, review và phản hồi của Kiệt.\
+2\. Xác minh điều kiện approve và merge.\
+3\. Kiểm tra xác nhận P5-14 và số nhật ký 103\
+&#x20;  của TV1, dự kiến 104 cho Nhựt.\
+4\. Tích hợp nhật ký TV1 sau khi đủ điều kiện.\
+5\. P5-16: Chốt SHA ứng viên và tag final.\
+6\. Review P5-17 của Kiệt.\
+7\. Chờ P5-18 do Nhựt kiểm chứng độc lập.\
+8\. P5-19: Nộp Classroom và lưu biên nhận.\
+\
+Tài liệu ngoài repo đã chuẩn bị:\
+\- PA5/P5-14/drafts/TV1-journal-integration-ready/\
+\- PA5/P5-14/evidence/\
+\- PA5/P5-16/drafts/release-preparation-v2/\
+\- PA5/P5-16/rehearsal-20261221-72YPgT/\
+\- PA5/P5-19/drafts/submission-preparation/\
+\- PA5/TV1-review/P5-17-v2/\
+\
+P5-16 đã diễn tập 11/11 tình huống thành công.\
+Chưa tạo tag final chính thức.\
+\
+\## 5. SpannerCG — Quy trình phân tích code\
+\
+Đã thử nghiệm SpannerCG 0.1.19 tại:\
+\
+PA5/spannercg-local-ubR5H9/\
+PA5/spannercg-local-ubR5H9/flows-LSqrYD/\
+\
+Bộ công cụ bàn giao:\
+PA5/SpannerCG-review-CI2tpU/GradStudio-SpannerCG/\
+\
+Khi xử lý vấn đề liên quan mã nguồn:\
+\- Chủ động sử dụng SpannerCG local để tìm symbol,\
+&#x20; callers, callees và phạm vi ảnh hưởng.\
+\- Ưu tiên truy vấn trực tiếp cạnh calls trong SQLite.\
+\- Đối chứng bằng rg, Git và đọc source thực tế.\
+\- Kiểm tra cả các nhánh nghiệp vụ và regression test.\
+\- Không chỉ dựa vào getCallers vì có thể bỏ sót\
+&#x20; nhiều vị trí gọi cùng một hàm.\
+\
+Lưu ý:\
+\- Graph cũ được xây dựng tại SHA 3869c97.\
+\- Kiểm tra SHA trước khi sử dụng.\
+\- Nếu source thay đổi, tạo graph mới trên bản sao\
+&#x20; cô lập ngoài repo, bảo toàn graph và evidence cũ.\
+\- Bộ benchmark hiện tại cố định SHA và 6 câu hỏi,\
+&#x20; cần điều chỉnh trên bản sao mới nếu phân tích SHA khác.\
+\- Không upload source lên Cloud Spanner.\
+\- Không cài plugin hoặc thêm cấu hình vào repo chính.\
+\- Không bắt buộc SpannerCG với công việc thuần Git,\
+&#x20; tài liệu hoặc kiểm tra trạng thái GitHub.\
+\
+\## 6. Working Rules\
+\
+\- Không tự commit, push, approve, merge, mở PR,\
+&#x20; tạo tag hoặc gửi tin nhắn khi chưa được tôi cho phép.\
+\- Không đọc credential, .env thật hoặc marking.env.\
+\- Không ghi đè evidence cũ.\
+\- Không tự cấp số AI-LOG.\
+\- Phân biệt kết quả thực tế, nhận định và đề xuất.\
+\- Không tuyên bố PASS nếu chưa kiểm chứng.\
+\- Khi triển khai công việc mới, soạn prompt 7 phần:\
+&#x20; Role, Context, Objective, Tasks, Constraints,\
+&#x20; Acceptance Criteria, Output.\
+\- Chờ tôi duyệt prompt trước khi thực thi từng phase.\
+\- Ưu tiên gộp công việc liên quan, tránh chia phase\
+&#x20; quá nhỏ hoặc lặp lại việc đã hoàn thành.\
+\
+\## 7. First Action\
+\
+Ngay khi tiếp nhận handoff:\
+\
+1\. Đọc tài liệu và xác minh trạng thái local.\
+2\. Kiểm tra GitHub, PR #86 và các PR mới.\
+3\. Kiểm tra Kiệt đã đối chứng ZIP PA3, PA4 chưa.\
+4\. Kiểm tra tình trạng P5-14 và nhật ký mục 103.\
+5\. Xác minh SpannerCG local còn hoạt động và phù hợp\
+&#x20;  với baseline hiện tại.\
+6\. Rà soát công việc TV1 còn lại theo rubric mới.\
+7\. Đưa ra đề xuất bước tiếp theo theo thứ tự ưu tiên.\
+\
+Chỉ khảo sát, chưa chỉnh sửa repo.\
+Báo cáo ngắn gọn và DỪNG để tôi duyệt.
+
+````
+
+#### Duyệt và merge #86, tích hợp nhật ký ở Phase 5.14
+
+<a id="p514-t2112171642"></a>
+##### 21/12 17:16:42 · Hưng
+
+<pre><code>Review PR xem đã sẵn sàng merge chưa nehs&#32;
+</code></pre>
+
+<a id="p514-t2112172256"></a>
+##### 21/12 17:22:56 · Hưng
+
+<pre><code>Xem Kiệt đã xác nhận cập mục cho tôi chưa nhé&#32;
+</code></pre>
+
+<a id="p514-t2112172324"></a>
+##### 21/12 17:23:24 · Hưng
+
+<pre><code>Vậy bạn hãy approve và merge cho tôi nhé, có điều gì cần lưu ý không&#32;
+</code></pre>
+
+<a id="p514-t2112172706"></a>
+##### 21/12 17:27:06 · Hưng
+
+<pre><code>Tiếp tục gợi ý prompt làm theo đề xuất nhé&#32;
+</code></pre>
+
+<a id="p514-t2112172731"></a>
+##### 21/12 17:27:31 · Codex · khung được duyệt
+
+<pre><code>## Prompt — Phase 5.14 · Tích hợp nhật ký TV1 và rà soát sau P5-15
+
+### 1. Role
+Đóng vai Senior Software Engineer, Release Engineer và Code Quality Reviewer, hỗ trợ TV1 Lê Quốc Hưng hoàn thiện hồ sơ PA#5.
+
+### 2. Context
+- Repository `PA5/GradStudio/`.
+- Main sau merge PR #86 là `ba9a98d`, CI 7/7.
+- Kiệt đã xác nhận cấp mục 103 cho TV1 tại PR #85.
+- Nhựt dùng mã P5-15 không đánh số.
+- Kiệt đã approve #86, cung cấp SHA-256 ba ZIP và đồng ý mức 90/100.
+- Bản nháp tại `PA5/P5-14/drafts/TV1-journal-integration-ready/`.
+- P5-14 giữ nguyên CONDITIONAL PASS.
+
+### 3. Objective
+Hoàn thiện nhật ký mục 103, xử lý các khoảng trống bằng chứng sau PR #86 và chuẩn bị nền sạch cho P5-16.
+
+### 4. Tasks
+1. Đọc AGENTS.md, rubric mới, kế hoạch TV1 và các evidence liên quan.
+2. Kiểm tra trạng thái Git local, GitHub main, CI, PR #85 và #86.
+3. Tạo nhánh riêng từ main mới nhất nếu working tree sạch.
+4. Kiểm tra checksum bản nháp và đối chiếu đủ 41 khối prompt.
+5. Tích hợp mục 103 vào `brief.md` và `AI-LOG.md`:
+   - Thay `ENTRY&#95;PENDING` bằng 103 tại đúng vị trí.
+   - Giữ nguyên nội dung prompt gốc.
+   - Bổ sung các yêu cầu và kết quả phát sinh sau bản nháp.
+   - Cập nhật bằng chứng review, approve, merge và CI của #86.
+   - Giữ lịch sử mục 102 và P5-15.
+6. Rà soát hai góp ý của Kiệt:
+   - Phạm vi liên kết Gate 5.
+   - Trạng thái đối chứng ZIP và SHA-256.
+   - Chuẩn bị diff đề xuất riêng cho `SELF_ASSESSMENT_REPORT.md`, chờ xác nhận quyền chỉnh sửa của TV3.
+7. Kiểm tra Markdown, anchor, liên kết chéo, SHA, LF, whitespace, diff và các gate phù hợp.
+8. Lưu evidence mới ngoài repo trong thư mục riêng.
+9. Đề xuất commit message, PR title và PR description.
+
+### 5. Constraints
+- Không tự commit, stage, push, mở PR, approve, merge, tạo tag hoặc gửi tin nhắn.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không ghi đè evidence cũ.
+- Không sửa source, test, CI hoặc cấu hình.
+- Không tự cấp thêm số nhật ký.
+- Không đồng nhất ZIP trên máy với ZIP Classroom khi chưa đủ bằng chứng.
+- Giữ nguyên giới hạn Windows Node 24 và tình trạng mạng máy Kiệt.
+- Không sửa tài liệu thuộc TV3 khi chưa được phép.
+- Không cần SpannerCG cho phạm vi thuần tài liệu.
+
+### 6. Acceptance Criteria
+- Mục 103 xuất hiện đúng trong cả hai nhật ký.
+- Đủ 41 khối prompt gốc, kiểm chứng nội dung sau giải mã và bổ sung các lượt mới có nguồn.
+- Không trùng số, mất nội dung hoặc hỏng liên kết.
+- Không còn placeholder chưa xử lý trong phần tích hợp.
+- Hai góp ý của Kiệt có phương án xử lý rõ ràng.
+- Diff đúng phạm vi, các kiểm tra thực hiện có bằng chứng.
+- Chưa thay đổi tag `final`.
+
+### 7. Output
+Báo cáo bằng tiếng Việt gồm:
+- Kết quả PASS/BLOCKED/PENDING từng hạng mục.
+- Danh sách file thay đổi và diff summary.
+- Kết quả kiểm chứng nhật ký.
+- Hai góp ý của Kiệt và đề xuất xử lý.
+- Đường dẫn evidence.
+- Commit message và nội dung PR dự kiến.
+- Điều kiện còn thiếu trước P5-16.
+
+**Dừng trước khi stage và commit để TV1 duyệt.**</code></pre>
+
+<a id="p514-t2112172754"></a>
+##### 21/12 17:27:54 · Hưng
+
+<pre><code>Duyệt prompt triển khai Phase 5.14 nhé&#32;
+</code></pre>
