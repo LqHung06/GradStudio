@@ -13169,3 +13169,54 @@ Tôi là TV2 (Đặng Hoàng Tuấn Kiệt - 24120354). Hãy thực hiện trọ
 ```text
 đọc review của Hưng r sửa kĩ lại
 ```
+
+<a id="p5-15-tv3"></a>
+
+### P5-15 · [TV3 · 21/12/2026] Tự chấm PA#5
+
+```text
+Mình là Lê Công Minh Nhựt, TV3 GradStudio. Làm giúp mình P5-15 để Kiệt review trước 21:00 ngày 24/12/2026. Đầu ra là SELF_ASSESSMENT_REPORT.md cho PA5, có sáu dòng tự chấm, bằng chứng cho từng dòng và phần What we did not manage. Đọc AGENTS.md, mục P5-15 trong kế hoạch TV3 và rubric PA5 trước khi sửa.
+
+Rà các nhánh đang làm
+
+Kiểm git status và SHA hiện tại. Nếu kết nối được, chạy git fetch origin. Mốc đã rà là ed966b5, có HARNESS.md từ PR #83, cập nhật môi trường từ PR #81 và nhật ký từ PR #84. Dùng SHA thực tế khi bắt đầu.
+
+Chạy git for-each-ref --no-merged=origin/main refs/heads refs/remotes/origin để tìm nhánh chưa merge. Với nhánh PA5 đang hoạt động, dùng git diff --name-status origin/main...<ref> rồi đọc diff ở các tệp ảnh hưởng đến báo cáo, HARNESS, bằng chứng chạy hoặc nhật ký. Ghi ngắn nhánh nào chạm cùng tệp và chỗ cần đối chiếu lại.
+
+Đọc riêng nhánh origin/docs/pa5-tv2-p5-13, mốc đã rà d3e5059. Nhánh này thêm mục 102 và prompt diễn tập vào AI-LOG.md và brief.md. Nếu nhánh còn mở, dùng bản đó để đọc bằng chứng và giữ mục nhật ký P5-15 ở bản nháp. Khi main đã nhận mục 102, đọc lại phần sau review rồi mới nối mục mới với anchor p5-15-tv3. Làm phần mình trên nhánh docs/pa5-tv3-p5-15.
+
+Đối chiếu kết quả trước khi đề xuất điểm
+
+- Đọc ma trận A3 trong mục 102. Lượt diễn tập dùng SHA 6695b4d. Theo nhật ký, lệnh test mặc định trên Windows Node 24 đạt 42/43 và timeout ở S2. Lượt đối chứng với --test-concurrency=4 đạt 43/43. Actions #186 trên Linux Node 22 đạt 43/43 với lệnh mặc định. Gắn mỗi kết quả với đúng SHA, môi trường và lệnh.
+- Đọc mục 101 và kết luận mới nhất của Hưng ở P5-14. Kiểm Hưng đã chốt cách xử lý S2 Windows hoặc môi trường chuẩn chưa. Nếu còn chờ, ghi rõ điều đó ở phần giới hạn. Đối chiếu cả phạm vi rà gói và điều kiện của lượt Quick Start Docker.
+- Kiểm xem repo đã có kết quả chạy từ tag final chưa. Khi kết quả P5-17 còn chờ, dùng bằng chứng của ứng viên và ghi điểm là dự kiến. Nếu lần chạy final làm thay đổi căn cứ chấm, báo lại dòng điểm và tên ZIP cần cập nhật.
+
+Viết báo cáo
+
+Dùng một dòng cho mỗi tiêu chí theo rubric. Mỗi dòng có điểm tối đa, điểm đề xuất, nguồn mở được và lý do chọn mức điểm.
+
+1. Rules file và lịch sử, 15 điểm. Dùng AGENTS.md, timeline trong HARNESS.md và các dòng truy được về AI-LOG hoặc sự cố.
+2. Gates chạy được và có thể fail, 25 điểm. Dùng bảng gate, hướng dẫn chạy sạch, checks/ci-runs.png, các lượt đỏ/xanh và kết quả P5-13. Ghi rõ phần kiểm từ final còn chờ nếu có.
+3. Self-review, 25 điểm. Dùng ba ca đã review ở PR #80. Giữ đúng giới hạn nguồn R9 đã ghi trong HARNESS.md.
+4. AI-LOG, 20 điểm. Dùng phần đối chiếu các mốc ở P5-02, P5-10 và lịch sử Git. Ghi phạm vi bản lưu đã đọc được.
+5. Human gates, 10 điểm. Dùng HARNESS.md mục 6, bàn giao P5-10 và mục 100 có Tool: none.
+6. Lịch sử commit harness, 5 điểm. Dẫn các commit về rules, gate và nhật ký qua các mốc. Giải thích mức điểm theo lịch sử thực tế.
+
+Viết What we did not manage bằng các điểm cụ thể còn thiếu. Cộng sáu dòng và ghi tên ZIP dự kiến theo mẫu 24120184-24120211-24120354_<tổng>.zip. Dẫn file, mục, SHA hoặc CI run ngay bên cạnh nhận định cần chứng minh.
+
+Bàn giao
+
+Giới hạn diff ở SELF_ASSESSMENT_REPORT.md và phần nối thêm vào brief.md, AI-LOG.md khi nền đã đồng bộ. Kiểm lại các nhánh liên quan, chạy git diff --check, mở lại các nguồn được trích và tính lại tổng. Gửi mình bảng sáu điểm, SHA dùng để chấm, tên ZIP dự kiến và những dòng còn chờ Kiệt hoặc Hưng xác nhận. Dừng ở diff cục bộ để mình review trước khi stage, commit hoặc push.
+```
+
+```text
+tiep tuc
+```
+
+<a id="p5-15-tv3-open-pr"></a>
+
+#### Chuẩn bị PR P5-15
+
+```text
+commit moi file 1 commit, tao PR, mo ta PR $humanizer:humanizer, yeu cau 2 thanh vien review
+```
