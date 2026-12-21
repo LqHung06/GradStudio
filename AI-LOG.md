@@ -2715,3 +2715,32 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Không sửa assertion hay timeout của `S2` trong `server/test/security.test.mjs`; không đổi lockfile; không đưa `p5-13-redacted-log.txt` vào Git.
 - **Checked** Xác minh trực tiếp `p5-13-redacted-log.txt` đạt 0 byte CR, 0 DSN/token/đường dẫn cá nhân, chứa đủ chuỗi Gate 1–11 + Gate 5 mặc định/đối chứng + `NEG_CONN_TIMEOUT_3S`; xác minh `git show 6695b4d:<lockfile>` cho cả 2 cặp SHA-256 LF/CRLF; `git diff --check` sạch, `0` CRLF, `0` lỗi cột bảng/backtick.
 - **Commits** Lượt sửa review PR #85 trên `docs/pa5-tv2-p5-13`: `434214b` (`brief.md`), mục nhật ký này nằm trong commit riêng tiếp theo trên cùng nhánh (và đồng bộ `origin/main` `ed966b5` giữ đúng thứ tự `101` trước `102`).
+
+<a id="p5-15-tv3"></a>
+
+### P5-15 · [TV3 · 21/12/2026 · Codex] Tự chấm PA#5
+
+- **Tool** Codex, Git, GitHub REST, pdftotext, Node.js, tar và Humanizer cho mô tả PR.
+- **Request** [Prompt nguyên văn](brief.md#p5-15-tv3) · [Yêu cầu mở PR](brief.md#p5-15-tv3-open-pr). Lập báo cáo sáu tiêu chí PA#5 từ bằng chứng ứng viên để Kiệt review.
+- **Changed** Thay báo cáo PA4 ở [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md) bằng báo cáo PA5. Đề xuất 14 + 21 + 24 + 18 + 9 + 4 = 90/100 và tên ZIP dự kiến `24120184-24120211-24120354_90.zip`. Ghi riêng kết quả Windows mặc định, đối chứng concurrency 4, CI Linux, kết luận P5-14 và phạm vi bản lưu đã đọc. Nối P5-15 sau mục 102 ở cả hai nhật ký bằng anchor riêng.
+- **Rejected** Giữ nguyên HARNESS, test, lockfile và lịch sử. Dùng mã P5-15 làm tiêu đề để giữ thứ tự mục đã giao và tránh lấy số mục đang phối hợp. Giữ kết quả Windows mặc định ở trạng thái lỗi và dành kết quả từ `final` cho P5-17.
+- **Checked**
+  - Lượt đầu `origin/main` ở `ed966b5`, nhánh P5-13 tại `d3e5059` chạm hai nhật ký. Lượt tiếp tục bắt đầu từ `b83ebfaf0ffb4c8a0bbd2bda8aede44e3b7e8aed` sau khi [#85](https://github.com/LqHung06/GradStudio/pull/85) merge head `691b373`. Đọc lại thay đổi sau review của mục 102 và chạy `git for-each-ref --no-merged=origin/main refs/heads refs/remotes/origin`. Tại lượt kiểm này không có nhánh PA5 khác chưa vào main.
+  - Mở ma trận A3 v3, quyết định P5-14 và log job Express của [Actions #186](https://github.com/LqHung06/GradStudio/actions/runs/50639194779/job/156255297260). Log ghi Node 22.24.0, PostgreSQL 17.12, lệnh mặc định và 43/43. Windows 42/43 với lệnh mặc định, 43/43 ở concurrency 4 và trạng thái mạng lấy từ mục 102. Đọc [kết luận S2](https://github.com/LqHung06/GradStudio/pull/85#issuecomment-7889979419), [kiểm timeout truy vấn](https://github.com/LqHung06/GradStudio/pull/85#issuecomment-7903139417) và [kết luận P5-14](https://github.com/LqHung06/GradStudio/pull/85#issuecomment-7903160618). Diff từ `6695b4d` đến nền chỉ có hai nhật ký.
+  - Dùng tar đọc AI-LOG và HEAD trực tiếp từ hai ZIP lưu tại máy. PA3 HEAD `33acb6a`, 1.241 dòng bằng blob `2526dc5`. PA4 HEAD `00f5512`, 2.171 dòng là phần đầu của blob `aa92db2` có 2.211 dòng. Cả hai phần nhật ký khớp phần đầu bản hiện tại. PA2 dùng blob `e6b1a7d` và đối chiếu P5-02, có chênh hai dòng trình bày ở 198 và 252.
+  - Xem ảnh Actions và mở lại run đỏ #48, run xanh #49, PR #80, nguồn rules và liên kết trong báo cáo. Kiểm sáu dòng, tổng và tên ZIP. Tra tag `final` và `checks/gates-final.txt` trên bản đang rà. Phần chạy P5-17 và nghiệm thu ZIP được ghi là còn chờ.
+- **Commits** Nền `b83ebfa`. [Báo cáo](https://github.com/LqHung06/GradStudio/commit/3a8b96300541fff08591aa58ea243fa42a9591ed) `3a8b963` và [brief](https://github.com/LqHung06/GradStudio/commit/88f175714a75611234facbd9e21e053920dad8a9) `88f1757` nằm ở hai commit riêng. Phần nhật ký ở commit kế tiếp.
+
+<a id="p5-15-tv3-review-pr86"></a>
+
+#### Sửa theo review PR #86 (21/12/2026)
+
+- **Tool** Codex, PowerShell, Git, GitHub REST, Node.js, `tar.exe` và Humanizer cho phản hồi PR.
+- **Request** [Prompt sửa](brief.md#p5-15-tv3-review-pr86) · [Yêu cầu commit và phản hồi](brief.md#p5-15-tv3-publish-review-pr86) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/86#pullrequestreview-6436399545).
+- **Changed** Bổ sung bảng nguồn, HEAD và số dòng `AI-LOG.md` trong [báo cáo](SELF_ASSESSMENT_REPORT.md#p5-15-ai-log-archives). Ghi kết quả ZIP nộp theo P5-02 và Hưng, kết quả đọc hai ZIP cá nhân tại máy TV3, cùng hai dẫn chứng riêng cho PA2. Tổng dự kiến 90/100 và tên ZIP `24120184-24120211-24120354_90.zip` theo mức Hưng xác nhận. Còn chờ Kiệt đối chứng lại hai ZIP trên Classroom và ghi SHA-256 nếu có.
+- **Rejected** Loại cách ghi chung hai nguồn ZIP và cách dẫn cả hai thay đổi trình bày PA2 về một commit.
+- **Checked**
+  - `tar.exe -xOf` đọc `.git/HEAD`, ref tương ứng và `AI-LOG.md` của hai ZIP cá nhân. Node.js so từng dòng sau chuẩn hóa LF với blob Git và nhật ký tại `b83ebfa`. PA3 có HEAD `33acb6a`, 1.241 dòng khớp `2526dc5`. PA4 có HEAD `00f5512`, 2.171 dòng khớp blob tại HEAD và phần đầu của `aa92db2`.
+  - `git blame` và `git show` xác nhận dòng 198 bỏ đường dẫn ảnh cục bộ ở [`2be3286`](https://github.com/LqHung06/GradStudio/commit/2be32869c2d1a09201834776e57982fb3e08d89c), dòng 252 đổi dấu in nghiêng ở [`03e65cf`](https://github.com/LqHung06/GradStudio/commit/03e65cf660bc7d93a9c8c181926014e9a96ab267). So blob PA2 tại `e6b1a7d` với `b83ebfa` được 281/283 dòng khớp.
+  - Rà diff, `git diff --check` đạt, `git diff -- server/test` trống và cộng lại sáu mức điểm. [Actions của head PR `0996077`](https://github.com/LqHung06/GradStudio/actions/runs/50744458391) đạt 7/7 job trước lượt sửa tài liệu này.
+- **Commits** Nền `b83ebfa`, head đã review `0996077`. [Báo cáo `98f73dc`](https://github.com/LqHung06/GradStudio/commit/98f73dc91c7477eae5e217081a724f5f7faeab2d) và [brief `ee8f901`](https://github.com/LqHung06/GradStudio/commit/ee8f9016e1694f7fc438f16fb51e1caf7739a75e) ở hai commit riêng. Mục nhật ký này nằm ở commit tiếp theo.
