@@ -14807,7 +14807,7 @@ commit moi file mot commit, tao PR, mo ta PR $humanizer:humanizer
 
 <a id="p5-15-tv3-review-pr89"></a>
 
-##### Xác nhận review #88 và duyệt #89
+#### Xác nhận review #88 và duyệt #89
 
 ```text
 comment xac nhan dong y voi Hung, va sau do review PR cua Hung, nen approve $humanizer:humanizer
@@ -14827,4 +14827,20 @@ sửa PR của tôi theo review
 
 ```text
 commit lên, comment xác nhận
+```
+
+<a id="p5-15-tv3-kiet-review-pr88"></a>
+
+#### Sửa theo góp ý của Kiệt trên PR #88
+
+```text
+fix theo review của Kiệt
+```
+
+<a id="p5-15-tv3-publish-kiet-review-pr88"></a>
+
+#### Đưa bản sửa theo góp ý của Kiệt lên PR #88
+
+```text
+commit và push, comment xác nhận
 ```
