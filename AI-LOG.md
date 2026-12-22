@@ -2640,6 +2640,20 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Checked** So nội dung với diff bàn giao, kiểm từng tệp được stage và chạy `git diff --check`. Ca kiểm DB bằng PostgreSQL 17.12 thuộc lượt sửa review ở trên.
 - **Commits** `50d3dbe` cho HARNESS.md, `fac95c0` cho brief.md. Nhật ký nằm trong commit kế tiếp.
 
+<a id="p5-12-tv3-final-review"></a>
+
+#### Sửa hướng dẫn chạy bản nộp từ tag `final`
+
+- **Tool** Codex, Git, Git Bash, PowerShell, Node.js, GitHub REST và Humanizer cho mô tả PR.
+- **Request** [Prompt nguyên văn](brief.md#p5-12-tv3-final-review) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/88#pullrequestreview-6443616872). Rà các phần TV3 chưa có PR vào `main` và đưa bản sửa HARNESS lên review.
+- **Changed** Mục 3 của [HARNESS.md](HARNESS.md#3-how-to-run-them) đối chiếu HEAD với `refs/tags/final^{commit}` trước khi cài. Khối tái lập P5-13 dùng bản clone riêng tại `6695b4d`. Cập nhật [#81](https://github.com/LqHung06/GradStudio/pull/81) đã vào `main` tại `6695b4d` và ghi phạm vi lượt Quick Start.
+- **Rejected** Dùng `P5_REVIEW_SHA` cho lượt diễn tập vì P5-17 cần chạy trên commit của tag `final`.
+- **Checked**
+  - Kiểm `origin/main` và các nhánh chưa merge. #89 đã vào #88 tại `1652ab4`, #88 đã vào `main` tại `ef7cef5`. Phần HARNESS còn nằm trong patch ngoài repo trước lượt này.
+  - `bash -n` đạt cho hai khối lệnh. Trong repo Git tạm với npm giả lập, thiếu tag dù có nhánh `final` dừng mã 128 và HEAD lệch dừng mã 1. HEAD trùng tag gọi đủ hai lệnh, mã 0. Lỗi cài server dừng trước client, mã 17.
+  - `git diff --check` đạt và `git diff -- server/test` trống.
+- **Commits** Nền `main` là `ef7cef5`. [HARNESS `6f3b6ca`](https://github.com/LqHung06/GradStudio/commit/6f3b6cac517d972ab27eec474fa8307205aacede) và [brief `ec03b05`](https://github.com/LqHung06/GradStudio/commit/ec03b05be0fcb49719447e03c3f62db023c0c6bf) ở hai commit riêng.
+
 <a id="p5-13-tv2-102"></a>
 
 ### 102. [TV2 · 20/12/2026 · Antigravity] PA#5 P5-13 — Diễn tập từ bản sao sạch theo `HARNESS.md`
