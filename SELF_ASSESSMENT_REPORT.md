@@ -35,12 +35,12 @@ Hưng chốt Linux Node 22 làm môi trường nghiệm thu chuẩn và đánh g
 
 ## Đối chiếu nhật ký qua các bản ZIP
 
-Kiệt mở các ZIP nộp ở P5-02 và kiểm lại bản lưu trên máy TV2 khi review #86. Hưng đối chiếu hai ZIP PA3 và PA4 với bản lưu trên máy TV1. Hai bản Nhựt đọc trực tiếp nằm cạnh thư mục repo trên máy TV3 và trùng tên với hai ZIP nộp. [P5-02, bảng 1](https://github.com/LqHung06/GradStudio/blob/b83ebfaf0ffb4c8a0bbd2bda8aede44e3b7e8aed/AI-LOG.md#L2243-L2249) · [Đối chứng của Kiệt](https://github.com/LqHung06/GradStudio/pull/86#pullrequestreview-6438374480) · [Mục 103 của Hưng](https://github.com/LqHung06/GradStudio/blob/d19b50efadeed6e69b4047f42a466551ef04dc7b/AI-LOG.md#p5-14-tv1-103)
+P5-02 ghi số liệu của các ZIP đã nộp. Trong lượt review #86, Kiệt và Hưng đối chiếu ZIP PA3 và PA4 từ bản lưu trên máy TV2 và TV1. Hai bản Nhựt đọc trực tiếp nằm cạnh thư mục repo trên máy TV3 và trùng tên với hai ZIP ghi trong P5-02. [P5-02, bảng 1](https://github.com/LqHung06/GradStudio/blob/b83ebfaf0ffb4c8a0bbd2bda8aede44e3b7e8aed/AI-LOG.md#L2243-L2249) · [Đối chứng của Kiệt](https://github.com/LqHung06/GradStudio/pull/86#pullrequestreview-6438374480) · [Mục 103 của Hưng](https://github.com/LqHung06/GradStudio/blob/d19b50efadeed6e69b4047f42a466551ef04dc7b/AI-LOG.md#p5-14-tv1-103)
 
 | Nguồn | Tên ZIP | `HEAD` trong ZIP | Số dòng `AI-LOG.md` trong ZIP |
 | --- | --- | --- | ---: |
-| PA3 đã nộp, TV1 và TV2 đối chứng | `24120184-24120211-24120354_98.zip` | `2526dc5c8893` | 1.241 |
-| PA4 đã nộp, TV1 và TV2 đối chứng | `24120184-24120211-24120354_92.zip` | `aa92db2e11a7` | 2.211 |
+| PA3 theo P5-02, đối chứng bản lưu TV1 và TV2 | `24120184-24120211-24120354_98.zip` | `2526dc5c8893` | 1.241 |
+| PA4 theo P5-02, đối chứng bản lưu TV1 và TV2 | `24120184-24120211-24120354_92.zip` | `aa92db2e11a7` | 2.211 |
 | PA3 lưu cá nhân trên máy Nhựt | `24120184-24120211-24120354_98.zip` | `33acb6a` | 1.241 |
 | PA4 lưu cá nhân trên máy Nhựt | `24120184-24120211-24120354_92.zip` | `00f5512` | 2.171 |
 
