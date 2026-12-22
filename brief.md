@@ -14771,3 +14771,76 @@ Báo cáo bằng tiếng Việt gồm:
 
 <pre><code>Duyệt prompt triển khai Phase 5.14 nhé&#32;
 </code></pre>
+
+<a id="p5-15-tv3-follow-up"></a>
+
+### P5-15 · [TV3 · 21/12/2026] Rà mục 103 và cập nhật bằng chứng
+
+```text
+Nhựt ơi, nhờ bạn review mục 103 ở PR #87 và xác nhận P5-14 CONDITIONAL PASS cùng hai giới hạn Windows và mạng máy Kiệt nhé. Bạn giúp mình xử lý thêm hai góp ý của Kiệt ở #86 về link Gate 5 và kết quả đối chứng ZIP PA3, PA4 trước khi chốt P5-16 nhé.
+@Lê Công Minh Nhựt
+```
+
+```text
+Hung gui
+```
+
+<a id="p5-15-tv3-review-pr87"></a>
+
+#### Đăng review mục 103
+
+```text
+dang len di
+```
+
+```text
+review PR cua Hung luon $humanizer:humanizer
+```
+
+<a id="p5-15-tv3-open-follow-up"></a>
+
+#### Mở PR cho phần bổ sung P5-15
+
+```text
+commit moi file mot commit, tao PR, mo ta PR $humanizer:humanizer
+```
+
+<a id="p5-15-tv3-review-pr89"></a>
+
+#### Xác nhận review #88 và duyệt #89
+
+```text
+comment xac nhan dong y voi Hung, va sau do review PR cua Hung, nen approve $humanizer:humanizer
+```
+
+<a id="p5-15-tv3-fix-pr88-review"></a>
+
+#### Sửa theo review PR #88
+
+```text
+sửa PR của tôi theo review
+```
+
+<a id="p5-15-tv3-publish-fix-pr88"></a>
+
+#### Đưa bản sửa lên PR #88
+
+```text
+commit lên, comment xác nhận
+```
+
+<a id="p5-15-tv3-kiet-review-pr88"></a>
+
+#### Sửa theo góp ý của Kiệt trên PR #88
+
+```text
+fix theo review của Kiệt
+```
+
+<a id="p5-15-tv3-publish-kiet-review-pr88"></a>
+
+#### Đưa bản sửa theo góp ý của Kiệt lên PR #88
+
+```text
+commit và push, comment xác nhận
+```

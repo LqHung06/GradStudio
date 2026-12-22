@@ -2763,3 +2763,55 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - **Kiểm tra trước phát hành.** PR #86 đạt 14/14 checks ở cec4dfb. [CI sau merge](https://github.com/LqHung06/GradStudio/actions/runs/50779765418) đạt 7/7 job. Diễn tập P5-16 trên repo mô phỏng cho 11/11 kết quả đúng kỳ vọng. Chưa gắn tag hoặc chạy gate trên bản final.
 - **Human decision** TV1 duyệt có điều kiện 5.9 và 5.12, duyệt 5.10, 5.11, 5.13. Chỉ cho phép tải gói theo lockfile khi cài ở 5.11 và 5.13. Hưng chốt **CONDITIONAL PASS** cho P5-14, chọn Linux Node 22 làm chuẩn, đóng phần chờ query_timeout phía client. Giữ hai giới hạn của lượt TV2 gồm lỗi S2 trên Windows Node 24 mặc định (42/43, chưa rõ nguyên nhân) và mạng host chưa ngắt sau cài. Nhựt đã ghi hai giới hạn trong [báo cáo P5-15](https://github.com/LqHung06/GradStudio/blob/cec4dfb40be16b5c168dbcd81245e03786a27533/SELF_ASSESSMENT_REPORT.md#L28-L54). Chưa thấy xác nhận riêng của Nhựt trên #85. [Kiệt đồng ý mục 103](https://github.com/LqHung06/GradStudio/pull/85#issuecomment-7908745805). Hưng [cho phép duyệt và merge #86](brief.md#p514-t2112172324) sau khi review.
 - **Commits** Mốc đối chiếu của TV1 là 3869c97, tích hợp qua #84 tại ed966b5. Hưng cho phép [approve #85](https://github.com/LqHung06/GradStudio/pull/85#pullrequestreview-6431384957) trên 691b373 của Kiệt và merge tại [b83ebfa](https://github.com/LqHung06/GradStudio/commit/b83ebfaf0ffb4c8a0bbd2bda8aede44e3b7e8aed). Hưng [duyệt #86](https://github.com/LqHung06/GradStudio/pull/86#pullrequestreview-6438439141) tại cec4dfb và merge tại [ba9a98d](https://github.com/LqHung06/GradStudio/commit/ba9a98d330356f5b20ec2d8d511c2b04316c58d0). Đây là nền của mục 103.
+
+<a id="p5-15-tv3-follow-up"></a>
+
+### P5-15 · [TV3 · 21/12/2026] Rà mục 103 và cập nhật bằng chứng
+
+- **Tool** Codex, PowerShell, Git, Node.js, GitHub REST và Humanizer cho lời review và mô tả PR.
+- **Request** [Yêu cầu Hưng gửi Nhựt](brief.md#p5-15-tv3-follow-up) · [Mục 103](https://github.com/LqHung06/GradStudio/blob/d19b50efadeed6e69b4047f42a466551ef04dc7b/AI-LOG.md#p5-14-tv1-103) · [Yêu cầu đăng review](brief.md#p5-15-tv3-review-pr87) · [Yêu cầu mở PR](brief.md#p5-15-tv3-open-follow-up) · [Hai góp ý của Kiệt](https://github.com/LqHung06/GradStudio/pull/86#pullrequestreview-6438374480).
+- **Changed** Chỉnh liên kết Gate 5 về hai dòng 2679–2680 trong phiếu A3. Ghi HEAD, số dòng và SHA-256 của hai ZIP nộp theo Kiệt và Hưng. Đóng mục chờ đối chứng ZIP trong [báo cáo](SELF_ASSESSMENT_REPORT.md#p5-15-ai-log-archives). Điểm dự kiến vẫn là 90/100 và tên ZIP là `24120184-24120211-24120354_90.zip`. Đã [đăng review Approve PR #87](https://github.com/LqHung06/GradStudio/pull/87#pullrequestreview-6441928534) tại `d19b50e`, xác nhận kết luận P5-14 và hai giới hạn của lượt TV2.
+- **Rejected** Loại cách dẫn cả dải gate khi nhãn chỉ nói về Gate 5. Kết quả đối chứng ZIP gắn với bản lưu của TV1 và TV2.
+- **Checked**
+  - Rà PR #87 tại `d19b50e`. Hai nhật ký giữ nguyên từng byte trước mục 103, đủ 64 khối prompt và mở được 24 liên kết trong mục 103. [Kết luận P5-14](https://github.com/LqHung06/GradStudio/pull/85#issuecomment-7903160618) là **CONDITIONAL PASS** tại `b83ebfa`, lấy Linux Node 22 làm chuẩn. Windows Node 24.16.0 chạy mặc định đạt 42/43 do S2 timeout chưa rõ nguyên nhân, còn lượt concurrency 4 đạt 43/43. Máy Kiệt chưa ngắt mạng ngoài sau cài đặt. Phase 5.13 xác nhận riêng timeout phía client.
+  - Mở log [Express Actions #186](https://github.com/LqHung06/GradStudio/actions/runs/50639194779/job/156255297260) tại `6695b4d`. Node 22.24.0, PostgreSQL 17.12 và lệnh mặc định đạt 43/43, 0 fail, 0 skipped. [CI sau merge #86](https://github.com/LqHung06/GradStudio/actions/runs/50779765418) đạt 7/7 trên `ba9a98d`. PR #87 đạt 14/14 check trên head đã rà.
+  - So SHA-256 blob LF `AI-LOG.md` tại `2526dc5` và `aa92db2` với [kết quả của Kiệt](https://github.com/LqHung06/GradStudio/pull/86#pullrequestreview-6438374480). Hai blob khớp cả checksum, kích thước và số dòng 1.241, 2.211. Checksum của toàn ZIP dẫn theo Kiệt và đối chứng TV1 trong mục 103.
+  - Cộng lại sáu dòng được 90/100. `git diff --check` đạt và `git diff -- server/test` trống.
+- **Commits** #86 đã merge ở `ba9a98d`. #87 đã vào `main` tại `642990d`, có cùng cây Git với nền `d19b50e` của nhánh. [Báo cáo `da476fb`](https://github.com/LqHung06/GradStudio/commit/da476fbe3f4c0f68d3619cb3bc9d156782428eb8) và [brief `44eb346`](https://github.com/LqHung06/GradStudio/commit/44eb346e491f46777112fdb91a09f30429081c5d) ở hai commit riêng. Mục nhật ký này nằm ở commit tiếp theo.
+
+<a id="p5-15-tv3-review-pr89"></a>
+
+#### Xác nhận review #88 và duyệt #89
+
+- **Tool** Codex, Git, GitHub REST, PowerShell, Node.js, Poppler và Humanizer.
+- **Request** [Prompt nguyên văn](brief.md#p5-15-tv3-review-pr89). Xác nhận với Hưng trên #88 rồi review PR điều chỉnh điểm.
+- **Changed** [Đăng xác nhận trên #88](https://github.com/LqHung06/GradStudio/pull/88#issuecomment-7938741361) về cấp tiêu đề của TV3, nguồn bản lưu ZIP, phần mở đầu báo cáo và hướng dẫn chạy `final` trong HARNESS. [Duyệt #89](https://github.com/LqHung06/GradStudio/pull/89#pullrequestreview-6453791209) tại `4732023` với mức dự kiến 93/100.
+- **Rejected** Giữ điều kiện kiểm đủ 11 gate từ bản sao sạch của `final` và lưu `checks/gates-final.txt` trước khi chốt Gates 24/25.
+- **Checked** Diff `7ba61dc...4732023` chỉ chạm báo cáo, `git diff --check` đạt. Cộng sáu điểm được 93/100 và khớp `24120184-24120211-24120354_93.zip`. [CI trên `642990d`](https://github.com/LqHung06/GradStudio/actions/runs/50831212399) và [CI trên `4732023`](https://github.com/LqHung06/GradStudio/actions/runs/50865711993) đều đạt 7/7 job.
+- **Commits** Head đã review là `4732023`, base của #89 là `7ba61dc` trên nhánh #88. Mục nhật ký này được đưa lên nhánh `docs/pa5-tv3-p5-15-follow-up` trong [commit `61f58ef`](https://github.com/LqHung06/GradStudio/commit/61f58ef1a21df00978c7442d6d4e85b97705dd5f).
+
+<a id="p5-15-tv3-fix-pr88-review"></a>
+
+#### Sửa theo review PR #88
+
+- **Tool** Codex, Git, PowerShell, Node.js, Git Bash và GitHub REST.
+- **Request** [Prompt nguyên văn](brief.md#p5-15-tv3-fix-pr88-review) · [Yêu cầu commit và phản hồi](brief.md#p5-15-tv3-publish-fix-pr88) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/88#pullrequestreview-6443616872).
+- **Changed** Đưa tiêu đề bổ sung P5-15 của TV3 lên cấp 3 trong hai nhật ký. Ghi rõ P5-02 là nguồn số liệu ZIP và TV1, TV2 kiểm bản lưu trên máy. Chuẩn bị patch `HARNESS-final-review.patch` trên nền `642990d` cho PR riêng, với kiểm HEAD trước hai lệnh cài, khối diễn tập P5-13 và cập nhật trạng thái #81 tại `6695b4d`.
+- **Rejected** Bỏ cách ghi khiến người đọc hiểu hai ZIP được kiểm trực tiếp trên Classroom. Dùng thay đổi đoạn mở đầu và mức 93/100 từ [PR #89](https://github.com/LqHung06/GradStudio/pull/89), đang chờ tích hợp vào #88.
+- **Checked**
+  - So hai nhật ký với head #88 để kiểm mục 103, anchor, tiêu đề con và prompt cũ. So báo cáo để kiểm giữ HEAD, số dòng và SHA-256 của các ZIP.
+  - `git merge-file --stdout` trên bản sao tài liệu ghép phần sửa #88 với `4732023` sạch. Kết quả bỏ cụm “để Kiệt review”, có tổng 93/100 và giữ điều kiện kiểm Gates 24/25 trên `final`.
+  - `git apply --check --whitespace=error` đạt cho patch HARNESS. `bash -n` đạt cho hai khối lệnh mới. Với lệnh Git và npm giả lập, thiếu tag hoặc sai HEAD đều dừng trước npm, HEAD đúng chạy đủ hai lệnh cài, và lỗi cài server dừng trước client.
+  - `git diff --check` đạt, `git diff -- server/test` trống.
+- **Commits** Nền #88 là `7ba61dc`, head #89 đã duyệt là `4732023`. [Báo cáo `6ff91f3`](https://github.com/LqHung06/GradStudio/commit/6ff91f3643d282bcbac25c5dad6d12b7905fe7ed) và [brief `fdc1bf5`](https://github.com/LqHung06/GradStudio/commit/fdc1bf53b2a680f0bb39d0ac4dbec4900deff257) ở hai commit riêng. Mục nhật ký này nằm ở commit tiếp theo.
+
+<a id="p5-15-tv3-kiet-review-pr88"></a>
+
+#### Sửa theo góp ý của Kiệt trên PR #88
+
+- **Tool** Codex, Git, PowerShell, Node.js và GitHub REST.
+- **Request** [Prompt nguyên văn](brief.md#p5-15-tv3-kiet-review-pr88) · [Yêu cầu push và phản hồi](brief.md#p5-15-tv3-publish-kiet-review-pr88) · [Góp ý của Kiệt](https://github.com/LqHung06/GradStudio/pull/88#issuecomment-7940019603).
+- **Changed** Đưa tiêu đề “Xác nhận review #88 và duyệt #89” lên cấp 4 trong hai nhật ký. Dẫn commit đã đưa mục xác nhận lên nhánh #88.
+- **Rejected** Bỏ ghi chú “Mục nhật ký này ở diff cục bộ” vì mục xác nhận đã có commit trên #88.
+- **Checked** Đối chiếu `git blame` và lịch sử anchor với `61f58ef`. Hai nhật ký giữ nguyên mục 103, các anchor và prompt trước đó. `git diff --check` đạt, `git diff -- server/test` trống.
+- **Commits** [`61f58ef`](https://github.com/LqHung06/GradStudio/commit/61f58ef1a21df00978c7442d6d4e85b97705dd5f) là head được Kiệt review và là commit ghi mục xác nhận. Tiêu đề trong brief được sửa ở [`4e1b609`](https://github.com/LqHung06/GradStudio/commit/4e1b6093c55342d678ea16825b1888f602e1a1be).
