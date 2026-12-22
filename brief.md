@@ -13147,6 +13147,14 @@ COMMIT MỖI FILE 1 COMMIT, GỬI COMMENT XÁC NHẬN $humanizer:humanizer
 sau đó review PR của Hưng $humanizer:humanizer
 ```
 
+<a id="p5-12-tv3-final-review"></a>
+
+#### Sửa hướng dẫn chạy bản nộp từ tag `final`
+
+```text
+tôi còn phần nào chưa PR vào main thì PR đi $humanizer:humanizer
+```
+
 <a id="p5-13-tv2-102"></a>
 
 ### 102. [TV2 · 20/12/2026 · Antigravity] PA#5 P5-13 — Diễn tập từ bản sao sạch theo `HARNESS.md`
