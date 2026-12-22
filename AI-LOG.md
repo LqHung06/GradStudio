@@ -2766,7 +2766,7 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 
 <a id="p5-15-tv3-follow-up"></a>
 
-#### P5-15 · Rà mục 103 và cập nhật bằng chứng
+### P5-15 · [TV3 · 21/12/2026] Rà mục 103 và cập nhật bằng chứng
 
 - **Tool** Codex, PowerShell, Git, Node.js, GitHub REST và Humanizer cho lời review và mô tả PR.
 - **Request** [Yêu cầu Hưng gửi Nhựt](brief.md#p5-15-tv3-follow-up) · [Mục 103](https://github.com/LqHung06/GradStudio/blob/d19b50efadeed6e69b4047f42a466551ef04dc7b/AI-LOG.md#p5-14-tv1-103) · [Yêu cầu đăng review](brief.md#p5-15-tv3-review-pr87) · [Yêu cầu mở PR](brief.md#p5-15-tv3-open-follow-up) · [Hai góp ý của Kiệt](https://github.com/LqHung06/GradStudio/pull/86#pullrequestreview-6438374480).
@@ -2778,3 +2778,29 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - So SHA-256 blob LF `AI-LOG.md` tại `2526dc5` và `aa92db2` với [kết quả của Kiệt](https://github.com/LqHung06/GradStudio/pull/86#pullrequestreview-6438374480). Hai blob khớp cả checksum, kích thước và số dòng 1.241, 2.211. Checksum của toàn ZIP dẫn theo Kiệt và đối chứng TV1 trong mục 103.
   - Cộng lại sáu dòng được 90/100. `git diff --check` đạt và `git diff -- server/test` trống.
 - **Commits** #86 đã merge ở `ba9a98d`. #87 đã vào `main` tại `642990d`, có cùng cây Git với nền `d19b50e` của nhánh. [Báo cáo `da476fb`](https://github.com/LqHung06/GradStudio/commit/da476fbe3f4c0f68d3619cb3bc9d156782428eb8) và [brief `44eb346`](https://github.com/LqHung06/GradStudio/commit/44eb346e491f46777112fdb91a09f30429081c5d) ở hai commit riêng. Mục nhật ký này nằm ở commit tiếp theo.
+
+<a id="p5-15-tv3-review-pr89"></a>
+
+##### Xác nhận review #88 và duyệt #89
+
+- **Tool** Codex, Git, GitHub REST, PowerShell, Node.js, Poppler và Humanizer.
+- **Request** [Prompt nguyên văn](brief.md#p5-15-tv3-review-pr89). Xác nhận với Hưng trên #88 rồi review PR điều chỉnh điểm.
+- **Changed** [Đăng xác nhận trên #88](https://github.com/LqHung06/GradStudio/pull/88#issuecomment-7938741361) về cấp tiêu đề của TV3, nguồn bản lưu ZIP, phần mở đầu báo cáo và hướng dẫn chạy `final` trong HARNESS. [Duyệt #89](https://github.com/LqHung06/GradStudio/pull/89#pullrequestreview-6453791209) tại `4732023` với mức dự kiến 93/100.
+- **Rejected** Giữ điều kiện kiểm đủ 11 gate từ bản sao sạch của `final` và lưu `checks/gates-final.txt` trước khi chốt Gates 24/25.
+- **Checked** Diff `7ba61dc...4732023` chỉ chạm báo cáo, `git diff --check` đạt. Cộng sáu điểm được 93/100 và khớp `24120184-24120211-24120354_93.zip`. [CI trên `642990d`](https://github.com/LqHung06/GradStudio/actions/runs/50831212399) và [CI trên `4732023`](https://github.com/LqHung06/GradStudio/actions/runs/50865711993) đều đạt 7/7 job.
+- **Commits** Head đã review là `4732023`, base của #89 là `7ba61dc` trên nhánh #88. Mục nhật ký này ở diff cục bộ.
+
+<a id="p5-15-tv3-fix-pr88-review"></a>
+
+#### Sửa theo review PR #88
+
+- **Tool** Codex, Git, PowerShell, Node.js, Git Bash và GitHub REST.
+- **Request** [Prompt nguyên văn](brief.md#p5-15-tv3-fix-pr88-review) · [Yêu cầu commit và phản hồi](brief.md#p5-15-tv3-publish-fix-pr88) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/88#pullrequestreview-6443616872).
+- **Changed** Đưa tiêu đề bổ sung P5-15 của TV3 lên cấp 3 trong hai nhật ký. Ghi rõ P5-02 là nguồn số liệu ZIP và TV1, TV2 kiểm bản lưu trên máy. Chuẩn bị patch `HARNESS-final-review.patch` trên nền `642990d` cho PR riêng, với kiểm HEAD trước hai lệnh cài, khối diễn tập P5-13 và cập nhật trạng thái #81 tại `6695b4d`.
+- **Rejected** Bỏ cách ghi khiến người đọc hiểu hai ZIP được kiểm trực tiếp trên Classroom. Dùng thay đổi đoạn mở đầu và mức 93/100 từ [PR #89](https://github.com/LqHung06/GradStudio/pull/89), đang chờ tích hợp vào #88.
+- **Checked**
+  - So hai nhật ký với head #88 để kiểm mục 103, anchor, tiêu đề con và prompt cũ. So báo cáo để kiểm giữ HEAD, số dòng và SHA-256 của các ZIP.
+  - `git merge-file --stdout` trên bản sao tài liệu ghép phần sửa #88 với `4732023` sạch. Kết quả bỏ cụm “để Kiệt review”, có tổng 93/100 và giữ điều kiện kiểm Gates 24/25 trên `final`.
+  - `git apply --check --whitespace=error` đạt cho patch HARNESS. `bash -n` đạt cho hai khối lệnh mới. Với lệnh Git và npm giả lập, thiếu tag hoặc sai HEAD đều dừng trước npm, HEAD đúng chạy đủ hai lệnh cài, và lỗi cài server dừng trước client.
+  - `git diff --check` đạt, `git diff -- server/test` trống.
+- **Commits** Nền #88 là `7ba61dc`, head #89 đã duyệt là `4732023`. [Báo cáo `6ff91f3`](https://github.com/LqHung06/GradStudio/commit/6ff91f3643d282bcbac25c5dad6d12b7905fe7ed) và [brief `fdc1bf5`](https://github.com/LqHung06/GradStudio/commit/fdc1bf53b2a680f0bb39d0ac4dbec4900deff257) ở hai commit riêng. Mục nhật ký này nằm ở commit tiếp theo.
