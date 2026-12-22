@@ -156,22 +156,29 @@ Kiệt xác nhận lượt local ngày 07/12 còn bản tóm tắt ở AI-LOG §
 
 ### 3. How to run them
 
-#### Chọn SHA và cài từ lockfile
+Dùng Bash trên Linux với Node.js 22 và PostgreSQL 17. Chạy từ gốc bản sao sạch có đầy đủ lịch sử Git để lấy snapshot PA3. CI #148 dùng Node 22.24.0.
 
-Dùng Bash, Node.js 22 và PostgreSQL 17. CI #148 dùng Node 22.24.0. Chạy từ gốc bản sao sạch có đầy đủ lịch sử Git để lấy được snapshot PA3. P5-12 đối chiếu trên `73fe61c7ff190b772c9b57969b7ca5dd91c21524`. Nếu P5-13 nhận SHA mới, thay `P5_REVIEW_SHA` bằng SHA đầy đủ đã chốt và so với kết quả `git rev-parse HEAD` trước khi cài.
+#### Chạy bản nộp từ tag `final`
+
+Từ bản sao đã checkout tag `final`, chạy khối dưới ở gốc repo. Khối lệnh chỉ cài phụ thuộc theo lockfile khi Git tìm được tag và HEAD trùng commit của tag.
 
 ```bash
-git clone https://github.com/LqHung06/GradStudio.git GradStudio-p5-13
-cd GradStudio-p5-13
-P5_REVIEW_SHA=73fe61c7ff190b772c9b57969b7ca5dd91c21524
-git switch --detach "$P5_REVIEW_SHA"
-git rev-parse HEAD
-node --version
-npm --prefix server ci --ignore-scripts
-npm --prefix client ci
+(
+  set -e
+  final_sha="$(git rev-parse --verify 'refs/tags/final^{commit}')"
+  head_sha="$(git rev-parse --verify HEAD)"
+  if [ "$head_sha" != "$final_sha" ]; then
+    printf 'HEAD=%s khác final=%s. Dừng trước khi cài.\n' "$head_sha" "$final_sha" >&2
+    exit 1
+  fi
+  printf 'HEAD=%s\n' "$head_sha"
+  node --version
+  npm --prefix server ci --ignore-scripts
+  npm --prefix client ci
+)
 ```
 
-Cài theo hai lockfile rồi ngắt mạng ngoài cho các gate. Khi đối chiếu CI, mở run của chính SHA đang chạy và xem từng bước trong job gộp. [Workflow trên SHA nền](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/.github/workflows/ci.yml) · [GitHub Actions](https://github.com/LqHung06/GradStudio/actions)
+Sau khi cài, ngắt mạng ngoài trước khi chạy các gate. Khi đối chiếu CI, mở run của đúng SHA và xem từng bước trong job gộp. [Workflow](.github/workflows/ci.yml) · [GitHub Actions](https://github.com/LqHung06/GradStudio/actions)
 
 #### Môi trường test và demo
 
@@ -281,7 +288,7 @@ Trong terminal khác ở gốc cùng bản sao, mở build bằng `npm --prefix 
 
 #### Quick Start bằng Docker
 
-Lấy script Phần A và B từ tài liệu ở SHA đã chọn. Chuẩn bị Docker, mạng nội bộ cho DB test/demo và mạng tải gói tạm mà Phần A tháo sau khi cài. Sau khi checkout đúng ứng viên, lưu Phần A thành `/tmp/gs-clean-run.sh` và chạy từ gốc bản sao Git.
+Lấy script Phần A và B từ tài liệu ở SHA đã chọn. Chuẩn bị Docker, mạng nội bộ cho DB test/demo và mạng tải gói tạm mà Phần A tháo sau khi cài. Với bản nộp, xác nhận HEAD khớp tag `final` theo phần đầu mục này trước khi chạy Phần A. Lưu Phần A thành `/tmp/gs-clean-run.sh` và chạy từ gốc bản sao Git đã kiểm SHA.
 
 ```bash
 TARGET_SHA="$(git rev-parse HEAD)" bash /tmp/gs-clean-run.sh
@@ -289,7 +296,7 @@ TARGET_SHA="$(git rev-parse HEAD)" bash /tmp/gs-clean-run.sh
 
 So dòng `TARGET_SHA=` được in với SHA đầy đủ đã chốt. Nếu bỏ biến, script chọn `aa92db2`, mốc trước khi có format/lint. Dùng `SESSION_WORK_ROOT` của đúng phiên khi chạy Phần B.
 
-P5-04 chạy từng bước trên `aa92db2`. Script gộp ở bản hướng dẫn trên `main` mới được rà tĩnh. PR #81 đang review tại `386d33f`, đã cập nhật lệnh chọn SHA theo checkout và ghi lượt A1 trên `6101e69` đạt có điều kiện khi chỉ định subnet trống, dùng proxy tải gói và phép kiểm riêng. Đoạn xử lý subnet ở PR đó mới được rà tĩnh. Chạy các gate cần lịch sử Git trong bản clone vì bản export của Quick Start chỉ chứa source. [Quick Start trên SHA nền](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/docs/pa5-clean-environment.md#quick-start-tái-lập-trên-môi-trường-sạch-bằng-docker) · [Điều kiện A1 tại PR #81](https://github.com/LqHung06/GradStudio/blob/386d33f79e86041ad7d2572aed3106e97303ca88/docs/pa5-clean-environment.md#15-verification-results-limitations-và-handover)
+P5-04 chạy từng bước trên `aa92db2`. PR #81 cập nhật cách lấy `TARGET_SHA` từ checkout và đã vào `main` tại `6695b4d`. Lượt A1 trên `6101e69` đạt có điều kiện khi chỉ định subnet trống, dùng proxy tải gói và phép kiểm riêng. Quick Start nguyên văn chưa có lượt chạy thành công từ đầu đến cuối. Đoạn thay subnet mới được rà tĩnh. Chạy các gate cần lịch sử Git trong bản clone vì bản export của Quick Start chỉ chứa source. [PR #81](https://github.com/LqHung06/GradStudio/pull/81) · [Kết quả và giới hạn A1](https://github.com/LqHung06/GradStudio/blob/6695b4d1b698526e0ab38b733188272fa0b6b8ac/docs/pa5-clean-environment.md#15-verification-results-limitations-và-handover)
 
 #### Các bước nhiều dòng trong workflow
 
@@ -345,6 +352,23 @@ node -e '
   })();
 '
 node tools/contract-check.mjs --base http://127.0.0.1:3001 --repo "$contract_dir"
+```
+
+#### Tái lập lượt diễn tập P5-13
+
+Khi cần tái lập diễn tập, dùng bản clone riêng. Phiếu A3 ghi SHA `6695b4d`. Đặt `P5_REVIEW_SHA` thành SHA đầy đủ của lượt cần kiểm. P5-12 đã đối chiếu các lệnh tại `73fe61c`. [Phiếu A3](https://github.com/LqHung06/GradStudio/blob/b83ebfaf0ffb4c8a0bbd2bda8aede44e3b7e8aed/AI-LOG.md#p5-13-tv2-102) · [Workflow lúc rà P5-12](https://github.com/LqHung06/GradStudio/blob/73fe61c7ff190b772c9b57969b7ca5dd91c21524/.github/workflows/ci.yml)
+
+```bash
+P5_REVIEW_SHA=6695b4d1b698526e0ab38b733188272fa0b6b8ac
+git clone https://github.com/LqHung06/GradStudio.git GradStudio-p5-13 &&
+  cd GradStudio-p5-13 &&
+  git switch --detach "$P5_REVIEW_SHA" &&
+  actual_sha="$(git rev-parse --verify HEAD)" &&
+  printf 'HEAD=%s\n' "$actual_sha" &&
+  test "$actual_sha" = "$P5_REVIEW_SHA" &&
+  node --version &&
+  npm --prefix server ci --ignore-scripts &&
+  npm --prefix client ci
 ```
 
 ### 4. Rules file timeline
