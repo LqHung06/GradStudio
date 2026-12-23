@@ -14864,3 +14864,1478 @@ fix theo yeu cau cua Hung
 ```text
 comment xac nhan va njo review lai $humanizer:humanizer
 ```
+
+<a id="tv1-release-104"></a>
+
+### 104. [TV1 · 21–24/12/2026 · OpenAI Codex] Review, tự chấm và chuẩn bị phát hành PA#5
+
+Phần việc của TV1 sau [mục 103](#p5-14-tv1-103). Giờ Việt Nam, UTC+7. Các lựa chọn của Hưng ghi nguyên văn phần trả lời. Các khung do Codex soạn được trích từ tiêu đề prompt đến hết yêu cầu dừng. [Kết quả và quyết định](AI-LOG.md#tv1-release-104).
+
+#### 5.15 · Công bố mục 103 và theo dõi #87
+
+<a id="tv1-post103-20261221-173317"></a>
+##### 21/12 17:33:17 · Hưng
+
+````text
+Gợi ý prompt triển khai phần tiếp
+
+````
+
+<a id="tv1-post103-20261221-173335"></a>
+##### 21/12 17:33:35 · Codex · khung 5.15
+
+````text
+## Prompt 7 phần
+
+### 1. Role
+Đóng vai Senior Software Engineer, Release Engineer và Code Quality Reviewer hỗ trợ TV1 GradStudio PA#5.
+
+### 2. Context
+- Phase 5.14 đã hoàn thành kiểm chứng local.
+- Nhánh `docs/pa5-tv1-p5-14-journal-103`.
+- Baseline `ba9a98d`.
+- Nhật ký 103 đã tích hợp, 64/64 khối khớp SHA-256.
+- Evidence tại `PA5/P5-14/evidence/phase-5.14-final-14L1lN/`.
+- Hai góp ý của Kiệt đã có `TV3.patch`, chưa áp dụng.
+
+### 3. Objective
+Công bố nhật ký TV1 qua PR, xác minh CI và phối hợp xử lý các tồn đọng trước P5-16.
+
+### 4. Tasks
+1. Kiểm tra GitHub main, PR mới, phản hồi của Kiệt và Nhựt.
+2. Rà soát độc lập diff Phase 5.14, checksum, prompt, anchor, Markdown và thông tin nhạy cảm.
+3. Nếu không có blocker:
+   - Stage đúng `brief.md` và `AI-LOG.md`.
+   - Tạo hai commit riêng theo quy ước nhóm.
+   - Push nhánh hiện tại.
+   - Mở PR vào `main` bằng tiếng Việt.
+   - Mời Kiệt và Nhựt review.
+4. Theo dõi toàn bộ CI đến khi hoàn tất.
+5. Soạn lời nhắn cho Nhựt về hai góp ý trong báo cáo tự chấm và xác nhận P5-14, trình TV1 duyệt trước khi gửi.
+6. Rà soát mức độ sẵn sàng P5-16 theo rubric mới.
+7. Lưu evidence mới ngoài repo.
+
+### 5. Constraints
+- Cho phép stage, commit, push, mở PR và gửi yêu cầu review trong phạm vi trên.
+- Không tự approve, merge, tạo tag hoặc gửi bình luận.
+- Không sửa file thuộc TV2, TV3.
+- Không force push, amend hoặc rewrite history.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không ghi đè evidence cũ.
+- Không tự cấp thêm số nhật ký.
+- Giữ nguyên CONDITIONAL PASS và hai giới hạn P5-14.
+- Nếu main thay đổi hoặc phát hiện blocker, đánh giá ảnh hưởng trước khi tiếp tục.
+
+### 6. Acceptance Criteria
+- Hai commit đúng phạm vi, không thay đổi lịch sử cũ.
+- PR đúng base và head, có mô tả, bằng chứng và reviewer.
+- CI được kiểm chứng thực tế trên SHA mới nhất.
+- Working tree sạch sau công bố.
+- Có danh sách điều kiện còn thiếu trước P5-16.
+- Không tạo tag `final`.
+
+### 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt gồm:
+- SHA từng commit, URL và trạng thái PR.
+- Kết quả CI, review và mergeability.
+- Nội dung tin nhắn dự kiến gửi Nhựt.
+- Evidence và các blocker còn lại.
+- Đề xuất bước tiếp theo.
+
+**Dừng sau khi công bố PR và kiểm tra CI, chờ TV1 duyệt.**
+````
+
+<a id="tv1-post103-20261221-202857"></a>
+##### 21/12 20:28:57 · Hưng
+
+````text
+**Duyệt triển khai Phase 5.15 theo prompt trên**
+
+````
+
+<a id="tv1-post103-20261221-221443"></a>
+##### 21/12 22:14:43 · Hưng
+
+<pre><code>Rà PR và review giúp tôi nhé&#32;
+</code></pre>
+
+<a id="tv1-post103-20261221-221551"></a>
+##### 21/12 22:15:51 · Hưng
+
+<pre><code>Làm theo đề xuất giúp tôi nhé&#32;
+</code></pre>
+
+#### 5.16 · Rà #88 và chuẩn bị chốt SHA
+
+<a id="tv1-post103-20261221-221735"></a>
+##### 21/12 22:17:35 · Hưng
+
+<pre><code>Tiếp theo có việc gì mà tôi triển khai độc lập trong khi chờ review không&#32;
+</code></pre>
+
+<a id="tv1-post103-20261221-221837"></a>
+##### 21/12 22:18:37 · Hưng
+
+````text
+Tôi đồng ý
+
+````
+
+<a id="tv1-post103-20261221-221901"></a>
+##### 21/12 22:19:01 · Codex · khung 5.16
+
+````text
+## Prompt — Phase 5.16 · Review PR #88 và kiểm tra trước release
+
+### 1. Role
+Đóng vai Senior Software Engineer, Release Engineer và Code Quality Reviewer, hỗ trợ TV1 hoàn thiện GradStudio PA#5.
+
+### 2. Context
+- Repository `PA5/GradStudio/`.
+- Main gần nhất `642990d`, CI 7/7.
+- PR #87 đã merge, mục 103 hoàn tất.
+- P5-14 CONDITIONAL PASS, đã được Kiệt và Nhựt xác nhận.
+- PR #88 của Nhựt tại `7ba61dc`, cần kiểm tra trạng thái mới nhất.
+- P5-16 đã diễn tập 11/11 tình huống thành công.
+- Checklist hiện tại tại `PA5/P5-16/drafts/release-preparation-v2/`.
+- Ưu tiên rubric mới và trạng thái GitHub thực tế.
+
+### 3. Objective
+Review độc lập PR #88, xác định các rủi ro trước release và chuẩn bị checklist P5-16 v3 đủ điều kiện trình nhóm duyệt SHA ứng viên.
+
+### 4. Tasks
+
+**A1 — Review PR #88**
+
+- Kiểm tra HEAD, base, diff, CI, review và mergeability.
+- Xác minh link Gate 5, HEAD, số dòng AI-LOG và SHA-256 ZIP PA3, PA4.
+- Đối chiếu nguồn ZIP local và Classroom.
+- Kiểm tra sáu tiêu chí tự chấm, tổng điểm 90/100 và tên ZIP.
+- Kiểm tra tính toàn vẹn nhật ký 103 sau khi tích hợp dự kiến.
+- Rà hai lưu ý HARNESS.md về SHA diễn tập và trạng thái PR #81.
+- Phân loại blocker, góp ý không chặn và đề xuất approve hoặc request changes.
+
+**A2 — Audit trước P5-16**
+
+- Sử dụng bản sao cô lập ngoài repo chính.
+- Đối chiếu các mốc `6695b4d`, `b83ebfa`, `642990d` và HEAD mới nhất.
+- Rà thay đổi kể từ lần audit gần nhất, tránh lặp lại phần đã có bằng chứng hợp lệ.
+- Kiểm tra AGENTS.md, HARNESS.md, AI-LOG.md, brief.md, báo cáo tự chấm, cấu hình gate và ảnh CI.
+- Kiểm chứng SHA, liên kết, lịch sử Git và tính nhất quán của 11 gate.
+- Kiểm tra dấu hiệu dữ liệu nhạy cảm, tệp không nên đóng gói và tính đầy đủ của lịch sử.
+- Phân biệt điều kiện trước tag với bằng chứng chỉ có sau tag ở P5-17.
+
+**A3 — Chuẩn bị checklist P5-16 v3**
+
+- Tạo thư mục mới ngoài repo, bảo toàn v2.
+- Cập nhật trạng thái P5-13, P5-14, P5-15 và nhật ký 103.
+- Lập ma trận điều kiện READY/BLOCKED/PENDING kèm nguồn.
+- Chuẩn bị phiếu duyệt SHA cho ba thành viên.
+- Chuẩn bị nội dung bàn giao SHA cho Kiệt và Nhựt.
+- Kiểm tra lại lệnh preflight và tag hiện có, chỉ diễn tập bổ sung nếu phát hiện thay đổi ảnh hưởng.
+
+### 5. Constraints
+- Chỉ khảo sát và tạo evidence, drafts ngoài repo.
+- Không stage, commit, push, approve, merge, tạo tag hoặc gửi tin nhắn.
+- Không sửa file của thành viên khác.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không ghi đè evidence cũ hoặc tự cấp số nhật ký.
+- Không tuyên bố đã xác minh Classroom nếu thiếu bằng chứng trực tiếp.
+- Giữ nguyên hai giới hạn P5-14.
+- Sử dụng SpannerCG local nếu phát hiện thay đổi mã nguồn cần phân tích.
+- Không coi SHA của PR chưa merge là SHA release chính thức.
+
+### 6. Acceptance Criteria
+- PR #88 được review trên đúng HEAD mới nhất.
+- Mọi kết luận quan trọng có bằng chứng kiểm chứng.
+- Không mất hoặc thay đổi lịch sử nhật ký 103.
+- Audit chỉ rõ từng điều kiện còn thiếu trước release.
+- Checklist v3 và phiếu bàn giao có checksum, sử dụng được độc lập.
+- Repo chính giữ nguyên trạng thái ban đầu.
+- Không thực hiện thao tác công bố release.
+
+### 7. Output
+Báo cáo ngắn gọn bằng tiếng Việt gồm:
+
+1. Kết luận review PR #88 và mức độ sẵn sàng merge.
+2. Phát hiện theo mức Critical/High/Medium/Low.
+3. Bảng kết quả audit trước P5-16.
+4. Danh sách điều kiện còn thiếu để gắn tag.
+5. Đường dẫn evidence và checklist v3.
+6. Nội dung review hoặc tin nhắn dự kiến nếu cần.
+7. Đề xuất quyết định tiếp theo cho TV1.
+
+**DỪNG để TV1 duyệt. Không tự chuyển sang giai đoạn tạo tag.**
+````
+
+<a id="tv1-post103-20261221-221944"></a>
+##### 21/12 22:19:44 · Hưng
+
+````text
+Duyệt triển khai Phase 5.16
+
+````
+
+<a id="tv1-post103-20261221-225116"></a>
+##### 21/12 22:51:16 · Hưng
+
+````text
+Bạn hãy xử lý lần lượt theo các mức độ nhe s
+
+````
+
+#### Chốt 93/100 và mở #89
+
+<a id="tv1-post103-20261221-225311"></a>
+##### 21/12 22:53:11 · Hưng
+
+<pre><code>Nhóm tôi chốt SELF-ASSESSMENT là 93 nhé, bạn hãy chỉnh lại giúp tôi&#32;
+</code></pre>
+
+<a id="tv1-post103-20261221-225347"></a>
+##### 21/12 22:53:47 · Hưng · chọn phân bổ điểm
+
+````text
+14 + 24 + 24 + 18 + 9 + 4 = 93 (Gates chờ kiểm chứng từ final)
+````
+
+<a id="tv1-post103-20261221-225402"></a>
+##### 21/12 22:54:02 · Hưng · xác nhận quyền sửa
+
+````text
+Nhựt đã đồng ý, sửa trên nhánh local riêng từ #88
+````
+
+<a id="tv1-post103-20261222-010729"></a>
+##### 22/12 01:07:29 · Hưng
+
+<pre><code>Bạn đã cập nhật hãy rà soát và mở PR nếu có thể nhé&#32;
+</code></pre>
+
+#### 5.17 · Chuẩn bị kiểm ZIP và diễn tập
+
+<a id="tv1-post103-20261222-011057"></a>
+##### 22/12 01:10:57 · Hưng
+
+<pre><code>Có công việc nào tôi có thể triển khai độc lập trong lúc đợi review PR không&#32;
+</code></pre>
+
+<a id="tv1-post103-20261222-011347"></a>
+##### 22/12 01:13:47 · Hưng
+
+````text
+Tôi đồng ý nhé ,
+
+````
+
+<a id="tv1-post103-20261222-011420"></a>
+##### 22/12 01:14:20 · Codex · khung 5.17
+
+````text
+## Prompt — Phase 5.17 · Chuẩn bị nghiệm thu ZIP và đồng bộ hồ sơ release
+
+### 1. Role
+Đóng vai Senior Software Engineer, Release Engineer và Code Quality Reviewer, hỗ trợ TV1 GradStudio PA#5 chuẩn bị nghiệm thu gói nộp.
+
+### 2. Context
+- Main gần nhất `642990d`.
+- PR #88 đang chờ Nhựt chỉnh sửa.
+- PR #89 cập nhật mức tự chấm 93/100, CI 7/7.
+- Điểm Gates 24/25 còn chờ kiểm chứng từ `final`.
+- P5-14 CONDITIONAL PASS.
+- Đã diễn tập 11 tình huống preflight và 24 ca kiểm log.
+
+Tài liệu và công cụ hiện có:
+- `P5-14/evidence/phase-5.7/audit_v2.py`
+- `P5-14/evidence/phase-5.10/`
+- `P5-16/drafts/release-preparation-v3/`
+- `P5-16/evidence/phase-5.16-GSpPJv/`
+- `TV1-review/P5-17-v2/`
+- `P5-19/drafts/submission-preparation/`
+
+### 3. Objective
+Xây dựng bộ công cụ nghiệm thu ZIP độc lập cho TV1, đồng bộ hồ sơ theo mức 93/100 và phát hiện sớm các lỗi đóng gói trước khi Kiệt bàn giao bản chính thức.
+
+### 4. Tasks
+
+#### A1 — Xây dựng công cụ kiểm ZIP
+
+- Rà rubric mới, AGENTS.md và công cụ hiện có.
+- Tái sử dụng phần kiểm tra đã được kiểm chứng.
+- Phát triển công cụ Python độc lập ngoài repo, ưu tiên thư viện chuẩn.
+- Hỗ trợ hai chế độ `rehearsal` và `final`.
+
+Kiểm tra tối thiểu:
+
+- Tên ZIP, MSSV, tổng điểm và SHA-256.
+- Tính toàn vẹn ZIP, CRC và cấu trúc thư mục.
+- `.git`, lịch sử đầy đủ, HEAD, `final^{commit}` và SHA được duyệt.
+- Tính nhất quán giữa source và Git.
+- AGENTS.md, HARNESS.md, AI-LOG.md, SELF_ASSESSMENT_REPORT.md.
+- `checks/ci-runs.png`, `checks/gates-final.txt`.
+- Cấu hình 11 gate, lockfile, build và `.env.example`.
+- Tệp bị cấm, `node_modules`, dữ liệu cá nhân và dấu hiệu thông tin nhạy cảm.
+- Đường dẫn ZIP bất thường, symlink, file trùng và cấu trúc giải nén không an toàn.
+- Xuất báo cáo Markdown, JSON, mã thoát và danh sách lỗi có phân cấp.
+
+#### A2 — Đồng bộ hồ sơ release
+
+Tạo phiên bản mới ngoài repo:
+
+- `P5-16/drafts/release-preparation-v4/`
+- `TV1-review/P5-17-v3/`
+- `P5-19/drafts/submission-preparation-v2/`
+
+Đồng bộ:
+
+- Điểm `14 + 24 + 24 + 18 + 9 + 4 = 93`.
+- Tên ZIP dự kiến `24120184-24120211-24120354_93.zip`.
+- Trạng thái thực tế PR #88 và #89.
+- Checklist nghiệm thu, phiếu bàn giao, checksum và biên nhận.
+- Điều kiện xác nhận Gates 24/25 sau P5-17.
+- Phân định trách nhiệm TV1, TV2, TV3.
+
+Giữ nguyên các phiên bản cũ để đối chiếu.
+
+#### A3 — Diễn tập nghiệm thu ZIP
+
+Tạo dữ liệu mô phỏng trong thư mục cô lập, bao gồm các nhóm tình huống:
+
+| Nhóm | Tình huống |
+|---|---|
+| Hợp lệ | ZIP đúng cấu trúc và dữ liệu mô phỏng |
+| Git | Thiếu `.git`, sai HEAD, thiếu tag, lệch SHA, shallow clone |
+| Hồ sơ | Thiếu báo cáo, ảnh CI, nhật ký hoặc log gate |
+| Điểm | Sai tổng, sai tên ZIP, sai MSSV |
+| Đóng gói | Thiếu build, thừa dependency, sai cấu trúc |
+| Bảo mật | Tệp cấu hình giả, symlink, đường dẫn bất thường |
+| Toàn vẹn | ZIP hỏng, checksum sai, file trùng |
+| Gate | Thiếu gate, mã thoát lỗi hoặc log không đủ bằng chứng |
+
+- Mỗi tình huống ghi expected, actual, RC và kết luận.
+- Kiểm tra false positive và false negative.
+- Khắc phục lỗi công cụ nếu phát hiện và chạy lại regression test.
+- Không lặp lại các tình huống cũ nếu không có thay đổi ảnh hưởng.
+- Phân biệt rõ kết quả mô phỏng và nghiệm thu thực tế.
+
+### 5. Constraints
+- Chỉ thao tác ngoài repo chính.
+- Không stage, commit, push, approve, merge, tạo tag thật hoặc gửi tin nhắn.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Chỉ dùng dữ liệu giả cho kiểm thử nhạy cảm.
+- Không thực thi mã nguồn bên trong ZIP cần kiểm tra.
+- Không ghi đè evidence, drafts hoặc công cụ cũ.
+- Không sửa lịch sử Git hoặc tự cấp số nhật ký.
+- Không dùng dữ liệu mô phỏng để tuyên bố PASS bản final.
+- Giữ nguyên hai giới hạn P5-14.
+- Không cài plugin hoặc thêm dependency vào GradStudio.
+- Không thay thế trách nhiệm đóng gói của Kiệt và kiểm độc lập của Nhựt.
+
+### 6. Acceptance Criteria
+
+- Công cụ chạy độc lập, có hướng dẫn sử dụng và giới hạn rõ ràng.
+- Bao phủ đầy đủ các nhóm tình huống nghiệm thu.
+- Các ca hợp lệ được chấp nhận, các lỗi bắt buộc phải bị phát hiện.
+- Không giải nén ngoài thư mục cô lập hoặc làm lộ dữ liệu nhạy cảm.
+- Hồ sơ mới thống nhất mức 93/100.
+- Không đánh dấu READY khi còn thiếu bằng chứng bắt buộc.
+- Evidence và công cụ có SHA-256.
+- Repo chính giữ nguyên HEAD, branch, working tree và tag.
+- Không phát sinh thao tác GitHub ngoài việc đọc trạng thái.
+
+### 7. Output
+
+Báo cáo ngắn gọn bằng tiếng Việt gồm:
+
+1. Kết quả A1, A2, A3.
+2. Ma trận kiểm thử và tỷ lệ đạt thực tế.
+3. Phát hiện theo Critical/High/Medium/Low.
+4. Đường dẫn công cụ, hướng dẫn, evidence và hồ sơ mới.
+5. Những giới hạn công cụ chưa thể tự động xác minh.
+6. Trạng thái mới nhất của PR #88 và #89.
+7. Công việc TV1 còn lại trước khi chốt release.
+
+**DỪNG để TV1 duyệt. Không tự chuyển sang P5-16 chính thức, không tạo tag hoặc công bố gói nộp.**
+````
+
+<a id="tv1-post103-20261222-011427"></a>
+##### 22/12 01:14:27 · Hưng
+
+````text
+**Duyệt triển khai Phase 5.17**
+
+````
+
+<a id="tv1-post103-20261222-012014"></a>
+##### 22/12 01:20:14 · Hưng
+
+<pre><code>Bạn có thể chia thành vài subAgent làm để tăng tốc độ&#32;
+</code></pre>
+
+#### 5.18 · Chuẩn bị nhật ký sau mục 103
+
+<a id="tv1-post103-20261222-012657"></a>
+##### 22/12 01:26:57 · Hưng
+
+````text
+Chuẩn bị nhật ký bổ sung TV1 cho các công việc phát sinh sau mục 103 trong lúc chờ review.
+
+````
+
+<a id="tv1-post103-20261222-012734"></a>
+##### 22/12 01:27:34 · Codex · khung 5.18
+
+<pre><code>## Prompt — Phase 5.18 · Chuẩn bị nhật ký bổ sung TV1
+
+### 1. Role
+Đóng vai Senior Software Engineer và Code Quality Reviewer, phụ trách tính chính xác của hồ sơ AI-LOG TV1.
+
+### 2. Context
+- Mục 103 đã tích hợp qua PR #87.
+- PR #88 đang CHANGES_REQUESTED.
+- PR #89 cập nhật điểm 93/100, CI 7/7.
+- Phase 5.17 hoàn thành 85/85 ca mô phỏng.
+- Chưa được Kiệt cấp số nhật ký tiếp theo.
+
+### 3. Objective
+Chuẩn bị bản nháp `brief.md` và `AI-LOG.md` đầy đủ, trung thực, có thể tích hợp sau khi được cấp số.
+
+### 4. Tasks
+- Trích xuất nguyên văn các yêu cầu, khung prompt được duyệt và lựa chọn xác nhận sau mục 103.
+- Đối chiếu thời gian, nguồn và SHA-256 từng khối.
+- Ghi nhận:
+  - Phase 5.15 và quá trình công bố, merge #87.
+  - Phase 5.16, audit và review #88.
+  - Quyết định nâng điểm 93/100 và PR #89.
+  - Phase 5.17, công cụ kiểm ZIP, hoạt động subagent và 85 ca kiểm thử.
+  - Các lỗi phát hiện, quyết định sửa và giới hạn còn tồn tại.
+- Soạn đầy đủ Tool, Request, Changed, Rejected, Checked và Commits.
+- Kiểm tra liên kết, Markdown, trùng lặp và thông tin nhạy cảm.
+- Chuẩn bị nội dung xin Kiệt cấp số, chưa gửi.
+
+### 5. Constraints
+- Chỉ tạo bản nháp ngoài repo.
+- Không tự cấp số, sử dụng `ENTRY&#95;PENDING`.
+- Không sửa lịch sử nhật ký hoặc evidence cũ.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không thực hiện thao tác ghi GitHub.
+- Không biến kết quả mô phỏng thành bằng chứng final.
+- Bảo toàn nguyên văn prompt, kể cả lỗi chính tả.
+
+### 6. Acceptance Criteria
+- Không bỏ sót hoặc trùng nội dung thuộc mục 103.
+- Mọi khối trích có nguồn và checksum kiểm chứng.
+- SHA, PR, CI và kết quả thực tế khớp bằng chứng.
+- Phân biệt điểm 93 đã thống nhất với Gates 24/25 đang chờ kiểm chứng.
+- Repo chính nguyên trạng.
+
+### 7. Output
+- `AI-LOG-draft.md`
+- `brief-draft.md`
+- `source-map.md`
+- `SHA256SUMS`
+- Báo cáo kiểm chứng và nội dung xin cấp số dự kiến.
+
+**Dừng trước khi tích hợp hoặc gửi tin nhắn.**</code></pre>
+
+<a id="tv1-post103-20261222-012745"></a>
+##### 22/12 01:27:45 · Hưng
+
+````text
+duyệt triển khai Phase 5.18 theo prompt này nhé.
+
+````
+
+#### Review lần cuối và hợp nhất #89, #88
+
+<a id="tv1-post103-20261222-204901"></a>
+##### 22/12 20:49:01 · Hưng
+
+<pre><code>Bạn hãy rà soát PR và review giúp tôi nhé&#32;
+</code></pre>
+
+<a id="tv1-post103-20261222-205440"></a>
+##### 22/12 20:54:40 · Hưng
+
+````text
+Tôi duyệt bước 1 và 2 nhé, bạn hãy merge #89 vào #88, chờ CI và review lại, nếu không có vấn đề thì approve và merge #88 giúp tôi nhé.
+
+````
+
+<a id="tv1-post103-20261222-205659"></a>
+##### 22/12 20:56:59 · Hưng
+
+````text
+continue
+
+````
+
+#### 5.19 · Cập nhật mục 104 sau merge
+
+<a id="tv1-post103-20261222-210004"></a>
+##### 22/12 21:00:04 · Hưng
+
+````text
+Trong lúc chờ Nhựt sửa HARNESS.md, bạn hãy gợi ý prompt cập nhật bản nháp nhật ký mục 104 của TV1 theo kết quả merge #88 và #89 nhé.
+
+````
+
+<a id="tv1-post103-20261222-210052"></a>
+##### 22/12 21:00:52 · Codex · khung 5.19
+
+<pre><code>## Prompt đề xuất
+
+### 1. Role
+Đóng vai Senior Software Engineer, Release Engineer và AI Dossier Reviewer, hỗ trợ TV1 cập nhật nhật ký PA#5.
+
+### 2. Context
+- Repository `PA5/GradStudio/`.
+- Bản nháp gốc `PA5/P5-14/drafts/TV1-after-103-2K7TxI/`.
+- [Kiệt đã xác nhận mục 104](https://github.com/LqHung06/GradStudio/pull/89#issuecomment-7934074560) cho TV1.
+- #89 đã merge vào #88 tại `1652ab4`.
+- #88 đã được TV1 approve và merge vào main tại `ef7cef5`.
+- CI #88 đạt 14/14, CI main đạt 7/7.
+- SELF-ASSESSMENT chính thức của nhóm là 93/100.
+- Đang chờ Nhựt hoàn thành PR sửa `HARNESS.md`.
+
+### 3. Objective
+Chuẩn bị bản nháp mục 104 phiên bản mới, đầy đủ nguồn đối chứng, sẵn sàng tích hợp sau khi PR `HARNESS.md` được merge.
+
+### 4. Tasks
+
+**A. Xác minh nguồn**
+- Kiểm tra checksum bản nháp Phase 5.18.
+- Đối chiếu trạng thái GitHub, review, merge SHA và CI của #88, #89.
+- Xác minh nội dung xác nhận số 104 của Kiệt.
+
+**B. Cập nhật AI-LOG**
+- Thay `ENTRY&#95;PENDING` bằng `104` tại các vị trí cấu trúc phù hợp.
+- Giữ nguyên lịch sử tự chấm 90 và quyết định nâng lên 93.
+- Bổ sung quá trình Nhựt sửa góp ý, TV1 review lại, approve, merge và kiểm chứng CI.
+- Ghi nhận 64/64 khối bằng chứng mục 103 được bảo toàn.
+- Cập nhật đủ Tool, Request, Changed, Rejected, Checked, Commits và Human decision.
+- Phân biệt trạng thái lịch sử với kết quả hiện tại.
+
+**C. Cập nhật brief**
+- Bảo toàn nguyên văn 22 khối đã xác minh.
+- Bổ sung yêu cầu, quyết định và prompt được duyệt sau mốc 01:27:45 ngày 22/12/2026, bao gồm Phase 5.19.
+- Cập nhật source-map, thời gian và SHA-256 từng khối.
+- Không tự dựng lại nội dung thiếu nguồn.
+
+**D. Kiểm chứng**
+- Thử ghép trong bộ nhớ với phiên bản `main` mới nhất, sau phần P5-15 của TV3.
+- Kiểm tra heading, anchor, liên kết chéo, nội dung trùng lặp, LF và checksum.
+- Rà soát dữ liệu nhạy cảm và đường dẫn cá nhân.
+- Phân biệt kết quả mô phỏng ZIP 85/85 với nghiệm thu ZIP chính thức.
+- Lập danh sách nội dung cần cập nhật sau khi Nhựt merge PR `HARNESS.md`.
+
+### 5. Constraints
+- Tạo thư mục phiên bản mới ngoài repo, bảo toàn bản nháp và evidence cũ.
+- Không sửa repository, stage, commit, push, mở PR, merge, tag hoặc gửi tin nhắn.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không thay đổi nội dung prompt lịch sử khi thay placeholder.
+- Giữ P5-14 **CONDITIONAL PASS**, bao gồm hai giới hạn Windows Node 24 và mạng ngoài.
+- Gates 24/25 vẫn chờ kiểm chứng đủ 11 gate từ `final`.
+- Không tuyên bố đã nghiệm thu ZIP hoặc hoàn thành release.
+
+### 6. Acceptance Criteria
+- Mục 104 đúng số và phạm vi Kiệt xác nhận.
+- 22/22 khối cũ khớp checksum sau giải mã.
+- Mọi khối mới có nguồn hoặc được đánh dấu PENDING rõ ràng.
+- SHA, review và CI khớp GitHub.
+- Không trùng mục 103 hoặc phần bổ sung TV3.
+- Toàn bộ liên kết nội bộ và checksum hợp lệ.
+- Repo chính và evidence cũ nguyên trạng.
+
+### 7. Output
+Lưu trong `PA5/P5-14/drafts/TV1-104-v2-&lt;unique&gt;/`:
+
+- `AI-LOG-draft.md`
+- `brief-draft.md`
+- `source-map.md`
+- `README.md`
+- `verification.txt`
+- `SHA256SUMS`
+- Evidence đối chứng và công cụ kiểm tra cần thiết.
+
+Báo cáo ngắn gọn nội dung thay đổi, kết quả kiểm chứng, các điểm còn chờ và điều kiện tích hợp.
+
+**DỪNG để TV1 review trước khi tích hợp.**</code></pre>
+
+<a id="tv1-post103-20261222-210122"></a>
+##### 22/12 21:01:22 · Hưng
+
+````text
+Duyệt triển khai Phase 5.19 theo prompt trên nhé.
+
+````
+
+#### 5.20 · Chờ PR HARNESS và rà main sau merge
+
+<a id="tv1-post103-20261222-210558"></a>
+##### 22/12 21:05:58 · Hưng
+
+````text
+Bạn hãy kiểm tra xem Nhựt đã mở PR sửa HARNESS.md chưa, nếu có thì rà soát và review giúp tôi nhé.
+
+````
+
+<a id="tv1-post103-20261222-210936"></a>
+##### 22/12 21:09:36 · Hưng
+
+````text
+Trong lúc chờ Nhựt mở PR sửa HARNESS.md, còn công việc nào tôi có thể triển khai độc lập không?
+
+````
+
+<a id="tv1-post103-20261222-211013"></a>
+##### 22/12 21:10:13 · Codex · khung 5.20
+
+````text
+## Prompt Phase 5.20 — Audit sau merge và đồng bộ hồ sơ release
+
+### 1. Role
+Senior Release Engineer, Code Quality Reviewer và PA#5 Auditor hỗ trợ TV1.
+
+### 2. Context
+- Main hiện tại `ef7cef5`.
+- #88, #89 đã merge.
+- SELF-ASSESSMENT 93/100.
+- Mục 104 đã chuẩn bị ngoài repo.
+- Đang chờ Nhựt sửa `HARNESS.md`.
+
+### 3. Objective
+Xác định mức độ sẵn sàng trước P5-16 và cập nhật hồ sơ release theo trạng thái thực tế.
+
+### 4. Tasks
+
+**A1 — Audit main**
+- Kiểm tra SHA, CI, lịch sử Git và diff từ baseline đã kiểm.
+- Đối chiếu AGENTS, HARNESS, AI-LOG, brief, SELF-ASSESSMENT với rubric.
+- Rà liên kết, bằng chứng, cấu hình và phạm vi đóng gói.
+- Phân loại BLOCKER, WARNING, PENDING và PASS theo bằng chứng.
+
+**A2 — Đồng bộ hồ sơ ngoài repo**
+- P5-16 release preparation v4 → v5.
+- P5-17 review checklist v3 → v4.
+- P5-19 submission preparation v2 → v3.
+- Cập nhật kết quả merge, CI, điểm và trạng thái mục 104.
+
+**A3 — Chuẩn bị quyết định release**
+- Lập danh sách điều kiện còn thiếu trước khi gắn tag.
+- Phân biệt việc TV1 tự xử lý và việc phụ thuộc TV2, TV3.
+- Xác định nội dung cần kiểm lại sau khi HARNESS và mục 104 được merge.
+
+### 5. Constraints
+- Chỉ tạo tài liệu và evidence mới ngoài repo.
+- Không ghi đè phiên bản cũ.
+- Không commit, push, tag, mở PR hoặc gửi tin nhắn.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không chọn SHA ứng viên chính thức.
+- Giữ nguyên các giới hạn P5-14 và Gates 24/25.
+- Không chạy lại các diễn tập đã hoàn thành nếu không có thay đổi liên quan.
+
+### 6. Acceptance Criteria
+- Mọi kết luận có nguồn đối chứng.
+- Ba bộ hồ sơ thống nhất trạng thái GitHub.
+- Không còn thông tin lỗi thời trong phần trạng thái hiện tại.
+- Liên kết và checksum hợp lệ.
+- Repo và evidence cũ nguyên trạng.
+- Có danh sách điều kiện rõ ràng để chuyển sang P5-16.
+
+### 7. Output
+- Báo cáo audit sau merge.
+- Ba bộ hồ sơ release phiên bản mới.
+- Ma trận điều kiện chốt release.
+- Evidence và SHA256SUMS.
+- Báo cáo ngắn gọn theo mức độ ưu tiên.
+
+**DỪNG để TV1 review.**
+````
+
+<a id="tv1-post103-20261222-211028"></a>
+##### 22/12 21:10:28 · Hưng
+
+````text
+Duyệt triển khai Phase 5.20 theo prompt trên nhé.
+
+````
+
+#### 5.21 · Diễn tập công bố tag và chọn quy trình v6
+
+<a id="tv1-post103-20261222-211818"></a>
+##### 22/12 21:18:18 · Hưng
+
+````text
+Bạn hãy gợi ý prompt Phase 5.21 diễn tập quy trình công bố tag final trên Git giả lập trong lúc chờ Nhựt nhé.
+
+````
+
+<a id="tv1-post103-20261222-211851"></a>
+##### 22/12 21:18:51 · Codex · khung 5.21
+
+````text
+## Prompt Phase 5.21
+
+### 1. Role
+Đóng vai Senior Release Engineer, Git Specialist và Independent Quality Reviewer, hỗ trợ TV1 kiểm chứng quy trình phát hành PA#5.
+
+### 2. Context
+- Repository chính `PA5/GradStudio/`.
+- Main gần nhất `ef7cef5`.
+- Chưa chọn SHA ứng viên, chưa tạo tag `final`.
+- Đang chờ Nhựt sửa `HARNESS.md`.
+- Hồ sơ cần kiểm chứng:
+  - `P5-16/drafts/release-preparation-v5/`
+  - `P5-16/rehearsal-20261221-72YPgT/`
+  - `P5-16/evidence/phase-5.20-Ri92fU/`
+- Preflight đã diễn tập 11/11 tình huống thành công.
+
+### 3. Objective
+Kiểm chứng khả năng công bố tag, phát hiện sai lệch SHA, xử lý lỗi giữa chừng và bàn giao bản phát hành trong môi trường Git giả lập hoàn toàn cô lập.
+
+### 4. Tasks
+
+**A1 — Thiết lập môi trường giả lập**
+
+- Tạo thư mục tạm ngoài repository chính.
+- Dựng bare repository làm remote giả lập.
+- Tạo các clone độc lập đại diện TV1, TV2 và TV3.
+- Sử dụng commit và dữ liệu giả lập tối thiểu.
+- Xác minh mọi remote đều trỏ tới đường dẫn local thuộc môi trường diễn tập.
+- Sao chép nguyên trạng hai khối lệnh preflight và công bố tag từ v5.
+
+**A2 — Diễn tập các tình huống**
+
+| ID | Tình huống | Kỳ vọng |
+|---|---|---|
+| T01 | Công bố đúng SHA | Thành công |
+| T02 | SHA ứng viên sai | Chặn |
+| T03 | Main thay đổi sau preflight | Phát hiện và chặn bàn giao |
+| T04 | HEAD local thay đổi trước khi tạo tag | Phát hiện sai lệch |
+| T05 | Tag local đã tồn tại đúng SHA | Ghi nhận, không tạo lại |
+| T06 | Tag local tồn tại sai SHA | Chặn |
+| T07 | Tag remote tồn tại đúng SHA | Đối chiếu, không ghi đè |
+| T08 | Tag remote tồn tại sai SHA | Chặn |
+| T09 | Remote xuất hiện tag sau preflight | Không ghi đè |
+| T10 | Remote từ chối push | Giữ bằng chứng, dừng |
+| T11 | Mất kết nối khi push | Xác minh lại trạng thái |
+| T12 | Push thành công nhưng bước xác minh thất bại | Chặn bàn giao |
+| T13 | Main thay đổi sau push | Phát hiện và báo cáo |
+| T14 | Annotated tag và lightweight tag | Giải tham chiếu đúng commit |
+| T15 | Tag không trỏ tới commit | Chặn |
+| T16 | Clone TV2 checkout `final` | SHA khớp tuyệt đối |
+| T17 | Clone TV3 kiểm độc lập | SHA khớp tuyệt đối |
+| T18 | Chạy lại sau lần công bố thành công | Không làm thay đổi tag |
+
+Mỗi tình huống có môi trường riêng, kết quả kỳ vọng, kết quả thực tế, mã thoát và bằng chứng Git.
+
+**A3 — Rà soát quy trình hiện tại**
+
+- Kiểm tra nguy cơ thay đổi trạng thái giữa preflight và push.
+- Kiểm tra tác động của `set -euo pipefail`.
+- Phân biệt lỗi tạo tag, lỗi push và lỗi xác minh.
+- Kiểm tra khả năng phát hiện trạng thái công bố một phần.
+- Xác minh quy trình không vô tình đẩy branch hoặc tag khác.
+- Phân loại phát hiện theo Critical, High, Medium và Low.
+- Ghi nhận trung thực nếu quy trình v5 chưa đáp ứng kỳ vọng.
+
+**A4 — Đề xuất cải tiến**
+
+Nếu phát hiện vấn đề, tạo bản nháp `release-preparation-v6` ngoài repo.
+
+- Bảo toàn v5.
+- Giải thích từng thay đổi và rủi ro được xử lý.
+- Diễn tập lại các tình huống bị ảnh hưởng.
+- Kiểm thử hồi quy 11 tình huống preflight nếu thay đổi logic tương ứng.
+- Chuẩn bị hướng dẫn xử lý sự cố cho TV1.
+
+### 5. Constraints
+- Chỉ cho phép tạo commit, tag và push **bên trong các repository Git giả lập cô lập** phục vụ Phase 5.21.
+- Tuyệt đối không tạo tag, commit hoặc push trên GradStudio thật.
+- Không kết nối remote GitHub trong kịch bản diễn tập.
+- Không sử dụng source hoặc lịch sử Git thật làm dữ liệu giả lập.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không thay đổi Git config global.
+- Không sử dụng force push hoặc tự động di chuyển tag đã công bố.
+- Không ghi đè evidence cũ.
+- Không tự chọn SHA ứng viên.
+- Không thay đổi điểm 93/100 hoặc kết luận P5-14.
+- Không gửi tin nhắn hay mở PR.
+
+### 6. Acceptance Criteria
+- Thực hiện đủ 18 tình huống.
+- Mọi kết quả có bằng chứng và mã thoát.
+- Phân biệt tình huống diễn tập đạt kỳ vọng với thao tác Git thành công.
+- Mọi sai lệch SHA đều được phát hiện hoặc ghi nhận thành phát hiện cần xử lý.
+- Không còn lỗi Critical hoặc High chưa có phương án xử lý.
+- Kiểm chứng SHA bàn giao độc lập giữa ba clone.
+- Checksum các tài liệu và evidence hợp lệ.
+- Repository chính, refs, tags và working tree nguyên trạng.
+- Không tuyên bố đã phát hành chính thức.
+
+### 7. Output
+
+Lưu tại `PA5/P5-16/rehearsal-publication-<unique>/`:
+
+- `README.md`
+- `scenario-matrix.md`
+- `results.tsv`
+- `findings.md`
+- `recovery-runbook.md`
+- `evidence/`
+- `scripts/`
+- `SHA256SUMS`
+
+Nếu cần, bổ sung `release-preparation-v6/` riêng.
+
+Báo cáo ngắn gọn bằng tiếng Việt, gồm tỷ lệ tình huống đạt kỳ vọng, rủi ro còn lại và quyết định cần TV1 phê duyệt.
+
+**DỪNG sau diễn tập. Không chuyển sang công bố tag thật.**
+````
+
+<a id="tv1-post103-20261222-211933"></a>
+##### 22/12 21:19:33 · Hưng
+
+````text
+Duyệt triển khai Phase 5.21 theo prompt trên nhé.
+
+````
+
+<a id="tv1-post103-20261222-212722"></a>
+##### 22/12 21:27:22 · Hưng
+
+````text
+Tôi duyệt v6 thay v5 cho P5-16 nhé. Bạn hãy kiểm tra xem Nhựt đã mở PR sửa HARNESS.md chưa, nếu có thì rà soát và review giúp tôi nhé.
+
+````
+
+#### 5.22 · Cập nhật bản nháp mục 104
+
+<a id="tv1-post103-20261222-212907"></a>
+##### 22/12 21:29:07 · Hưng
+
+````text
+Trong lúc chờ Nhựt mở PR sửa HARNESS.md, bạn hãy gợi ý prompt Phase 5.22 cập nhật bản nháp nhật ký mục 104 của TV1 theo kết quả Phase 5.20 và 5.21 nhé.
+
+````
+
+<a id="tv1-post103-20261222-212945"></a>
+##### 22/12 21:29:45 · Codex · khung 5.22
+
+````text
+## Prompt Phase 5.22
+
+### 1. Role
+Đóng vai Senior Software Engineer, Release Engineer và AI Dossier Reviewer, hỗ trợ TV1 hoàn thiện nhật ký PA#5 theo rubric mới.
+
+### 2. Context
+- Repository `PA5/GradStudio/`.
+- Main gần nhất `ef7cef5`.
+- Kiệt đã xác nhận mục 104 cho TV1.
+- Đang chờ Nhựt sửa `HARNESS.md`.
+- Phase 5.19 đã chuẩn bị 28 khối nội dung nguyên văn.
+- Phase 5.20 đã audit main và đồng bộ hồ sơ release.
+- Phase 5.21 đã diễn tập công bố tag trên Git giả lập.
+- Hưng đã duyệt v6 thay v5 cho P5-16.
+
+Nguồn cần đọc:
+
+```text
+PA5/P5-14/drafts/TV1-104-v2-bP3E0o/
+PA5/P5-16/evidence/phase-5.20-Ri92fU/
+PA5/P5-16/rehearsal-publication-rjaIcO/
+PA5/P5-16/drafts/release-preparation-v6/
+PA5/P5-16/drafts/P5-16-approval-v6.md
+PA5/TV1-review/P5-17-v4/
+PA5/P5-19/drafts/submission-preparation-v3/
+```
+
+Đọc thêm AGENTS.md, AI-LOG.md, brief.md, HARNESS.md, SELF_ASSESSMENT_REPORT.md và rubric PA#5.
+
+### 3. Objective
+Tạo bản nháp mục 104 v3 đầy đủ, trung thực, có khả năng truy nguyên từng yêu cầu và quyết định của TV1 từ sau mục 103 đến Phase 5.22.
+
+Chuẩn bị sẵn phần tích hợp sau khi PR HARNESS được merge.
+
+### 4. Tasks
+
+#### A1 — Xác minh nguồn và bằng chứng
+
+- Kiểm tra checksum bản v2 và evidence Phase 5.20–5.21.
+- Đối chiếu trạng thái GitHub hiện tại.
+- Trích xuất nguyên văn các yêu cầu, lựa chọn và khung prompt được duyệt sau mốc 22/12/2026 lúc 21:01:22.
+- Bao gồm prompt và lời duyệt Phase 5.22.
+- Đối chiếu thời gian, nguồn và SHA-256 từng khối.
+- Rà soát nội dung trùng với mục 103 và phần bổ sung TV3.
+
+#### A2 — Cập nhật AI-LOG mục 104
+
+Giữ nguyên lịch sử đã xác minh và bổ sung các nội dung sau.
+
+**Phase 5.20 – Audit sau merge**
+
+- Main `ef7cef5`, CI 7/7 tại thời điểm kiểm.
+- 712 commit trong lịch sử.
+- 14/14 thay đổi AGENTS được đối chiếu.
+- 11/11 gate khớp tĩnh với workflow.
+- 220 đích liên kết được kiểm chứng.
+- Các vấn đề còn tồn tại trong HARNESS.
+- Việc đồng bộ hồ sơ P5-16, P5-17 và P5-19.
+
+**Phase 5.21 – Diễn tập công bố tag**
+
+| Hạng mục | Kết quả |
+|---|---:|
+| V5 | 15/18 |
+| V6 | 18/18 |
+| Tình huống bổ sung v6 | 6/6 |
+| Hồi quy preflight | 11/11 |
+
+Ghi rõ ba tình huống v5 trả thành công khi trạng thái SHA đã lệch.
+
+- T03 – Main thay đổi sau preflight.
+- T04 – HEAD thay đổi trước khi tạo tag.
+- T13 – Main thay đổi sau push.
+
+Ghi nhận trường hợp mất phản hồi mặc dù remote đã nhận tag, lỗi phân loại T13 của bộ thử và cách kiểm chứng lại.
+
+**Human decision**
+
+- Hưng cho phép diễn tập trên Git giả lập cô lập.
+- Hưng duyệt v6 thay v5 cho P5-16.
+- Quyết định này chưa bao gồm quyền công bố tag thật.
+
+Bảo đảm đủ các trường:
+
+- Tool
+- Request
+- Changed
+- Rejected
+- Checked
+- Human decision
+- Commits
+
+Ưu tiên trình bày ngắn gọn, có dẫn chứng và tránh đưa toàn bộ báo cáo kỹ thuật vào AI-LOG.
+
+#### A3 — Cập nhật brief và source-map
+
+- Bảo toàn nguyên văn 28 khối của v2.
+- Bổ sung các khối mới theo trình tự thời gian.
+- Giữ nguyên nội dung lịch sử, kể cả lỗi chính tả và khoảng trắng.
+- Phân biệt yêu cầu của Hưng với khung prompt do Codex đề xuất.
+- Kiểm SHA-256 sau khi giải mã Markdown.
+- Đánh dấu PENDING nếu thiếu nguồn, không tự phục dựng.
+
+#### A4 — Rà soát chất lượng và khả năng tích hợp
+
+- Thử ghép trong bộ nhớ trên main mới nhất.
+- Kiểm heading, anchor, liên kết chéo, LF và whitespace.
+- Kiểm nội dung bổ sung có thể truy nguyên từ Git, GitHub hoặc evidence.
+- Không để liên kết nội bộ ngoài repo bị hỏng khi tích hợp.
+- Kiểm tra dữ liệu nhạy cảm và đường dẫn cá nhân.
+- Đánh giá chất lượng Changed, Rejected và Human decision theo rubric.
+- Chuẩn bị checklist cập nhật cuối sau khi HARNESS được merge.
+
+### 5. Constraints
+
+- Chỉ tạo phiên bản mới ngoài repository.
+- Không ghi đè v2 hoặc evidence cũ.
+- Không sửa AGENTS, HARNESS, AI-LOG, brief hoặc báo cáo trong repo chính.
+- Không stage, commit, push, approve, merge, tạo tag hoặc mở PR.
+- Không gửi tin nhắn.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không chạy lại các diễn tập đã hoàn thành nếu không cần thiết.
+- Không tự cấp số nhật ký mới.
+- Không gán commit cho công việc ngoài repo.
+- Không thay đổi điểm 93/100.
+- Giữ P5-14 CONDITIONAL PASS và Gates 24/25 chờ kiểm chứng.
+- Phân biệt rõ diễn tập Git giả lập với phát hành chính thức.
+
+### 6. Acceptance Criteria
+
+| Tiêu chí | Yêu cầu |
+|---|---|
+| Nội dung v2 | Bảo toàn 28/28 khối |
+| Mục 103 | Bảo toàn 64/64 khối |
+| Nội dung mới | Có nguồn hoặc PENDING rõ ràng |
+| Phase 5.20–5.21 | Khớp evidence |
+| Quyết định v6 | Có nguồn xác nhận của Hưng |
+| Liên kết và anchor | Hợp lệ, không trùng |
+| Checksum | Kiểm chứng toàn bộ |
+| Repository chính | Nguyên trạng |
+| Evidence cũ | Nguyên trạng |
+
+Không tự tuyên bố sẵn sàng tích hợp nếu vẫn còn vấn đề chặn.
+
+### 7. Output
+
+Tạo thư mục mới:
+
+```text
+PA5/P5-14/drafts/TV1-104-v3-<unique>/
+├── README.md
+├── AI-LOG-draft.md
+├── brief-draft.md
+├── source-map.md
+├── integration-checklist.md
+├── verification.txt
+├── SHA256SUMS
+├── evidence/
+└── scripts/
+```
+
+Báo cáo ngắn gọn:
+
+1. Nội dung thay đổi từ v2 sang v3.
+2. Số khối nguyên văn cũ và mới.
+3. Kết quả kiểm chứng.
+4. Các vấn đề còn PENDING.
+5. Điều kiện tích hợp sau khi Nhựt merge HARNESS.
+
+**DỪNG để TV1 review. Chưa tích hợp vào repository.**
+````
+
+<a id="tv1-post103-20261222-213501"></a>
+##### 22/12 21:35:01 · Hưng
+
+````text
+Duyệt triển khai Phase 5.22 theo prompt trên nhé.
+
+````
+
+<a id="tv1-post103-20261222-213719"></a>
+##### 22/12 21:37:19 · Hưng
+
+````text
+continue
+
+````
+
+#### 5.23 · Đồng bộ hồ sơ và chuẩn bị review HARNESS
+
+<a id="tv1-post103-20261222-214048"></a>
+
+##### 22/12 21:40:48 · Hưng
+
+````text
+Tôi duyệt bản nháp mục 104 v3 nhé. Bạn hãy kiểm tra xem Nhựt đã mở PR sửa HARNESS.md chưa, nếu có thì rà soát và review giúp tôi nhé.
+
+````
+
+<a id="tv1-post103-20261222-214205"></a>
+
+##### 22/12 21:42:05 · Hưng
+
+````text
+Trong lúc chờ Nhựt mở PR sửa HARNESS.md, còn công việc nào tôi có thể triển khai độc lập không?
+
+````
+
+<a id="tv1-post103-20261222-214241"></a>
+
+##### 22/12 21:42:41 · Codex · khung 5.23
+
+````text
+## Đề xuất Phase 5.23 — Đồng bộ hồ sơ và chuẩn bị review HARNESS
+
+### 1. Role
+Senior Release Engineer, Documentation Auditor và Code Quality Reviewer.
+
+### 2. Context
+- P5-16 v6 đã được Hưng duyệt.
+- Nhật ký mục 104 v3 đã được duyệt làm nền tích hợp.
+- Phase 5.20–5.22 đã hoàn thành.
+- Đang chờ PR sửa HARNESS của Nhựt.
+
+### 3. Objective
+Đảm bảo TV1 sử dụng đúng phiên bản tài liệu đã duyệt và sẵn sàng review HARNESS ngay khi có PR.
+
+### 4. Tasks
+
+**A1 — Đồng bộ hồ sơ**
+- Rà toàn bộ liên kết giữa P5-16, P5-17, P5-19 và mục 104.
+- Tạo bộ hồ sơ tham chiếu hiện hành ngoài repo.
+- Phân biệt tài liệu lịch sử với phiên bản đang được sử dụng.
+- Giữ nguyên từng byte các khối lệnh release v6 đã kiểm chứng.
+
+**A2 — Chuẩn bị checklist review HARNESS**
+- Kiểm tra quy trình checkout `final`.
+- Kiểm tra điều kiện dừng khi SHA lệch.
+- Tách hướng dẫn chính thức khỏi SHA diễn tập.
+- Kiểm tra trạng thái #81.
+- Chuẩn bị đối chiếu 11 gate, workflow, anchor và liên kết theo SHA mới.
+- Xác định điều kiện APPROVE hoặc REQUEST CHANGES.
+
+**A3 — Hoàn thiện ma trận bàn giao**
+- Tổng hợp trách nhiệm TV1, TV2, TV3.
+- Xác định bằng chứng bắt buộc tại từng bước.
+- Cập nhật thứ tự công việc từ HARNESS đến Classroom.
+- Kiểm tra liên kết và checksum.
+
+### 5. Constraints
+- Chỉ tạo tài liệu mới ngoài repo.
+- Bảo toàn phiên bản và evidence cũ.
+- Không thay đổi logic release v6.
+- Không chạy lại diễn tập đã hoàn thành.
+- Không tự cấp số nhật ký, gửi tin nhắn hoặc thực hiện thao tác ghi trên GitHub.
+- Không tạo tag hoặc chọn SHA ứng viên.
+- Giữ nguyên 93/100 và các giới hạn P5-14.
+
+### 6. Acceptance Criteria
+- Không còn tham chiếu lỗi thời trong bộ hồ sơ hiện hành.
+- Các khối lệnh v6 giữ nguyên checksum.
+- Checklist HARNESS có tiêu chí kiểm chứng cụ thể.
+- Phân biệt rõ điều kiện bắt buộc và khuyến nghị.
+- Repository chính và evidence cũ nguyên trạng.
+
+### 7. Output
+- Bộ hồ sơ release hiện hành.
+- Checklist review HARNESS.
+- Ma trận bàn giao và điều kiện release.
+- Báo cáo kiểm chứng và SHA256SUMS.
+
+**DỪNG để TV1 review.**
+````
+
+<a id="tv1-post103-20261222-215231"></a>
+
+##### 22/12 21:52:31 · Hưng
+
+<pre><code>Duyệt triển khai Phase 5.23 theo prompt trên nhé., bạn hãy cho tôi tin nhắn cho Nhựt nhé&#32;
+</code></pre>
+
+<a id="tv1-post103-20261222-215640"></a>
+
+##### 22/12 21:56:40 · Hưng
+
+````text
+Tôi duyệt bộ hồ sơ Phase 5.23 nhé
+
+````
+
+#### PR #90 · Review, yêu cầu sửa và duyệt merge
+
+<a id="tv1-post103-20261222-230509"></a>
+
+##### 22/12 23:05:09 · Hưng
+
+````text
+Bạn hãy kiểm tra xem Nhựt đã mở PR sửa HARNESS.md chưa, nếu có thì rà soát và review giúp tôi nhé.
+
+````
+
+<a id="tv1-post103-20261222-231008"></a>
+
+##### 22/12 23:10:08 · Hưng
+
+````text
+Tôi duyệt nhé, bạn hãy đăng review REQUEST CHANGES trên PR #90 để Nhựt chỉnh sửa theo các góp ý trên giúp tôi.
+
+````
+
+<a id="tv1-post103-20261222-235326"></a>
+
+##### 22/12 23:53:26 · Hưng
+
+````text
+Bạn hãy kiểm tra xem Nhựt đã sửa PR #90 theo các góp ý chưa, nếu có thì rà soát và review lại giúp tôi nhé.
+
+````
+
+<a id="tv1-post103-20261224-005443"></a>
+
+##### 24/12 00:54:43 · Hưng
+
+<pre><code>Rà soát tiếp theo nên làm gì nhé&#32;
+</code></pre>
+
+<a id="tv1-post103-20261224-005915"></a>
+
+##### 24/12 00:59:15 · Hưng
+
+````text
+Tôi duyệt bước 1 nhé, bạn hãy resolve 3 thread, approve và merge PR #90, sau đó chờ CI trên main và kiểm tra lại giúp tôi nhé.
+
+````
+
+#### 5.24 · Tích hợp mục 104 trên main sau #90
+
+<a id="tv1-post103-20261224-010400"></a>
+
+##### 24/12 01:04:00 · Hưng
+
+````text
+Bạn hãy gợi ý prompt triển khai Phase 5.24 hoàn thiện nhật ký mục 104 của TV1 và chuẩn bị mở PR trên nền main mới nhất nhé.
+
+````
+
+<a id="tv1-post103-20261224-010454"></a>
+
+##### 24/12 01:04:54 · Codex · khung 5.24
+
+````text
+## Prompt Phase 5.24
+
+### 1. Role
+
+Đóng vai Senior Software Engineer, Release Engineer, Code Quality Reviewer và AI Dossier Reviewer, hỗ trợ TV1 Lê Quốc Hưng hoàn thiện nhật ký PA#5.
+
+Giao tiếp bằng tiếng Việt, tập trung vào kết quả, bằng chứng và rủi ro.
+
+### 2. Context
+
+- Repository `PA5/GradStudio/`.
+- GitHub `LqHung06/GradStudio`.
+- Main gần nhất `78f4e15`, CI 7/7.
+- PR #90 của Nhựt đã được resolve 3 thread, approve và merge.
+- Kiệt đã xác nhận mục 104 dành cho TV1.
+- Bản nháp 104 v3 đã được Hưng duyệt, gồm 40 khối nguyên văn.
+- Hồ sơ Phase 5.23 và quy trình release v6 đã được duyệt.
+- SELF-ASSESSMENT chốt 93/100.
+- Chưa chọn SHA ứng viên hoặc tạo tag `final`.
+
+**Nguồn bắt buộc đọc:**
+
+```text
+PA5/GradStudio/AGENTS.md
+PA5/GradStudio/AI-LOG.md
+PA5/GradStudio/brief.md
+PA5/GradStudio/HARNESS.md
+PA5/GradStudio/SELF_ASSESSMENT_REPORT.md
+PA5/PA5-rubric-harness-and-ai-dossier.pdf
+PA5/ke-hoach-PA5/TV1-nen-tang-gates-ci.md
+PA5/P5-14/drafts/TV1-104-v3-479vqf/
+PA5/P5-14/drafts/TV1-104-approval-v3.md
+PA5/P5-16/drafts/TV1-current-5.23-55GA1s/
+PA5/P5-16/drafts/TV1-approval-5.23.md
+PA5/P5-16/drafts/P5-16-approval-v6.md
+```
+
+Đối chiếu thêm evidence Phase 5.20–5.22 và lịch sử GitHub thực tế.
+
+### 3. Objective
+
+Hoàn thiện mục 104 của TV1, tích hợp trên nhánh local riêng từ `main` mới nhất, kiểm chứng toàn diện và chuẩn bị đầy đủ nội dung mở PR để Hưng phê duyệt.
+
+### 4. Tasks
+
+#### A1 — Xác minh baseline và điều kiện tích hợp
+
+- Kiểm tra Git status, branch, refs, remote và worktree.
+- Xác minh SHA mới nhất của `origin/main`.
+- Đối chiếu SHA merge, trạng thái review và CI của #90.
+- Kiểm tra các PR mới hoặc thay đổi phát sinh sau `78f4e15`.
+- Xác nhận mục 104 và anchor chưa bị sử dụng.
+- Xác minh checksum bản v3 và hồ sơ Phase 5.23.
+
+Nếu main thay đổi, đánh giá diff và phạm vi ảnh hưởng trước khi tiếp tục.
+
+#### A2 — Bổ sung nhật ký từ sau Phase 5.22
+
+Bảo toàn 40 khối nguyên văn của v3.
+
+Trích xuất các yêu cầu, lựa chọn, quyết định và khung prompt đã duyệt sau dòng 2549, lúc 21:37:19 ngày 22/12/2026.
+
+Bổ sung đầy đủ các sự kiện:
+
+**Phase 5.23**
+
+- Đồng bộ hồ sơ release hiện hành.
+- Chuyển tham chiếu sang P5-16 v6 và nhật ký 104 v3.
+- Chuẩn bị checklist review HARNESS và ma trận bàn giao.
+- Kiểm chứng 104 liên kết, 27 checksum và ba khối lệnh v6.
+- Quyết định duyệt hồ sơ của Hưng.
+- Phân biệt tin nhắn dự thảo với tin nhắn thực sự đã gửi.
+
+**Review và merge PR #90**
+
+- Review lần đầu tại `28400d4`.
+- Ba góp ý về thứ tự nhật ký, checkout tag và Rejected.
+- Quyết định REQUEST CHANGES của Hưng.
+- Ý kiến đối chứng của Kiệt.
+- Bản sửa của Nhựt tại `711e9e5`.
+- Kết quả kiểm lại 14/14 CI và 7/7 ca mô phỏng độc lập của TV1.
+- Phân biệt với 6/6 ca do Nhựt báo cáo.
+- Quyết định resolve, approve và merge của Hưng.
+- Merge commit `78f4e15` và CI main 7/7.
+- Kết quả kiểm chứng sau merge.
+
+**Phase 5.24**
+
+- Bổ sung prompt triển khai và lời duyệt thực tế.
+- Ghi nhận phạm vi tích hợp và kết quả kiểm chứng đã thực hiện.
+
+#### A3 — Hoàn thiện AI-LOG và brief
+
+Sử dụng heading cấp 3, anchor duy nhất và số mục đã được Kiệt xác nhận.
+
+```markdown
+<a id="tv1-release-104"></a>
+
+### 104. [TV1 · 21–24/12/2026 · OpenAI Codex] Review, tự chấm và chuẩn bị phát hành PA#5
+```
+
+Điều chỉnh ngày nếu thời điểm thực hiện thay đổi.
+
+Bảo đảm đủ các trường:
+
+- Tool
+- Request
+- Changed
+- Rejected
+- Checked
+- Human decision
+- Commits
+
+Yêu cầu chất lượng:
+
+- Viết tự nhiên, cô đọng, đúng văn phong nhật ký hiện tại.
+- Changed và Rejected phải nêu quyết định kỹ thuật cụ thể.
+- Human decision phân biệt quyền phê duyệt của Hưng với thao tác do Codex thực hiện.
+- Prompt trong brief giữ nguyên văn sau giải mã Markdown.
+- Dẫn chứng các PR, review, commit và CI bằng liên kết chính xác.
+- Không gán SHA cho công việc ngoài repo.
+- Không tự tạo nguồn hoặc phục dựng lời nhắn thiếu bằng chứng.
+
+#### A4 — Tích hợp trên nhánh local riêng
+
+Tạo nhánh đề xuất:
+
+```text
+docs/pa5-tv1-journal-104
+```
+
+- Sử dụng `origin/main` mới nhất làm nền.
+- Ưu tiên worktree riêng để bảo toàn working tree hiện tại.
+- Chỉ chỉnh sửa `AI-LOG.md` và `brief.md`.
+- Nối mục 104 sau phần bổ sung mới nhất của TV3 thuộc PR #90.
+- Bảo toàn từng byte nội dung cũ.
+- Không sửa ngược các mục nhật ký lịch sử.
+
+#### A5 — Kiểm chứng độc lập
+
+Thực hiện các kiểm tra:
+
+- `git diff --check`.
+- `git diff --stat`.
+- `git diff -- server/test`.
+- Git status và toàn bộ diff.
+- SHA-256 từng khối nguyên văn.
+- Heading, anchor và liên kết chéo.
+- Kiểm LF, whitespace và Markdown rendering.
+- Kiểm trùng nội dung và giải thích các yêu cầu lặp hợp lệ.
+- Rà dữ liệu nhạy cảm, thông tin cá nhân và đường dẫn local.
+- Đối chiếu rubric, đặc biệt tiêu chí AI-LOG và Human gates.
+- Kiểm tra ảnh hưởng tới SELF-ASSESSMENT và HARNESS.
+- Xác minh lại remote main trước khi kết luận.
+
+Chỉ thực hiện các gate phù hợp với thay đổi tài liệu. Không chạy lại toàn bộ diễn tập release hoặc kiểm ZIP khi không có thay đổi liên quan.
+
+Có thể sử dụng tối đa ba subAgent để rà độc lập nguồn hội thoại, rubric và diff. Agent chính chịu trách nhiệm tổng hợp, đối chứng và chỉnh sửa cuối cùng.
+
+#### A6 — Chuẩn bị PR
+
+Soạn trước:
+
+**Tiêu đề PR dự kiến**
+
+```text
+[PA5][TV1] Hoàn thiện nhật ký mục 104 và bằng chứng chuẩn bị release
+```
+
+**Commit dự kiến**
+
+```text
+docs(brief): record TV1 prompts for PA5 release preparation
+docs(ai-log): document TV1 review decisions and release verification
+```
+
+**Nội dung PR**
+
+- Mục tiêu và phạm vi.
+- Các sự kiện được bổ sung.
+- Liên kết bằng chứng.
+- Kết quả kiểm chứng.
+- Giới hạn còn tồn tại.
+- Checklist dành cho Kiệt và Nhựt review.
+- Đánh giá ảnh hưởng tới P5-16.
+
+Chưa sử dụng các commit message này để tạo commit thật.
+
+### 5. Constraints
+
+- Cho phép tạo nhánh local và worktree riêng, chỉnh sửa hai tệp nhật ký.
+- Không stage, commit, push, mở PR, approve, merge hoặc tạo tag khi chưa được duyệt riêng.
+- Không gửi tin nhắn hoặc yêu cầu reviewer.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không ghi đè evidence và bản nháp cũ.
+- Không sửa source, test, workflow, HARNESS hoặc báo cáo tự chấm.
+- Không tự cấp thêm số AI-LOG.
+- Không đưa script kiểm chứng, snapshot API hoặc lịch sử phiên vào repo.
+- Không thay đổi điểm 93/100.
+- Giữ P5-14 CONDITIONAL PASS.
+- Giữ Gates 24/25 chờ kiểm chứng từ `final`.
+- Không tuyên bố release hoặc nghiệm thu ZIP đã hoàn thành.
+- Không cần SpannerCG cho phạm vi thuần tài liệu và Git.
+
+### 6. Acceptance Criteria
+
+| Tiêu chí | Yêu cầu |
+|---|---|
+| Baseline | Khớp remote main mới nhất |
+| Phạm vi diff | Chính xác 2 tệp |
+| Nhật ký mục 103 | 64/64 khối nguyên vẹn |
+| Bản nháp 104 v3 | 40/40 khối nguyên vẹn |
+| Nội dung bổ sung | Có nguồn xác minh đầy đủ |
+| Nhật ký TV3 #90 | Bảo toàn toàn bộ |
+| Heading và anchor | Đúng cấp, không trùng |
+| Liên kết | Hợp lệ và truy nguyên được |
+| Markdown và LF | Đạt |
+| Git diff --check | Sạch |
+| Dữ liệu nhạy cảm | Không phát hiện trong phạm vi kiểm |
+| Repo và evidence cũ | Được bảo toàn |
+| PR draft | Đầy đủ, sẵn sàng trình duyệt |
+
+Nếu còn vấn đề chặn, báo cáo rõ nguyên nhân và không tuyên bố READY.
+
+### 7. Output
+
+Lưu evidence ngoài repository tại:
+
+```text
+PA5/P5-14/evidence/phase-5.24-<unique>/
+├── README.md
+├── journal.patch
+├── source-map.md
+├── verification.txt
+├── rubric-review.md
+├── pr-description.md
+├── commit-plan.md
+├── SHA256SUMS
+├── evidence/
+└── scripts/
+```
+
+Báo cáo cuối bằng tiếng Việt:
+
+1. SHA baseline và trạng thái GitHub.
+2. Nhánh local và đường dẫn worktree.
+3. Nội dung bổ sung so với v3.
+4. Tổng số khối nguyên văn.
+5. Kết quả kiểm chứng và rubric.
+6. Diff của hai tệp.
+7. Các giới hạn còn tồn tại.
+8. Kết luận READY hoặc BLOCKED để commit và mở PR.
+
+**DỪNG trước stage, commit, push và mở PR để TV1 duyệt.**
+````
+
+<a id="tv1-post103-20261224-010537"></a>
+
+##### 24/12 01:05:37 · Hưng
+
+````text
+Duyệt triển khai Phase 5.24 theo prompt trên nhé.
+
+````
