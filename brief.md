@@ -14844,3 +14844,23 @@ fix theo review của Kiệt
 ```text
 commit và push, comment xác nhận
 ```
+
+<a id="p5-12-tv3-final-review"></a>
+
+### P5-12 · [TV3 · 22/12/2026] Sửa hướng dẫn chạy bản nộp từ tag final
+
+```text
+tôi còn phần nào chưa PR vào main thì PR đi $humanizer:humanizer
+```
+
+<a id="p5-12-tv3-review-pr90"></a>
+
+#### Sửa theo review PR #90 (23/12/2026)
+
+```text
+fix theo yeu cau cua Hung
+```
+
+```text
+comment xac nhan va njo review lai $humanizer:humanizer
+```
