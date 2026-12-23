@@ -2640,20 +2640,6 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Checked** So nội dung với diff bàn giao, kiểm từng tệp được stage và chạy `git diff --check`. Ca kiểm DB bằng PostgreSQL 17.12 thuộc lượt sửa review ở trên.
 - **Commits** `50d3dbe` cho HARNESS.md, `fac95c0` cho brief.md. Nhật ký nằm trong commit kế tiếp.
 
-<a id="p5-12-tv3-final-review"></a>
-
-#### Sửa hướng dẫn chạy bản nộp từ tag `final`
-
-- **Tool** Codex, Git, Git Bash, PowerShell, Node.js, GitHub REST và Humanizer cho mô tả PR.
-- **Request** [Prompt nguyên văn](brief.md#p5-12-tv3-final-review) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/88#pullrequestreview-6443616872). Rà các phần TV3 chưa có PR vào `main` và đưa bản sửa HARNESS lên review.
-- **Changed** Mục 3 của [HARNESS.md](HARNESS.md#3-how-to-run-them) đối chiếu HEAD với `refs/tags/final^{commit}` trước khi cài. Khối tái lập P5-13 dùng bản clone riêng tại `6695b4d`. Cập nhật [#81](https://github.com/LqHung06/GradStudio/pull/81) đã vào `main` tại `6695b4d` và ghi phạm vi lượt Quick Start.
-- **Rejected** Dùng `P5_REVIEW_SHA` cho lượt diễn tập vì P5-17 cần chạy trên commit của tag `final`.
-- **Checked**
-  - Kiểm `origin/main` và các nhánh chưa merge. #89 đã vào #88 tại `1652ab4`, #88 đã vào `main` tại `ef7cef5`. Phần HARNESS còn nằm trong patch ngoài repo trước lượt này.
-  - `bash -n` đạt cho hai khối lệnh. Trong repo Git tạm với npm giả lập, thiếu tag dù có nhánh `final` dừng mã 128 và HEAD lệch dừng mã 1. HEAD trùng tag gọi đủ hai lệnh, mã 0. Lỗi cài server dừng trước client, mã 17.
-  - `git diff --check` đạt và `git diff -- server/test` trống.
-- **Commits** Nền `main` là `ef7cef5`. [HARNESS `6f3b6ca`](https://github.com/LqHung06/GradStudio/commit/6f3b6cac517d972ab27eec474fa8307205aacede) và [brief `ec03b05`](https://github.com/LqHung06/GradStudio/commit/ec03b05be0fcb49719447e03c3f62db023c0c6bf) ở hai commit riêng.
-
 <a id="p5-13-tv2-102"></a>
 
 ### 102. [TV2 · 20/12/2026 · Antigravity] PA#5 P5-13 — Diễn tập từ bản sao sạch theo `HARNESS.md`
@@ -2829,3 +2815,31 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Bỏ ghi chú “Mục nhật ký này ở diff cục bộ” vì mục xác nhận đã có commit trên #88.
 - **Checked** Đối chiếu `git blame` và lịch sử anchor với `61f58ef`. Hai nhật ký giữ nguyên mục 103, các anchor và prompt trước đó. `git diff --check` đạt, `git diff -- server/test` trống.
 - **Commits** [`61f58ef`](https://github.com/LqHung06/GradStudio/commit/61f58ef1a21df00978c7442d6d4e85b97705dd5f) là head được Kiệt review và là commit ghi mục xác nhận. Tiêu đề trong brief được sửa ở [`4e1b609`](https://github.com/LqHung06/GradStudio/commit/4e1b6093c55342d678ea16825b1888f602e1a1be).
+
+<a id="p5-12-tv3-final-review"></a>
+
+### P5-12 · [TV3 · 22/12/2026] Sửa hướng dẫn chạy bản nộp từ tag final
+
+- **Tool** Codex, Git, Git Bash, PowerShell, Node.js, GitHub REST và Humanizer cho mô tả PR.
+- **Request** [Prompt nguyên văn](brief.md#p5-12-tv3-final-review) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/88#pullrequestreview-6443616872). Rà các phần TV3 chưa có PR vào `main` và đưa bản sửa HARNESS lên review.
+- **Changed** Mục 3 của [HARNESS.md](HARNESS.md#3-how-to-run-them) đối chiếu HEAD với `refs/tags/final^{commit}` trước khi cài. Khối tái lập P5-13 dùng bản clone riêng tại `6695b4d`. Cập nhật [#81](https://github.com/LqHung06/GradStudio/pull/81) đã vào `main` tại `6695b4d` và ghi phạm vi lượt Quick Start.
+- **Rejected** P5-17 chạy bản nộp trên commit của tag `final`. `P5_REVIEW_SHA` chỉ dùng khi tái lập P5-13 trong bản clone riêng.
+- **Checked**
+  - Kiểm `origin/main` và các nhánh chưa merge. #89 đã vào #88 tại `1652ab4`, #88 đã vào `main` tại `ef7cef5`. Phần HARNESS còn nằm trong patch ngoài repo trước lượt này.
+  - `bash -n` đạt cho hai khối lệnh. Trong repo Git tạm với npm giả lập, thiếu tag dù có nhánh `final` dừng mã 128 và HEAD lệch dừng mã 1. HEAD trùng tag gọi đủ hai lệnh, mã 0. Lỗi cài server dừng trước client, mã 17.
+  - `git diff --check` đạt và `git diff -- server/test` trống.
+- **Commits** Nền `main` là `ef7cef5`. [HARNESS `6f3b6ca`](https://github.com/LqHung06/GradStudio/commit/6f3b6cac517d972ab27eec474fa8307205aacede) và [brief `ec03b05`](https://github.com/LqHung06/GradStudio/commit/ec03b05be0fcb49719447e03c3f62db023c0c6bf) ở hai commit riêng.
+
+<a id="p5-12-tv3-review-pr90"></a>
+
+#### Sửa theo review PR #90 (23/12/2026)
+
+- **Tool** Codex, Git, Git Bash, PowerShell, Node.js, GitHub REST và Humanizer cho phản hồi review.
+- **Request** [Prompt nguyên văn](brief.md#p5-12-tv3-review-pr90) · [Review của Hưng](https://github.com/LqHung06/GradStudio/pull/90#pullrequestreview-6463712699) · [Đối chiếu của Kiệt](https://github.com/LqHung06/GradStudio/pull/90#issuecomment-7958863160).
+- **Changed** Chuyển hai khối ngày 22/12 xuống cuối tệp, sau phần bổ sung P5-15, và đặt tiêu đề cấp 3 có ngày. Làm rõ mục Rejected. Thêm `git switch --detach refs/tags/final` trước khối kiểm HEAD và cài từ lockfile.
+- **Rejected** Dùng đường dẫn ref đầy đủ để checkout đúng tag khi có nhánh cũng tên `final`.
+- **Checked**
+  - So hai nhật ký với `origin/main` tại `ef7cef5`. Nội dung cũ khớp từng byte sau chuẩn hóa LF, gồm các mục 102–103 và P5-15. Kiểm anchor `p5-12-tv3-final-review`, prompt ngày 22/12 và liên kết chéo trong phần bổ sung.
+  - `bash -n` đạt cho khối bản nộp và P5-13. Trên repo Git tạm với npm giả lập, 6/6 ca đúng kỳ vọng. Thiếu tag hoặc lỗi checkout trả mã 128, HEAD lệch trả mã 1, cả ba đều chưa gọi npm. Checkout đúng tag thường và tag annotated gọi đủ hai lệnh, mã 0. Lỗi cài server dừng trước client, mã 17.
+  - `git diff --check` đạt và `git diff -- server/test` trống.
+- **Commits** Head đã review là `28400d4`. [HARNESS `1afb267`](https://github.com/LqHung06/GradStudio/commit/1afb26722dd4e0a46d1ae9fe43f4f36f66f80750) và [brief `5de1426`](https://github.com/LqHung06/GradStudio/commit/5de1426ed253fc6f9208cf4dba89a59c2726d77e) ở hai commit riêng.
