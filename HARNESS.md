@@ -160,10 +160,10 @@ Dùng Bash trên Linux với Node.js 22 và PostgreSQL 17. Chạy từ gốc b�
 
 #### Chạy bản nộp từ tag `final`
 
-Từ bản sao đã checkout tag `final`, chạy khối dưới ở gốc repo. Khối lệnh chỉ cài phụ thuộc theo lockfile khi Git tìm được tag và HEAD trùng commit của tag.
+Từ gốc bản clone sạch hoặc bản giải nén có `.git`, chạy khối dưới để checkout tag `final`. Khối lệnh dừng trước khi cài theo lockfile nếu checkout lỗi hoặc HEAD khác commit của tag.
 
 ```bash
-(
+git switch --detach refs/tags/final && (
   set -e
   final_sha="$(git rev-parse --verify 'refs/tags/final^{commit}')"
   head_sha="$(git rev-parse --verify HEAD)"
