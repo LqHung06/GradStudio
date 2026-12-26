@@ -16339,3 +16339,3385 @@ Báo cáo cuối bằng tiếng Việt:
 Duyệt triển khai Phase 5.24 theo prompt trên nhé.
 
 ````
+
+## TV1 · Nguồn công việc sau mục 104 và tích hợp hồ sơ v4
+
+B01–B38 kế thừa hồ sơ 5.31 theo từng nhãn, gồm lời Hưng, trích khung do Codex soạn và báo cáo nhóm. B39–B52 là yêu cầu của Hưng trong phiên. Không gán thời điểm riêng hoặc phục dựng nội dung khung trả lời chưa có bản trích đối chiếu.
+
+<a id="tv1-supp-b01"></a>
+
+### B01 · 24/12/2026 01:18:38 · Hưng
+
+<pre><code>Tôi duyệt nhé, bạn hãy stage, tạo hai commit riêng, push và mở PR mục 104, mời Kiệt và Nhựt review giúp tôi nhé.
+</code></pre>
+
+<a id="tv1-supp-b02"></a>
+
+### B02 · 25/12/2026 00:39:10 · Hưng
+
+<pre><code>Banj hayx raf soats xem co pR nao moi can toi review,.. hay khong
+</code></pre>
+
+<a id="tv1-supp-b03"></a>
+
+### B03 · 25/12/2026 00:43:17 · Hưng
+
+<pre><code>Đã approve thì bạn merge giúp tôi nhé, sau đó là rà soát công việc tiếp theo
+</code></pre>
+
+<a id="tv1-supp-b04"></a>
+
+### B04 · 25/12/2026 00:47:44 · Hưng
+
+<pre><code>Bạn hãy gợi ý prompt triển khai Phase 5.25 kiểm toán SHA ứng viên P5-16 trước khi tạo tag final nhé.
+</code></pre>
+
+<a id="tv1-supp-b05"></a>
+
+### B05 · 25/12/2026 00:49:01 · Codex · khung 5.25
+
+<pre><code># Prompt Phase 5.25 — Kiểm toán SHA ứng viên P5-16 trước khi tạo tag final
+
+## 1. Role
+
+Đóng vai Senior Software Engineer, Release Engineer, Code Quality Reviewer và AI Dossier Auditor, hỗ trợ TV1 Lê Quốc Hưng kiểm toán toàn diện SHA ứng viên phát hành PA#5.
+
+Giao tiếp bằng tiếng Việt, ngắn gọn, ưu tiên kết quả kiểm chứng, rủi ro và quyết định cần Hưng phê duyệt.
+
+## 2. Context
+
+- Workspace: `~/Documents/User/hc tap/hk1-3/Web/`
+- Repository: `PA5/GradStudio/`
+- GitHub: `LqHung06/GradStudio`
+- Ngày thực hiện: 25/12/2026.
+- Hạn chính thức: 22h ngày 30/12/2026.
+
+**Trạng thái gần nhất**
+
+| Hạng mục | Trạng thái |
+|---|---|
+| PR #90 — HARNESS | MERGED |
+| PR #91 — Nhật ký 104 | MERGED |
+| Main | `d9eda90` |
+| CI main | 7/7 |
+| SELF-ASSESSMENT | 93/100 |
+| P5-14 | CONDITIONAL PASS |
+| P5-16 | Quy trình v6 đã duyệt |
+| Tag `final` | Chưa tạo |
+
+SHA dự kiến kiểm toán:
+
+```text
+d9eda90dca8fca507e860338b4a534565a3b6572
+```
+
+Đây là SHA dự kiến, chưa được nhóm chính thức chốt.
+
+**Nguồn bắt buộc đọc**
+
+```text
+PA5/GradStudio/AGENTS.md
+PA5/GradStudio/HARNESS.md
+PA5/GradStudio/AI-LOG.md
+PA5/GradStudio/brief.md
+PA5/GradStudio/SELF_ASSESSMENT_REPORT.md
+PA5/PA5-rubric-harness-and-ai-dossier.pdf
+PA5/ke-hoach-PA5/TV1-nen-tang-gates-ci.md
+PA5/lo-trinh-PA5.html
+
+PA5/P5-14/evidence/phase-5.24-69sPcq/
+PA5/P5-16/drafts/TV1-current-5.23-55GA1s/
+PA5/P5-16/drafts/TV1-approval-5.23.md
+PA5/P5-16/drafts/P5-16-approval-v6.md
+PA5/P5-16/drafts/release-preparation-v6/
+PA5/P5-16/rehearsal-publication-rjaIcO/
+PA5/P5-16/evidence/phase-5.20-Ri92fU/
+```
+
+Ưu tiên rubric mới, quy trình v6 và trạng thái GitHub thực tế. Tài liệu trong repository phải được đọc tại SHA đang kiểm toán.
+
+## 3. Objective
+
+Xác định `d9eda90` có đủ điều kiện trình nhóm phê duyệt làm SHA phát hành PA#5 hay chưa.
+
+Hoàn thiện bằng chứng kiểm toán, phiếu xác nhận SHA và nội dung bàn giao cho Kiệt, Nhựt.
+
+Dừng trước khi tạo hoặc push tag `final`.
+
+## 4. Tasks
+
+### A1 — Xác minh baseline và GitHub
+
+- Kiểm tra branch, working tree, worktree, HEAD và remote.
+- Xác minh SHA đầy đủ của `origin/main` và GitHub.
+- Kiểm tra PR mới, review, issue và thay đổi phát sinh.
+- Xác minh merge commit, parent và Git tree của #90, #91.
+- Xác minh CI trên đúng SHA ứng viên, kết quả từng job và URL.
+- Kiểm tra tag `final` local và remote.
+- Xác minh repository có đầy đủ lịch sử Git.
+
+Nếu main đã thay đổi, rà toàn bộ phần chênh lệch và báo cáo trước khi đề xuất SHA mới.
+
+### A2 — Tạo môi trường kiểm toán cô lập
+
+- Tạo clone sạch, đầy đủ lịch sử ngoài repository chính.
+- Checkout detached HEAD tại SHA cần kiểm toán.
+- Kiểm tra HEAD, Git tree, tracked, untracked và ignored files.
+- Kiểm tra tính toàn vẹn Git bằng `git fsck` phù hợp.
+- Lưu thông tin môi trường, phiên bản công cụ và thời điểm kiểm toán.
+- Bảo toàn checkout, worktree và evidence hiện có.
+
+Không tạo tag trong bản clone kiểm toán.
+
+### A3 — Kiểm toán song song bằng subAgent
+
+Cho phép sử dụng tối đa ba subAgent chạy song song sau khi A1 và A2 hoàn tất.
+
+| Agent | Phạm vi |
+|---|---|
+| Agent 1 | Rubric, AGENTS, AI-LOG, brief và SELF-ASSESSMENT |
+| Agent 2 | HARNESS, 11 gate, CI, cấu hình và khả năng tái lập |
+| Agent 3 | Git history, đóng gói, repository hygiene và release readiness |
+
+Mỗi agent phải sử dụng cùng SHA, làm việc độc lập, chỉ đọc repository và lưu kết quả vào thư mục evidence riêng.
+
+Agent chính chịu trách nhiệm đối chứng bằng chứng, xử lý kết luận mâu thuẫn và tổng hợp báo cáo.
+
+### A4 — Kiểm toán rubric và hồ sơ AI
+
+Đối chiếu sáu tiêu chí với mức nhóm đã thống nhất.
+
+| Tiêu chí | Điểm |
+|---|---:|
+| Rules | 14/15 |
+| Gates | 24/25 |
+| Self-review | 24/25 |
+| AI-LOG | 18/20 |
+| Human gates | 9/10 |
+| Lịch sử commit | 4/5 |
+| **Tổng** | **93/100** |
+
+Kiểm tra:
+
+- Điều kiện rubric tương ứng với từng mức điểm.
+- Bằng chứng thực tế hỗ trợ từng tuyên bố.
+- Tính nhất quán giữa các tài liệu.
+- Lịch sử thay đổi AGENTS và các quyết định kỹ thuật.
+- Tính truy nguyên giữa prompt, AI-LOG, commit, PR và CI.
+- Mục 103 đủ 64 khối nguyên văn.
+- Mục 104 đủ 53 khối nguyên văn.
+- Bảo toàn nội dung TV2 và TV3.
+- Heading, anchor, liên kết chéo và liên kết bằng chứng.
+- Các quyết định Human gates, quyền phê duyệt và giới hạn.
+- Tên ZIP, tổng điểm và phân bổ điểm.
+
+Chọn thêm ít nhất ba mục AI-LOG đại diện cho các thành viên để mô phỏng cách giảng viên đối chiếu lịch sử commit.
+
+Không tự thay đổi điểm. Nếu phát hiện tuyên bố thiếu bằng chứng, ghi rõ mức ảnh hưởng và đề xuất xử lý.
+
+### A5 — Kiểm toán HARNESS, gates và CI
+
+- Rà đầy đủ bảy phần HARNESS theo rubric.
+- Đối chiếu 11 gate với package scripts, workflow và cấu hình thực tế.
+- Kiểm tra phiên bản Node, PostgreSQL, lockfile và điều kiện môi trường.
+- Đối chiếu hướng dẫn khởi chạy từ clone sạch.
+- Kiểm tra checkout `refs/tags/final` và điều kiện dừng khi SHA lệch.
+- Phân biệt quy trình P5-13, P5-14 và P5-17.
+- Kiểm tra cú pháp các khối Bash phù hợp.
+- Kiểm tra nguồn bằng chứng cho khả năng phát hiện lỗi của từng gate.
+- Kiểm tra CI trên chính SHA ứng viên.
+- Kiểm tra ảnh CI, đường dẫn và liên kết liên quan.
+
+Lập ma trận gồm tên gate, lệnh, thư mục chạy, workflow tương ứng, bằng chứng gần nhất, giới hạn và trạng thái.
+
+Ưu tiên kiểm chứng tĩnh và sử dụng evidence hiện có khi còn phù hợp. Không chạy lại toàn bộ diễn tập P5-14 hoặc thay thế lượt chạy chính thức của Kiệt tại P5-17.
+
+Nếu phát hiện vấn đề cần phân tích source, sử dụng SpannerCG local theo quy trình đã bàn giao, kiểm tra SHA graph trước khi dùng và đối chứng bằng source, `rg` và Git.
+
+### A6 — Kiểm toán Git và phạm vi đóng gói
+
+- Rà diff từ `ef7cef5` đến SHA ứng viên.
+- Rà lịch sử commit harness từ baseline PA5 `aa92db2`.
+- Kiểm tra thứ tự commit, tác giả và phạm vi thay đổi.
+- Kiểm tra `.gitignore`, `.gitattributes`, template môi trường và lockfile.
+- Kiểm tra tệp bắt buộc, tệp loại trừ, symlink, artifact và dependency.
+- Rà dữ liệu nhạy cảm trong phạm vi được phép, không xuất giá trị bí mật.
+- Kiểm tra tính tương thích đường dẫn Windows/Linux.
+- Đối chiếu yêu cầu giữ `.git`, build, log gate, ảnh CI và hồ sơ nộp.
+- Kiểm tra khả năng bàn giao sang quy trình đóng gói của Kiệt.
+
+Tên ZIP dự kiến:
+
+```text
+24120184-24120211-24120354_93.zip
+```
+
+Phân biệt tệp bắt buộc có trong Git với artifact chỉ được tạo khi đóng gói tại P5-17.
+
+Chưa tạo ZIP nộp chính thức.
+
+### A7 — Kiểm tra quy trình release v6
+
+- Xác minh checksum bộ hồ sơ Phase 5.23 và quy trình v6.
+- Đối chiếu ba khối lệnh Bash với phiên bản đã diễn tập.
+- Kiểm tra kết quả 18 ca chính, 6 ca bổ sung và 11 ca hồi quy preflight.
+- Rà điều kiện dừng khi HEAD, main hoặc tag thay đổi.
+- Rà cách xử lý mất phản hồi khi push và sai lệch remote.
+- Kiểm tra điều kiện xác nhận tag bằng clone độc lập.
+- Phân biệt SHA ứng viên, SHA tag và SHA-256 ZIP.
+- Kiểm tra sự thống nhất giữa hồ sơ P5-16, P5-17, P5-18 và P5-19.
+
+Không chạy các khối lệnh tạo hoặc push tag thật.
+
+### A8 — Phân loại phát hiện và quyết định
+
+Phân loại từng phát hiện theo mức độ:
+
+| Mức | Ý nghĩa |
+|---|---|
+| 🔴 P0 | Chặn phát hành, vi phạm yêu cầu bắt buộc hoặc có rủi ro nghiêm trọng |
+| 🟠 P1 | Cần xử lý hoặc được nhóm quyết định trước khi tạo tag |
+| 🟡 P2 | Cần theo dõi hoặc kiểm chứng tại P5-17/P5-18 |
+| 🔵 P3 | Cải tiến tùy chọn, không ảnh hưởng điều kiện phát hành |
+
+Mỗi phát hiện phải có bằng chứng, vị trí, ảnh hưởng, người phụ trách và đề xuất xử lý.
+
+Phân biệt rõ:
+
+- Yêu cầu bắt buộc của rubric.
+- Quy ước nội bộ của nhóm.
+- Khuyến nghị kỹ thuật.
+- Giới hạn đã biết và được chấp nhận.
+
+Không tự sửa repository khi phát hiện vấn đề.
+
+### A9 — Chuẩn bị phiếu duyệt và bàn giao
+
+Tạo phiếu P5-16 mới dựa trên mẫu v6 đã duyệt, bao gồm:
+
+- SHA ứng viên đầy đủ 40 ký tự.
+- SHA remote main, HEAD và Git tree.
+- PR, kết quả review và CI liên quan.
+- Kết quả kiểm toán rubric và 11 gate.
+- Mức tự chấm 93/100.
+- Các giới hạn chưa được giải quyết.
+- Điều kiện tạo và push tag.
+- Vị trí xác nhận riêng của Hưng, Kiệt và Nhựt.
+- Checklist bàn giao cho P5-17.
+
+Soạn thêm ba nội dung dự thảo:
+
+1. Tin nhắn đề nghị Kiệt xác nhận SHA và khả năng đóng gói.
+2. Tin nhắn đề nghị Nhựt review độc lập P5-16 và xác nhận SHA.
+3. Tin nhắn chung đề nghị nhóm tạm ngừng merge trong thời gian chốt tag.
+
+Không gửi các tin nhắn này và không tự điền xác nhận thay thành viên.
+
+### A10 — Kiểm chứng cuối
+
+- Đối chiếu lại remote main, PR mới và trạng thái tag.
+- Kiểm tra checksum toàn bộ evidence mới.
+- Xác minh repository chính và worktree cũ vẫn nguyên trạng.
+- Kiểm tra tính nhất quán giữa báo cáo các agent.
+- Kiểm tra liên kết và khả năng truy nguyên evidence.
+- Xác minh không có thao tác ghi ngoài phạm vi được duyệt.
+
+Nếu SHA thay đổi trong lúc kiểm toán, đánh dấu kết quả theo SHA cũ và đánh giá lại phần bị ảnh hưởng trước khi kết luận.
+
+## 5. Constraints
+
+- Chỉ tạo clone kiểm toán và evidence mới ngoài repository chính.
+- Không sửa source, test, workflow hoặc tài liệu trong repository.
+- Không stage, commit, push, mở PR, approve hoặc merge.
+- **Không tạo, xóa, di chuyển hoặc push tag `final`.**
+- Không tự chốt SHA thay nhóm.
+- Không gửi tin nhắn hoặc yêu cầu review.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không ghi đè evidence và drafts cũ.
+- Không tự cấp số AI-LOG.
+- Không thay đổi điểm 93/100.
+- Không upload source lên Cloud Spanner.
+- Không chạy migration hoặc thao tác trên cơ sở dữ liệu thật.
+- Không lặp lại diễn tập đã hoàn thành nếu không có thay đổi liên quan.
+- Không tuyên bố hoàn thành P5-17, P5-18 hoặc P5-19.
+
+Giữ nguyên các giới hạn:
+
+- P5-14 **CONDITIONAL PASS**.
+- Linux Node 22, PostgreSQL 17 là môi trường chuẩn.
+- Windows Node 24 mặc định còn S2 timeout, 42/43.
+- Máy Kiệt chưa ngắt hoàn toàn mạng ngoài khi diễn tập.
+- Gates 24/25 chờ kiểm chứng đủ 11 gate từ `final`.
+
+## 6. Acceptance Criteria
+
+| Tiêu chí | Điều kiện nghiệm thu |
+|---|---|
+| SHA ứng viên | Khớp remote main tại lần kiểm cuối |
+| Clone kiểm toán | Sạch, đầy đủ lịch sử, đúng SHA |
+| Git integrity | Không có lỗi toàn vẹn ảnh hưởng phát hành |
+| CI | Thành công trên đúng SHA |
+| Rubric | Đối chiếu đủ 6 tiêu chí |
+| HARNESS | Rà đủ 7 phần |
+| Gates | Đối chiếu đủ 11/11 ở mức kiểm toán |
+| AI-LOG mục 103 | 64/64 khối nguyên vẹn |
+| AI-LOG mục 104 | 53/53 khối nguyên vẹn |
+| SELF-ASSESSMENT | 93/100, tên ZIP nhất quán |
+| Release v6 | Checksum và logic khớp phiên bản đã duyệt |
+| Rủi ro | Phân loại đầy đủ P0–P3 |
+| Phiếu duyệt SHA | Đầy đủ, chưa giả định thành viên đồng ý |
+| Evidence | Truy nguyên được, có SHA256SUMS |
+| Repository chính | Nguyên trạng |
+
+Kết luận theo một trong ba trạng thái:
+
+- **READY FOR TEAM APPROVAL** — Đủ điều kiện trình nhóm duyệt SHA.
+- **CONDITIONAL** — Còn vấn đề cần nhóm quyết định.
+- **BLOCKED** — Có lỗi chặn phát hành hoặc thiếu bằng chứng bắt buộc trước khi chốt SHA.
+
+Không đồng nhất trạng thái READY FOR TEAM APPROVAL với quyền tạo tag.
+
+## 7. Output
+
+Lưu hồ sơ ngoài repository tại:
+
+```text
+PA5/P5-16/evidence/phase-5.25-&lt;unique&gt;/
+├── README.md
+├── executive-summary.md
+├── candidate-sha.md
+├── github-verification.md
+├── rubric-audit.md
+├── harness-gates-matrix.md
+├── ai-dossier-audit.md
+├── git-packaging-audit.md
+├── release-v6-verification.md
+├── findings.md
+├── approval-form.md
+├── handover-P5-17.md
+├── messages/
+│   ├── kiet.md
+│   ├── nhut.md
+│   └── team.md
+├── agents/
+├── evidence/
+├── scripts/
+├── verification.txt
+└── SHA256SUMS
+```
+
+Báo cáo cuối bằng tiếng Việt, ngắn gọn:
+
+1. SHA ứng viên và trạng thái GitHub.
+2. Kết quả kiểm toán sáu tiêu chí rubric.
+3. Kết quả HARNESS, 11 gate và CI.
+4. Các phát hiện P0–P3.
+5. Đánh giá khả năng giữ mức 93/100.
+6. Kết luận điều kiện trình duyệt SHA.
+7. Tin nhắn dự kiến cho Kiệt và Nhựt.
+8. Các quyết định Hưng cần phê duyệt.
+9. Thứ tự công việc tiếp theo đến khi nộp Classroom.
+
+**DỪNG trước khi chốt SHA, gửi tin nhắn, tạo hoặc push tag `final`.**</code></pre>
+
+<a id="tv1-supp-b06"></a>
+
+### B06 · 25/12/2026 00:52:00 · Hưng
+
+<pre><code>Duyệt triển khai Phase 5.25 theo prompt trên nhé.
+</code></pre>
+
+<a id="tv1-supp-b07"></a>
+
+### B07 · 25/12/2026 00:58:00 · Hưng
+
+<pre><code>Tôi duyệt hồ sơ Phase 5.25 nhé. Bạn hãy gợi ý prompt triển khai Phase 5.26 công bố tag final theo quy trình v6 sau khi Kiệt và Nhựt xác nhận SHA nhé.
+</code></pre>
+
+<a id="tv1-supp-b08"></a>
+
+### B08 · 25/12/2026 00:59:22 · Codex · khung 5.26
+
+<pre><code># Prompt Phase 5.26 — Công bố tag `final` theo quy trình v6
+
+## 1. Role
+
+Đóng vai Senior Release Engineer, Git Specialist và Code Quality Reviewer, hỗ trợ TV1 Lê Quốc Hưng công bố tag phát hành chính thức PA#5.
+
+Ưu tiên tính toàn vẹn Git, khả năng truy nguyên, kiểm soát thao tác không thể hoàn tác và bảo toàn bằng chứng.
+
+Giao tiếp bằng tiếng Việt, ngắn gọn, tập trung vào kết quả và quyết định cần phê duyệt.
+
+## 2. Context
+
+- Repository: `PA5/GradStudio/`
+- GitHub: `LqHung06/GradStudio`
+- Hạn chính thức: 22h ngày 30/12/2026.
+- Mục tiêu nội bộ: 25/12/2026.
+
+**Trạng thái đã xác minh tại Phase 5.25**
+
+| Hạng mục | Kết quả |
+|---|---|
+| PR #90, #91 | MERGED |
+| CI main | 7/7 |
+| Git integrity | 722 commit |
+| HARNESS | 7/7 phần |
+| Gates | 11/11 đối chiếu tĩnh |
+| AI-LOG 103 và 104 | 117/117 khối |
+| Release v6 | Đã duyệt |
+| Phase 5.25 | Hưng đã duyệt |
+| SELF-ASSESSMENT | 93/100 |
+| Tag `final` | Chưa tạo tại lần kiểm gần nhất |
+
+**SHA ứng viên duy nhất**
+
+```text
+d9eda90dca8fca507e860338b4a534565a3b6572
+```
+
+**Git tree dự kiến**
+
+```text
+ed6fa061e4f0a79022f82fd5e39e3358fb27b8f1
+```
+
+**Nguồn bắt buộc đọc**
+
+```text
+PA5/GradStudio/AGENTS.md
+PA5/GradStudio/HARNESS.md
+PA5/GradStudio/SELF_ASSESSMENT_REPORT.md
+PA5/PA5-rubric-harness-and-ai-dossier.pdf
+PA5/ke-hoach-PA5/TV1-nen-tang-gates-ci.md
+
+PA5/P5-16/evidence/phase-5.25-vLUn4d/
+PA5/P5-16/drafts/TV1-current-5.23-55GA1s/
+PA5/P5-16/drafts/release-preparation-v6/
+PA5/P5-16/drafts/P5-16-approval-v6.md
+PA5/P5-16/rehearsal-publication-rjaIcO/
+```
+
+Ưu tiên quy trình v6 đã duyệt, kết quả Phase 5.25 và trạng thái GitHub thực tế.
+
+## 3. Objective
+
+Công bố tag `final` trên đúng commit được cả ba thành viên xác nhận, kiểm chứng độc lập sau công bố và chuẩn bị bàn giao SHA chính thức cho Kiệt triển khai P5-17.
+
+Bảo đảm có đầy đủ bằng chứng trước, trong và sau khi công bố tag.
+
+## 4. Tasks
+
+### A1 — Xác minh phê duyệt của nhóm
+
+- Ghi nhận quyết định Hưng duyệt Phase 5.25.
+- Đọc bằng chứng xác nhận SHA của Kiệt và Nhựt do Hưng cung cấp hoặc có trên GitHub.
+- Kiểm tra Nhựt đã review P5-16.
+- Đối chiếu đầy đủ 40 ký tự SHA của từng thành viên.
+- Phân biệt approval PR trước đây với quyết định duyệt SHA phát hành.
+- Kiểm tra các điều kiện hoặc ý kiến bảo lưu của thành viên.
+- Tạo phiếu xác nhận mới tại thư mục evidence Phase 5.26.
+
+Không sửa phiếu hoặc evidence Phase 5.25.
+
+Nếu thiếu xác nhận, SHA không khớp hoặc còn điều kiện chưa xử lý, dừng trước thao tác phát hành.
+
+### A2 — Xác minh trạng thái GitHub mới nhất
+
+Kiểm tra:
+
+- Remote main và SHA ứng viên.
+- PR mới, review, issue hoặc thay đổi phát sinh.
+- CI trên chính SHA ứng viên.
+- Kết quả từng job và URL GitHub Actions.
+- Tag `final` local và remote.
+- Quyền GitHub cần thiết để công bố tag.
+- Quy tắc bảo vệ tag và repository nếu truy cập được.
+
+Đối chiếu với kết quả Phase 5.25.
+
+Nếu main thay đổi, không tự chuyển sang SHA mới. Báo cáo diff và yêu cầu nhóm xét duyệt lại.
+
+### A3 — Chuẩn bị clone phát hành độc lập
+
+- Tạo clone mới trực tiếp từ GitHub, ngoài repository chính.
+- Không sử dụng checkout đang làm việc hoặc clone kiểm toán Phase 5.25 làm nơi phát hành.
+- Sử dụng lịch sử đầy đủ, không shallow, không mượn object bên ngoài.
+- Checkout detached HEAD đúng SHA đã duyệt.
+- Kiểm tra HEAD, Git tree và lịch sử.
+- Kiểm tra tracked, untracked, ignored files.
+- Chạy kiểm tra Git integrity phù hợp.
+- Xác minh fetch URL và push URL cùng trỏ đến GradStudio.
+- Kiểm tra cấu hình mirror, push destination và các cấu hình có thể làm thay đổi phạm vi push.
+- Không xuất thông tin xác thực.
+
+Giữ clone phát hành để phục vụ đối chứng sau này.
+
+### A4 — Kiểm chứng quy trình v6 và chạy preflight
+
+Sử dụng đúng ba tệp đã được duyệt:
+
+```text
+preflight.txt
+tag-after-approval.txt
+verify-final.txt
+```
+
+Đối chiếu SHA-256 với bằng chứng Phase 5.25.
+
+| Tệp | SHA-256 |
+|---|---|
+| preflight.txt | `800eb1a78c22bb8e6e3e0f9a750d7011712f55f52e24cafbb0304b7e2441e21f` |
+| tag-after-approval.txt | `31112ecb45d0967e1df00375232165538e0b83cc2cc7ab178baf6d4a4e789d13` |
+| verify-final.txt | `168c4303a3a8182475f9ce18847472bc678eb1cc7dcfbd20bc95476d1a34419d` |
+
+- Kiểm tra cú pháp bằng `bash -n`.
+- Đọc lại recovery runbook.
+- Chạy riêng `preflight.txt` với `CANDIDATE_SHA` đã xác nhận.
+- Ghi stdout, stderr đã che dữ liệu riêng tư, mã thoát và thời gian Việt Nam.
+- Kiểm tra lại remote refs sau preflight.
+- Chưa thiết lập biến `APPROVE_FINAL_SHA`.
+
+Không sửa logic hoặc tự viết lại quy trình v6.
+
+### A5 — Human Gate bắt buộc trước khi công bố
+
+Tổng hợp báo cáo ngắn:
+
+| Điều kiện | Kết quả |
+|---|---|
+| Hưng xác nhận SHA | |
+| Kiệt xác nhận SHA | |
+| Nhựt review và xác nhận SHA | |
+| Remote main khớp | |
+| CI 7/7 | |
+| Clone sạch | |
+| Git tree khớp | |
+| Git integrity | |
+| Tag local chưa tồn tại | |
+| Tag remote chưa tồn tại | |
+| Checksum v6 | |
+| Preflight RC 0 | |
+| Vấn đề chặn | |
+
+Nếu đủ điều kiện, kết luận:
+
+**READY TO PUBLISH — WAITING FOR EXPLICIT APPROVAL**
+
+Dừng và yêu cầu Hưng xác nhận bằng nội dung sau:
+
+&gt; Tôi duyệt tạo và push tag `final` lên GitHub LqHung06/GradStudio tại SHA `d9eda90dca8fca507e860338b4a534565a3b6572` theo quy trình v6. Cho phép tiếp tục A6–A10 và kiểm chứng sau công bố.
+
+**Việc duyệt triển khai Phase 5.26 chỉ cấp quyền thực hiện A1–A5.**
+
+Chưa được thực hiện A6 khi chưa có xác nhận riêng trên.
+
+### A6 — Tạo và push tag final
+
+Chỉ thực hiện sau khi Hưng phê duyệt tại A5.
+
+- Xác minh lại SHA, CI, HEAD, remote main và trạng thái tag ngay trước thao tác.
+- Kiểm tra không có thay đổi phát sinh kể từ A5.
+- Thiết lập `CANDIDATE_SHA` và `APPROVE_FINAL_SHA` đúng SHA đã duyệt.
+- Thực thi nguyên bản `tag-after-approval.txt` của v6.
+- Tạo lightweight tag `final` theo quy trình đã diễn tập.
+- Chỉ push duy nhất ref `refs/tags/final`.
+- Không push branch hoặc tag khác.
+- Lưu mã thoát, output đã che và thời gian từng bước.
+
+Nếu script lỗi, không tự chuyển sang lệnh thay thế hoặc push lại.
+
+### A7 — Xác minh sau công bố
+
+Thực hiện đối chứng độc lập:
+
+- HEAD của clone phát hành.
+- SHA ứng viên đã duyệt.
+- Remote main.
+- Tag local.
+- Tag trên GitHub.
+- Commit mà tag `final` thực sự trỏ tới.
+- Git tree.
+- Trạng thái working tree.
+- Kết quả `verify-final.txt`.
+- Trạng thái GitHub Actions phát sinh sau công bố nếu có.
+
+Tất cả SHA commit liên quan phải khớp:
+
+```text
+d9eda90dca8fca507e860338b4a534565a3b6572
+```
+
+Phân biệt CI của commit trên `main` với workflow chạy do sự kiện push tag nếu có.
+
+Không tự tạo GitHub Release.
+
+### A8 — Kiểm chứng bằng clone thứ hai
+
+Tạo một clone độc lập mới trực tiếp từ GitHub sau khi công bố.
+
+- Kiểm tra tag `final` có thể lấy từ remote.
+- Checkout đúng `refs/tags/final`.
+- Kiểm tra HEAD và SHA commit của tag.
+- Đối chiếu Git tree.
+- Kiểm tra lịch sử đầy đủ và Git integrity.
+- Kiểm tra các tệp bắt buộc phục vụ P5-17.
+- Đối chiếu HARNESS, AGENTS, AI-LOG, brief, SELF-ASSESSMENT, workflow, lockfile và mẫu env.
+- Kiểm tra working tree sạch trước cài đặt.
+
+Chưa cài dependency, dựng build hoặc chạy thay 11 gate của Kiệt.
+
+### A9 — Xử lý sự cố nếu phát sinh
+
+Tuân thủ tài liệu:
+
+```text
+PA5/P5-16/rehearsal-publication-rjaIcO/recovery-runbook.md
+```
+
+Đặc biệt lưu ý:
+
+| Tình huống | Quyết định |
+|---|---|
+| Main đổi trước push | Dừng |
+| HEAD đổi trước tạo tag | Dừng |
+| Tag đã tồn tại | Dừng và đối chiếu |
+| Push bị từ chối | Lưu bằng chứng, dừng |
+| Mất phản hồi khi push | Kiểm tra remote bằng thao tác chỉ đọc |
+| Tag đã lên nhưng main lệch | Dừng bàn giao |
+| Tag trỏ sai SHA | Báo cáo sự cố nghiêm trọng |
+| Clone độc lập không xác minh được | Chưa kết luận phát hành thành công |
+
+Không tự động:
+
+- Force push.
+- Xóa tag.
+- Di chuyển tag.
+- Push lại khi chưa xác định trạng thái remote.
+- Chọn SHA thay thế.
+- Sửa quy trình v6.
+- Chuyển sang P5-17 khi còn sai lệch.
+
+### A10 — Hoàn thiện bàn giao P5-16
+
+Sau khi toàn bộ kiểm chứng đạt:
+
+- Hoàn thiện phiếu phê duyệt và công bố tag.
+- Ghi SHA chính thức, thời gian, người thực hiện và nguồn phê duyệt.
+- Lưu đường dẫn tag GitHub và CI.
+- Lưu bằng chứng clone độc lập.
+- Chuẩn bị phiếu bàn giao cho Kiệt.
+- Chuẩn bị checklist TV1 nghiệm thu P5-17.
+- Soạn tin nhắn thông báo tag cho Kiệt và Nhựt.
+- Chuẩn bị nguồn nhật ký TV1 phát sinh sau mục 104 ở ngoài repository, chưa cấp số.
+- Tạo SHA256SUMS và kiểm chứng toàn bộ evidence mới.
+
+Chưa gửi tin nhắn khi Hưng chưa cho phép.
+
+## 5. Constraints
+
+### Trước Human Gate A5
+
+- Chỉ thực hiện thao tác đọc, tạo clone cô lập, chạy preflight không ghi ref và tạo evidence.
+- Không tạo hoặc push tag.
+- Không stage, commit, push branch, mở PR, approve hoặc merge.
+- Không sửa repository chính.
+
+### Sau khi được duyệt tại A5
+
+- Chỉ được tạo và push đúng một tag `final` tại SHA đã phê duyệt.
+- Sử dụng nguyên bản quy trình v6.
+- Không dùng force push.
+- Không xóa hoặc di chuyển tag.
+- Không tạo annotated tag hoặc GitHub Release.
+- Không sửa source, test, workflow và tài liệu.
+- Không tự thực hiện thao tác phục hồi có ghi ref khi xảy ra lỗi.
+
+### Áp dụng toàn bộ Phase
+
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không ghi đè evidence cũ.
+- Không tự cấp số AI-LOG.
+- Không gửi tin nhắn khi chưa được duyệt.
+- Không thay đổi điểm tự chấm 93/100.
+- Không chạy thay công việc đóng gói của Kiệt.
+- Không tuyên bố hoàn thành P5-17, P5-18 hoặc P5-19.
+- Không cần SpannerCG cho công việc thuần Git và release.
+- Chỉ agent chính được thực hiện thao tác tạo và push tag. SubAgent nếu sử dụng chỉ được kiểm tra độc lập ở chế độ đọc.
+
+Giữ nguyên các giới hạn:
+
+- P5-14 CONDITIONAL PASS.
+- Linux Node 22 và PostgreSQL 17 là môi trường chuẩn.
+- Windows Node 24 mặc định còn S2 timeout, 42/43.
+- Máy Kiệt chưa ngắt hoàn toàn mạng ngoài khi diễn tập.
+- Gates 24/25 chờ log thực tế từ tag `final`.
+
+## 6. Acceptance Criteria
+
+| Tiêu chí | Điều kiện nghiệm thu |
+|---|---|
+| Phê duyệt nhóm | Ba thành viên xác nhận cùng SHA |
+| Quyền công bố | Hưng duyệt riêng tại A5 |
+| SHA ứng viên | Đủ 40 ký tự, khớp main |
+| CI | Thành công trên đúng SHA |
+| Git integrity | Đạt |
+| Checksum v6 | 3/3 khớp |
+| Preflight | RC 0 |
+| Tag local | Đúng SHA |
+| Tag remote | Đúng SHA |
+| Git tree | Khớp ứng viên |
+| Clone độc lập | Checkout và xác minh thành công |
+| Phạm vi push | Duy nhất `refs/tags/final` |
+| Repository chính | Nguyên trạng |
+| Evidence | Đầy đủ, checksum hợp lệ |
+| Bàn giao P5-17 | Sẵn sàng |
+
+Kết luận theo một trong các trạng thái:
+
+- **READY TO PUBLISH** — Đủ điều kiện, chờ Hưng duyệt thao tác.
+- **PUBLISHED AND VERIFIED** — Công bố và xác minh thành công.
+- **HOLD** — Cần bổ sung xác nhận hoặc đối chiếu trạng thái.
+- **BLOCKED** — Có lỗi ngăn công bố.
+- **INCIDENT** — Đã phát sinh thao tác ghi nhưng kết quả sai lệch hoặc chưa xác định.
+
+Chỉ kết luận hoàn thành P5-16 khi đạt **PUBLISHED AND VERIFIED**.
+
+## 7. Output
+
+Lưu hồ sơ ngoài repository tại:
+
+```text
+PA5/P5-16/evidence/phase-5.26-&lt;unique&gt;/
+├── README.md
+├── executive-summary.md
+├── team-approval.md
+├── publication-approval.md
+├── candidate-sha.md
+├── github-verification.md
+├── preflight-report.md
+├── publication-report.md
+├── post-publication-verification.md
+├── independent-clone-verification.md
+├── handover-P5-17.md
+├── recovery-report.md
+├── messages/
+│   ├── kiet.md
+│   ├── nhut.md
+│   └── team.md
+├── journal-draft/
+├── evidence/
+├── scripts/
+├── verification.txt
+└── SHA256SUMS
+```
+
+Chỉ lập báo cáo cho các bước đã thực hiện. Những bước chưa chạy phải ghi rõ trạng thái chờ.
+
+Báo cáo cuối bằng tiếng Việt:
+
+1. Trạng thái phê duyệt của ba thành viên.
+2. SHA và Git tree được kiểm chứng.
+3. Trạng thái GitHub và CI.
+4. Kết quả preflight.
+5. Kết quả công bố tag nếu đã được phép.
+6. Kết quả clone độc lập.
+7. Vấn đề phát sinh và giới hạn.
+8. Đường dẫn evidence.
+9. Tin nhắn bàn giao dự kiến.
+10. Công việc tiếp theo của Hưng, Kiệt và Nhựt.
+
+**DỪNG tại A5 để Hưng duyệt riêng thao tác tạo và push tag. Sau khi được duyệt A6–A10, dừng trước khi gửi tin nhắn hoặc triển khai P5-17.**</code></pre>
+
+<a id="tv1-supp-b09"></a>
+
+### B09 · 25/12/2026 01:00:11 · Hưng
+
+<pre><code>Duyệt triển khai Phase 5.26 theo prompt trên, thực hiện A1–A5 trước nhé.
+</code></pre>
+
+<a id="tv1-supp-b10"></a>
+
+### B10 · 25/12/2026 01:01:38 · Hưng · phần trả lời
+
+<pre><code>Bạn cho tôi 1 đoạn để nhắn nhóm nhé</code></pre>
+
+<a id="tv1-supp-b11"></a>
+
+### B11 · 25/12/2026 01:04:17 · Hưng
+
+<pre><code>Nhựt và Kiệt đã đống ý thông qua group Chat rôi nhé
+</code></pre>
+
+<a id="tv1-supp-b12"></a>
+
+### B12 · 25/12/2026 01:08:34 · Hưng
+
+<pre><code>continue
+</code></pre>
+
+<a id="tv1-supp-b13"></a>
+
+### B13 · 25/12/2026 01:17:09 · Hưng
+
+<pre><code>Tôi xác nhận cả ba thành viên đã thống nhất SHA d9eda90dca8fca507e860338b4a534565a3b6572, Nhựt đã review P5-16 và Kiệt sẵn sàng đóng gói P5-17 nhé.
+</code></pre>
+
+<a id="tv1-supp-b14"></a>
+
+### B14 · 25/12/2026 01:21:52 · Hưng
+
+<pre><code>Tôi duyệt tạo và push tag `final` lên GitHub LqHung06/GradStudio tại SHA `d9eda90dca8fca507e860338b4a534565a3b6572` theo quy trình v6. Cho phép tiếp tục A6–A10 và kiểm chứng sau công bố nhé.
+</code></pre>
+
+<a id="tv1-supp-b15"></a>
+
+### B15 · 25/12/2026 01:26:57 · Hưng
+
+<pre><code>Trong lúc chờ Kiệt đóng gói ZIP P5-17, còn công việc nào tôi có thể triển khai độc lập không?
+</code></pre>
+
+<a id="tv1-supp-b16"></a>
+
+### B16 · 25/12/2026 01:29:48 · Hưng
+
+<pre><code>Bạn hãy gợi ý prompt triển khai Phase 5.27 kiểm chứng công cụ ZIP và hoàn thiện hồ sơ nghiệm thu sau tag theo đề xuất trên nhé.
+</code></pre>
+
+<a id="tv1-supp-b17"></a>
+
+### B17 · 25/12/2026 01:31:01 · Codex · khung 5.27
+
+<pre><code># Prompt Phase 5.27 — Kiểm chứng công cụ ZIP và hoàn thiện hồ sơ nghiệm thu sau tag final
+
+## 1. Role
+
+Đóng vai Senior Software Engineer, Release Engineer, Code Quality Reviewer và Submission Auditor, hỗ trợ TV1 Lê Quốc Hưng chuẩn bị nghiệm thu gói nộp GradStudio PA#5.
+
+Giao tiếp bằng tiếng Việt, ngắn gọn, ưu tiên kết quả kiểm chứng, rủi ro và quyết định cần Hưng phê duyệt.
+
+## 2. Context
+
+- Workspace: `~/Documents/User/hc tap/hk1-3/Web/`
+- Repository: `PA5/GradStudio/`
+- GitHub: `LqHung06/GradStudio`
+- Ngày thực hiện: 25/12/2026.
+- Hạn chính thức: 22h ngày 30/12/2026.
+
+**Phase 5.26 đã hoàn thành PUBLISHED AND VERIFIED.**
+
+| Hạng mục | Trạng thái |
+|---|---|
+| P5-16 | Hoàn thành |
+| Tag `final` | Đã công bố |
+| CI main | 7/7 |
+| CI final | 7/7 |
+| Git history | 722 commit |
+| Tracked files | 331 tệp |
+| Clone độc lập | Đã xác minh |
+| Evidence Phase 5.26 | 89/89 checksum |
+| Công cụ ZIP Phase 5.17 | 85 ca kiểm thử |
+| P5-17 | Chờ Kiệt bàn giao ZIP |
+| SELF-ASSESSMENT | 93/100 |
+
+**SHA chính thức**
+
+```text
+d9eda90dca8fca507e860338b4a534565a3b6572
+```
+
+**Git tree chính thức**
+
+```text
+ed6fa061e4f0a79022f82fd5e39e3358fb27b8f1
+```
+
+**Tên ZIP dự kiến**
+
+```text
+24120184-24120211-24120354_93.zip
+```
+
+Phân công:
+
+- TV1 Hưng — Kiểm toán ZIP, nghiệm thu gate, release và nộp Classroom.
+- TV2 Kiệt — Chạy 11 gate, build và đóng gói.
+- TV3 Nhựt — Kiểm chứng độc lập ZIP sau giải nén.
+
+**Nguồn bắt buộc đọc**
+
+```text
+PA5/GradStudio/AGENTS.md
+PA5/GradStudio/HARNESS.md
+PA5/GradStudio/AI-LOG.md
+PA5/GradStudio/brief.md
+PA5/GradStudio/SELF_ASSESSMENT_REPORT.md
+
+PA5/PA5-rubric-harness-and-ai-dossier.pdf
+PA5/ke-hoach-PA5/TV1-nen-tang-gates-ci.md
+PA5/lo-trinh-PA5.html
+
+PA5/P5-17/phase-5.17-SSCTBT/
+PA5/P5-17/phase-5.17-SSCTBT/tool/
+PA5/P5-16/drafts/TV1-current-5.23-55GA1s/
+PA5/P5-16/evidence/phase-5.25-vLUn4d/
+PA5/P5-16/evidence/phase-5.26-publication-zMUejn/
+PA5/P5-16/independent-5.26-HLwqCS/GradStudio/
+PA5/P5-19/drafts/
+```
+
+Đọc tài liệu repository tại SHA `final` thông qua clone độc lập. Ưu tiên rubric mới và bằng chứng thực tế sau công bố tag.
+
+## 3. Objective
+
+Hoàn thiện khả năng nghiệm thu của TV1 trước khi Kiệt bàn giao ZIP.
+
+Bảo đảm:
+
+- Công cụ kiểm ZIP tương thích với SHA chính thức.
+- Có manifest chuẩn để đối chiếu gói nộp.
+- Hồ sơ P5-17, P5-18 và P5-19 thống nhất với trạng thái sau công bố tag.
+- Có quy trình xử lý rõ ràng khi phát hiện sai lệch.
+- Có thể bắt đầu nghiệm thu ngay khi nhận ZIP thật.
+
+Chưa nghiệm thu ZIP chính thức và chưa thực hiện công việc đóng gói thay Kiệt.
+
+## 4. Tasks
+
+### A1 — Xác minh baseline sau release
+
+- Kiểm tra GitHub và tag `final` hiện tại.
+- Xác minh SHA commit, Git tree và CI của tag.
+- Kiểm tra trạng thái clone độc lập Phase 5.26.
+- Xác minh checksum evidence Phase 5.17, 5.25 và 5.26 cùng bộ hồ sơ Phase 5.23.
+- Kiểm tra các thay đổi mới trên main nếu có.
+- Xác định chính xác phiên bản công cụ ZIP đang sử dụng.
+
+Nếu main có commit mới sau tag, đánh giá phạm vi ảnh hưởng và tiếp tục sử dụng SHA `final` làm chuẩn nghiệm thu.
+
+Nếu tag bị thay đổi, thiếu hoặc không trỏ đúng SHA đã công bố, dừng và báo cáo sự cố.
+
+### A2 — Phân công ba subAgent song song
+
+Sau khi A1 hoàn tất, sử dụng tối đa ba subAgent.
+
+| Agent | Phạm vi |
+|---|---|
+| Agent 1 | Kiểm chứng `audit_zip.py`, khả năng tương thích và regression test |
+| Agent 2 | Manifest chuẩn, Git integrity, phạm vi đóng gói và repository hygiene |
+| Agent 3 | Hồ sơ P5-17, P5-18, P5-19, rubric và checklist bàn giao |
+
+Các agent phải:
+
+- Sử dụng chung SHA chính thức.
+- Đọc repository ở chế độ chỉ đọc.
+- Ghi kết quả vào thư mục evidence riêng.
+- Không sửa tệp của agent khác.
+- Không tự thực hiện thao tác GitHub có ghi dữ liệu.
+
+Agent chính chịu trách nhiệm tổng hợp, đối chứng kết quả và xử lý kết luận mâu thuẫn.
+
+### A3 — Kiểm toán công cụ nghiệm thu ZIP
+
+Rà soát công cụ tại:
+
+```text
+PA5/P5-17/phase-5.17-SSCTBT/tool/
+```
+
+Đặc biệt kiểm tra:
+
+- `audit_zip.py`
+- `rules.py`
+- `simulate.py`
+- `compatibility.py` tại thư mục Phase 5.17.
+- README, SHA256SUMS và evidence 85 ca kiểm thử.
+
+Đối chiếu các giả định của công cụ với SHA `final`:
+
+- SHA lịch sử `6695b4d`.
+- SHA kiểm tra tương thích cũ `4732023`.
+- SHA phát hành `d9eda90`.
+- Tên ZIP và điểm 93/100.
+- Cấu trúc thư mục.
+- Git history, HEAD và tag.
+- Các tệp bắt buộc.
+- HARNESS sau PR #90.
+- AI-LOG và brief sau PR #91.
+- Workflow, package scripts và lockfile.
+- Mẫu môi trường.
+- Bằng chứng CI và build.
+
+Phân biệt SHA dùng làm mốc lịch sử với SHA bắt buộc của gói nộp.
+
+Không tự động thay mọi SHA cũ bằng SHA `final`.
+
+Kiểm tra các mã kết quả:
+
+| RC | Trạng thái |
+|---|---|
+| 0 | AUTO_OK |
+| 1 | BLOCKED |
+| 2 | ERROR |
+| 3 | PENDING |
+
+Đánh giá khả năng công cụ báo sai, bỏ sót điều kiện hoặc yêu cầu kiểm thủ công không cần thiết.
+
+Nếu phát hiện lỗi:
+
+1. Ghi nhận bằng chứng và mức ảnh hưởng.
+2. Tạo bản sao công cụ ngoài repository và evidence cũ.
+3. Sửa trên bản sao mới nếu có đủ căn cứ.
+4. Chạy regression test phù hợp.
+5. Báo cáo diff, checksum và đề xuất phiên bản sử dụng.
+
+Không thay đổi công cụ đã duyệt nếu chưa phát hiện vấn đề thực tế.
+
+### A4 — Kiểm chứng khả năng tương thích với tag final
+
+Sử dụng clone độc lập đã được xác minh trong Phase 5.26.
+
+- Chạy kiểm tra tương thích tĩnh trên đúng SHA `final`.
+- Kiểm tra khả năng đọc bảy phần HARNESS.
+- Đối chiếu 11 lệnh gate với workflow.
+- Kiểm tra khả năng nhận diện các khối Bash nhiều dòng, đặc biệt gate 8–10.
+- Kiểm tra khả năng nhận diện các mục nhật ký mới.
+- Kiểm tra khả năng đọc báo cáo tự chấm và tên ZIP.
+- Kiểm tra checksum mẫu cấu hình và lockfile.
+- Kiểm tra logic xác minh tag và lịch sử Git.
+
+Chỉ bổ sung các ca kiểm thử có mục tiêu rõ ràng, chẳng hạn:
+
+- Gate 5 chạy đúng nhưng log sử dụng định dạng khác mẫu.
+- Gate 8 thành công nhưng không có output.
+- Gate 8–10 sử dụng khối Bash nhiều dòng.
+- Log có lần chạy lỗi và lần chạy lại thành công.
+- SHA trong log khác SHA tag.
+- Log thiếu mã thoát.
+- Log có output lỗi dù RC 0.
+- Log tự do cần đối chiếu thủ công.
+- Tên ZIP hoặc điểm tự chấm không khớp.
+
+Dữ liệu kiểm thử phải được đánh dấu mô phỏng và lưu riêng.
+
+Không sử dụng dữ liệu mô phỏng làm bằng chứng nghiệm thu thật.
+
+Không chạy lại toàn bộ 85 ca nếu công cụ không thay đổi và không có căn cứ cần hồi quy toàn bộ.
+
+### A5 — Tạo manifest chuẩn từ SHA final
+
+Tạo bộ manifest ngoài repository dựa trên 331 tệp tracked của commit chính thức.
+
+Các trường cần thiết:
+
+| Trường | Nội dung |
+|---|---|
+| Path | Đường dẫn tương đối |
+| Git mode | Quyền và kiểu tệp |
+| Git blob OID | Object ID trong Git |
+| Size | Dung lượng byte |
+| SHA-256 | Checksum nội dung |
+| Category | Nhóm tệp |
+| Comparison | Quy tắc đối chiếu |
+
+Xuất tối thiểu:
+
+```text
+tracked-files.tsv
+tracked-files.json
+critical-files.sha256
+git-baseline.json
+packaging-policy.md
+```
+
+Phân nhóm:
+
+- Source frontend và backend.
+- Workflow, formatter, ESLint và cấu hình test.
+- Tài liệu, hồ sơ AI và báo cáo.
+- Lockfile, database schema và seed.
+- Asset và ảnh CI.
+- Tệp cấu hình mẫu.
+- Artifact phát sinh tại P5-17.
+- Tệp cấm đóng gói.
+
+Kiểm tra riêng:
+
+- Khác biệt LF và CRLF.
+- Tên tệp phân biệt hoa thường.
+- Unicode và khả năng giải nén trên Windows/Linux.
+- Symlink, executable bit và đường dẫn bất thường.
+- Tệp ẩn và `.git`.
+- Trường hợp ZIP thiếu tệp tracked hoặc chứa tệp ngoài dự kiến.
+
+Không yêu cầu checksum toàn bộ `.git` giống clone của TV1 vì metadata giữa các clone có thể khác nhau. Đối chiếu `.git` thông qua tính toàn vẹn, lịch sử, commit và tag.
+
+Phân biệt rõ hai artifact đang chờ Kiệt:
+
+```text
+client/dist/
+checks/gates-final.txt
+```
+
+Hai artifact này chưa có trong cây Git chính thức là phù hợp với giai đoạn hiện tại.
+
+### A6 — Hoàn thiện ma trận nghiệm thu 11 gate
+
+Sử dụng HARNESS tại SHA `final` và bảng đối chiếu Phase 5.26.
+
+Tạo ma trận gồm:
+
+- Số gate.
+- Tên gate.
+- Lệnh chính xác hoặc phạm vi khối Bash.
+- Thư mục chạy.
+- Điều kiện môi trường.
+- Dòng HARNESS tại SHA chính thức.
+- Dòng workflow tương ứng.
+- Bằng chứng cần thấy.
+- RC thực tế.
+- Vị trí output trong log.
+- Kết luận của TV1.
+
+Kiểm tra điều kiện riêng của các gate:
+
+- Formatter và ESLint không tự sửa source.
+- HTTP test sử dụng đúng DB thử nghiệm.
+- Kết quả S2 mặc định.
+- Client production build mới.
+- Contract validation.
+- Repository hygiene.
+- Các gate mock PA3 và business rules.
+
+Giữ trống RC, output và kết luận của lượt chạy thật.
+
+Không lấy kết quả CI hoặc diễn tập cũ để điền thay log của Kiệt.
+
+### A7 — Đồng bộ hồ sơ P5-17, P5-18 và P5-19
+
+Tạo bộ hồ sơ hiện hành mới ngoài repository trên nền Phase 5.23 và 5.26.
+
+#### P5-17 — Kiệt bàn giao cho Hưng
+
+Chuẩn bị:
+
+- Phiếu tiếp nhận ZIP.
+- Phiếu xác nhận SHA.
+- Checklist kiểm Git và manifest.
+- Checklist kiểm 11 gate.
+- Checklist build, smoke test và ảnh CI.
+- Phiếu kiểm dữ liệu nhạy cảm.
+- Mẫu kết luận nghiệm thu.
+
+#### P5-18 — Hưng bàn giao cho Nhựt
+
+Chuẩn bị:
+
+- Phiếu chuyển ZIP đã được TV1 kiểm.
+- Mẫu đối chiếu SHA-256 trước giải nén.
+- Checklist HEAD, tag, manifest và khả năng chạy.
+- Mẫu kết luận kiểm chứng độc lập.
+- Quy trình xử lý khi Nhựt phát hiện sai lệch.
+
+#### P5-19 — Hưng nộp Classroom
+
+Chuẩn bị:
+
+- Checklist trước khi nộp.
+- Phiếu xác nhận tên ZIP và tổng điểm.
+- Phiếu xác nhận tài khoản trường.
+- Mẫu ghi nhận thời gian nộp.
+- Mẫu lưu bằng chứng Classroom.
+- Checklist kiểm tra sau nộp.
+- Quy trình nộp lại khi có vấn đề.
+
+Đồng bộ các thông tin đã xác minh:
+
+- Tag `final` đã công bố.
+- SHA và Git tree chính thức.
+- CI main và CI tag.
+- PR #90 và #91 đã merge.
+- P5-16 hoàn thành.
+- SELF-ASSESSMENT 93/100.
+
+Loại bỏ tham chiếu lỗi thời khỏi phần hướng dẫn hiện hành. Giữ nguyên tham chiếu lịch sử khi cần truy nguyên.
+
+### A8 — Chuẩn bị quy trình xử lý sự cố nghiệm thu
+
+Lập bảng quyết định cho các tình huống sau:
+
+| Tình huống | Hướng xử lý dự kiến |
+|---|---|
+| SHA-256 ZIP không khớp | Dừng, xác minh lại tệp |
+| HEAD khác `final` | Chặn nghiệm thu |
+| Tag bị thiếu hoặc sai SHA | Chặn nghiệm thu |
+| ZIP thiếu `.git` | Yêu cầu đóng gói lại |
+| Thiếu tracked files | Đối chiếu manifest và xử lý |
+| ZIP chứa dependency hoặc dữ liệu riêng tư | Chặn bàn giao |
+| Build thiếu hoặc không đúng phiên bản | Yêu cầu dựng lại |
+| Log thiếu gate | Yêu cầu bổ sung lượt chạy thật |
+| Gate lỗi | Đối chiếu nguyên nhân và rubric |
+| Công cụ trả PENDING | Kiểm thủ công từng mục |
+| Điểm 93 không còn đủ căn cứ | Trình nhóm quyết định |
+| Cần sửa source sau tag | Dừng, trình duyệt quy trình release mới |
+| ZIP thay đổi sau khi TV1 kiểm | Nghiệm thu lại gói mới |
+| Nhựt phát hiện lỗi tại P5-18 | Quay lại bước phù hợp |
+| Classroom nộp nhầm tệp | Giữ bằng chứng và xử lý nộp lại |
+
+Mỗi tình huống phải ghi:
+
+- Điều kiện phát hiện.
+- Mức độ ảnh hưởng.
+- Người phụ trách.
+- Bằng chứng cần giữ.
+- Điều kiện được phép tiếp tục.
+
+Không tự thực hiện thao tác khắc phục có ảnh hưởng đến tag hoặc bản nộp.
+
+### A9 — Rà soát nhật ký bổ sung TV1
+
+- Đọc bản nháp nhật ký sau mục 104 được tạo tại Phase 5.26.
+- Bảo toàn 14 khối nguồn hiện có.
+- Chuẩn bị phần bổ sung cho Phase 5.27.
+- Ghi đúng phạm vi công cụ, manifest và hồ sơ đã kiểm.
+- Phân biệt kết quả mô phỏng với nghiệm thu thật.
+- Xác minh nguồn prompt, quyết định của Hưng và SHA-256 từng khối mới.
+
+Chỉ lưu ngoài repository.
+
+Không tự cấp số nhật ký, không chỉnh sửa AI-LOG hoặc brief đã nằm trong tag `final`.
+
+### A10 — Kiểm chứng và tổng hợp
+
+- Xác minh checksum các đầu vào và đầu ra.
+- Kiểm tra liên kết nội bộ, anchor, đường dẫn và Markdown.
+- Kiểm tra khả năng sử dụng các lệnh nghiệm thu dự kiến.
+- Kiểm tra tính nhất quán của SHA, Git tree, số tệp và tên ZIP.
+- Đối chiếu kết luận của ba subAgent.
+- Kiểm tra không có kết quả nghiệm thu giả định.
+- Xác minh repository chính, clone phát hành, clone độc lập và evidence cũ được bảo toàn.
+- Kiểm tra lại tag remote trước khi kết luận.
+
+Chuẩn bị sẵn hướng dẫn tiếp nhận ZIP cho Phase 5.28, bao gồm các thông tin cần Kiệt cung cấp khi bàn giao.
+
+## 5. Constraints
+
+- Chỉ tạo hồ sơ, manifest, công cụ kiểm thử và evidence mới ngoài repository.
+- Không sửa source, test, workflow hoặc tài liệu trong repository.
+- Không stage, commit, push, mở PR, approve hoặc merge.
+- **Không tạo, xóa, di chuyển hoặc push lại tag `final`.**
+- Không ghi đè evidence hoặc bản nháp cũ.
+- Không chỉnh sửa trực tiếp công cụ Phase 5.17 đã được kiểm chứng.
+- Không tạo ZIP nộp thay Kiệt.
+- Không build hoặc chạy thay 11 gate của Kiệt.
+- Không cài dependency vào clone phát hành và clone độc lập.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không chạy migration hoặc thao tác với DB thật.
+- Không gửi tin nhắn hoặc truy cập Classroom để nộp bài.
+- Không tự cấp số AI-LOG.
+- Không thay đổi điểm 93/100.
+- Không tuyên bố hoàn thành P5-17, P5-18 hoặc P5-19.
+
+Nếu cần phân tích logic mã nguồn GradStudio, sử dụng SpannerCG local theo quy trình đã bàn giao. Không sử dụng graph SHA cũ để kết luận về SHA `final` khi source liên quan đã thay đổi.
+
+Không bắt buộc SpannerCG cho công việc thuần Git, kiểm manifest hoặc rà tài liệu.
+
+Giữ nguyên các giới hạn:
+
+- P5-14 **CONDITIONAL PASS**.
+- Linux Node 22 và PostgreSQL 17 là môi trường chuẩn.
+- Windows Node 24 mặc định còn S2 timeout, 42/43.
+- Máy Kiệt chưa ngắt hoàn toàn mạng ngoài khi diễn tập.
+- Gates 24/25 còn chờ log thực tế từ `final`.
+
+## 6. Acceptance Criteria
+
+| Tiêu chí | Điều kiện nghiệm thu |
+|---|---|
+| Tag `final` | Đúng SHA đã công bố |
+| Git tree | Khớp Phase 5.26 |
+| Manifest | Đủ 331/331 tracked files |
+| Công cụ ZIP | Đã kiểm tương thích với SHA chính thức |
+| Regression | Các ca cần thiết đạt kỳ vọng hoặc có báo cáo lỗi |
+| HARNESS | Đối chiếu đủ 7 phần |
+| Ma trận gate | Đủ 11/11 |
+| P5-17 | Sẵn sàng tiếp nhận ZIP |
+| P5-18 | Có phiếu bàn giao độc lập |
+| P5-19 | Có checklist và mẫu biên nhận |
+| SELF-ASSESSMENT | 93/100 và tên ZIP nhất quán |
+| Nhật ký ngoài repo | Có nguồn, chưa cấp số |
+| Dữ liệu mô phỏng | Phân biệt rõ với bằng chứng thật |
+| Evidence | SHA256SUMS hợp lệ |
+| Repository và tag | Nguyên trạng |
+
+Kết luận theo một trong ba trạng thái:
+
+- **READY TO RECEIVE ZIP** — TV1 sẵn sàng tiếp nhận gói của Kiệt.
+- **CONDITIONAL** — Còn giới hạn cần xử lý hoặc đối chiếu thủ công.
+- **BLOCKED** — Có lỗi ngăn nghiệm thu đáng tin cậy.
+
+Không đồng nhất READY TO RECEIVE ZIP với việc ZIP đã đạt yêu cầu.
+
+## 7. Output
+
+Lưu toàn bộ kết quả tại thư mục mới:
+
+```text
+PA5/P5-17/evidence/phase-5.27-&lt;unique&gt;/
+├── README.md
+├── executive-summary.md
+├── baseline-verification.md
+├── tool-compatibility.md
+├── regression-results.md
+├── packaging-policy.md
+├── findings.md
+├── incident-handling.md
+├── phase-5.28-readiness.md
+├── manifest/
+│   ├── tracked-files.tsv
+│   ├── tracked-files.json
+│   ├── critical-files.sha256
+│   └── git-baseline.json
+├── P5-17/
+│   ├── intake-form.md
+│   ├── gates-matrix.md
+│   ├── git-verification.md
+│   ├── build-checklist.md
+│   ├── privacy-checklist.md
+│   └── acceptance-report.md
+├── P5-18/
+│   ├── handover.md
+│   ├── independent-review.md
+│   └── decision.md
+├── P5-19/
+│   ├── submission-checklist.md
+│   ├── receipt.md
+│   └── resubmission.md
+├── journal-draft/
+├── messages/
+│   ├── kiet.md
+│   └── nhut.md
+├── agents/
+├── scripts/
+├── evidence/
+├── verification.txt
+└── SHA256SUMS
+```
+
+Nếu cần lưu phiên bản công cụ đã sửa, tạo thư mục riêng `tool-candidate/` cùng diff, lý do sửa và kết quả kiểm thử.
+
+Báo cáo cuối bằng tiếng Việt:
+
+1. Trạng thái SHA và tag `final`.
+2. Kết quả kiểm chứng công cụ ZIP.
+3. Kết quả regression test.
+4. Manifest và phạm vi đóng gói.
+5. Các phát hiện theo mức P0–P3.
+6. Hồ sơ nghiệm thu P5-17, P5-18 và P5-19.
+7. Khả năng giữ mức 93/100.
+8. Những thông tin còn cần Kiệt cung cấp.
+9. Kết luận sẵn sàng tiếp nhận ZIP.
+10. Đề xuất bước tiếp theo.
+
+**DỪNG trước khi tiếp nhận và nghiệm thu ZIP thật, gửi tin nhắn hoặc thực hiện bất kỳ thao tác nào trên repository và tag.**</code></pre>
+
+<a id="tv1-supp-b18"></a>
+
+### B18 · 25/12/2026 01:33:26 · Hưng
+
+<pre><code>Duyệt triển khai Phase 5.27 theo prompt trên nhé.
+</code></pre>
+
+<a id="tv1-supp-b19"></a>
+
+### B19 · 25/12/2026 01:50:39 · Hưng
+
+<pre><code>Tôi duyệt hồ sơ Phase 5.27 và bản sửa tool-candidate để sử dụng cho nghiệm thu ZIP Phase 5.28 nhé.
+</code></pre>
+
+<a id="tv1-supp-b20"></a>
+
+### B20 · 25/12/2026 01:55:17 · Hưng
+
+<pre><code>Bạn hãy gợi ý prompt triển khai Phase 5.28 nghiệm thu ZIP chính thức P5-17 sau khi Kiệt bàn giao nhé.
+</code></pre>
+
+<a id="tv1-supp-b21"></a>
+
+### B21 · 25/12/2026 01:56:52 · Codex · khung 5.28
+
+<pre><code># Prompt Phase 5.28 — Nghiệm thu ZIP chính thức P5-17
+
+## 1. Role
+
+Đóng vai Senior Software Engineer, Release Engineer, Code Quality Reviewer và Submission Auditor, hỗ trợ TV1 Lê Quốc Hưng nghiệm thu gói nộp GradStudio PA#5 do TV2 Kiệt bàn giao.
+
+Ưu tiên tính toàn vẹn của gói nộp, khả năng tái lập, độ tin cậy của bằng chứng, bảo mật dữ liệu và tuân thủ rubric.
+
+Giao tiếp bằng tiếng Việt, ngắn gọn, tập trung vào kết quả, rủi ro và quyết định cần Hưng phê duyệt.
+
+## 2. Context
+
+- Workspace: `~/Documents/User/hc tap/hk1-3/Web/`
+- Repository: `PA5/GradStudio/`
+- GitHub: `LqHung06/GradStudio`
+- Hạn chính thức: 22h ngày 30/12/2026.
+- Mục tiêu nội bộ: 25/12/2026.
+
+### Trạng thái đã xác minh
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Phase 5.25 — Kiểm toán SHA | Hoàn thành |
+| Phase 5.26 — Công bố tag | PUBLISHED AND VERIFIED |
+| Phase 5.27 — Chuẩn bị nghiệm thu | READY TO RECEIVE ZIP |
+| Tag `final` | Đã công bố |
+| CI main | 7/7 |
+| CI final | 7/7 |
+| Git history | 722 commit |
+| Tracked files | 331 tệp |
+| Manifest trọng yếu | 33 checksum |
+| HARNESS | 7 phần |
+| Verification gates | 11 gate |
+| SELF-ASSESSMENT | 93/100 |
+| Công cụ nghiệm thu | `tool-candidate` đã duyệt |
+
+### SHA chính thức
+
+```text
+d9eda90dca8fca507e860338b4a534565a3b6572
+```
+
+### Git tree chính thức
+
+```text
+ed6fa061e4f0a79022f82fd5e39e3358fb27b8f1
+```
+
+### Tên ZIP dự kiến
+
+```text
+24120184-24120211-24120354_93.zip
+```
+
+### SHA-256 công cụ `audit_zip.py` đã duyệt
+
+```text
+b0f97d5a774b87aaa2a3182b01f2ef9652115b6aa87e2afc9830d9dbc927faa8
+```
+
+### Phân công
+
+- TV1 Hưng — Nghiệm thu ZIP, quyết định chuyển P5-18 và nộp Classroom.
+- TV2 Kiệt — Chạy 11 gate, build, đóng gói và cung cấp bằng chứng.
+- TV3 Nhựt — Kiểm chứng độc lập gói đã được TV1 nghiệm thu.
+
+### Thông tin Kiệt bàn giao
+
+```text
+Đường dẫn ZIP:
+[Hưng cung cấp]
+
+Dung lượng theo byte:
+[Kiệt cung cấp]
+
+SHA-256 ZIP:
+[Kiệt cung cấp]
+
+Thông tin môi trường và bằng chứng bổ sung:
+[Kiệt cung cấp nếu có]
+```
+
+Không tự điền giá trị còn thiếu bằng dữ liệu suy đoán.
+
+### Nguồn bắt buộc đọc
+
+```text
+PA5/PA5-rubric-harness-and-ai-dossier.pdf
+PA5/ke-hoach-PA5/TV1-nen-tang-gates-ci.md
+PA5/lo-trinh-PA5.html
+
+PA5/P5-16/evidence/phase-5.25-vLUn4d/
+PA5/P5-16/evidence/phase-5.26-publication-zMUejn/
+PA5/P5-16/independent-5.26-HLwqCS/GradStudio/
+
+PA5/P5-17/TV1-approval-5.27.md
+PA5/P5-17/evidence/phase-5.27-5vcYkD/
+PA5/P5-17/evidence/phase-5.27-5vcYkD/tool-candidate/
+PA5/P5-17/evidence/phase-5.27-5vcYkD/manifest/
+PA5/P5-17/evidence/phase-5.27-5vcYkD/P5-17/
+PA5/P5-17/evidence/phase-5.27-5vcYkD/P5-18/
+PA5/P5-17/evidence/phase-5.27-5vcYkD/phase-5.28-readiness.md
+PA5/P5-17/evidence/phase-5.27-5vcYkD/incident-handling.md
+```
+
+Đọc thêm AGENTS, HARNESS, AI-LOG, brief, SELF_ASSESSMENT_REPORT và workflow trên clone độc lập tại SHA `final`.
+
+Ưu tiên rubric hiện hành, SHA phát hành chính thức và quyết định phê duyệt công cụ Phase 5.27.
+
+## 3. Objective
+
+Nghiệm thu độc lập ZIP Kiệt bàn giao, xác định:
+
+- Gói có đúng phiên bản phát hành hay không.
+- Nội dung có đầy đủ và khớp manifest hay không.
+- Lịch sử Git và tag có hợp lệ hay không.
+- Bằng chứng chạy 11 gate có đáng tin cậy hay không.
+- Build có sẵn sàng phục vụ chấm bài hay không.
+- Gói có chứa dữ liệu không được phép hoặc thông tin nhạy cảm hay không.
+- Mức tự chấm 93/100 còn đủ căn cứ hay không.
+- Gói có đủ điều kiện trình Hưng duyệt chuyển sang P5-18 hay không.
+
+Không tự thay đổi ZIP, repository, tag hoặc điểm tự chấm.
+
+## 4. Tasks
+
+### A1 — Tiếp nhận và xác minh đầu vào
+
+Tạo thư mục evidence mới ngoài repository.
+
+Ghi nhận:
+
+- Người bàn giao.
+- Thời gian nhận.
+- Đường dẫn ZIP.
+- Tên tệp.
+- Dung lượng do Kiệt cung cấp.
+- SHA-256 do Kiệt cung cấp.
+- Thông tin môi trường.
+- Các bằng chứng bổ sung.
+
+Kiểm tra ZIP là tệp thông thường, không phải symlink.
+
+Trước khi phân tích nội dung:
+
+1. Xác minh tên ZIP.
+2. Tính độc lập dung lượng byte.
+3. Tính độc lập SHA-256.
+4. So sánh với thông tin Kiệt cung cấp.
+5. Xác minh nguồn bàn giao.
+
+Không sử dụng checksum vừa tự tính để thay checksum tham chiếu của Kiệt.
+
+Nếu thiếu checksum, thiếu dung lượng hoặc có sai lệch, giữ trạng thái HOLD và yêu cầu bổ sung trước khi tiếp tục phân tích ZIP.
+
+### A2 — Xác minh baseline và công cụ nghiệm thu
+
+- Kiểm tra tag `final` trên GitHub.
+- Xác minh SHA commit và Git tree chính thức.
+- Kiểm tra CI trên đúng tag.
+- Kiểm tra tính toàn vẹn clone độc lập Phase 5.26.
+- Xác minh 101 checksum Phase 5.27.
+- Đọc quyết định phê duyệt `TV1-approval-5.27.md`.
+- Xác minh checksum `tool-candidate`.
+- Xác minh manifest 331 tệp và 33 tệp trọng yếu.
+- Kiểm tra môi trường Python, Git và dung lượng lưu trữ tạm.
+
+Sử dụng:
+
+```text
+TOOL_VARIANT=candidate
+```
+
+Không tự chuyển về công cụ Phase 5.17.
+
+Nếu main đã thay đổi sau release, tiếp tục lấy tag `final` làm chuẩn nghiệm thu.
+
+Nếu tag thay đổi hoặc không khớp SHA chính thức, dừng và báo cáo INCIDENT.
+
+### A3 — Kiểm tra ZIP tự động
+
+Sử dụng nguyên bản quy trình trong `phase-5.28-readiness.md` với công cụ đã duyệt.
+
+Thực thi ở chế độ:
+
+```text
+--mode final
+--sha d9eda90dca8fca507e860338b4a534565a3b6572
+--sha256 &lt;SHA256_KIET&gt;
+```
+
+Lưu đầy đủ:
+
+- Phiên bản công cụ.
+- SHA-256 công cụ.
+- Lệnh thực thi.
+- Thời gian bắt đầu và kết thúc.
+- stdout, stderr đã che dữ liệu riêng tư.
+- Mã thoát.
+- `audit.json`.
+- `audit.md`.
+
+Diễn giải kết quả:
+
+| RC | Trạng thái | Hành động |
+|---|---|---|
+| 0 | AUTO_OK | Tiếp tục kiểm thủ công |
+| 1 | BLOCKED | Dừng tại lỗi chặn và điều tra |
+| 2 | ERROR | Xác minh công cụ, môi trường và đầu vào |
+| 3 | PENDING | Đối chiếu thủ công từng cảnh báo |
+
+Không coi RC 0 là quyết định nghiệm thu cuối cùng.
+
+Nếu công cụ báo lỗi, xác định nguyên nhân thuộc ZIP, môi trường, giới hạn công cụ hay bằng chứng chưa đầy đủ.
+
+Không sửa dữ liệu đầu vào để làm công cụ trả về RC 0.
+
+### A4 — Phân công ba subAgent kiểm toán độc lập
+
+Chỉ bắt đầu khi đã xác minh checksum và cấu trúc ZIP đủ an toàn để tiếp tục.
+
+Cho phép sử dụng tối đa ba subAgent.
+
+| Agent | Phạm vi |
+|---|---|
+| Agent 1 | Git integrity, tag, manifest và cấu trúc ZIP |
+| Agent 2 | Log 11 gate, HARNESS, workflow, build và khả năng tái lập |
+| Agent 3 | Rubric, hồ sơ AI, SELF-ASSESSMENT, dữ liệu nhạy cảm và yêu cầu nộp |
+
+Mỗi agent:
+
+- Sử dụng cùng SHA Git và SHA-256 ZIP.
+- Chỉ đọc dữ liệu trong phạm vi đã xác minh an toàn.
+- Không tự giải nén toàn bộ ZIP trước khi hoàn tất kiểm tra cấu trúc.
+- Không chạy mã, hook hoặc script lấy từ ZIP.
+- Không sửa ZIP hoặc repository.
+- Lưu bằng chứng và kết luận riêng.
+- Phân biệt kết quả kiểm chứng với suy luận.
+
+Agent chính đối chiếu các báo cáo và xử lý mọi kết luận mâu thuẫn.
+
+### A5 — Kiểm toán cấu trúc ZIP và Git integrity
+
+Kiểm tra cấu trúc gói:
+
+- Một thư mục gốc repository.
+- Có `.git` đầy đủ.
+- Có frontend, backend và build.
+- Có các tệp ẩn bắt buộc.
+- Không có thư mục repository lồng ngoài dự kiến.
+- Không có đường dẫn bất hợp lệ, symlink nguy hiểm hoặc thành viên ZIP trùng tên.
+- Không có tệp vượt giới hạn khiến công cụ không thể kiểm chứng an toàn.
+- Kiểm tra CRC và tính toàn vẹn dữ liệu.
+
+Đối chiếu Git:
+
+- HEAD trong gói.
+- Tag `final` trong gói.
+- Commit đích của tag.
+- Git tree.
+- Lịch sử 722 commit tính từ HEAD chính thức.
+- Git object integrity.
+- Tình trạng shallow clone.
+- Git alternates và các phụ thuộc object bên ngoài.
+- Những commit HARNESS tham chiếu.
+- Lịch sử AGENTS, AI-LOG, gates và workflow.
+
+Thực hiện Git integrity thông qua môi trường kiểm chứng cô lập và cấu hình tin cậy. Không chạy Git với cấu hình hoặc hook chưa được kiểm tra từ gói.
+
+Không yêu cầu toàn bộ thư mục `.git` trùng checksum với clone TV1.
+
+### A6 — Đối chiếu manifest và phạm vi đóng gói
+
+Sử dụng manifest Phase 5.27 làm chuẩn.
+
+Kiểm tra từng tệp tracked theo:
+
+- Path.
+- Git mode.
+- Git blob OID.
+- Dung lượng.
+- SHA-256.
+- LF/CRLF.
+
+Lập bảng tổng hợp:
+
+| Phân loại | Số lượng |
+|---|---:|
+| Tracked files dự kiến | 331 |
+| Khớp hoàn toàn | |
+| Thiếu | |
+| Khác nội dung | |
+| Chỉ khác EOL | |
+| Artifact được phép | |
+| Tệp ngoài dự kiến | |
+| Tệp cấm | |
+
+Kiểm riêng 33 checksum trọng yếu.
+
+Đối chiếu các artifact phát sinh sau tag:
+
+```text
+client/dist/
+checks/gates-final.txt
+```
+
+Kiểm tra `checks/ci-runs.png` có đúng bằng chứng CI nhiều mốc, gồm lượt thất bại và lượt sửa thành công theo rubric.
+
+Đánh giá các khác biệt metadata và tính tương thích Windows/Linux.
+
+Không tự sửa hoặc bỏ qua sai lệch chưa được giải thích.
+
+### A7 — Nghiệm thu log 11 gate thực tế
+
+Đây là phần trọng tâm của Phase 5.28.
+
+Đọc nguyên bản log đã được Kiệt che thông tin nhạy cảm:
+
+```text
+checks/gates-final.txt
+```
+
+Đối chiếu với:
+
+- HARNESS tại SHA `final`.
+- Workflow GitHub Actions.
+- Ma trận Phase 5.27.
+- Kết quả CI main và CI tag.
+- Thông tin môi trường do Kiệt cung cấp.
+
+Kiểm đủ 11 gate:
+
+| Gate | Nội dung |
+|---:|---|
+| 1 | Formatter server |
+| 2 | Formatter client |
+| 3 | ESLint server |
+| 4 | ESLint client |
+| 5 | Express HTTP tests |
+| 6 | Client production build |
+| 7 | API contract validation |
+| 8 | Repository hygiene |
+| 9 | PA3 syntax và seed JSON |
+| 10 | PA3 HTTP compatibility |
+| 11 | PA3 business rules |
+
+Mỗi gate phải được đối chiếu:
+
+- Lệnh thực tế.
+- Thư mục chạy.
+- SHA Git.
+- Điều kiện môi trường.
+- Output.
+- Mã thoát.
+- Vị trí dòng trong log.
+- Các lần chạy lỗi và chạy lại.
+- Bằng chứng tương ứng trong HARNESS.
+- Kết luận của TV1.
+
+Đặc biệt kiểm tra:
+
+#### Gate 5 — Express HTTP
+
+- Linux Node 22, PostgreSQL 17.
+- Đúng DB thử nghiệm `gs_test`.
+- Tách biệt DB demo.
+- Kết quả lệnh mặc định.
+- Số test thành công, thất bại, skip và todo.
+- Kết quả S2.
+- Bằng chứng ngắt mạng ngoài sau khi cài dependency.
+- Không dùng kết quả giảm concurrency để thay thế lượt mặc định.
+
+#### Gate 6 — Build
+
+- Build được tạo từ đúng SHA.
+- Có output build thực tế.
+- Có index và asset cần thiết.
+- Không sử dụng build cũ từ phiên bản trước.
+
+#### Gate 8–10 — Khối Bash nhiều dòng
+
+- Đối chiếu đầy đủ nội dung lệnh.
+- Kiểm tra mã thoát của toàn bộ khối.
+- Kiểm tra điều kiện dừng khi lỗi.
+- Gate 8 có thể thành công mà không sinh output.
+- Gate 10 sử dụng đúng snapshot PA3 và dọn tiến trình mock.
+
+#### Kiểm tra mâu thuẫn log
+
+Rà thủ công sáu dạng lỗi được phát hiện tại Phase 5.27, kể cả khi công cụ trả RC 0:
+
+- `npm error code ELIFECYCLE`.
+- `npm ERR! code ENOENT`.
+- `npm error code 1`.
+- `RC=1` trong output.
+- Exit code khác 0.
+- Lượt chạy lỗi bị che bởi kết quả thành công sau đó.
+
+Phân biệt dòng báo lỗi thực tế với ví dụ, tên test hoặc dữ liệu mô tả.
+
+Không suy ra gate đạt chỉ vì cuối khối có `RC=0`.
+
+Nếu log sử dụng định dạng tự do, kiểm thủ công đầy đủ theo rubric. Không bắt Kiệt sửa log thật chỉ để tương thích định dạng nội bộ.
+
+### A8 — Kiểm tra build và khả năng tái lập
+
+Kiểm tra bằng chứng Kiệt cung cấp:
+
+- Clone sạch từ tag.
+- Phiên bản Node, npm và PostgreSQL.
+- Lockfile.
+- Cài dependency phía server và client.
+- Môi trường sau khi ngắt mạng ngoài.
+- Schema và seed.
+- Bằng chứng kiểm tra DB tạm.
+- Build frontend.
+- Backend và cấu hình cần thiết.
+- Smoke test, proxy, đăng nhập và các chức năng liên quan nếu có bằng chứng.
+- Mailpit và các tích hợp sandbox.
+- Khả năng thực hiện theo hướng dẫn HARNESS.
+
+Kiểm tra tĩnh build:
+
+- `client/dist/index.html`.
+- Các asset JS, CSS được tham chiếu.
+- Tệp bị thiếu hoặc rỗng.
+- Đường dẫn asset không hợp lệ.
+- Cấu hình không phù hợp với môi trường chấm.
+
+Phân biệt bằng chứng thực tế của Kiệt với kiểm chứng độc lập phải thực hiện tại P5-18.
+
+Không tự thực thi ứng dụng, seed, migration hoặc script từ ZIP.
+
+### A9 — Kiểm toán bảo mật và dữ liệu riêng tư
+
+Kiểm tra theo phạm vi được phép:
+
+- Có `.env.example` đúng cấu trúc.
+- Không có `.env` thật hoặc `marking.env`.
+- Không có `node_modules`.
+- Không có credential, private key hoặc tệp cấu hình xác thực.
+- Không có dump DB, upload cá nhân, cache hoặc archive lồng ngoài dự kiến.
+- Không có thông tin xác thực trong Git metadata, log hoặc build.
+- Không có dữ liệu riêng tư ngoài phạm vi cần thiết.
+- Không có hook thực thi ngoài dự kiến.
+
+Đối chiếu các cảnh báo đã biết từ Phase 5.27:
+
+- HARNESS có hai vị trí khớp mẫu cần kiểm.
+- `brief.md` có năm vị trí.
+- Workflow có một vị trí.
+- Các đường dẫn cá nhân đã được ghi nhận trong lịch sử.
+
+Không mặc định những cảnh báo này là bí mật thật hoặc tự động bỏ qua chúng.
+
+Nếu phát hiện tệp bí mật, dừng trước khi mở nội dung tệp đó. Chỉ ghi nhận loại cảnh báo và vị trí đã che.
+
+Không sao chép giá trị bí mật vào báo cáo hoặc công cụ bên ngoài.
+
+### A10 — Đối chiếu rubric và mức tự chấm 93/100
+
+Đánh giá lại sáu tiêu chí dựa trên bằng chứng thực tế trong ZIP.
+
+| Tiêu chí | Điểm nhóm chốt |
+|---|---:|
+| Rules | 14/15 |
+| Gates | 24/25 |
+| Self-review | 24/25 |
+| AI-LOG | 18/20 |
+| Human gates | 9/10 |
+| Lịch sử commit | 4/5 |
+| **Tổng** | **93/100** |
+
+Kiểm tra:
+
+- SELF_ASSESSMENT_REPORT đủ sáu dòng.
+- Tổng điểm chính xác.
+- Tên ZIP khớp tổng điểm và MSSV theo thứ tự tăng dần.
+- Các dẫn chứng tồn tại trong gói hoặc lịch sử Git.
+- HARNESS đủ bảy phần.
+- AI-LOG và brief khớp tag.
+- Mục 103 đủ 64 khối.
+- Mục 104 đủ 53 khối.
+- Bằng chứng Human gates và quyền phê duyệt.
+- Khả năng giảng viên checkout `final` để đối chiếu.
+
+Đặc biệt đưa ra kết luận riêng cho Gates 24/25:
+
+- **SUPPORTED** — Có đủ bằng chứng hỗ trợ mức điểm.
+- **PARTIALLY SUPPORTED** — Còn giới hạn hoặc thiếu bằng chứng.
+- **NOT SUPPORTED** — Có mâu thuẫn đáng kể với mức tự chấm.
+
+Nếu phát hiện gate thất bại, đối chiếu điều khoản rubric về việc giải thích lỗi trong HARNESS trước khi đánh giá ảnh hưởng.
+
+Không tự thay đổi điểm.
+
+Nếu mức 93/100 không còn đủ căn cứ, báo cáo tác động đến báo cáo, tên ZIP, SHA và quy trình release để nhóm quyết định.
+
+### A11 — Phân loại phát hiện và đối chiếu kết quả
+
+Phân loại:
+
+| Mức | Ý nghĩa |
+|---|---|
+| 🔴 P0 | Chặn nghiệm thu hoặc có rủi ro nghiêm trọng |
+| 🟠 P1 | Cần xử lý trước khi chuyển P5-18 |
+| 🟡 P2 | Cần giải trình hoặc kiểm chứng bổ sung |
+| 🔵 P3 | Khuyến nghị cải tiến |
+
+Mỗi phát hiện phải ghi:
+
+- Mã phát hiện.
+- Nguồn bằng chứng.
+- Tệp hoặc dòng liên quan.
+- Kết quả thực tế.
+- Kết quả mong đợi.
+- Ảnh hưởng rubric.
+- Thành viên phụ trách.
+- Hướng xử lý.
+- Điều kiện nghiệm thu lại.
+
+Phân biệt:
+
+1. Lỗi đóng gói có thể xử lý bằng việc dựng lại ZIP từ cùng SHA.
+2. Lỗi bằng chứng cần Kiệt bổ sung.
+3. Lỗi công cụ kiểm tra của TV1.
+4. Lỗi source hoặc tài liệu cần nhóm xem xét lại release.
+5. Giới hạn đã biết được ghi nhận từ trước.
+
+Không đánh đồng lỗi đóng gói với lỗi source.
+
+### A12 — Lập phiếu quyết định nghiệm thu
+
+Sử dụng các biểu mẫu Phase 5.27 trên bản sao mới.
+
+Hoàn thiện:
+
+- Phiếu tiếp nhận.
+- Phiếu kiểm Git.
+- Ma trận 11 gate.
+- Checklist build.
+- Checklist dữ liệu riêng tư.
+- Bảng đối chiếu manifest.
+- Phiếu kết luận nghiệm thu.
+- Báo cáo mức tự chấm.
+- Danh sách vấn đề còn tồn tại.
+
+Tính lại SHA-256 ZIP sau khi kiểm và xác minh trùng giá trị đầu vào.
+
+Nếu đủ điều kiện:
+
+- Chuẩn bị phiếu bàn giao cho Nhựt P5-18.
+- Soạn tin nhắn đề nghị Nhựt kiểm chứng độc lập.
+- Ghi rõ SHA Git, SHA-256 ZIP, dung lượng và tên tệp.
+- Chưa gửi gói hoặc tin nhắn.
+
+Nếu chưa đủ điều kiện:
+
+- Soạn tin nhắn cho Kiệt.
+- Liệt kê chính xác phần cần bổ sung hoặc đóng gói lại.
+- Ưu tiên xử lý ít thay đổi nhất nhưng bảo đảm yêu cầu rubric.
+- Chưa gửi tin nhắn.
+
+### A13 — Nhật ký bổ sung và kiểm chứng cuối
+
+- Bảo toàn 18 khối nguồn của Phase 5.27.
+- Bổ sung các yêu cầu, quyết định và kết quả triển khai Phase 5.28.
+- Ghi đúng công cụ đã dùng và những điểm cần con người đối chứng.
+- Phân biệt kết quả tự động với kết luận của TV1.
+- Kiểm SHA-256 các khối nguyên văn sau giải mã Markdown.
+- Chưa cấp số AI-LOG mới.
+
+Kiểm tra cuối:
+
+- SHA-256 ZIP trước và sau.
+- Checksum công cụ.
+- Checksum evidence.
+- Trạng thái tag remote.
+- Trạng thái repository chính và hai clone Phase 5.26.
+- Tính nhất quán giữa các báo cáo.
+- Kiểm tra liên kết, dữ liệu nhạy cảm và các trường còn để trống.
+
+## 5. Constraints
+
+### Bảo toàn bản nộp
+
+- Không sửa ZIP Kiệt bàn giao.
+- Không sửa trực tiếp dữ liệu đã giải nén.
+- Không tự đóng gói lại.
+- Không ghi đè evidence cũ.
+- Mỗi lượt nghiệm thu có thư mục riêng.
+
+### Bảo toàn Git và release
+
+- Không stage, commit, push, mở PR, approve hoặc merge.
+- Không sửa source, test, workflow hoặc hồ sơ trong repository.
+- **Không tạo, xóa, di chuyển hoặc push lại tag `final`.**
+- Không tự chọn SHA mới.
+- Không tạo GitHub Release.
+
+### An toàn kiểm tra
+
+- Không chạy mã hoặc hook lấy từ ZIP.
+- Không cài dependency từ gói.
+- Không chạy migration, seed hoặc thao tác DB thật.
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không upload ZIP hoặc source lên dịch vụ ngoài.
+- Không tự sửa công cụ `tool-candidate` đã duyệt.
+- Nếu công cụ có lỗi, báo cáo riêng và chỉ đề xuất bản sửa mới.
+
+### Phạm vi công việc
+
+- Không tự thay đổi điểm 93/100.
+- Không tự cấp số AI-LOG.
+- Không gửi tin nhắn hoặc chuyển ZIP cho thành viên khác khi chưa được duyệt.
+- Không nộp Classroom.
+- Không thực hiện thay P5-18 của Nhựt.
+- Không kết luận đạt khi thiếu bằng chứng.
+- Không tự ký nghiệm thu thay Hưng.
+
+Nếu cần phân tích lỗi liên quan đến mã nguồn GradStudio, sử dụng SpannerCG local theo quy trình đã bàn giao và kiểm tra đúng SHA trước khi kết luận.
+
+### Giới hạn cần bảo toàn
+
+- P5-14 vẫn CONDITIONAL PASS theo kết quả lịch sử.
+- Windows Node 24 mặc định còn S2 timeout, 42/43.
+- Máy Kiệt chưa ngắt hoàn toàn mạng ngoài trong lượt diễn tập trước.
+- Kết quả P5-17 phải được đánh giá riêng theo bằng chứng mới.
+
+## 6. Acceptance Criteria
+
+| Tiêu chí | Điều kiện nghiệm thu |
+|---|---|
+| Tên ZIP | Đúng MSSV và tổng điểm |
+| Dung lượng | Khớp Kiệt cung cấp |
+| SHA-256 ZIP | Khớp trước và sau kiểm |
+| Công cụ | Đúng phiên bản đã duyệt |
+| SHA Git | Khớp `d9eda90` đầy đủ |
+| Git tree | Khớp SHA phát hành |
+| Git integrity | Lịch sử và object hợp lệ |
+| Tag final | Khớp local, remote và ZIP |
+| Manifest | Đối chiếu đủ 331 tệp |
+| Critical files | Đối chiếu đủ 33 tệp |
+| HARNESS | Đủ 7 phần |
+| Gate log | Đối chiếu đủ 11 gate |
+| Build | Có đầy đủ bằng chứng phù hợp |
+| Repository hygiene | Không còn vấn đề chặn |
+| Hồ sơ AI | Khớp phiên bản phát hành |
+| SELF-ASSESSMENT | Đủ căn cứ hoặc có báo cáo sai lệch |
+| Evidence | Truy nguyên được và checksum hợp lệ |
+| P5-18 | Có phiếu bàn giao nếu đủ điều kiện |
+
+### Trạng thái kết luận
+
+- **READY FOR TV1 APPROVAL** — Đủ điều kiện trình Hưng duyệt nghiệm thu và chuyển P5-18.
+- **CONDITIONAL** — Còn điểm cần giải trình hoặc Hưng quyết định.
+- **HOLD** — Thiếu dữ liệu đầu vào hoặc bằng chứng cần thiết.
+- **BLOCKED** — Có lỗi chặn nghiệm thu.
+- **INCIDENT** — Có sai lệch nghiêm trọng về SHA, tag hoặc dữ liệu nhạy cảm.
+
+Chỉ đề xuất chuyển P5-18 khi không còn P0, P1 chưa giải quyết và các cảnh báo ảnh hưởng đến nghiệm thu đã được đối chứng đầy đủ.
+
+## 7. Output
+
+Lưu hồ sơ theo thư mục mới:
+
+```text
+PA5/P5-17/evidence/phase-5.28-&lt;unique&gt;/
+├── README.md
+├── executive-summary.md
+├── intake-form.md
+├── baseline-verification.md
+├── checksum-verification.md
+├── tool-verification.md
+├── audit/
+│   ├── audit.json
+│   └── audit.md
+├── git-verification.md
+├── manifest-comparison.tsv
+├── manifest-comparison.json
+├── gates-matrix.md
+├── build-verification.md
+├── privacy-review.md
+├── rubric-assessment.md
+├── findings.md
+├── acceptance-report.md
+├── P5-18/
+│   ├── handover.md
+│   └── independent-review.md
+├── messages/
+│   ├── kiet.md
+│   └── nhut.md
+├── journal-draft/
+├── agents/
+├── evidence/
+├── scripts/
+├── verification.txt
+└── SHA256SUMS
+```
+
+Chỉ tạo báo cáo kết quả cho các bước thực sự đã thực hiện. Những bước chưa chạy phải ghi rõ trạng thái chờ hoặc lý do bị chặn.
+
+Báo cáo cuối bằng tiếng Việt:
+
+1. Thông tin ZIP và nguồn bàn giao.
+2. SHA-256 do Kiệt cung cấp và TV1 tính độc lập.
+3. Kết quả công cụ tự động.
+4. Git integrity, tag và manifest.
+5. Kết quả chi tiết 11 gate.
+6. Kết quả build, bảo mật và hồ sơ AI.
+7. Các phát hiện P0–P3.
+8. Đánh giá mức tự chấm 93/100.
+9. Kết luận nghiệm thu.
+10. Tin nhắn dự kiến cho Kiệt hoặc Nhựt.
+11. Quyết định cần Hưng duyệt.
+
+**DỪNG trước khi ký nghiệm thu, chuyển ZIP cho Nhựt, gửi tin nhắn, thay đổi repository hoặc nộp Classroom.**</code></pre>
+
+<a id="tv1-supp-b22"></a>
+
+### B22 · 25/12/2026 18:21:09 · Hưng
+
+<pre><code>Hưng, Nhựt ơi, mình bàn giao gói P5-17 dựng từ bản sao sạch của tag final để Hưng nghiệm thu rồi chuyển Nhựt kiểm độc lập P5-18 nhé:\
+\
+Tên tệp ZIP: 24120184-24120211-24120354_93.zip\
+Dung lượng: 119.407.349 bytes (113.88 MiB, 407 tệp)\
+SHA-256 của ZIP: 3bba5c4f3adb6bd888bb82e3291646cc02492e87923e706b48d8b8bf64673dd6\
+SHA tag final / HEAD: d9eda90dca8fca507e860338b4a534565a3b6572 (khớp 40/40 ký tự ở remote, bản clone sạch và bản tự giải nén; is-shallow=false, git fsck --full RC 0)\
+checks/gates-final.txt trong gói: 864 dòng, 55.061 bytes, UTF-8 LF (0 CR, 0 bí mật/DSN/đường dẫn cá nhân), SHA-256 bbabb436718e43050d2b97e0ddd09ada52b8d5cda48e523a7dd4342c48f8ba21\
+Tóm tắt kiểm chứng P5-17 (d9eda90d)\
+Cài sạch &amp; ngắt mạng: npm --prefix server ci --ignore-scripts (RC 0, 12.65s), npm --prefix client ci (RC 0, 8.13s), lockfile chỉ khác LF/CRLF (only_crlf_diff=True). Đã tắt Wi-Fi ngắt mạng ngoài thật (registry.npmjs.org:443 &amp; github.com:443 lỗi getaddrinfo failed) trước khi chạy verify_pa5_db, toàn bộ 11 gate, build và seed x2.\
+verify_pa5_db: gs_test/gs_demo RC 0; 5 ca âm (DSN rỗng, chéo DB, cổng :1, timeout kết nối 3s 3473ms) đều RC 1, npm_calls=0.\
+11/11 gate PASS (RC 0) hoàn toàn offline:\
+G1 (3.9s), G2 (3.62s), G3 (6.0s), G4 (6.12s)\
+G5 mặc định (npm --prefix server test): RC 0 (27.9s, 43/43 PASS, 0 fail/skip/todo, S2 2594ms) · đối chứng --test-concurrency=4: RC 0 (40.06s, 43/43 PASS) · gs_demo=0 bảng trước/sau, gs_test=0 bảng &amp; 0 schema tv\*\
+G6 build (6.08s, 47 tệp trong client/dist/, 2/2 asset index.html khớp), G7 contract (0.22s), G8 hygiene (0.61s, stdout rỗng), G9 PA3 JSON (6.0s, 14 tệp), G10 HTTP PA3 2526dc5 (20.85s, cổng 3001 trống trước/sau), G11 mock rules (37.58s)\
+Đối chiếu CI trên cùng d9eda90d: push main (51636978128) &amp; push tag final (51643043154) đều 7/7 success.\
+Smoke &amp; Mailpit R9 (gs_demo): seed x2 (3.12s/2.75s, 23/23 bảng pk_exact_match=True, 316 dòng, 144/144 PNG 0 thiếu/0 rỗng/0 mồ côi). Lượt smoke đầu gõ nhầm mật khẩu demo (401) được giữ nguyên trong log; lượt chạy lại 3b (đúng linh-demo/thao-demo) và Mailpit v1.34.1 (rm-72739c89-2e1) chạy trên 127.0.0.1 sau khi bật mạng đều đạt 200 và 0 / 1 / 0 (RC 0). Đã DROP DATABASE gs_test/gs_demo, xóa uploads/DSN tạm và kiểm các cổng 3001/4173/1025/8025 trống.\
+Kiểm gói sau tự giải nén: đủ .git/, client/dist/ (47 tệp), checks/gates-final.txt, checks/ci-runs.png, AGENTS.md, HARNESS.md, AI-LOG.md, brief.md, SELF_ASSESSMENT_REPORT.md (93/100), server/.env.example (17 biến trống); 0 node_modules, 0 .env/marking.env/bí mật, .git/config không chứa token, git status chỉ có ?? checks/gates-final.txt và !! client/dist/.
+
+Và file zip đã có ở downloads bạn hãy rà soát nhé
+</code></pre>
+
+<a id="tv1-supp-b23"></a>
+
+### B23 · 25/12/2026 19:01:22 · Hưng
+
+<pre><code>Bản zip Kiệt đã đóng gói và tôi đã lưu ở download
+</code></pre>
+
+<a id="tv1-supp-b24"></a>
+
+### B24 · 26/12/2026 01:34:30 · Hưng
+
+<pre><code>Bản zip Kiệt đã đóng gói và tôi đã lưu ở download
+Nội dung Kiệt gửi:
+Hưng, Nhựt ơi, mình đã xử lý xong P1-01 và phần log G8–G10 của P1-02 và dựng lại gói P5-17 bản mới (nhớ thay bằng bản mới này vì SHA-256 đã đổi nhé):\
+\
+\- Tên tệp: 24120184-24120211-24120354_93.zip\
+\- Dung lượng: 119.405.340 bytes (113.87 MiB, 407 tệp)\
+\- SHA-256 ZIP mới: 3097d2f6c4a50e74c2098e9bc4946772480fd5986494e89a359b7532901a10dc\
+\- SHA final / HEAD: d9eda90dca8fca507e860338b4a534565a3b6572 (is-shallow=false, git fsck --full RC 0)\
+\- checks/gates-final.txt mới: 1.220 dòng, 74.979 bytes (UTF-8 LF, 0 CR, 0 bí mật/đường dẫn cá nhân), SHA-256 b994b7355f8cd3e9e1b4d30880eea5a32165fce147181ab48c00b5328758ddc6\
+\
+Chi tiết đã sửa:\
+1\. P1-01 (CRLF): Đã checkout sạch bằng core.autocrlf=false &amp; core.eol=lf; sau tự giải nén xác minh 331/331 tệp tracked khớp 100% từng byte với Git LF blob (0 tệp lệch CRLF; cả 2 lockfile trên đĩa khớp đúng Git LF SHA-256).\
+2\. P1-02 (log G8–G10 &amp; Node 24): Giữ nguyên lượt chạy offline 11/11 gate gốc (mục 0–5) và bổ sung mục 6 chứa nguyên văn 3 khối script Bash của Gate 8, 9, 10 theo HARNESS.md (#L305-L315, #L319-L329, #L333-L353) cùng kết quả chạy lại trên bản LF (đều RC 0). Phần chạy trên Windows Node v24.16.0 ghi nhận rõ giới hạn máy TV2 và đối chiếu CI Linux Node 22.24.0 trên cùng d9eda90d (51636978128 &amp; 51643043154 đều 7/7, Express 43/43).\
+3\. Giữ nguyên mã nguồn &amp; lockfile theo tag final (không đụng P1-03 false positive của TV1 và cảnh báo npm audit 2 high / 1 critical).\
+\
+Nhờ Hưng nghiệm thu lại bản v2 này rồi chuyển Nhựt kiểm độc lập P5-18 giúp mình nhé!
+</code></pre>
+
+<a id="tv1-supp-b25"></a>
+
+### B25 · 26/12/2026 01:40:07 · Hưng
+
+<pre><code>Bạn xử lý luôn nhé và đóng gói thành bản hoàn chỉnh
+</code></pre>
+
+<a id="tv1-supp-b26"></a>
+
+### B26 · 26/12/2026 01:49:36 · Hưng · duyệt v3 và P1-03
+
+<pre><code>Tôi duyệt bản v3 và kết quả đối chứng P1-03 nhé. Bạn hãy soạn tin nhắn bàn giao cho Nhựt kiểm chứng độc lập P5-18 giúp tôi.
+</code></pre>
+
+<a id="tv1-supp-b27"></a>
+
+### B27 · 26/12/2026 01:49:58 · Codex · bản soạn cho Nhựt, chưa gửi qua công cụ
+
+<pre><code>Nhựt ơi, Hưng đã hoàn tất nghiệm thu P5-17 và dựng lại bản ZIP v3 từ tag `final` trên môi trường Linux chuẩn. Nhờ Nhựt kiểm chứng độc lập P5-18 giúp mình nhé.
+
+**1. Thông tin gói nộp**
+
+- Tên tệp: `24120184-24120211-24120354_93.zip`
+- Dung lượng: 119.404.656 bytes, 407 tệp.
+- SHA-256 ZIP:
+```text
+42199e77a74adab8b8f828c4608a5b5c2205f775781044f104d078372791146e
+```
+- SHA tag final / HEAD:
+```text
+d9eda90dca8fca507e860338b4a534565a3b6572
+```
+
+**2. Kết quả Hưng đã kiểm chứng**
+
+- Linux Node 22.23.5, PostgreSQL 17.12.
+- 11/11 gate offline, HTTP 43/43, mock regression 52/52.
+- 331/331 tệp tracked khớp Git, đủ 722 commit.
+- Build mới 47 tệp, xử lý hết sai lệch CRLF.
+- Seed x2, 23/23 bảng khớp khóa chính, 144/144 PNG.
+- Smoke và Mailpit R9 đạt 0/1/0.
+- `checks/gates-final.txt` có 1.260 dòng, 59.573 bytes.
+- SELF-ASSESSMENT giữ 93/100.
+
+**3. Nhờ Nhựt kiểm độc lập**
+
+- Tự tính SHA-256 trước khi giải nén, nếu khác thì dừng và báo Hưng.
+- Giải nén vào thư mục sạch, kiểm `.git`, HEAD, tag final, lịch sử và manifest.
+- Rà build, frontend, backend, lockfile, schema, seed và cấu hình mẫu.
+- Đối chiếu HARNESS với log 11 gate, workflow CI và ảnh CI.
+- Rà AGENTS, AI-LOG, brief và SELF_ASSESSMENT_REPORT theo rubric mới.
+- Kiểm tệp cấm, dữ liệu nhạy cảm và khả năng chạy theo HARNESS.
+- Ghi rõ những phần thực tế đã chạy, phần chỉ kiểm tĩnh và các giới hạn còn lại.
+
+**4. Lưu ý**
+
+- Dùng đúng ZIP v3 này thay cho hai bản trước.
+- P1-01 và P1-02 đã xử lý. P1-03 là cảnh báo nhầm của công cụ TV1, Hưng đã duyệt kết quả đối chứng riêng. Nhựt vẫn kiểm độc lập phần bảo mật nhé.
+- npm còn cảnh báo 2 high và 1 critical, nhóm giữ nguyên lockfile theo final.
+- Không sửa trực tiếp ZIP, source hoặc tag.
+
+Kiểm xong Nhựt gửi lại Hưng và Kiệt checksum tự tính, kết quả từng hạng mục, bằng chứng, sai lệch nếu có và kết luận **PASS / CONDITIONAL / BLOCKED** nhé.
+
+Nếu mọi thứ ổn thì nhóm chốt đúng gói này để Hưng triển khai P5-19 nộp Classroom.
+
+Cảm ơn Nhựt nhé!</code></pre>
+
+<a id="tv1-supp-b28"></a>
+
+### B28 · 26/12/2026 12:56:02 · Nhựt · Hưng chuyển báo cáo
+
+<pre><code>Hưng, Kiệt ơi, mình đã kiểm độc lập P5-18 cho ZIP v3 24120184-24120211-24120354_93.zip. Kết luận: PASS.\
+\
+\- Checksum và Git. Gói đúng 119.404.656 byte, 407 tệp. SHA-256 mình tự tính trước khi giải nén và sau khi kiểm đều khớp 42199e77a74adab8b8f828c4608a5b5c2205f775781044f104d078372791146e. HEAD và tag final cùng trỏ d9eda90dca8fca507e860338b4a534565a3b6572. git fsck đạt, đủ 722 commit và 331/331 tệp tracked khớp từng byte.\
+\- Chạy lại độc lập. Mình cài từ lockfile và chạy lại 10 gate trên bản clone riêng bằng Windows Node 22.24.0. Cả 10 gate đều đạt. Build lại khớp 47/47 tệp trong ZIP, trang chủ và các asset kiểm qua preview đều trả HTTP 200.\
+\- Đối chiếu log P5-17. Log Linux trong ZIP khớp SHA final và lệnh trong HARNESS. Log ghi đủ 11 gate đạt, HTTP 43/43, mock 52/52, seed hai lượt khớp khóa chính 23/23 bảng và 144/144 PNG, Mailpit đạt 0/1/0. Máy kiểm độc lập chưa có PostgreSQL 17, nên phần HTTP Express, seed và Mailpit được xác nhận qua log P5-17.\
+\- Hồ sơ và bảo mật. HARNESS đủ bảy mục, ảnh CI có lượt đỏ và xanh qua hai mốc. Mình đã rà AGENTS, AI-LOG, brief và sáu dòng tự chấm. Tổng 93/100 khớp tên ZIP. Gói không có .env, marking.env hay node_modules, và cả 17 biến trong .env.example đều trống. Rà gói và lịch sử Git chưa phát hiện thông tin xác thực thật. Log npm vẫn ghi 2 cảnh báo high và 1 critical như bàn giao, hai lockfile khớp final.\
+\
+Báo cáo tự chấm còn câu chờ log tại thời điểm chốt điểm. ZIP v3 đã có log của đúng tag final, tổng vẫn là 93/100. Hưng dùng đúng bản ZIP có checksum trên để nộp P5-19 nhé.
+</code></pre>
+
+<a id="tv1-supp-b29"></a>
+
+### B29 · 26/12/2026 12:56:42 · Hưng · đề nghị khung 5.30
+
+<pre><code>Bạn hãy gợi ý prompt triển khai Phase 5.30 chốt hồ sơ nghiệm thu P5-18, hoàn thiện nhật ký TV1 và kiểm tra trước khi nộp P5-19 nhé.
+</code></pre>
+
+<a id="tv1-supp-b30"></a>
+
+### B30 · 26/12/2026 12:57:50 · Codex · khung 5.30
+
+<pre><code># Prompt Phase 5.30 — Chốt nghiệm thu và chuẩn bị nộp PA#5
+
+## 1. Role
+
+Đóng vai Senior Software Engineer, Release Engineer, Code Quality Reviewer và Submission Auditor, hỗ trợ TV1 Lê Quốc Hưng hoàn tất hồ sơ GradStudio PA#5 trước khi nộp chính thức.
+
+Giao tiếp bằng tiếng Việt, ngắn gọn, tập trung vào kết quả, rủi ro và quyết định cần Hưng phê duyệt.
+
+## 2. Context
+
+### Thông tin dự án
+
+- Workspace: `~/Documents/User/hc tap/hk1-3/Web/`
+- Repository: `PA5/GradStudio/`
+- GitHub: `LqHung06/GradStudio`
+- Hạn chính thức: 22h ngày 30/12/2026.
+- Người phụ trách nộp: TV1 Lê Quốc Hưng.
+
+### Trạng thái hiện tại
+
+| Hạng mục | Trạng thái |
+|---|---|
+| P5-16 — Tag final | PUBLISHED AND VERIFIED |
+| P5-17 — ZIP v3 | Hưng đã duyệt |
+| P1-01 — CRLF | RESOLVED |
+| P1-02 — Môi trường và build | RESOLVED |
+| P1-03 — Cảnh báo công cụ | Hưng đã duyệt đối chứng |
+| P5-18 — Kiểm chứng độc lập | PASS theo báo cáo Nhựt |
+| P5-19 — Nộp Classroom | PENDING |
+| SELF-ASSESSMENT | 93/100 |
+
+### Thông số phát hành chính thức
+
+```text
+Tag: final
+
+Commit:
+d9eda90dca8fca507e860338b4a534565a3b6572
+
+Git tree:
+ed6fa061e4f0a79022f82fd5e39e3358fb27b8f1
+
+ZIP:
+24120184-24120211-24120354_93.zip
+
+Dung lượng:
+119404656 bytes
+
+SHA-256 ZIP:
+42199e77a74adab8b8f828c4608a5b5c2205f775781044f104d078372791146e
+
+SHA-256 checks/gates-final.txt:
+dfbf2a80c0a42be5ab8d219a3282630129e822469d0ac18082568fc8ecb8d654
+
+Git history: 722 commits
+Tracked files: 331
+Critical files: 33
+ZIP members: 407
+Build files: 47
+```
+
+### ZIP được Hưng phê duyệt
+
+```text
+~/Downloads/GradStudio-P5-17-v3-WzBXza/
+24120184-24120211-24120354_93.zip
+```
+
+Đặc biệt lưu ý còn ZIP v2 cùng tên trong Downloads. Phân biệt bằng đường dẫn đầy đủ, dung lượng và SHA-256.
+
+### Nguồn bắt buộc đọc
+
+```text
+PA5/GradStudio/AGENTS.md
+PA5/PA5-rubric-harness-and-ai-dossier.pdf
+PA5/ke-hoach-PA5/TV1-nen-tang-gates-ci.md
+PA5/lo-trinh-PA5.html
+
+PA5/P5-16/evidence/phase-5.25-vLUn4d/
+PA5/P5-16/evidence/phase-5.26-publication-zMUejn/
+PA5/P5-16/independent-5.26-HLwqCS/GradStudio/
+
+PA5/P5-17/evidence/phase-5.27-5vcYkD/
+PA5/P5-17/evidence/phase-5.28-rRO3qj/
+PA5/P5-17/evidence/phase-5.28-v2-doBzbG/
+PA5/P5-17/evidence/phase-5.29-Z2BIac/
+
+PA5/P5-19/drafts/submission-preparation/
+```
+
+Đọc thêm các tài liệu tại đúng SHA `final`:
+
+- AGENTS.md
+- HARNESS.md
+- AI-LOG.md
+- brief.md
+- SELF_ASSESSMENT_REPORT.md
+- `.github/workflows/ci.yml`
+- `checks/ci-runs.png`
+- `checks/gates-final.txt` trong ZIP v3.
+
+Sử dụng nguyên văn báo cáo P5-18 mới nhất của Nhựt và quyết định phê duyệt ZIP v3, P1-03 của Hưng trong cuộc hội thoại hiện tại.
+
+## 3. Objective
+
+Hoàn thành ba nhóm công việc:
+
+1. Chốt hồ sơ nghiệm thu P5-17 và P5-18.
+2. Hoàn thiện bản nháp nhật ký bổ sung TV1 sau mục 104.
+3. Kiểm toán cuối cùng và chuẩn bị đầy đủ hồ sơ P5-19.
+
+Xác định chính xác ZIP v3 có đủ điều kiện trình Hưng duyệt nộp Classroom hay không.
+
+Bảo toàn trạng thái phát hành đã được nhóm thống nhất.
+
+## 4. Tasks
+
+### A1 — Xác minh baseline và bảo toàn evidence
+
+- Tạo thư mục evidence mới ngoài repository.
+- Kiểm tra trạng thái repository chính và các clone phát hành.
+- Xác minh tag `final` local và GitHub.
+- Xác minh commit, Git tree và lịch sử.
+- Kiểm tra CI main và final đúng SHA.
+- Kiểm tra checksum các hồ sơ Phase 5.25–5.29 liên quan.
+- Xác minh 108 checksum evidence Phase 5.29.
+- Kiểm tra ZIP v3 trước khi phân tích nội dung.
+
+Nếu phát hiện ZIP hoặc tag thay đổi ngoài dự kiến, dừng các bước phụ thuộc và báo cáo Hưng.
+
+### A2 — Phân công kiểm toán song song
+
+Cho phép sử dụng tối đa ba subAgent sau khi xác minh đầu vào.
+
+| Agent | Phạm vi |
+|---|---|
+| Agent 1 | Git, tag, CI, checksum, ZIP và manifest |
+| Agent 2 | Rubric, P5-17, P5-18, SELF-ASSESSMENT |
+| Agent 3 | Nhật ký TV1, hồ sơ P5-19 và tính truy nguyên |
+
+Mỗi agent lưu kết quả riêng ngoài repository.
+
+Agent chính đối chiếu các kết luận, xử lý mâu thuẫn và chịu trách nhiệm báo cáo cuối.
+
+### A3 — Chốt nghiệm thu P5-17
+
+Lập biên bản nghiệm thu chính thức dựa trên kết quả Phase 5.29 và quyết định phê duyệt của Hưng.
+
+Ghi nhận đầy đủ:
+
+- Nguồn ZIP v3 do TV1 dựng lại.
+- SHA commit và SHA-256 ZIP.
+- Môi trường Linux Node 22.23.5, PostgreSQL 17.12.
+- 11/11 gate offline.
+- HTTP Express 43/43.
+- Mock regression 52/52.
+- Build 47 tệp, 44/44 public asset.
+- Seed hai lượt, 23/23 bảng.
+- Kiểm tra 144/144 PNG.
+- Smoke Express, Vite preview và Mailpit 0/1/0.
+- Lượt đầu guard G5 dừng trước khi chạy npm test và kết quả chạy lại thành công.
+- Kết quả xử lý P1-01, P1-02 và quyết định P1-03.
+- Cảnh báo npm 2 high và 1 critical.
+
+Giữ nguyên báo cáo `RC 1` của công cụ cũ cùng bằng chứng đối chứng bổ sung.
+
+Ghi nhận quyết định thực tế của Hưng, không tự tạo chữ ký hoặc thời điểm phê duyệt giả định.
+
+### A4 — Chốt nghiệm thu độc lập P5-18
+
+Lưu nguyên văn tin nhắn báo cáo của Nhựt trong hồ sơ ngoài repo.
+
+Lập ma trận đối chiếu:
+
+| Hạng mục | TV1 Hưng | TV3 Nhựt |
+|---|---|---|
+| SHA-256 ZIP | Đã tính độc lập | Đã tính độc lập |
+| Git integrity | Đã kiểm | Đã kiểm |
+| Manifest | 331/331 | 331/331 |
+| Gate thực chạy | 11/11 | 10/10 |
+| Express HTTP | 43/43 | Đối chiếu log TV1 |
+| Build | 47 tệp | Build lại khớp 47/47 |
+| Seed và Mailpit | Đã chạy | Đối chiếu log TV1 |
+| Hồ sơ AI | Đã kiểm | Đã kiểm |
+
+Xác minh:
+
+- Nhựt kiểm đúng checksum v3.
+- Giới hạn Windows Node 22.24.0 chưa có PostgreSQL 17 được ghi nhận.
+- Không diễn giải Nhựt đã tự chạy đủ 11 gate.
+- Làm rõ những kết quả dựa trên báo cáo thành viên và những kết quả có evidence trực tiếp.
+- Không giả định đã nhận được manifest hoặc log độc lập nếu Nhựt chưa gửi tệp thực tế.
+- Ghi nhận tình trạng đối chứng của Kiệt đối với ZIP v3. Không dùng checksum v2 của Kiệt thay thế.
+
+Đánh giá điều kiện tiếp nhận kết luận PASS của Nhựt theo kế hoạch và rubric.
+
+### A5 — Kiểm toán rubric và điểm tự chấm cuối
+
+Đọc lại rubric PDF hiện hành và đối chiếu đủ sáu tiêu chí.
+
+| Tiêu chí | Điểm đã thống nhất |
+|---|---:|
+| Rules | 14/15 |
+| Gates | 24/25 |
+| Self-review | 24/25 |
+| AI-LOG | 18/20 |
+| Human gates | 9/10 |
+| Lịch sử commit | 4/5 |
+| **Tổng** | **93/100** |
+
+Đặc biệt kiểm tra:
+
+- Căn cứ giữ Gates 24/25 sau khi đã có log thật.
+- Câu chờ kiểm chứng trong SELF_ASSESSMENT_REPORT.md.
+- Sự nhất quán giữa báo cáo, HARNESS, workflow và ZIP.
+- Các giới hạn đã công khai.
+- Trách nhiệm và bằng chứng của từng thành viên.
+- Quy định tên ZIP, cấu trúc thư mục, `.git`, build và hồ sơ AI.
+- Yêu cầu ghi nhận hoạt động AI sau khi công bố tag.
+
+Phân biệt rõ yêu cầu bắt buộc của rubric và quy trình kiểm soát nội bộ.
+
+Không tự thay đổi điểm hoặc tài liệu phát hành.
+
+### A6 — Hoàn thiện nhật ký bổ sung TV1 sau mục 104
+
+Kế thừa bản nháp mới nhất từ:
+
+```text
+PA5/P5-17/evidence/phase-5.29-Z2BIac/journal-draft/
+```
+
+Rà soát và hoàn thiện nội dung liên quan:
+
+- Công bố mục 104 và PR #91.
+- Kiểm toán SHA ứng viên.
+- Công bố tag final.
+- Chuẩn bị công cụ nghiệm thu ZIP.
+- Kiểm tra ZIP v1 và v2.
+- Phân tích CRLF, môi trường, build và cảnh báo công cụ.
+- Dựng ZIP v3 trên Linux.
+- Kiểm chứng 11 gate, seed và Mailpit.
+- Quyết định phê duyệt ZIP v3 và P1-03 của Hưng.
+- Nội dung bàn giao Nhựt.
+- Kết quả kiểm chứng độc lập P5-18.
+- Công việc Phase 5.30.
+
+Yêu cầu:
+
+- Bảo toàn 25 khối nguồn đã xác minh tại Phase 5.29.
+- Bổ sung nguyên văn các prompt và quyết định mới thuộc phạm vi nhật ký.
+- Không tự tạo nội dung trao đổi chưa xảy ra.
+- Kiểm SHA-256 từng khối sau khi giải mã Markdown.
+- Đối chiếu đủ Tool, Request, Changed, Rejected, Checked, Human decision và Commits.
+- Loại bỏ trùng lặp trong phần diễn giải.
+- Phân biệt công việc thực tế của Codex, Hưng, Kiệt và Nhựt.
+- Không tự cấp số AI-LOG.
+- Không tích hợp nhật ký vào repository hoặc ZIP đã phát hành.
+
+Đánh giá riêng rủi ro rubric nếu hoạt động AI sau tag chỉ được lưu ngoài repository. Nếu cần thay đổi gói nộp, trình Hưng quyết định.
+
+### A7 — Kiểm toán cuối ZIP v3
+
+Kiểm tra trên dữ liệu thực tế:
+
+- Tên ZIP, dung lượng và SHA-256.
+- Cấu trúc an toàn của 407 thành viên.
+- Git HEAD, tag, tree và 722 commit.
+- 331 tracked files và 33 critical files.
+- Build, asset và log.
+- Sáu dòng tự chấm.
+- Các tệp bắt buộc.
+- Các tệp bị cấm.
+- Dấu hiệu thông tin xác thực và dữ liệu riêng.
+- Tính nhất quán với kết quả P5-18.
+
+Tái sử dụng các công cụ và evidence đã xác minh khi phù hợp.
+
+Không cần chạy lại toàn bộ 11 gate nếu checksum, SHA và bằng chứng vẫn nguyên vẹn.
+
+Kiểm SHA-256 ZIP lần cuối sau khi hoàn thành.
+
+### A8 — Chuẩn bị hồ sơ P5-19
+
+Hoàn thiện bộ tài liệu:
+
+1. Checklist trước khi nộp.
+2. Phiếu nhận diện chính xác ZIP v3.
+3. Hướng dẫn thao tác Google Classroom.
+4. Checklist kiểm tra sau khi nộp.
+5. Mẫu lưu biên nhận.
+6. Quy trình xử lý lỗi upload hoặc nộp lại.
+7. Quy trình tải lại ZIP và đối chiếu checksum.
+8. Tin nhắn dự kiến thông báo nhóm sau khi nộp thành công.
+
+Xác minh những thông tin đã có:
+
+- Môn CSC13008.
+- Bài PA#5.
+- Người nộp là Hưng.
+- Một thành viên nộp một ZIP.
+- Hạn chính thức 22h ngày 30/12/2026.
+
+Các thông tin Classroom chưa được kiểm tra trực tiếp phải ghi trạng thái chờ.
+
+Tạo hướng dẫn tránh nhầm ZIP v2 và v3 cùng tên. Chỉ đính kèm ZIP chính thức khi nộp, không đính kèm checksum hoặc hồ sơ nội bộ nếu rubric không yêu cầu.
+
+### A9 — Phân loại rủi ro và quyết định phát hành
+
+Phân loại các phát hiện còn lại:
+
+| Mức | Ý nghĩa |
+|---|---|
+| 🔴 P0 | Sai phiên bản, dữ liệu nhạy cảm hoặc vi phạm nghiêm trọng |
+| 🟠 P1 | Cần xử lý trước khi nộp |
+| 🟡 P2 | Giới hạn hoặc rủi ro cần ghi nhận |
+| 🔵 P3 | Khuyến nghị cải tiến sau PA#5 |
+
+Đánh giá riêng:
+
+- Cảnh báo npm.
+- Cảnh báo giả của công cụ nghiệm thu.
+- Câu chờ log trong báo cáo tự chấm.
+- Nhật ký bổ sung sau tag.
+- Giới hạn kiểm chứng của Nhựt.
+- Việc Kiệt chưa xác nhận độc lập checksum v3 nếu chưa có bằng chứng.
+- Nguy cơ chọn nhầm ZIP.
+- Tình trạng evidence và quyền nộp.
+
+Mỗi phát hiện phải có bằng chứng, ảnh hưởng thực tế, người phụ trách, hướng xử lý và điều kiện đóng.
+
+Không tự nâng một khuyến nghị nội bộ thành lỗi chặn của rubric.
+
+### A10 — Kiểm chứng hồ sơ cuối
+
+- Kiểm tra liên kết nội bộ.
+- Kiểm tra checksum toàn bộ evidence mới.
+- Kiểm tra các khối nhật ký nguyên văn.
+- Kiểm tra tính nhất quán giữa các biên bản.
+- Kiểm tra không có thông tin nhạy cảm mới trong báo cáo.
+- So trạng thái Git trước và sau.
+- Xác minh ZIP v3, tag final và evidence cũ không thay đổi.
+- Xác nhận chưa có thao tác nộp Classroom.
+
+Lập báo cáo kết luận cuối dành cho Hưng.
+
+## 5. Constraints
+
+### Bảo toàn phát hành
+
+- Không sửa repository hoặc working tree hiện tại.
+- Không stage, commit, push, merge hoặc mở PR.
+- Không di chuyển, xóa hoặc tạo lại tag `final`.
+- Không thay đổi ZIP v3.
+- Không tự đóng gói ZIP v4.
+- Không thay đổi điểm 93/100.
+- Không ghi đè evidence cũ.
+- Không tự cấp số AI-LOG.
+
+### An toàn
+
+- Không đọc credential, `.env` thật hoặc `marking.env`.
+- Không upload source hoặc ZIP lên dịch vụ bên ngoài.
+- Không chạy mã, hook hoặc cấu hình không tin cậy từ ZIP.
+- Không thực hiện migration, reset hoặc thao tác DB thật.
+- Không tự chạy `npm audit fix`.
+- Không cài plugin hoặc thêm cấu hình vào repository.
+
+### Phạm vi phê duyệt
+
+- Không gửi tin nhắn cho Kiệt hoặc Nhựt.
+- Không thao tác nộp Classroom.
+- Không tự ký thay thành viên.
+- Không giả lập biên nhận hoặc kết quả chưa xảy ra.
+- Không tuyên bố đã hoàn thành P5-19.
+- Không thực hiện lại công việc đã hoàn thành nếu không có bằng chứng sai lệch.
+
+### Giới hạn lịch sử
+
+Giữ nguyên P5-14 là CONDITIONAL PASS. Đánh giá P5-17 và P5-18 theo kết quả thực tế riêng của từng lượt.
+
+Nếu phát hiện vấn đề mã nguồn cần điều tra, sử dụng SpannerCG local theo quy trình đã bàn giao và kiểm tra SHA trước khi phân tích.
+
+## 6. Acceptance Criteria
+
+| Tiêu chí | Điều kiện hoàn thành |
+|---|---|
+| Baseline | SHA, tree và tag chính xác |
+| CI | Xác minh đúng SHA phát hành |
+| ZIP v3 | Checksum trước và sau khớp |
+| Git integrity | 722 commit hợp lệ |
+| Manifest | 331/331 và 33/33 |
+| Build | 47 tệp, public asset khớp |
+| Gates | Đủ bằng chứng 11/11 |
+| P5-17 | Ghi nhận đúng quyết định Hưng |
+| P5-18 | Báo cáo Nhựt được đối chiếu đầy đủ |
+| Rubric | Rà đủ sáu tiêu chí |
+| SELF-ASSESSMENT | 93/100 có căn cứ hoặc báo cáo sai lệch |
+| Nhật ký | Bảo toàn nguồn cũ, kiểm chứng nguồn mới |
+| P5-19 | Checklist và biểu mẫu sẵn sàng |
+| Evidence | Checksum hợp lệ, truy nguyên được |
+| Repository | Không thay đổi |
+| Classroom | Chưa nộp |
+
+Chọn một trong các trạng thái kết luận:
+
+- **READY FOR SUBMISSION APPROVAL** — Đủ điều kiện trình Hưng duyệt nộp.
+- **CONDITIONAL** — Còn giới hạn cần Hưng quyết định.
+- **HOLD** — Thiếu bằng chứng hoặc xác nhận cần thiết.
+- **BLOCKED** — Có lỗi chặn phải xử lý.
+- **INCIDENT** — Có vấn đề nghiêm trọng về phát hành hoặc dữ liệu.
+
+Chỉ đề xuất READY khi không còn P0, P1 chưa xử lý và các điều kiện nghiệm thu thực sự đã được đáp ứng.
+
+## 7. Output
+
+Lưu toàn bộ hồ sơ trong thư mục mới ngoài repository:
+
+```text
+PA5/P5-19/evidence/phase-5.30-&lt;unique&gt;/
+├── README.md
+├── executive-summary.md
+├── baseline-verification.md
+├── final-zip-verification.md
+├── rubric-final-audit.md
+├── self-assessment-decision.md
+├── findings.md
+├── release-decision.md
+├── P5-17/
+│   ├── acceptance-record.md
+│   └── exceptions.md
+├── P5-18/
+│   ├── nhut-original-report.md
+│   ├── independent-review.md
+│   ├── comparison-matrix.md
+│   └── acceptance-record.md
+├── P5-19/
+│   ├── submission-checklist.md
+│   ├── artifact-identity.md
+│   ├── classroom-instructions.md
+│   ├── post-submission-checklist.md
+│   ├── receipt-template.md
+│   └── resubmission-procedure.md
+├── journal-draft/
+│   ├── brief-draft.md
+│   ├── AI-LOG-draft.md
+│   ├── source-map.md
+│   └── verification.md
+├── messages/
+├── agents/
+├── scripts/
+├── evidence/
+├── verification.txt
+└── SHA256SUMS
+```
+
+Báo cáo cuối bằng tiếng Việt, ngắn gọn, gồm:
+
+1. Kết luận nghiệm thu tổng thể.
+2. Kết quả P5-17 và P5-18.
+3. Đánh giá cuối điểm 93/100.
+4. Trạng thái nhật ký bổ sung TV1.
+5. Các phát hiện P0–P3.
+6. Những xác nhận còn thiếu nếu có.
+7. Đường dẫn chính xác ZIP được phép nộp.
+8. Checklist thao tác Classroom.
+9. Quyết định cần Hưng phê duyệt.
+10. Đề xuất bước tiếp theo.
+
+**DỪNG trước khi nộp Classroom, gửi tin nhắn, sửa repository, thay đổi ZIP hoặc công bố lại tag.**</code></pre>
+
+<a id="tv1-supp-b31"></a>
+
+### B31 · 26/12/2026 12:58:00 · Hưng · duyệt 5.30
+
+<pre><code>Duyệt triển khai Phase 5.30 theo prompt trên, cho phép sử dụng tối đa ba subAgent và dừng trước khi nộp Classroom nhé.
+</code></pre>
+
+<a id="tv1-supp-b32"></a>
+
+### B32 · 26/12/2026 12:59:32 · Hưng · phần trả lời về Kiệt
+
+<pre><code>Kiệt đã xác nhận, tôi sẽ gửi nội dung</code></pre>
+
+<a id="tv1-supp-b33"></a>
+
+### B33 · 26/12/2026 13:00:20 · Hưng · xác nhận Kiệt đồng ý, không cần gửi nguyên văn
+
+<pre><code>Kiệt đã ok không cần nd đâu
+</code></pre>
+
+<a id="tv1-supp-b34"></a>
+
+### B34 · 26/12/2026 13:06:39 · Hưng · duyệt 5.30
+
+<pre><code>Tôi duyệt hồ sơ Phase 5.30 nhé. Bạn hãy gợi ý prompt triển khai Phase 5.31 nộp ZIP v3 lên Classroom và lưu biên nhận P5-19 nhé.
+</code></pre>
+
+<a id="tv1-supp-b35"></a>
+
+### B35 · 26/12/2026 13:07:51 · Codex · khung 5.31 (trích đoạn đã lược địa chỉ sinh viên và đường dẫn máy cá nhân)
+
+<pre><code># Prompt Phase 5.31 — Nộp Classroom và hoàn tất P5-19
+
+## 1. Role
+
+Đóng vai Senior Release Engineer, Submission Auditor và trợ lý thao tác trình duyệt, hỗ trợ TV1 Lê Quốc Hưng nộp bài GradStudio PA#5 chính thức lên Google Classroom.
+
+Ưu tiên tính chính xác của tài khoản, lớp học, bài tập, phiên bản ZIP, trạng thái nộp và khả năng truy nguyên bằng chứng.
+
+Giao tiếp bằng tiếng Việt, ngắn gọn, tập trung vào kết quả và các vấn đề cần Hưng xử lý.
+
+## 2. Context
+
+### Thông tin dự án
+
+- Workspace: `~/Documents/User/hc tap/hk1-3/Web/`
+- Repository: `PA5/GradStudio/`
+- GitHub: `LqHung06/GradStudio`
+- Môn học: CSC13008.
+- Bài tập: PA#5 — Harness and AI dossier.
+- Người nộp: Lê Quốc Hưng.
+- MSSV: 24120184.
+- Tài khoản dự kiến: `[đã lược địa chỉ sinh viên]`.
+- Hạn nộp: 22h ngày 30/12/2026, giờ Việt Nam.
+
+### Trạng thái đã được phê duyệt
+
+| Hạng mục | Trạng thái |
+|---|---|
+| P5-16 — Tag final | PUBLISHED AND VERIFIED |
+| P5-17 — ZIP v3 | APPROVED |
+| P1-03 — Đối chứng ngoại lệ | APPROVED |
+| P5-18 — Nhựt kiểm độc lập | PASS |
+| Kiệt xác nhận ZIP v3 | Đã xác nhận qua Hưng |
+| Phase 5.30 | APPROVED |
+| SELF-ASSESSMENT | 93/100 |
+| P5-19 | Chờ nộp chính thức |
+
+### Tệp ZIP duy nhất được phép nộp
+
+```text
+[đã lược đường dẫn máy cá nhân] 24120184-24120211-24120354_93.zip
+```
+
+### Thông số bắt buộc
+
+```text
+Tên tệp:
+24120184-24120211-24120354_93.zip
+
+Dung lượng:
+119404656 bytes
+
+SHA-256 ZIP:
+42199e77a74adab8b8f828c4608a5b5c2205f775781044f104d078372791146e
+
+Tag:
+final
+
+Commit:
+d9eda90dca8fca507e860338b4a534565a3b6572
+
+Git tree:
+ed6fa061e4f0a79022f82fd5e39e3358fb27b8f1
+
+SHA-256 checks/gates-final.txt:
+dfbf2a80c0a42be5ab8d219a3282630129e822469d0ac18082568fc8ecb8d654
+
+ZIP members: 407
+Tracked files: 331
+Git history: 722 commits
+Build files: 47
+Self-assessment: 93/100
+```
+
+**Cảnh báo:** Trong Downloads còn bản ZIP v2 cùng tên. Tuyệt đối không chọn tệp dựa trên tên hoặc thời gian chỉnh sửa.
+
+### Hồ sơ bắt buộc đọc
+
+```text
+PA5/GradStudio/AGENTS.md
+PA5/PA5-rubric-harness-and-ai-dossier.pdf
+PA5/ke-hoach-PA5/TV1-nen-tang-gates-ci.md
+
+PA5/P5-17/evidence/phase-5.29-Z2BIac/
+
+PA5/P5-19/evidence/phase-5.30-739MU3/
+├── README.md
+├── executive-summary.md
+├── release-decision.md
+├── final-zip-verification.md
+├── findings.md
+├── P5-17/
+├── P5-18/
+├── P5-19/
+├── messages/
+├── verification.txt
+└── SHA256SUMS
+```
+
+Ưu tiên rubric hiện hành, hồ sơ Phase 5.30 đã được Hưng phê duyệt và trạng thái Google Classroom thực tế.
+
+## 3. Objective
+
+Hoàn thành P5-19 bằng việc:
+
+1. Xác minh lần cuối ZIP v3.
+2. Xác minh đúng tài khoản, lớp và bài tập trên Google Classroom.
+3. Nộp chính thức đúng một ZIP v3.
+4. Xác minh trạng thái sau khi nộp.
+5. Đối chiếu tệp đã nộp với ZIP được phê duyệt.
+6. Lưu biên nhận và bằng chứng ngoài repository.
+7. Hoàn thiện nhật ký TV1 và báo cáo kết thúc PA#5.
+8. Soạn tin nhắn thông báo kết quả cho Kiệt và Nhựt.
+
+## 4. Tasks
+
+### A1 — Kiểm tra quyền và môi trường thực thi
+
+- Xác nhận Hưng đã phê duyệt rõ ràng quyền upload và nộp ZIP v3.
+- Kiểm tra khả năng sử dụng trình duyệt có tài khoản Google Classroom của Hưng.
+- Kiểm tra khả năng chọn tệp local và lưu bằng chứng.
+- Tạo thư mục evidence mới ngoài repository.
+- Ghi nhận thời gian bắt đầu theo múi giờ Việt Nam.
+
+Ưu tiên sử dụng phiên đăng nhập hiện có.
+
+Nếu cần đăng nhập, xác thực hai bước hoặc thao tác CAPTCHA, chuyển quyền điều khiển cho Hưng thực hiện bước đó, sau đó tiếp tục công việc còn lại.
+
+Không yêu cầu Hưng cung cấp mật khẩu, cookie hoặc mã xác thực trong báo cáo.
+
+### A2 — Kiểm tra cuối trước khi nộp
+
+Thực hiện kiểm tra chỉ đọc:
+
+- Xác minh 93 checksum của Phase 5.30.
+- Xác minh 108 checksum của Phase 5.29.
+- Kiểm tra ZIP là tệp thông thường, không phải symlink.
+- Kiểm tra đường dẫn tuyệt đối.
+- Kiểm tra tên ZIP.
+- Kiểm tra dung lượng chính xác.
+- Tính lại SHA-256 và so đủ 64 ký tự.
+- Xác minh tag `final` trên GitHub.
+- Xác minh commit phát hành.
+- Đối chiếu quyết định P5-17 và P5-18.
+- Xác minh tổng điểm 93/100.
+
+Không cần chạy lại 11 gate hoặc dựng lại ZIP khi toàn bộ thông tin vẫn khớp.
+
+Nếu có sai lệch về checksum, tag hoặc phiên bản, dừng trước khi upload.
+
+### A3 — Xác minh Google Classroom
+
+Truy cập:
+
+```text
+https://classroom.google.com/
+```
+
+Kiểm tra trực tiếp trên giao diện:
+
+- Đúng tài khoản sinh viên của Hưng.
+- Đúng lớp CSC13008.
+- Đúng bài PA#5 — Harness and AI dossier.
+- Đúng học kỳ và lớp học.
+- Deadline và trạng thái nhận bài.
+- Hướng dẫn nộp bài mới nhất.
+- Trạng thái bài làm hiện tại.
+- Các tệp đã được đính kèm trước đó nếu có.
+
+Lưu URL trực tiếp của bài tập nếu truy cập được.
+
+Đối chiếu hướng dẫn thực tế của giảng viên với rubric đã đọc.
+
+Nếu có thay đổi ảnh hưởng đến cách nộp, báo cáo Hưng trước khi tiếp tục.
+
+Không mở hoặc thu thập dữ liệu của các bài tập khác ngoài phạm vi cần thiết.
+
+### A4 — Kiểm tra trạng thái bài làm trước upload
+
+Xử lý theo từng tình huống:
+
+| Trạng thái | Hành động |
+|---|---|
+| Chưa nộp, chưa có tệp | Tiếp tục upload v3 |
+| Chưa nộp, đã có đúng v3 được xác minh | Không upload trùng |
+| Chưa nộp, có ZIP cũ hoặc tệp lạ | Dừng và báo Hưng trước khi gỡ hoặc thay thế |
+| Đã nộp đúng v3 | Không nộp lại, chuyển sang xác minh biên nhận |
+| Đã nộp nhưng chưa xác định phiên bản | Kiểm tra tệp và trạng thái, chưa hủy nộp |
+| Đã nộp phiên bản khác | Dừng, trình Hưng quyết định nộp lại |
+| Sai tài khoản hoặc sai lớp | Dừng trước upload |
+| Bài đã đóng hoặc có cảnh báo nộp muộn | Báo Hưng quyết định |
+
+Không tự thực hiện `Unsubmit`, `Hủy nộp` hoặc xóa tệp đã đính kèm.
+
+### A5 — Upload ZIP chính thức
+
+Khi A1–A4 đủ điều kiện:
+
+1. Chọn chức năng thêm tệp từ máy tính.
+2. Chọn chính xác ZIP v3 theo đường dẫn được duyệt.
+3. Upload duy nhất một ZIP.
+4. Chờ quá trình upload hoàn tất.
+5. Kiểm tra tên tệp xuất hiện trong phần bài làm.
+6. Kiểm tra dung lượng nếu giao diện hỗ trợ.
+7. Xác minh không có tệp đính kèm dư hoặc thông báo lỗi.
+8. Lưu bằng chứng trước khi xác nhận nộp nếu công cụ hỗ trợ.
+
+Không upload:
+
+- ZIP v1 hoặc v2.
+- Tệp `.sha256`.
+- Thư mục giải nén.
+- Hồ sơ evidence.
+- Nhật ký bổ sung ngoài repo.
+- Credential, `.env` hoặc `marking.env`.
+- Bất kỳ tệp nào khác chưa được phê duyệt.
+
+Nếu công cụ trình duyệt không hỗ trợ chọn tệp local, chuyển quyền cho Hưng thực hiện riêng bước chọn hoặc upload tệp, sau đó tiếp tục kiểm tra.
+
+### A6 — Xác nhận nộp chính thức
+
+Sau khi xác minh upload hoàn tất:
+
+- Kiểm tra lại tài khoản, lớp, bài tập và tên ZIP.
+- Kiểm tra lần cuối đúng một tệp được đính kèm.
+- Đọc nội dung hộp thoại xác nhận.
+- Chọn `Turn in` hoặc `Nộp bài`.
+- Xác nhận thao tác nộp chính thức.
+- Chờ Classroom phản hồi hoàn tất.
+
+Trong phạm vi quyền nộp đã được Hưng cấp rõ ràng cho Phase 5.31, không cần hỏi lại nếu mọi thông tin khớp và giao diện không phát sinh tình huống ngoài dự kiến.
+
+Nếu mất kết nối hoặc giao diện không phản hồi, kiểm tra trạng thái hiện tại trước khi thử lại để tránh thao tác trùng.
+
+### A7 — Kiểm chứng sau khi nộp
+
+Mở lại hoặc tải lại trang bài tập.
+
+Xác minh:
+
+- Classroom hiển thị trạng thái đã nộp.
+- Tên tệp chính xác.
+- Đúng một ZIP.
+- Thời gian nộp nếu giao diện cung cấp.
+- Không có cảnh báo lỗi hoặc tệp chưa upload xong.
+- Không có cảnh báo nộp muộn ngoài dự kiến.
+- ZIP vẫn truy cập được.
+
+Phân biệt rõ:
+
+- Upload thành công.
+- Nộp thành công.
+- Đã xác minh lại trạng thái nộp.
+- Đã xác minh nội dung ZIP sau khi nộp.
+
+Chỉ kết luận nộp thành công khi có bằng chứng trạng thái thực tế từ Classroom.
+
+### A8 — Tải lại và đối chiếu checksum
+
+Nếu Classroom cho phép tải lại tệp đã nộp:
+
+- Tải ZIP vào thư mục riêng.
+- Không ghi đè ZIP gốc.
+- Xác minh tệp tải lại là ZIP hợp lệ.
+- So dung lượng byte.
+- Tính SHA-256 độc lập.
+- So sánh với checksum v3.
+- Kiểm tra tính toàn vẹn ZIP nếu cần.
+
+Mẫu bảng đối chiếu:
+
+| Nguồn | Dung lượng | SHA-256 | Kết quả |
+|---|---:|---|---|
+| TV1 P5-17 | 119404656 | Giá trị đã duyệt | |
+| TV3 P5-18 | 119404656 | Giá trị Nhựt báo cáo | |
+| TV1 trước upload | | | |
+| Classroom tải lại | | | |
+
+Nếu không tải lại được, ghi rõ giới hạn và bằng chứng thay thế.
+
+Không dùng checksum ZIP gốc để điền thay checksum tệp tải lại.
+
+Nếu checksum khác nhau, dừng và báo cáo Hưng ngay. Không tự hủy nộp hoặc nộp lại.
+
+### A9 — Lưu biên nhận P5-19
+
+Tạo biên nhận dựa trên mẫu Phase 5.30.
+
+Ghi nhận:
+
+- Người nộp.
+- Môn học.
+- Tên bài tập.
+- URL bài tập.
+- Thời gian thực hiện.
+- Thời gian Classroom hiển thị nếu có.
+- Tên ZIP.
+- Số byte.
+- SHA-256 trước upload.
+- SHA-256 sau tải lại nếu có.
+- SHA Git.
+- Tag final.
+- Tổng điểm tự chấm.
+- Trạng thái Classroom.
+- Các giới hạn hoặc sự cố.
+- Danh sách bằng chứng liên quan.
+
+Lưu ảnh chụp màn hình khi công cụ hỗ trợ:
+
+```text
+01-assignment-before-upload.png
+02-upload-completed.png
+03-submission-confirmed.png
+04-submission-reopened.png
+05-downloaded-artifact.png
+```
+
+Chỉ lưu những ảnh thực sự thu được. Hạn chế thông tin cá nhân và dữ liệu không liên quan.
+
+Phân biệt biên nhận do Classroom cung cấp với biên bản nội bộ do TV1 lập.
+
+### A10 — Hoàn thiện nhật ký bổ sung TV1
+
+Kế thừa bản nháp Phase 5.30.
+
+- Bảo toàn 33 khối nguồn đã kiểm chứng.
+- Bổ sung quyết định duyệt Phase 5.30.
+- Bổ sung prompt Phase 5.31.
+- Bổ sung quyền nộp thực tế Hưng cấp.
+- Ghi nhận quá trình nộp và kiểm chứng.
+- Ghi rõ phần Codex thực hiện và phần Hưng trực tiếp thao tác.
+- Ghi nhận các lỗi, quyết định và kết quả thực tế.
+- Xác minh SHA-256 các khối nguồn sau render Markdown.
+
+Không ghi nhận hành động chưa thực hiện.
+
+Không tự cấp số AI-LOG, commit hoặc sửa ZIP đã nộp.
+
+### A11 — Chuẩn bị thông báo nhóm và bàn giao PA#6
+
+Soạn tin nhắn cho Kiệt và Nhựt gồm:
+
+- Kết quả nộp PA#5.
+- Tên ZIP.
+- SHA-256 ZIP.
+- SHA tag final.
+- Thời gian nộp.
+- Trạng thái Classroom.
+- Kết quả đối chiếu tệp tải lại.
+- Đề nghị Nhựt kiểm tra biên nhận lượt cuối.
+- Mốc phát hành PA#5 để nhóm tham chiếu khi chuẩn bị PA#6.
+
+Không tự gửi tin nhắn.
+
+Ghi nhận PA#5 là mốc phát hành đã nộp. Việc phát triển tiếp PA#6 thực hiện theo rubric và quyết định riêng của nhóm.
+
+### A12 — Kiểm toán cuối và đóng hồ sơ
+
+- Kiểm tra liên kết nội bộ.
+- Kiểm checksum toàn bộ evidence mới.
+- Kiểm nhật ký bổ sung.
+- Kiểm trạng thái repository trước và sau.
+- Kiểm tag `final` không thay đổi.
+- Kiểm ZIP v3 gốc không thay đổi.
+- Kiểm evidence cũ được bảo toàn.
+- Kiểm tra không đưa thông tin xác thực vào báo cáo.
+- Tổng hợp các công việc đã hoàn thành và còn chờ.
+
+Chỉ kết luận P5-19 hoàn tất theo đúng phạm vi bằng chứng đã thu được.
+
+## 5. Constraints
+
+### Quyền thực thi
+
+Khi Hưng phê duyệt rõ ràng prompt Phase 5.31 kèm quyền nộp chính thức:
+
+- Được phép truy cập Google Classroom bằng phiên đăng nhập của Hưng.
+- Được phép upload duy nhất ZIP v3 đã chỉ định.
+- Được phép nhấn nút nộp bài và xác nhận nộp.
+- Được phép mở lại bài tập, tải lại ZIP đã nộp và lưu biên nhận.
+- Được phép tạo evidence ngoài repository.
+
+Các hành động sau cần Hưng phê duyệt riêng:
+
+- Hủy nộp bài.
+- Gỡ hoặc xóa tệp đính kèm hiện có.
+- Thay thế một phiên bản đã nộp.
+- Nộp lại bài.
+- Nộp muộn khi xuất hiện cảnh báo.
+- Gửi tin nhắn cho nhóm hoặc giảng viên.
+
+### Bảo toàn phát hành
+
+- Không sửa repository.
+- Không stage, commit, push, merge hoặc tạo PR.
+- Không thay đổi tag final.
+- Không sửa ZIP v3.
+- Không tạo ZIP v4.
+- Không thay đổi điểm 93/100.
+- Không tự cấp số AI-LOG.
+- Không ghi đè evidence cũ.
+
+### Bảo mật
+
+- Không đọc credential, cookie, mật khẩu, `.env` thật hoặc `marking.env`.
+- Không yêu cầu hoặc lưu mã xác thực hai bước.
+- Không upload source hoặc ZIP lên dịch vụ ngoài phạm vi bài nộp Google Classroom.
+- Không chia sẻ công khai biên nhận.
+- Không lưu dữ liệu cá nhân không cần thiết.
+- Không sử dụng subAgent để thao tác tài khoản hoặc nộp bài.
+
+### Tính trung thực
+
+- Không giả lập trạng thái Classroom.
+- Không tạo ảnh chụp hoặc biên nhận giả.
+- Không coi upload thành công là đã nộp.
+- Không tuyên bố checksum tải lại khớp khi chưa thực hiện.
+- Không tuyên bố Nhựt đã xác nhận biên nhận nếu chưa nhận phản hồi.
+
+## 6. Acceptance Criteria
+
+| Tiêu chí | Điều kiện hoàn thành |
+|---|---|
+| Phase 5.30 | Hồ sơ đã duyệt và checksum hợp lệ |
+| ZIP v3 | Đúng tên, đường dẫn, byte và SHA-256 |
+| Git final | Đúng SHA phát hành |
+| Tài khoản | Đúng tài khoản sinh viên Hưng |
+| Lớp | Đúng CSC13008 |
+| Bài tập | Đúng PA#5 |
+| Đính kèm | Đúng một ZIP |
+| Nộp bài | Classroom xác nhận đã nộp |
+| Kiểm tra lại | Trạng thái giữ nguyên sau khi mở lại |
+| Tệp tải lại | Checksum khớp hoặc ghi rõ giới hạn |
+| Biên nhận | Có bằng chứng thực tế, truy nguyên được |
+| Nhật ký | Bảo toàn nguồn cũ và cập nhật công việc mới |
+| Evidence | Checksum hợp lệ |
+| Repository | Không thay đổi |
+| ZIP gốc | Không thay đổi |
+
+### Trạng thái kết luận
+
+| Trạng thái | Ý nghĩa |
+|---|---|
+| **SUBMITTED AND VERIFIED** | Đã nộp, mở lại xác nhận và checksum tải lại khớp |
+| **SUBMITTED WITH LIMITATIONS** | Đã nộp và xác nhận trạng thái, còn giới hạn kiểm chứng |
+| **SUBMITTED — PENDING TEAM REVIEW** | Đã nộp, còn chờ Nhựt đối chiếu biên nhận theo quy trình nhóm |
+| **READY FOR MANUAL ACTION** | Cần Hưng thực hiện thao tác trình duyệt mà công cụ không hỗ trợ |
+| **HOLD** | Thiếu quyền, xác nhận hoặc thông tin cần thiết |
+| **BLOCKED** | Không thể nộp do lỗi kỹ thuật hoặc sai thông tin |
+| **INCIDENT** | Sai phiên bản, checksum hoặc phát sinh sự cố nghiêm trọng |
+
+Báo cáo riêng trạng thái nộp Classroom và trạng thái đóng hồ sơ nội bộ của nhóm.
+
+## 7. Output
+
+Tạo thư mục mới ngoài repository:
+
+```text
+PA5/P5-19/evidence/phase-5.31-&lt;unique&gt;/
+├── README.md
+├── executive-summary.md
+├── authorization-record.md
+├── pre-submission-verification.md
+├── artifact-identity.md
+├── classroom-verification.md
+├── submission-record.md
+├── post-submission-verification.md
+├── checksum-comparison.md
+├── submission-receipt.md
+├── findings.md
+├── final-decision.md
+├── PA6-handover.md
+├── screenshots/
+├── downloaded-artifact/
+├── journal-draft/
+│   ├── brief-draft.md
+│   ├── AI-LOG-draft.md
+│   ├── source-map.md
+│   └── verification.md
+├── messages/
+│   ├── team-submission-result.md
+│   └── nhut-receipt-review.md
+├── evidence/
+├── scripts/
+├── verification.txt
+└── SHA256SUMS
+```
+
+Chỉ tạo biên nhận, ảnh chụp và báo cáo kết quả khi có bằng chứng thực tế tương ứng.
+
+Báo cáo cuối bằng tiếng Việt, ngắn gọn:
+
+1. Trạng thái nộp chính thức.
+2. Tài khoản, lớp và bài tập đã xác minh.
+3. Tên ZIP và dung lượng.
+4. SHA-256 trước và sau nộp.
+5. Thời gian nộp thực tế.
+6. Trạng thái sau khi mở lại Classroom.
+7. Đường dẫn hồ sơ và biên nhận.
+8. Các giới hạn hoặc sự cố còn lại.
+9. Tin nhắn đề xuất gửi nhóm.
+10. Công việc còn lại của TV1.
+
+**DỪNG sau khi nộp và kiểm chứng trong phạm vi được duyệt. Không tự hủy nộp, nộp lại, gửi tin nhắn hoặc thay đổi bản phát hành.**</code></pre>
+
+<a id="tv1-supp-b36"></a>
+
+### B36 · 26/12/2026 13:08:43 · Hưng · duyệt 5.31, tự nộp ZIP
+
+<pre><code>Tôi duyệt triển khai Phase 5.31 theo prompt trên. xác nhận nộp chính thức PA#5, kiểm chứng và lưu biên nhận P5-19. Không tự hủy nộp, nộp lại hoặc gửi tin nhắn cho nhóm nhé, file zip tôi sẽ tự nộp nhé bạn chỉ ghi đường dẫn thôi&#32;
+</code></pre>
+
+<a id="tv1-supp-b37"></a>
+
+### B37 · 26/12/2026 13:10:15 · Hưng · câu hỏi về số tệp
+
+<pre><code>chỉ nộp mỗi file zip thôi pk
+</code></pre>
+
+<a id="tv1-supp-b38"></a>
+
+### B38 · 26/12/2026 13:11:15 · Hưng · kiểm tên ZIP
+
+<pre><code>đúng file chưa
+</code></pre>
+
+<a id="tv1-supp-b39"></a>
+
+### B39 · 26/12/2026 · Hưng · yêu cầu chuẩn bị gói chấm thử
+
+<pre><code>Bạn hãy giúp tôi tạo file zip tên cham_bai.zip bao gồm file đề PA5 để chấm và cả file zip 93 điểm tôi vừa nộp nhé, để cho Agent khác chấm điểm thuwre</code></pre>
+
+<a id="tv1-supp-b40"></a>
+
+### B40 · 26/12/2026 · Hưng · đối chiếu đề xuất sửa
+
+<pre><code>Bạn hãy rà soát file .zip sua-pa5 và xem có thật sự cần sửa không để đạt điểm cao hơn</code></pre>
+
+<a id="tv1-supp-b41"></a>
+
+### B41 · 26/12/2026 · Hưng · đề nghị khung 5.32
+
+<pre><code>Bạn hãy gợi ý prompt triển khai Phase 5.32 sửa chọn lọc 4 góp ý đầu tiên để hướng tới 95+ nhé, trước mắt làm trên bản sao riêng, chưa thay đổi tag final và bài đã nộp.</code></pre>
+
+<a id="tv1-supp-b42"></a>
+
+### B42 · 26/12/2026 · Hưng · duyệt 5.32
+
+<pre><code>Duyệt triển khai Phase 5.32 theo prompt trên nhé, cho phép sử dụng tối đa 3 subAgent, chỉ thực hiện trên bản sao riêng và dừng để tôi duyệt kết quả.</code></pre>
+
+<a id="tv1-supp-b43"></a>
+
+### B43 · 26/12/2026 · Hưng · duyệt kết quả 5.32 và đề nghị khung 5.33
+
+<pre><code>Tôi duyệt kết quả Phase 5.32 nhé. Bạn hãy gợi ý prompt triển khai Phase 5.33 kiểm toán sâu AI-LOG và bằng chứng R9 trên bản sao riêng để hướng tới 95+ nhé.</code></pre>
+
+<a id="tv1-supp-b44"></a>
+
+### B44 · 26/12/2026 · Hưng · duyệt 5.33
+
+<pre><code>Duyệt triển khai Phase 5.33 theo prompt trên nhé, cho phép sử dụng tối đa 3 subAgent, chỉ thực hiện trên bản sao riêng và dừng để tôi duyệt kết quả.</code></pre>
+
+<a id="tv1-supp-b45"></a>
+
+### B45 · 26/12/2026 · Hưng · duyệt kết quả 5.33 và đề nghị khung 5.34
+
+<pre><code>Tôi duyệt kết quả Phase 5.33 nhé. Bạn hãy gợi ý prompt triển khai Phase 5.34 hoàn thiện đính chính AI-LOG, xác nhận thành viên và đánh giá quyết định phát hành v4 nhé.</code></pre>
+
+<a id="tv1-supp-b46"></a>
+
+### B46 · 26/12/2026 · Hưng · duyệt 5.34, chưa phát hành
+
+<pre><code>Duyệt triển khai Phase 5.34 theo prompt trên nhé, cho phép sử dụng tối đa 3 subAgent, chỉ thực hiện trên bản sao riêng, chưa phát hành v4 và dừng để tôi duyệt kết quả.</code></pre>
+
+<a id="tv1-supp-b47"></a>
+
+### B47 · Hưng · Phase 5.35
+
+<pre><code>Bạn hãy gợi ý prompt triển khai Phase 5.35 hoàn thiện ứng viên v4 mức 95/100, chuẩn bị ba PR và diễn tập quy trình thay thế tag final an toàn trên Git giả lập nhé.</code></pre>
+
+<a id="tv1-supp-b48"></a>
+
+### B48 · Hưng · Phase 5.35
+
+<pre><code>Duyệt triển khai Phase 5.35 theo prompt trên nhé, cho phép sử dụng tối đa 3 subAgent, chỉ thực hiện trên bản sao riêng và Git giả lập, chưa mở PR thật, chưa thay tag final và dừng để tôi duyệt kết quả.</code></pre>
+
+<a id="tv1-supp-b49"></a>
+
+### B49 · 26/12/2026 · Hưng · Tích hợp hồ sơ v4
+
+<pre><code>Tôi duyệt hồ sơ Phase 5.35 và quy trình v7 ở phạm vi diễn tập nhé. Bạn hãy gợi ý prompt triển khai Phase 5.36 và soạn tin nhắn cho Kiệt bắt đầu mở PR-A mục 105 nhé.</code></pre>
+
+<a id="tv1-supp-b50"></a>
+
+### B50 · 26/12/2026 · Hưng · Tích hợp hồ sơ v4
+
+<pre><code>Tôi muốn xử lý gọn và nộp luôn nhiều bước quá</code></pre>
+
+<a id="tv1-supp-b51"></a>
+
+### B51 · 26/12/2026 · Hưng · Tích hợp hồ sơ v4
+
+<pre><code>Phần Kiệt với Nhựt là gì vậy?</code></pre>
+
+<a id="tv1-supp-b52"></a>
+
+### B52 · 26/12/2026 · Hưng · Tích hợp hồ sơ v4
+
+<pre><code>Họ cho phép bạn hãy đóng gói mở PR khi được approve tôi sẽ nhờ bạn merge và chuẩn bị nộp bản mới</code></pre>
