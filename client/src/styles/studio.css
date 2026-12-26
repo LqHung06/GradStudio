@@ -1,0 +1,457 @@
+/* PA6 · typography, shared controls and studio shell */
+:root {
+  --studio-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --studio-danger: #933a26;
+  --studio-danger-hover: #772c1c;
+  --studio-focus: #70294226;
+  --studio-panel: 16px;
+  --studio-control: 10px;
+  --studio-paper: #faf8f5;
+  --studio-tint: #f2ede8;
+  --studio-stroke: #90817e;
+  --paper: var(--studio-paper);
+  --surface: #fff;
+  --ink: #292324;
+  --muted: #665c59;
+  --line: #e5ded9;
+  --primary: #702942;
+  --primary-dark: #472331;
+  --primary-hover: #512034;
+  --primary-soft: #f6eaed;
+  --primary-light: #e4cdd3;
+  --dashboard-primary: var(--primary);
+  --dashboard-primary-hover: var(--primary-hover);
+  --dashboard-success-bg: #e6eef7;
+  --dashboard-success-text: #294967;
+  --forest-dark: var(--primary-dark);
+  --forest-hover: var(--primary-hover);
+  --forest: var(--primary);
+  --font-display-vi: 'Lora Variable', Georgia, serif;
+  --studio-width: min(1216px, 88%);
+  font-family: var(--studio-body);
+  background: var(--paper);
+  color: var(--ink);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display-vi);
+  line-height: 1.26;
+  letter-spacing: -0.028em;
+  font-weight: 500;
+}
+.button {
+  border-radius: var(--studio-control);
+  font-size: 0.9375rem;
+  gap: 0.6em;
+}
+.button-dark:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+.button-outline {
+  border-color: var(--studio-stroke);
+  color: var(--primary-dark);
+}
+.button-outline:hover:is([href], :enabled) {
+  background: var(--primary-soft);
+}
+.app-shell .site-header,
+.app-shell .site-footer {
+  padding-inline: max(6%, (100% - 1216px) / 2);
+  border-color: var(--line);
+}
+.app-shell .site-header {
+  background: var(--paper);
+  min-height: 80px;
+  justify-content: space-between;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.app-shell .brand {
+  font: 700 1.54rem var(--font-display-vi);
+  letter-spacing: -0.055em;
+  color: var(--primary-dark);
+  gap: 9px;
+}
+.main-nav {
+  font-size: 0.91rem;
+  font-weight: 600;
+  flex-wrap: wrap;
+  gap: 0 clamp(16px, 2.4vw, 40px);
+}
+.site-header .button {
+  border-radius: 100px;
+  padding: 0 20px;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.header-actions {
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.user-pill {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+.site-footer {
+  font-size: 0.875rem;
+  flex-wrap: wrap;
+}
+.section-eyebrow,
+.studio-kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.section-eyebrow {
+  margin-bottom: 8px;
+}
+@media (max-width: 1050px) {
+  :root {
+    --studio-width: 92%;
+  }
+  .app-shell .site-header,
+  .app-shell .site-footer {
+    padding-inline: 4%;
+  }
+  .app-shell .site-header {
+    gap: 4px 16px;
+    padding-block: 12px;
+  }
+  .main-nav {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 900px) {
+  .site-header .main-nav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: center;
+    margin: 0;
+  }
+  .site-header .header-actions {
+    margin-left: auto;
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --studio-width: calc(100% - 2.25rem);
+  }
+  .app-shell .site-header {
+    gap: 3px 8px;
+    padding: 10px 16px 4px;
+  }
+  .app-shell .brand {
+    font-size: 1.23rem;
+    gap: 6px;
+  }
+  .brand img {
+    width: 29px;
+    height: 29px;
+  }
+  .site-header .button {
+    padding-inline: 13px;
+    font-size: 0.81rem;
+  }
+  .site-header .main-nav {
+    gap: 0 16px;
+    font-size: 0.8rem;
+  }
+  .header-actions {
+    gap: 5px;
+  }
+  .user-pill {
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    min-height: 36px;
+  }
+}
+@media (max-width: 380px) {
+  .site-header .main-nav {
+    gap: 0 12px;
+    font-size: 0.755rem;
+  }
+}
+
+/* Account and booking pages */
+.app-shell:has(.sign-in-layout) .main-nav {
+  margin-inline: auto 0;
+  order: 0;
+  flex: 0 1 auto;
+}
+.app-shell:has(.sign-in-layout) .header-actions:empty {
+  display: none;
+}
+.package-detail-card h2,
+.admin-workspace h2 {
+  font:
+    600 1.23rem/1.4 'Be Vietnam Pro',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--primary-dark);
+  margin-bottom: 14px;
+}
+.package-detail-card h3,
+.admin-workspace h3 {
+  font-size: 1.15rem;
+}
+:is(.main-nav, .catalog-filters, .staff-filter-bar, .admin-actions) [aria-pressed] {
+  border-radius: 30px;
+  font-size: 0.886rem;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+:is(.catalog-filters, .staff-filter-bar, .admin-actions) [aria-pressed='false'] {
+  background: white;
+  border-color: var(--studio-stroke);
+  color: var(--primary-dark);
+}
+:is(.catalog-filters, .staff-filter-bar, .admin-actions) [aria-pressed='false']:hover {
+  background: var(--primary-soft);
+}
+.selection-filter {
+  padding: 8px 14px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid var(--primary);
+  background: white;
+  color: var(--primary);
+  border-radius: 24px;
+}
+.selection-filter[aria-pressed='true'] {
+  color: white;
+  background: var(--primary);
+}
+.selection-filter[aria-pressed='true']::before {
+  content: '✓ ' / '';
+}
+.gallery-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  position: sticky;
+  top: 6px;
+  z-index: 2;
+  background: var(--primary-soft);
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--primary-light);
+  margin-bottom: 14px;
+}
+.gallery-toolbar .gallery-counter,
+.gallery-toolbar .form-alert {
+  margin: 0;
+}
+.gallery-toolbar .form-alert {
+  margin-top: 6px;
+  padding: 6px;
+}
+.gallery-fieldset {
+  min-width: 0;
+}
+.gallery-photo-card {
+  position: relative;
+  scroll-margin-top: 180px;
+}
+.gallery-photo-card:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.gallery-photo-meta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.role-desk .gallery-photo-meta input:disabled,
+.gallery-photo-meta:has(input:disabled)::before {
+  cursor: not-allowed;
+}
+.gallery-photo-meta input {
+  accent-color: var(--primary);
+  flex: none;
+  scroll-margin-top: 180px;
+}
+.gallery-photo-card.is-selected {
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.chat-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#booking-request-heading,
+#active-thread {
+  scroll-margin-top: 30px;
+}
+@media (max-width: 640px) {
+  .gallery-fieldset {
+    padding: 8px;
+  }
+  .gallery-toolbar .gallery-counter {
+    font-size: 0.875rem;
+  }
+  .chat-shortcuts .button {
+    font-size: 0.8rem;
+    padding-inline: 12px;
+  }
+  .gs-chat__messages .gs-chat__message {
+    padding: 12px;
+    max-width: 96%;
+  }
+}
+
+.nav-compact,
+.sign-out svg {
+  display: none;
+}
+.record-code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+[data-view='workspace'] .user-pill {
+  display: block;
+  min-height: 0;
+  max-width: min(18vw, 13rem);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  [data-view='workspace'] .site-header .header-actions {
+    min-width: 0;
+    flex-wrap: nowrap;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  [data-view='workspace'] .user-pill {
+    max-width: 110px;
+  }
+  [data-view='workspace'] .site-header .sign-out {
+    width: 44px;
+    flex: none;
+    padding: 0;
+    border-color: var(--line);
+  }
+  [data-view='workspace'] .sign-out svg {
+    display: block;
+  }
+  [data-view='workspace'] .sign-out span {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  [data-view='workspace'][data-role='customer'] .site-header .main-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .main-nav .nav-full {
+    display: none;
+  }
+  .main-nav .nav-compact {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    text-align: center;
+    line-height: 1.3;
+  }
+  [data-view='workspace'] .main-nav a {
+    justify-content: center;
+    border-radius: 10px;
+    padding: 6px 4px;
+  }
+  [data-view='workspace'] .site-header .main-nav a.active {
+    text-decoration: none;
+    border: none;
+    background: var(--primary-soft);
+  }
+}
+
+/* Shared interaction states. Motion never carries the selection or error state. */
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+.app-shell[data-view='workspace'] .main-nav a {
+  text-underline-offset: 8px;
+}
+.app-shell[data-view='workspace'] .main-nav a:hover {
+  color: var(--primary);
+}
+.app-shell[data-view='workspace'] .main-nav a.active {
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .app-shell
+    main
+    :is(.form-field, .desk-search, .admin-fields)
+    :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell
+    :is(
+      .button,
+      .photo-expand,
+      .desk-filters button,
+      .conversation-item-btn,
+      .staff-job-link,
+      .booking-open,
+      .main-nav a,
+      .role-desk [aria-pressed],
+      .collection-title button,
+      .album-filters button,
+      .story-chat,
+      .gallery-photo-card
+    ) {
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease,
+      color 0.16s ease;
+  }
+  .gallery-photo-card.is-selected .gallery-photo-meta input {
+    animation: pick-feedback 0.2s ease-out;
+  }
+  .portfolio-preview-panel[open] .viewer-image img {
+    animation: studio-fade 0.2s ease-out;
+  }
+  .booking-desk details[open] > :not(summary) {
+    animation: studio-fade 0.18s ease-out;
+  }
+  @keyframes pick-feedback {
+    50% {
+      transform: scale(1.12);
+    }
+  }
+  @keyframes studio-fade {
+    from {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

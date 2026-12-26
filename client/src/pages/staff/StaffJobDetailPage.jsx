@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ApiError } from '../../api/client.js';
 import { updateJob, uploadBookingPreview } from '../../api/jobs.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
+import { PhotoViewer, ExpandPhoto } from '../../components/PhotoViewer.jsx';
 import { AuthorizedImage } from '../../components/AuthorizedImage.jsx';
 import { FormField } from '../../components/FormField.jsx';
 import { Layout } from '../../components/Layout.jsx';
@@ -74,6 +75,8 @@ function getJobStatusLockReason(job, booking) {
 
 export function StaffJobDetailPage() {
   const { id } = useParams();
+  const status = useLocation().state?.status;
+  const listPath = ALLOWED_JOB_STATUSES.includes(status) ? '/staff/jobs?status=' + status : '/staff/jobs';
   const jobPath = id ? `/api/jobs/${encodeURIComponent(id)}` : null;
   const {
     data: jobData,
@@ -101,6 +104,7 @@ export function StaffJobDetailPage() {
   const isCancelled = booking?.status === 'cancelled';
   const statusLockReason = getJobStatusLockReason(job, booking);
   const isStatusLocked = Boolean(statusLockReason);
+  const [previewIndex, setPreviewIndex] = useState(null);
   const photos = photosData?.photos || [];
 
   const [statusMessage, setStatusMessage] = useState('');
@@ -195,11 +199,11 @@ export function StaffJobDetailPage() {
 
   if (!jobLoading && jobError?.status === 404) {
     return (
-      <Layout>
+      <Layout mainClassName="section-shell page-main role-desk staff-desk">
         <section className="not-found-shell" aria-labelledby="job-not-found-heading">
           <h1 id="job-not-found-heading">Không tìm thấy công việc</h1>
           <p>Không tìm thấy việc này, hoặc việc không được giao cho bạn.</p>
-          <Link className="button button-dark" to="/staff/jobs">
+          <Link className="button button-dark" to={listPath}>
             Quay lại Việc của tôi
           </Link>
         </section>
@@ -211,9 +215,9 @@ export function StaffJobDetailPage() {
 
   if (!hasCurrentJob) {
     return (
-      <Layout>
+      <Layout mainClassName="section-shell page-main role-desk staff-desk">
         <section className="staff-page" aria-labelledby="job-loading-heading">
-          <Link className="staff-back-link" to="/staff/jobs">
+          <Link className="staff-back-link" to={listPath}>
             ← Quay lại Việc của tôi
           </Link>
           <h1 id="job-loading-heading">Chi tiết công việc</h1>
@@ -230,10 +234,10 @@ export function StaffJobDetailPage() {
   const whereText = job.room ? job.room.name : job.kind === 'edit' ? 'Không dùng phòng studio' : 'Chưa xếp phòng';
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk staff-desk">
       <section className="staff-page" aria-labelledby="job-detail-heading">
         <header className="staff-page-header">
-          <Link className="staff-back-link" to="/staff/jobs">
+          <Link className="staff-back-link" to={listPath}>
             ← Quay lại Việc của tôi
           </Link>
           <h1 id="job-detail-heading">
@@ -384,7 +388,7 @@ export function StaffJobDetailPage() {
 
           {canUploadPreviews && (
             <section className="staff-panel" aria-labelledby="job-previews-heading">
-              <h2 id="job-previews-heading">Thêm ảnh preview</h2>
+              <h2 id="job-previews-heading">Thêm ảnh xem trước</h2>
 
               <form onSubmit={uploadForm.handleSubmit} noValidate>
                 <FormField
@@ -440,13 +444,19 @@ export function StaffJobDetailPage() {
                 emptyMessage="Chưa có ảnh xem trước nào trong booking này."
               >
                 <div className="staff-photo-grid">
-                  {photos.map((photo) => (
+                  {photos.map((photo, index) => (
                     <figure key={photo.id} className="staff-photo-card">
                       <AuthorizedImage src={photo.url} alt={photo.alt} loading="lazy" />
-                      <figcaption>{photo.id}</figcaption>
+                      <figcaption>
+                        <span>{photo.id}</span>
+                        <ExpandPhoto id={photo.id} onClick={() => setPreviewIndex(index)} />
+                      </figcaption>
                     </figure>
                   ))}
                 </div>
+                {previewIndex !== null && photos[previewIndex] && (
+                  <PhotoViewer photos={photos} initialIndex={previewIndex} dismiss={() => setPreviewIndex(null)} />
+                )}
               </AsyncState>
             </section>
           )}

@@ -1,3 +1,4 @@
+import { StudioIcon } from '../StudioIcon.jsx';
 import { useId } from 'react';
 import { useForm } from '../../hooks/useForm.js';
 import { FormField } from '../FormField.jsx';
@@ -43,11 +44,11 @@ export function ChatThread({ messages = [], viewerRole, onSend, sending = false,
             const own = message.from === (viewerRole === 'customer' ? 'customer' : 'studio');
             return (
               <li key={message.id} className={`gs-chat__message${own ? ' gs-chat__message--own' : ''}`}>
-                <p>
-                  <strong>{message.author.name}</strong> · {message.from === 'customer' ? 'Khách hàng' : 'Studio'}
-                  {own && ' · Phía bạn'}
-                </p>
-                <time dateTime={message.at}>{momentFormatter.format(new Date(message.at))}</time>
+                <div className="message-meta">
+                  <strong>{message.author.name}</strong>
+                  <span>{own ? 'Phía bạn' : message.from === 'customer' ? 'Khách hàng' : 'Studio'}</span>
+                  <time dateTime={message.at}>{momentFormatter.format(new Date(message.at))}</time>
+                </div>
                 <p className="gs-chat__text">{message.text}</p>
                 {message.type === 'request' && (
                   <dl>
@@ -79,6 +80,7 @@ export function ChatThread({ messages = [], viewerRole, onSend, sending = false,
         <p>Chưa có tin nhắn nào.</p>
       )}
       <form
+        className="message-composer"
         noValidate
         onSubmit={(event) => {
           if (busy) {
@@ -93,6 +95,19 @@ export function ChatThread({ messages = [], viewerRole, onSend, sending = false,
             <textarea
               {...controlProps}
               name="text"
+              placeholder="Viết tin nhắn…"
+              rows={2}
+              onKeyDown={(event) => {
+                if (
+                  event.key === 'Enter' &&
+                  (event.metaKey || event.ctrlKey) &&
+                  !event.nativeEvent.isComposing &&
+                  !event.repeat
+                ) {
+                  event.preventDefault();
+                  if (!busy) event.currentTarget.form.requestSubmit();
+                }
+              }}
               value={form.values.text}
               onChange={form.handleChange}
               readOnly={busy}
@@ -102,9 +117,13 @@ export function ChatThread({ messages = [], viewerRole, onSend, sending = false,
         </FormField>
         {submitError && <p role="alert">{submitError}</p>}
         {busy && <p role="status">Đang gửi tin nhắn…</p>}
-        <button type="submit" disabled={busy}>
-          Gửi
-        </button>
+        <div className="compose-actions">
+          <span className="compose-hint">Ctrl / ⌘ + Enter để gửi</span>
+          <span className="message-count">{form.values.text.length}/1000</span>
+          <button type="submit" className="button button-dark" disabled={busy}>
+            Gửi <StudioIcon name="send" />
+          </button>
+        </div>
       </form>
     </div>
   );

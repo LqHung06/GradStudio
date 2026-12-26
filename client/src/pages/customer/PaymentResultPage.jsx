@@ -116,7 +116,7 @@ export function PaymentResultPage() {
       (payment.kind === 'remaining' && booking.paymentStatus === 'deposit_paid'));
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk customer-desk">
       <nav className="breadcrumb-nav" aria-label="Đường dẫn">
         <Link className="text-link" to="/my-bookings">
           ← Quay lại Lịch chụp của tôi
@@ -238,7 +238,7 @@ export function PaymentResultPage() {
                       hiện đang ở trạng thái Đã hủy — vui lòng mở cuộc trò chuyện nếu cần đặt một lịch tư vấn mới.
                     </p>
                     <div className="catalog-card-actions">
-                      <Link className="button button-coral" to="/chat">
+                      <Link className="button button-dark" to="/chat">
                         Mở cuộc trò chuyện
                       </Link>
                       <Link className="button button-outline" to={`/my-bookings/${encodeURIComponent(booking.code)}`}>
@@ -266,7 +266,7 @@ export function PaymentResultPage() {
                         </ul>
                       )}
                     <div className="catalog-card-actions">
-                      <Link className="button button-coral" to="/chat">
+                      <Link className="button button-dark" to="/chat">
                         Nhắn studio trong chat
                       </Link>
                       <Link className="button button-outline" to={`/my-bookings/${encodeURIComponent(booking.code)}`}>
@@ -301,7 +301,7 @@ export function PaymentResultPage() {
                       sử booking.
                     </p>
                     <div className="catalog-card-actions">
-                      <Link className="button button-coral" to="/chat">
+                      <Link className="button button-dark" to="/chat">
                         Mở cuộc trò chuyện
                       </Link>
                       <Link className="button button-outline" to={`/my-bookings/${encodeURIComponent(booking.code)}`}>
@@ -330,7 +330,7 @@ export function PaymentResultPage() {
                       {canRetryFailed && (
                         <button
                           type="button"
-                          className="button button-coral"
+                          className="button button-dark"
                           disabled={retrying}
                           onClick={handleRetryPayment}
                         >
@@ -356,13 +356,13 @@ export function PaymentResultPage() {
                       </p>
                     )}
                     <div className="catalog-card-actions">
-                      <button type="button" className="button button-dark" onClick={paymentReq.reload}>
+                      <button type="button" className="button button-outline" onClick={paymentReq.reload}>
                         Làm mới trạng thái
                       </button>
                       {canRetryPending && resumeRedirectUrl && (
                         <button
                           type="button"
-                          className="button button-coral"
+                          className="button button-dark"
                           disabled={retrying}
                           onClick={handleResumePending}
                         >
@@ -372,7 +372,7 @@ export function PaymentResultPage() {
                       {canRetryPending && !resumeRedirectUrl && (
                         <button
                           type="button"
-                          className="button button-coral"
+                          className="button button-dark"
                           disabled={retrying}
                           onClick={handleRetryPayment}
                         >

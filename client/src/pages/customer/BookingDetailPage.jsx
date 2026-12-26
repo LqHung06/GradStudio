@@ -95,7 +95,7 @@ export function BookingDetailPage() {
   }
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk customer-desk">
       <nav className="breadcrumb-nav" aria-label="Đường dẫn">
         <Link className="text-link" to="/my-bookings">
           ← Quay lại Lịch chụp của tôi
@@ -155,7 +155,8 @@ export function BookingDetailPage() {
                     <div className="package-summary-item">
                       <dt>Thời lượng &amp; ảnh chỉnh</dt>
                       <dd>
-                        {booking.package.durationHours} giờ · {booking.package.editedPhotos} ảnh chỉnh
+                        {booking.package.durationHours.toLocaleString('vi-VN')} giờ · {booking.package.editedPhotos} ảnh
+                        chỉnh
                       </dd>
                     </div>
                     <div className="package-summary-item">
@@ -240,7 +241,7 @@ export function BookingDetailPage() {
                             {activeDepositRedirectUrl && (
                               <button
                                 type="button"
-                                className="button button-coral"
+                                className="button button-dark"
                                 disabled={paying}
                                 onClick={handleResumeDeposit}
                               >
@@ -258,7 +259,7 @@ export function BookingDetailPage() {
                       ) : (
                         <button
                           type="button"
-                          className="button button-coral"
+                          className="button button-dark"
                           disabled={paying}
                           onClick={handleStartDeposit}
                         >
@@ -280,7 +281,7 @@ export function BookingDetailPage() {
                         studio sẽ dời lịch trực tiếp trên booking này sang khung giờ trống khác hoặc hỗ trợ tạo yêu cầu
                         tư vấn mới qua chat.
                       </p>
-                      <Link className="button button-coral" to="/chat">
+                      <Link className="button button-dark" to="/chat">
                         Nhắn studio trong chat
                       </Link>
                     </div>

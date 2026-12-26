@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiFetch, ApiError } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
+import { PhotoViewer, ExpandPhoto } from '../../components/PhotoViewer.jsx';
 import { AuthorizedImage } from '../../components/AuthorizedImage.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { Money } from '../../components/Money.jsx';
@@ -21,12 +22,16 @@ function BookingGalleryContent({ code }) {
   const photosReq = useFetch(code ? `/api/bookings/${encodeURIComponent(code)}/photos` : null);
 
   const booking = bookingReq.data?.booking || null;
+  const [previewIndex, setPreviewIndex] = useState(null);
   const photos = Array.isArray(photosReq.data?.photos) ? photosReq.data.photos : [];
   const limit = photosReq.data?.limit ?? booking?.selection?.limit ?? booking?.package?.editedPhotos ?? 30;
   const savedIds = Array.isArray(photosReq.data?.selectedIds) ? photosReq.data.selectedIds : [];
   const isNotFound = bookingReq.error?.status === 404 || photosReq.error?.status === 404;
 
   const [selectedIds, setSelectedIds] = useState([]);
+  const [onlySelected, setOnlySelected] = useState(false);
+  const filterButton = useRef(null);
+  const visiblePhotos = onlySelected ? photos.filter((photo) => selectedIds.includes(photo.id)) : photos;
   const [limitNotice, setLimitNotice] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
@@ -98,6 +103,7 @@ function BookingGalleryContent({ code }) {
     setSaveSuccess(null);
     setLimitNotice(null);
 
+    if (onlySelected && selectedIds.includes(photoId)) filterButton.current?.focus({ preventScroll: true });
     setSelectedIds((prev) => {
       if (prev.includes(photoId)) {
         return prev.filter((id) => id !== photoId);
@@ -263,7 +269,7 @@ function BookingGalleryContent({ code }) {
   }
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk customer-desk">
       <nav className="breadcrumb-nav" aria-label="Đường dẫn">
         <Link className="text-link" to={`/my-bookings/${encodeURIComponent(code)}`}>
           ← Quay lại chi tiết booking {code}
@@ -272,7 +278,9 @@ function BookingGalleryContent({ code }) {
 
       {isNotFound ? (
         <section className="not-found-shell" aria-labelledby="gallery-missing-heading">
-          <h1 id="gallery-missing-heading">Chọn ảnh để chỉnh · {code}</h1>
+          <h1 id="gallery-missing-heading">
+            Chọn ảnh để chỉnh · <span className="record-code">{code}</span>
+          </h1>
           <p>
             Chưa có lịch chụp {code} hoặc lịch này không thuộc tài khoản của bạn. Gallery ảnh sẽ có sau khi studio tạo
             booking và đăng ảnh xem trước.
@@ -290,7 +298,9 @@ function BookingGalleryContent({ code }) {
         <article className="package-detail-card" aria-labelledby="gallery-heading">
           <header className="package-detail-header">
             <p className="section-eyebrow">Gallery khách hàng</p>
-            <h1 id="gallery-heading">Chọn ảnh để chỉnh · {code}</h1>
+            <h1 id="gallery-heading">
+              Chọn ảnh để chỉnh · <span className="record-code">{code}</span>
+            </h1>
             {booking && (
               <div className="booking-badge-row">
                 <StatusBadge map={BOOKING_STATUS} status={booking.status} />
@@ -312,16 +322,60 @@ function BookingGalleryContent({ code }) {
             {booking && (
               <>
                 <section aria-labelledby="gallery-selection-heading">
-                  <h2 id="gallery-selection-heading">Ảnh xem trước và lựa chọn chỉnh sửa</h2>
+                  <h2 id="gallery-selection-heading">Ảnh xem trước</h2>
 
-                  <p className="gallery-counter" aria-live="polite">
-                    Đã chọn{' '}
-                    <strong>
-                      {selectedIds.length}/{limit}
-                    </strong>{' '}
-                    ảnh
-                    {savedCount > 0 ? ` (đã lưu ${savedCount} ảnh)` : ''}
-                  </p>
+                  <div className="gallery-toolbar">
+                    <p className="gallery-counter" aria-live="polite" aria-atomic="true">
+                      Đã chọn{' '}
+                      <strong>
+                        {selectedIds.length}/{limit}
+                      </strong>{' '}
+                      ảnh
+                      {savedCount > 0 ? ` (đã lưu ${savedCount} ảnh)` : ''}
+                      {hasUnsavedChanges &&
+                        !isSelectionLocked &&
+                        (selectedIds.length ? ' · Chưa lưu' : ' · Chọn ít nhất 1 ảnh để lưu')}
+                    </p>
+                    {photos.length > 0 && (
+                      <button
+                        type="button"
+                        className="selection-filter"
+                        ref={filterButton}
+                        aria-pressed={onlySelected}
+                        onClick={() => setOnlySelected(!onlySelected)}
+                      >
+                        Chỉ ảnh đã chọn
+                      </button>
+                    )}
+                    {!isSelectionLocked && photos.length > 0 && !photosReq.loading && !photosReq.error && (
+                      <button
+                        type="submit"
+                        form="photo-selection"
+                        className="button button-dark save-picks"
+                        disabled={saving || !hasUnsavedChanges || !selectedIds.length}
+                        aria-label="Lưu lựa chọn"
+                      >
+                        {saving ? 'Đang lưu…' : 'Lưu lựa chọn'}
+                      </button>
+                    )}
+                    {saveError && (
+                      <p className="form-alert" role="alert">
+                        {saveError}
+                      </p>
+                    )}
+
+                    {saveSuccess && (
+                      <p className="form-success-note" role="status">
+                        {saveSuccess}
+                      </p>
+                    )}
+
+                    {limitNotice && (
+                      <p className="form-alert" role="alert">
+                        {limitNotice}
+                      </p>
+                    )}
+                  </div>
 
                   {paidButClashed && (
                     <div className="payment-warning-box" role="alert">
@@ -335,7 +389,7 @@ function BookingGalleryContent({ code }) {
                         Bạn không cần đặt cọc lại — studio sẽ dời lịch trực tiếp trên booking này sang khung giờ trống
                         khác hoặc hỗ trợ tạo yêu cầu tư vấn mới qua chat.
                       </p>
-                      <Link className="button button-coral" to="/chat">
+                      <Link className="button button-dark" to="/chat">
                         Nhắn studio trong chat
                       </Link>
                     </div>
@@ -363,18 +417,23 @@ function BookingGalleryContent({ code }) {
                     isEmpty={photos.length === 0}
                     emptyMessage="Studio chưa đăng ảnh xem trước. Ảnh sẽ có sau buổi chụp."
                   >
-                    <form onSubmit={handleSaveSelection} noValidate>
+                    <form id="photo-selection" onSubmit={handleSaveSelection} noValidate>
                       <fieldset className="gallery-fieldset">
                         <legend>
-                          Chọn tối đa {limit} ảnh cho gói {booking.package?.name || 'đã đặt'}
+                          {isSelectionLocked ? 'Chỉ xem' : 'Chọn tối đa ' + limit + ' ảnh'} ·{' '}
+                          {booking.package?.name || 'Gói đã đặt'}
                         </legend>
+                        {onlySelected && !visiblePhotos.length && (
+                          <p role="status">Chưa có ảnh nào được chọn. Tắt bộ lọc để xem tất cả ảnh.</p>
+                        )}
                         <div className="gallery-photo-grid">
-                          {photos.map((photo) => {
+                          {visiblePhotos.map((photo, index) => {
                             const checked = selectedIds.includes(photo.id);
                             const disabled = isSelectionLocked || saving;
                             return (
                               <div key={photo.id} className={`gallery-photo-card${checked ? ' is-selected' : ''}`}>
                                 <AuthorizedImage src={photo.url} alt={photo.alt} loading="lazy" />
+
                                 <label className="gallery-photo-meta">
                                   <input
                                     type="checkbox"
@@ -383,46 +442,24 @@ function BookingGalleryContent({ code }) {
                                     onChange={() => handleTogglePhoto(photo.id)}
                                   />
                                   <span>
-                                    <strong>{photo.id}</strong> · {checked ? '✓ Đã chọn' : 'Chưa chọn'}
+                                    <strong>{photo.id}</strong>
+                                    <span className="sr-only">{checked ? ' · Đã chọn' : ' · Chưa chọn'}</span>
                                   </span>
                                 </label>
+                                <ExpandPhoto id={photo.id} onClick={() => setPreviewIndex(index)} />
                               </div>
                             );
                           })}
                         </div>
                       </fieldset>
-
-                      {limitNotice && (
-                        <p className="form-alert" role="alert">
-                          {limitNotice}
-                        </p>
-                      )}
-
-                      {saveError && (
-                        <p className="form-alert" role="alert">
-                          {saveError}
-                        </p>
-                      )}
-
-                      {saveSuccess && (
-                        <p className="form-success-note" role="status">
-                          {saveSuccess}
-                        </p>
-                      )}
-
-                      <div className="catalog-card-actions">
-                        <button
-                          type="submit"
-                          className="button button-dark"
-                          disabled={isSelectionLocked || saving}
-                          aria-describedby={
-                            selectionLockReason && !paidButClashed ? 'selection-lock-reason' : undefined
-                          }
-                        >
-                          {saving ? 'Đang lưu lựa chọn…' : 'Lưu lựa chọn'}
-                        </button>
-                      </div>
                     </form>
+                    {previewIndex !== null && visiblePhotos[previewIndex] && (
+                      <PhotoViewer
+                        photos={visiblePhotos}
+                        initialIndex={previewIndex}
+                        dismiss={() => setPreviewIndex(null)}
+                      />
+                    )}
                   </AsyncState>
                 </section>
 
@@ -463,7 +500,7 @@ function BookingGalleryContent({ code }) {
                             {activeRemainingRedirectUrl && (
                               <button
                                 type="button"
-                                className="button button-coral"
+                                className="button button-dark"
                                 disabled={paying}
                                 onClick={handleResumeRemaining}
                               >
@@ -481,7 +518,7 @@ function BookingGalleryContent({ code }) {
                       ) : (
                         <button
                           type="button"
-                          className="button button-coral"
+                          className="button button-dark"
                           disabled={Boolean(payRemainingReason) || paying}
                           aria-describedby={payRemainingReason ? 'pay-remaining-reason' : undefined}
                           onClick={handlePayRemaining}

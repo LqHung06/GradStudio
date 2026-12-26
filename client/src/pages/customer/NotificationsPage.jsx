@@ -1,3 +1,4 @@
+import { StudioIcon } from '../../components/StudioIcon.jsx';
 import { Link } from 'react-router-dom';
 import { AsyncState } from '../../components/AsyncState.jsx';
 import { Layout } from '../../components/Layout.jsx';
@@ -34,14 +35,14 @@ export function NotificationsPage() {
   const reminders = Array.isArray(data?.reminders) ? data.reminders : [];
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk customer-desk">
       <div className="section-header-row">
         <div>
           <p className="section-eyebrow">Nhắc lịch tự động</p>
           <h1>Thông báo và nhắc lịch</h1>
         </div>
         <Link className="button button-outline" to="/my-bookings">
-          Về Lịch chụp của tôi
+          <StudioIcon name="calendar" /> Lịch chụp của tôi
         </Link>
       </div>
 
@@ -52,12 +53,16 @@ export function NotificationsPage() {
         isEmpty={reminders.length === 0}
         emptyMessage="Chưa có nhắc lịch. Nhắc lịch được tạo sau khi bạn đặt cọc thành công."
       >
-        <ul className="booking-list">
+        <ul className="booking-list reminder-feed">
           {reminders.map((reminder) => (
             <li key={reminder.id} className="catalog-card">
-              <div className="booking-card-top">
+              <span className="reminder-icon">
+                <StudioIcon name="bell" />
+              </span>
+              <div className="reminder-body">
+                <p>{reminder.text}</p>
                 <p className="reminder-meta">
-                  Gửi lúc{' '}
+                  Mốc nhắc{' '}
                   {reminder.sendAt ? (
                     <time dateTime={reminder.sendAt}>{formatSendAt(reminder.sendAt)}</time>
                   ) : (
@@ -67,14 +72,13 @@ export function NotificationsPage() {
                   <StatusBadge map={REMINDER_EMAIL_STATUS} status={reminder.emailStatus} />
                 </p>
               </div>
-              <p>{reminder.text}</p>
               {reminder.bookingCode && (
                 <div className="catalog-card-actions">
                   <Link
                     className="button button-outline"
                     to={`/my-bookings/${encodeURIComponent(reminder.bookingCode)}`}
                   >
-                    Xem booking {reminder.bookingCode}
+                    Xem booking {reminder.bookingCode} <StudioIcon name="next" />
                   </Link>
                 </div>
               )}

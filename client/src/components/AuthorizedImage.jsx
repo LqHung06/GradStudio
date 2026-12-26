@@ -84,7 +84,17 @@ export function AuthorizedImage({ src, alt = '', className = '', loading, fallba
 
   let content;
   if (status === 'loaded' && imageUrl) {
-    content = <img src={imageUrl} alt={alt} className={className || undefined} loading={loading} />;
+    content = (
+      <img
+        src={imageUrl}
+        alt={alt}
+        className={className || undefined}
+        loading={loading}
+        onLoad={({ currentTarget: image }) => {
+          image.dataset.orientation = image.naturalWidth > image.naturalHeight ? 'landscape' : 'portrait';
+        }}
+      />
+    );
   } else if (status === 'error') {
     content =
       fallback !== null ? (

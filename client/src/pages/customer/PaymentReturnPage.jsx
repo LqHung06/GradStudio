@@ -81,7 +81,7 @@ export function PaymentReturnPage() {
   }, [location.search, attempt, token, navigate]);
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk customer-desk">
       <nav className="breadcrumb-nav" aria-label="Đường dẫn">
         <Link className="text-link" to="/my-bookings">
           ← Quay lại Lịch chụp của tôi
@@ -91,7 +91,9 @@ export function PaymentReturnPage() {
       <article className="package-detail-card gateway-card" aria-labelledby="payment-return-heading">
         <header className="package-detail-header">
           <p className="section-eyebrow">Xác minh giao dịch qua máy chủ</p>
-          <h1 id="payment-return-heading">Đang xử lý kết quả thanh toán</h1>
+          <h1 id="payment-return-heading">
+            {status === 'verifying' ? 'Đang xử lý kết quả thanh toán' : 'Chưa thể xác nhận thanh toán'}
+          </h1>
         </header>
 
         {status === 'verifying' ? (
@@ -108,11 +110,11 @@ export function PaymentReturnPage() {
             <p>{errorMessage}</p>
             <div className="catalog-card-actions">
               {canRetryVerify && (
-                <button type="button" className="button button-coral" onClick={() => setAttempt((prev) => prev + 1)}>
+                <button type="button" className="button button-dark" onClick={() => setAttempt((prev) => prev + 1)}>
                   Thử xác minh lại
                 </button>
               )}
-              <Link className="button button-dark" to="/my-bookings">
+              <Link className={canRetryVerify ? 'button button-outline' : 'button button-dark'} to="/my-bookings">
                 Về Lịch chụp của tôi
               </Link>
               <Link className="button button-outline" to="/chat">

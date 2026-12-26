@@ -1,3 +1,7 @@
+import { StudioIcon } from '../../components/StudioIcon.jsx';
+import { DeskSearch } from '../../components/DeskSearch.jsx';
+import { searchable } from '../../utils/searchable.js';
+import { useListFilters } from '../../hooks/useListFilters.jsx';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AsyncState } from '../../components/AsyncState.jsx';
@@ -46,7 +50,19 @@ export function StaffJobsPage() {
 
   const { data, error, loading, reload } = useFetch(endpoint);
   const jobs = data?.jobs || EMPTY_JOBS;
-  const groups = useMemo(() => groupJobsByDate(jobs), [jobs]);
+  const { query, setQuery } = useListFilters();
+  const groups = useMemo(() => {
+    const key = searchable(query);
+    return groupJobsByDate(
+      key
+        ? jobs.filter((job) =>
+            searchable(
+              [job.bookingCode, job.customer?.name, job.room?.name, job.packageName, JOB_KIND[job.kind]].join(' '),
+            ).includes(key),
+          )
+        : jobs,
+    );
+  }, [jobs, query]);
 
   const handleFilterChange = (nextStatus) => {
     if (!nextStatus) {
@@ -62,13 +78,16 @@ export function StaffJobsPage() {
       : 'Bạn chưa có việc nào được giao.';
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk staff-desk">
       <section className="staff-page" aria-labelledby="staff-jobs-heading">
         <header className="staff-page-header">
-          <h1 id="staff-jobs-heading">Việc của tôi</h1>
-          <p className="staff-lead">
-            Danh sách công việc makeup, chụp ảnh và chỉnh ảnh được phân công cho bạn, nhóm theo ngày.
-          </p>
+          <div className="role-title">
+            <div>
+              <p className="section-eyebrow">Lịch làm việc</p>
+              <h1 id="staff-jobs-heading">Việc của tôi</h1>
+            </div>
+            <DeskSearch label="Tìm ca, khách, phòng, mã" value={query} onChange={setQuery} />
+          </div>
 
           <div className="staff-filter-bar" role="group" aria-label="Lọc công việc theo trạng thái">
             {FILTER_OPTIONS.map((option) => (
@@ -89,13 +108,19 @@ export function StaffJobsPage() {
           loading={loading}
           error={error}
           onRetry={reload}
-          isEmpty={jobs.length === 0}
-          emptyMessage={emptyMessage}
+          isEmpty={groups.length === 0}
+          emptyMessage={
+            query.trim() ? 'Không tìm thấy việc phù hợp. Thử từ khóa khác hoặc đổi trạng thái.' : emptyMessage
+          }
         >
           <div className="staff-groups">
             {groups.map((group) => (
               <section key={group.key} className="staff-date-group" aria-label={group.heading}>
-                <h2 className="staff-date-heading">{group.heading}</h2>
+                <h2 className="staff-date-heading">
+                  <StudioIcon name="calendar" />
+                  {group.heading}
+                  <span>{group.items.length} việc</span>
+                </h2>
                 <div className="staff-job-list">
                   {group.items.map((job) => {
                     const kindLabel = getStatusLabel(JOB_KIND, job.kind);
@@ -108,9 +133,14 @@ export function StaffJobsPage() {
                         : 'Chưa xếp phòng';
 
                     return (
-                      <article key={job.id} className="staff-job-card">
+                      <article key={job.id} className="staff-job-card" data-kind={job.kind}>
                         <div className="staff-job-card-top">
                           <h3>
+                            <span className="job-mark">
+                              <StudioIcon
+                                name={job.kind === 'shoot' ? 'lens' : job.kind === 'makeup' ? 'brush' : 'image'}
+                              />
+                            </span>{' '}
                             {kindLabel} · {job.bookingCode}
                           </h3>
                           <StatusBadge map={JOB_STATUS} status={job.status} />
@@ -130,10 +160,6 @@ export function StaffJobsPage() {
                             <dd>{job.customer?.name}</dd>
                           </div>
                           <div className="staff-job-meta-row">
-                            <dt>Mã booking:</dt>
-                            <dd>{job.bookingCode}</dd>
-                          </div>
-                          <div className="staff-job-meta-row">
                             <dt>Gói:</dt>
                             <dd>{job.packageName}</dd>
                           </div>
@@ -150,8 +176,13 @@ export function StaffJobsPage() {
                         </dl>
 
                         <div className="staff-job-card-actions">
-                          <Link className="button button-dark" to={`/staff/jobs/${encodeURIComponent(job.id)}`}>
-                            Xem việc
+                          <Link
+                            className="staff-job-link"
+                            aria-label={'Xem việc ' + kindLabel + ' ' + job.bookingCode}
+                            state={{ status: statusParam }}
+                            to={`/staff/jobs/${encodeURIComponent(job.id)}`}
+                          >
+                            Xem việc <StudioIcon name="next" />
                           </Link>
                         </div>
                       </article>

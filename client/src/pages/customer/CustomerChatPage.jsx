@@ -7,6 +7,7 @@ import { ProposalCard } from '../../components/chat/ProposalCard.jsx';
 import { FormField } from '../../components/FormField.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { Money } from '../../components/Money.jsx';
+import { StudioIcon } from '../../components/StudioIcon.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { CONVERSATION_STATUS } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
@@ -60,6 +61,7 @@ export function CustomerChatPage() {
   const packages = packagesReq.data?.packages || EMPTY_LIST;
   const extras = extrasReq.data?.extras || [];
 
+  const [creating, setCreating] = useState(false);
   const [selectedId, setSelectedId] = useState('');
   const [replyingId, setReplyingId] = useState(null);
   const [proposalError, setProposalError] = useState(null);
@@ -125,6 +127,7 @@ export function CustomerChatPage() {
         setSelectedId(created.id);
         detailReq.setData({ conversation: created });
         reset({ newText: '' });
+        setCreating(false);
       } catch (err) {
         if (err instanceof ApiError && err.status === 400 && err.fields?.text) {
           setServerErrors({ newText: err.fields.text });
@@ -323,24 +326,70 @@ export function CustomerChatPage() {
   }
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main chat-desk">
       <div className="section-header-row">
         <div>
-          <p className="section-eyebrow">Tư vấn &amp; thống nhất giờ chụp</p>
+          <p className="section-eyebrow">Tư vấn đặt lịch</p>
           <h1>Chat với GradStudio</h1>
         </div>
+        {selectedId && (
+          <div className="chat-shortcuts">
+            <a className="button button-outline" href="#active-thread">
+              <StudioIcon name="chat" /> Đến tin nhắn
+            </a>
+            <a className="button button-dark" href="#booking-request-heading">
+              <StudioIcon name="calendar" /> Gửi yêu cầu đặt lịch
+            </a>
+          </div>
+        )}
       </div>
 
       <div className="customer-chat-layout">
         <aside className="chat-sidebar-panel" aria-labelledby="conv-list-heading">
-          <h2 id="conv-list-heading">Cuộc trò chuyện của bạn</h2>
+          <div className="thread-directory">
+            <h2 id="conv-list-heading">Hội thoại</h2>
+            {conversations.length > 0 && (
+              <button
+                type="button"
+                aria-expanded={creating}
+                aria-controls="new-conversation"
+                onClick={() => setCreating(!creating)}
+              >
+                <StudioIcon name={creating ? 'close' : 'plus'} />
+                {creating ? 'Đóng' : 'Tạo mới'}
+              </button>
+            )}
+          </div>
 
+          <div id="new-conversation" className="new-conversation-box" hidden={!creating && conversations.length > 0}>
+            <h3>Tạo cuộc trò chuyện mới</h3>
+            <form onSubmit={newConvForm.handleSubmit} noValidate>
+              <FormField
+                name="newText"
+                label="Tin nhắn mở đầu"
+                type="textarea"
+                value={newConvForm.values.newText}
+                error={newConvForm.errors.newText}
+                onChange={newConvForm.handleChange}
+                required
+                inputProps={{ placeholder: 'Ví dụ: Mình muốn hỏi lịch chụp tốt nghiệp tháng 10…' }}
+              />
+              {newConvForm.submitError && (
+                <p className="form-alert" role="alert">
+                  {newConvForm.submitError}
+                </p>
+              )}
+              <button type="submit" className="button button-dark" disabled={newConvForm.submitting}>
+                {newConvForm.submitting ? 'Đang tạo…' : 'Bắt đầu cuộc trò chuyện'}
+              </button>
+            </form>
+          </div>
           <AsyncState
             loading={conversationsReq.loading}
             error={conversationsReq.error}
             onRetry={conversationsReq.reload}
             isEmpty={conversations.length === 0}
-            emptyMessage="Bạn chưa có cuộc trò chuyện nào. Hãy tạo cuộc trò chuyện mới bên dưới."
+            emptyMessage="Bạn chưa có cuộc trò chuyện nào. Hãy viết tin nhắn mở đầu để bắt đầu."
           >
             <ul className="conversation-list">
               {conversations.map((item) => (
@@ -365,38 +414,14 @@ export function CustomerChatPage() {
               ))}
             </ul>
           </AsyncState>
-
-          <div className="new-conversation-box">
-            <h3>Tạo cuộc trò chuyện mới</h3>
-            <form onSubmit={newConvForm.handleSubmit} noValidate>
-              <FormField
-                name="newText"
-                label="Tin nhắn mở đầu"
-                type="textarea"
-                value={newConvForm.values.newText}
-                error={newConvForm.errors.newText}
-                onChange={newConvForm.handleChange}
-                required
-                inputProps={{ placeholder: 'Ví dụ: Mình muốn hỏi lịch chụp tốt nghiệp tháng 10…' }}
-              />
-              {newConvForm.submitError && (
-                <p className="form-alert" role="alert">
-                  {newConvForm.submitError}
-                </p>
-              )}
-              <button type="submit" className="button button-dark" disabled={newConvForm.submitting}>
-                {newConvForm.submitting ? 'Đang tạo…' : 'Bắt đầu cuộc trò chuyện'}
-              </button>
-            </form>
-          </div>
         </aside>
 
         <div className="chat-main-column">
-          <section className="chat-main-panel" aria-labelledby="active-conv-heading">
+          <section id="active-thread" tabIndex={-1} className="chat-main-panel" aria-labelledby="active-conv-heading">
             {!selectedId ? (
               <>
                 <h2 id="active-conv-heading">Nội dung trao đổi</h2>
-                <p>Chọn một cuộc trò chuyện bên trái hoặc tạo cuộc trò chuyện mới để bắt đầu.</p>
+                <p>Chọn một cuộc trò chuyện hoặc tạo cuộc trò chuyện mới để bắt đầu.</p>
               </>
             ) : (
               <AsyncState
@@ -421,8 +446,8 @@ export function CustomerChatPage() {
                     </div>
 
                     <p className="chat-hold-notice">
-                      Đồng ý giờ đề xuất chỉ xác nhận khung giờ hai bên thống nhất; lịch chỉ được giữ chính thức sau khi
-                      bạn thanh toán cọc 30% thành công.
+                      <StudioIcon name="info" /> Đồng ý giờ chụp chưa giữ chỗ. Hãy đặt cọc 30% và kiểm tra trạng thái
+                      “Đã đặt lịch”.
                     </p>
 
                     {proposalError && (
@@ -443,7 +468,7 @@ export function CustomerChatPage() {
                               <>
                                 <button
                                   type="button"
-                                  className="button button-coral"
+                                  className="button button-dark"
                                   disabled={replyingId === proposal.id}
                                   onClick={() => handleProposalReply(proposal, 'accepted')}
                                 >
@@ -611,7 +636,7 @@ export function CustomerChatPage() {
                     </p>
                   )}
 
-                  <button type="submit" className="button button-coral" disabled={requestForm.submitting}>
+                  <button type="submit" className="button button-dark" disabled={requestForm.submitting}>
                     {requestForm.submitting ? 'Đang gửi yêu cầu…' : 'Gửi yêu cầu đặt lịch'}
                   </button>
                 </form>

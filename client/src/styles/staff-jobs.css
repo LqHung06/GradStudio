@@ -1,4 +1,4 @@
-/* Staff G8 screens (/staff/jobs and /staff/jobs/:id) — Blue Theme tokens, responsive 360/768/1280px */
+/* Staff G8 screens (/staff/jobs and /staff/jobs/:id) — Studio tokens, responsive 360/768/1280px */
 
 .staff-page {
   display: grid;
@@ -80,90 +80,6 @@
 .staff-filter-btn:focus-visible {
   outline: 3px solid var(--coral);
   outline-offset: 2px;
-}
-
-/* Grouped job list */
-.staff-groups {
-  display: grid;
-  gap: var(--space-6);
-}
-
-.staff-date-group {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.staff-date-heading {
-  margin: 0;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--line);
-  font-size: 1.25rem;
-  color: var(--primary-dark);
-}
-
-.staff-job-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: var(--space-4);
-}
-
-.staff-job-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--dashboard-radius-card);
-  background: var(--surface);
-  box-shadow: var(--dashboard-shadow);
-}
-
-.staff-job-card-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.staff-job-card-top h3 {
-  margin: 0;
-  font-size: 1.1875rem;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.staff-job-meta {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.staff-job-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-}
-
-.staff-job-meta-row dt {
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.staff-job-meta-row dd {
-  margin: 0;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
-.staff-job-card-actions {
-  margin-top: auto;
-  padding-top: var(--space-2);
-}
-
-.staff-job-card-actions .button {
-  min-height: 44px;
 }
 
 /* Detail page */
@@ -267,7 +183,7 @@
 .form-success {
   padding: var(--space-3) var(--space-4);
   margin: 0 0 var(--space-4);
-  border: 1px solid #c6dfd1;
+  border: 1px solid #c6d6ea;
   border-radius: 10px;
   background: var(--dashboard-success-bg);
   color: var(--dashboard-success-text);
@@ -293,49 +209,11 @@
   font-weight: 600;
 }
 
-.staff-photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-  gap: var(--space-3);
-}
-
-.staff-photo-card {
-  margin: 0;
-  padding: var(--space-2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper);
-  display: grid;
-  gap: var(--space-2);
-}
-
-.staff-photo-card img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 6px;
-  display: block;
-  background: var(--surface);
-}
-
-.staff-photo-card figcaption {
-  font-size: 0.875rem;
-  color: var(--muted);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 767px) {
   .staff-panel {
     padding: var(--space-4);
   }
 
-  .staff-job-card {
-    padding: var(--space-4);
-  }
-
-  .staff-job-card-actions .button,
   .staff-form-actions .button {
     width: 100%;
     justify-content: center;
