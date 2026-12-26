@@ -2881,3 +2881,114 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
   - Hưng chưa chọn SHA ứng viên và chưa cho phép tạo hoặc đẩy tag thật. Hưng giữ P5-14 **CONDITIONAL PASS** trên Linux Node 22 và PostgreSQL 17. Windows Node 24 mặc định vẫn đạt 42/43 do S2 timeout, chưa rõ nguyên nhân. Máy Kiệt chưa ngắt mạng ngoài sau cài trong diễn tập. Hưng chờ Kiệt chạy 11 gate trên bản sạch từ `final` và đối chiếu `checks/gates-final.txt` trước khi xác nhận điểm Gates 24/25. Nhựt sẽ kiểm độc lập gói tại P5-18.
   - Theo [trao đổi trên #88](https://github.com/LqHung06/GradStudio/pull/88#issuecomment-7938741361), Nhựt tách việc sửa `HARNESS.md` sang PR riêng và đã hoàn tất trong #90 trước P5-16.
 - **Commits** [brief `f9af0d8`](https://github.com/LqHung06/GradStudio/commit/f9af0d8efd318e604ec7f0d764130ba29d7a52b0) và [AI-LOG `d19b50e`](https://github.com/LqHung06/GradStudio/commit/d19b50efadeed6e69b4047f42a466551ef04dc7b) vào main qua [merge `642990d`](https://github.com/LqHung06/GradStudio/commit/642990d13a53098fd99c199dac362ccbcfcbb913). [Báo cáo `4732023`](https://github.com/LqHung06/GradStudio/commit/4732023a0adc55988fa2f9f688a3c6f1ebbf2750) thuộc #89, nền là `7ba61dc` của Nhựt. Ngày 22/12, [merge #89 `1652ab4`](https://github.com/LqHung06/GradStudio/commit/1652ab43c343bb11e87215a4822a753fe2f61577) ghép `4732023` vào `b4b3831`. [Merge #88 `ef7cef5`](https://github.com/LqHung06/GradStudio/commit/ef7cef54194d8b5faf13c49c202ef6819153aee8) đưa kết quả vào `main` trên nền `642990d`. Trên #90, sau [head ban đầu `28400d4`](https://github.com/LqHung06/GradStudio/commit/28400d43aa1798330099654e658dd15a7b94df7a), Nhựt sửa [HARNESS `1afb267`](https://github.com/LqHung06/GradStudio/commit/1afb26722dd4e0a46d1ae9fe43f4f36f66f80750), [brief `5de1426`](https://github.com/LqHung06/GradStudio/commit/5de1426ed253fc6f9208cf4dba89a59c2726d77e) và [AI-LOG `711e9e5`](https://github.com/LqHung06/GradStudio/commit/711e9e51606cc98877f21a4101a1cf9450cdb99f). [Merge #90 `78f4e15`](https://github.com/LqHung06/GradStudio/commit/78f4e15198eef860763df4a69c7f6ddbedb23f35) đưa kết quả vào main ngày 24/12 theo giờ Việt Nam. Các báo cáo, công cụ, phiếu và bản nháp ngoài repo không có commit GradStudio. SHA và tag của diễn tập chỉ tồn tại trong kho giả lập lúc thử.
+
+<a id="pa5-tv2-105"></a>
+
+### 105. [TV2 · 26/12/2026] Đính chính mục 93 và giải thích thứ tự mục 65–69
+
+- **Tool** Kiệt kiểm tra trực tiếp bằng Git. Hưng dùng Codex ghi lại kết quả theo xác nhận của Kiệt. Hưng xác nhận Kiệt cho phép TV1 tích hợp trong [một PR chung](brief.md#tv1-supp-b52).
+- **Request** Hưng đề nghị đối chiếu hai thay đổi trình bày của PA2 và nguyên nhân thứ tự ngày khi ghép PR #54 và #55.
+- **Changed** Đính chính hai dòng nêu tại mục 93. Dòng 198 của AI-LOG PA2 đổi liên kết ảnh cục bộ thành tên tệp ở `2be3286` (TV1). Dòng 252 đổi dấu in nghiêng Markdown ở `03e65cf` (TV3). Hai thay đổi thuộc hai commit riêng.
+- **Rejected** Giữ nguyên mục 93 và thứ tự nhật ký cũ. Không suy ngày làm từ thứ tự số mục.
+- **Checked** PR #54 đã dùng số 63–66. Khi đồng bộ nhánh #55 qua `6313dc2` ngày 07/12, các mục 63–65 của nhánh này được đánh lại thành 67–69 và cập nhật tham chiếu sang brief dòng 617, 654, 659. Vì vậy mục 65–66 ngày 07/12 đứng trước mục 67–68 ngày 06/12. Các thay đổi số và liên kết không làm thay đổi kết quả nghiệp vụ. Xem [mục 70](https://github.com/LqHung06/GradStudio/blob/d9eda90dca8fca507e860338b4a534565a3b6572/AI-LOG.md#L1778-L1793).
+- **Commits** Nguồn lịch sử gồm `2be3286`, `03e65cf`, `6313dc2`. Đây là ghi chú bổ sung cho các mốc đó.
+
+<a id="pa5-tv3-78-addendum"></a>
+
+### TV3 · 26/12/2026 · Bổ sung P5-08, lượt sửa PR #78 ngày 19/12
+
+- **Tool** Hưng ghi phần bổ sung theo [ủy quyền tích hợp](brief.md#tv1-supp-b52) và xác nhận của Nhựt về việc có nhờ Codex hỗ trợ. P5-08 ghi Codex và [brief](brief.md#p5-08-tv3-review-pr78) lưu yêu cầu sửa theo review của Kiệt. Tiểu mục gốc thiếu dòng Tool riêng nên Nhựt chưa xác định được phần nào làm thủ công.
+- **Commits** `824df98` lưu prompt vào brief.md, `714c19f` cập nhật dẫn chứng trong HARNESS.md và `8f6b851` ghi các kiểm tra sau review vào AI-LOG.md. [Tiểu mục gốc](https://github.com/LqHung06/GradStudio/blob/d9eda90dca8fca507e860338b4a534565a3b6572/AI-LOG.md#L2414-L2420).
+
+<a id="pa5-tv1-106"></a>
+
+### 106. [TV1 · 24–26/12/2026 · OpenAI Codex] Kiểm chứng v3 và chuẩn bị hồ sơ tiếp theo
+
+Các tiêu đề dưới đây ghi ngày công việc. Phần sau P5-19 diễn ra sau khi Hưng nộp v3. [Đính chính của Kiệt](#pa5-tv2-105) · [Bổ sung của Nhựt](#pa5-tv3-78-addendum)
+
+#### TV1 · 24–25/12/2026 · Chuẩn bị và công bố SHA, Phase 5.25–5.26
+
+- **Tool** Hưng dùng OpenAI Codex, Git, GitHub CLI, Actions và ba agent hỗ trợ kiểm toán 5.25.
+- **Request** [B01](brief.md#tv1-supp-b01) đến [B14](brief.md#tv1-supp-b14). Công bố hai commit mục 104, rà SHA và chỉ công bố tag sau khi cả nhóm thống nhất.
+- **Changed** Codex mở PR #91, mời review, merge sau khi Nhựt duyệt tại `7becef5`, tạo và đẩy tag nhẹ final qua tài khoản Hưng. Kiệt chưa duyệt PR khi merge.
+- **Rejected** Không dùng review PR thay cho xác nhận SHA. Không suy 11 gate đạt từ bảy job CI.
+- **Checked** PR có 14/14 checks. Push main và tag có 7/7 job mỗi lượt. Bản sạch có 722 commit, 23 checksum chọn lọc khớp.
+- **Human decision** Hưng cho phép merge, xác nhận đồng thuận ba người về SHA rồi cấp quyền riêng tạo và đẩy tag.
+- **Commits** `61d08fd` lưu brief, `7becef5` ghi mục 104, `d9eda90` merge #91. Tag trỏ tới commit merge.
+
+#### TV1 · 25–26/12/2026 · Kiểm công cụ và dựng ZIP, Phase 5.27–5.29
+
+- **Tool** Hưng dùng Codex, Python, Git, Docker, Node 22, PostgreSQL 17 và Mailpit.
+- **Request** [B15](brief.md#tv1-supp-b15) đến [B26](brief.md#tv1-supp-b26). Kiểm công cụ, nghiệm thu các gói của Kiệt và xử lý gói hoàn chỉnh.
+- **Changed** Kiệt dựng v1 và v2. TV1 thử bộ đọc log ngoài repo. Codex dựng lại v3 trên Linux theo yêu cầu của Hưng. Lần đầu hàm kiểm DB không được nạp đúng trong Bash con, dừng trước npm tại G5. Sau khi sửa điều phối ngoài repo, chạy lại từ G1.
+- **Rejected** Không coi ba lượt G8–10 của v2 là đủ 11 gate trên LF. Giữ mã 1 của bộ lọc, không sửa source để né. Không dùng ngoại lệ P1-03 cho gói khác.
+- **Checked** Bộ thử công cụ từ 26/32 lên 32/32. V1 lệch CRLF 126/331 tệp. V2 khớp 331/331, còn chênh xuống dòng ở 37 SVG build. V3 chạy offline 11/11 gate, HTTP 43/43, mock 52/52, Mailpit 0/1/0 thư mới. TV1 rà riêng 52 vị trí của bộ lọc, giữ cảnh báo npm hai high và một critical.
+- **Human decision** Hưng duyệt công cụ 5.27, yêu cầu dựng gói và duyệt kết quả đối chứng riêng cho checksum v3.
+- **Commits** Không phát sinh commit. Ba gói dựa trên `d9eda90`.
+
+#### TV1 · 26/12/2026 · Kiểm độc lập và nộp, Phase 5.30–5.31
+
+- **Tool** Hưng dùng Codex, Git, Python, MarkdownIt và tự thao tác Classroom. Nhựt báo kiểm bằng Git và Node 22.24.0 trên Windows.
+- **Request** [B26](brief.md#tv1-supp-b26) đến [B38](brief.md#tv1-supp-b38). Soạn bàn giao, rà kết quả P5-18, chốt hồ sơ và lưu biên nhận nội bộ.
+- **Changed** Nhựt kiểm v3 trên bản riêng. TV1 lưu biên bản, so checksum tệp trên máy và lưu ảnh Hưng cung cấp.
+- **Rejected** Không ghi Nhựt đã tự chạy HTTP Express, seed hoặc Mailpit khi thiếu PostgreSQL 17. Không coi ảnh Classroom là checksum máy chủ.
+- **Checked** Nhựt chạy 10 gate, build khớp 47/47, đối chiếu phần DB qua log. Hưng xác nhận Kiệt đồng ý. Ảnh có một tệp nén và trạng thái Turned in. SHA-256 trên máy là `42199e77a74adab8b8f828c4608a5b5c2205f775781044f104d078372791146e`.
+- **Human decision** Nhựt kết luận đạt P5-18. Hưng tự chọn, nộp tệp và chuyển ảnh. Không hủy nộp hay nộp lại.
+- **Commits** Không phát sinh commit. Biên nhận nằm ngoài gói đã nộp.
+
+#### TV1 · 26/12/2026 · Thử bốn cải tiến, Phase 5.32
+
+- **Tool** Hưng dùng Codex cùng ba agent, Git, GitHub CLI, Poppler và Python.
+- **Request** [B39](brief.md#tv1-supp-b39) đến [B42](brief.md#tv1-supp-b42). Sau yêu cầu chuẩn bị gói chấm thử và rà đề xuất, Hưng chọn thử bốn cải tiến trên bản sao.
+- **Changed** Làm rõ Gate 2, người phê duyệt và công cụ thực hiện, hai quy tắc còn hiệu lực và bằng chứng phát hành v3.
+- **Rejected** Không áp nguyên bộ patch hoặc lệnh thay tag trong gói góp ý. Không gán kết quả v3 cho SHA khác.
+- **Checked** Đối chiếu CI #48, #49, các PR #88–91 và hai quy tắc LF, TARGET_SHA. 11 lệnh và 12 vùng trích từ HARNESS giữ nguyên.
+- **Human decision** Hưng chỉ duyệt thử nội bộ, sau đó duyệt kết quả và yêu cầu kiểm sâu.
+- **Commits** Không phát sinh commit. Bản sao có hai diff tài liệu.
+
+#### TV1 · 26/12/2026 · Kiểm AI-LOG và R9, Phase 5.33
+
+- **Tool** Codex cùng ba agent, Git, Python, SpannerCG 0.1.19, SQLite, Docker, Node 22.23.5, PostgreSQL 17.12.
+- **Request** [B43](brief.md#tv1-supp-b43) và [B44](brief.md#tv1-supp-b44). Đối chiếu nhật ký và test lịch sử trên bản riêng.
+- **Changed** Lập ma trận 104 mục chính, 25 mục PA2 và bảy khối TV3. Bổ sung nhận định R9 và chỉ dẫn tra brief vào bản sao.
+- **Rejected** Không suy ngày từ thời điểm commit. Truy SQLite và đọc source vì graph bỏ sót transport.sendMail. Không dùng TAP mới làm log gốc.
+- **Checked** Tám tài liệu trong bốn ZIP lưu trên máy khớp blob ở HEAD. Ngày 26/12, từ thư mục server, chạy `node --test test/R9-reminder-reschedule.test.mjs` với transport kiểm thử. Ba lượt `8e97ad5` đều lỗi ba assertion do thư cũ, mã 1. Ba lượt `a8367a6` và ba lượt `d9eda90` đều qua ba ca con, mã 0. Mỗi lượt có DB tạm riêng, chỉ dùng loopback sau cài. TAP, lệnh và mã thoát gốc ngày 07/12 vẫn thiếu. [Chi tiết chín lượt](HARNESS.md#r9-recheck).
+- **Human decision** Hưng duyệt kiểm trên bản sao, sau đó duyệt kết quả. Giữ nguyên v3.
+- **Commits** Không phát sinh commit. Ba SHA trên là đối tượng kiểm.
+
+#### TV1 · 26/12/2026 · Đối chiếu và quyết định đề xuất, Phase 5.34
+
+- **Tool** Hưng dùng Codex, ba agent phản biện, Git, GitHub CLI chỉ đọc, Python, MarkdownIt và Poppler.
+- **Request** [B45](brief.md#tv1-supp-b45) và [B46](brief.md#tv1-supp-b46). Soạn đính chính, phiếu xác nhận và so sánh phương án điểm, chưa phát hành.
+- **Changed** Lập bảng chín vấn đề, nối thử ở bản xem trước. Làm rõ phạm vi v3 và hai vị trí prompt trùng ở brief PA3. Soạn hai tin nhắn, chưa gửi.
+- **Rejected** Không tự cấp số mục, suy đoán Tool của Nhựt, ghi đè tag hay đổi tổng tự chấm. Không chạy lại graph, DB hoặc gate khi chưa có thay đổi source.
+- **Checked** 31 checksum 5.32 và 269 checksum 5.33 khớp. Bốn tham chiếu đã xác định. Hai đoạn giao việc trong brief PA3 khớp sau chuẩn hóa khoảng trắng. Đối chiếu bốn mức 93–96 với rubric.
+- **Human decision** Hưng cho phép kiểm toán và yêu cầu dừng trước phát hành. Tại thời điểm lập hồ sơ 5.34, các xác nhận cho v4 còn chờ.
+- **Commits** Không phát sinh commit. Ở 5.34, các bản nháp nằm ngoài repo.
+
+#### TV1 · 26/12/2026 · Chuẩn bị ba PR và diễn tập 5.35
+
+- **Tool** Hưng dùng Codex và ba agent hỗ trợ rà hồ sơ, Git, Python và GitHub CLI chỉ đọc.
+- **Request** [B47](brief.md#tv1-supp-b47) và [B48](brief.md#tv1-supp-b48). Chuẩn bị ứng viên 95 điểm, ba PR và thử quy trình thay tag trên Git cục bộ.
+- **Changed** Chuẩn bị bản sao có mục 105, phần TV3 không số và mục 106. Làm rõ hai quy tắc còn hiệu lực, lý do giữ quy tắc cũ sau khi sửa Gate 2 và R9, các bước do người quyết định và công cụ thao tác. Đề xuất tăng Rules và Self-review mỗi tiêu chí một điểm.
+- **Rejected** Không suy Tool của Nhựt ngoài xác nhận có hỗ trợ Codex. Không chuyển log hay ngoại lệ của v3 sang SHA khác. Không ghi các commit giả lập vào lịch sử thật.
+- **Checked** Kiểm 373 checksum ba hồ sơ đã duyệt. Lúc bắt đầu, main và final cùng ở `d9eda90`, mỗi lượt CI tương ứng đạt 7/7. Kết quả diễn tập ngoài repo chỉ dùng để đánh giá quy trình.
+- **Human decision** Kiệt và Nhựt đồng ý thứ tự ghi, mức dự kiến 95 và sẵn sàng phối hợp. Hưng chỉ cho phép diễn tập cục bộ.
+- **Commits** Chưa phát sinh commit chính thức trong lượt diễn tập.
+
+#### TV1 · 26/12/2026 · Tích hợp hồ sơ v4 trong một PR
+
+- **Tool** Hưng dùng Codex, Git, GitHub CLI, Python và Node.js 22.23.4.
+- **Request** [B49](brief.md#tv1-supp-b49) đến [B52](brief.md#tv1-supp-b52). Hưng yêu cầu gộp phần đã thống nhất của ba thành viên để cả nhóm review một lần.
+- **Changed** Hưng tích hợp §105 theo kết quả Kiệt đối chiếu và phần không số theo xác nhận của Nhựt, rồi nối §106. Tách bằng chứng v3 khỏi đề xuất 95/100. B35 là trích đoạn của Codex có lược địa chỉ sinh viên và đường dẫn máy cá nhân.
+- **Rejected** Giữ nguyên từng byte nhật ký và brief cũ. Không gán commit tích hợp cho người cung cấp xác nhận. Không lấy kết quả diễn tập, log hay ngoại lệ của v3 để xác nhận bản phát hành mới.
+- **Checked** Ở 5.35, 20/20 tình huống Git và 55/55 ca kiểm gói trên dữ liệu mô phỏng khớp kỳ vọng. Khi tích hợp, đối chiếu 152 checksum của hồ sơ 5.35, 52 khối nguồn sau khi hiển thị và 12 khối lệnh HARNESS. Kiểm tĩnh contract đạt 155/155 ví dụ. Cần kiểm lại các gate trên SHA phát hành sau khi nhóm duyệt.
+- **Human decision** Hưng xác nhận Kiệt và Nhựt cho phép TV1 gộp phần nhật ký. Phạm vi hiện tại kết thúc ở mở PR để review. Hưng sẽ quyết định merge sau khi có phê duyệt.
+- **Commits** `b847879` bổ sung brief, `d9e58cd` ghi §105, `9c8e80d` ghi phần TV3, `e315b83` cập nhật HARNESS và `cb47861` cập nhật báo cáo tự chấm.
+
+#### Chỉ dẫn đối chiếu bổ sung theo phiên bản
+
+- **PA2, mục 1–25.** Năm mục đầu là bản kể theo phiên. Chưa xác định được ngày, người thao tác và công cụ cho từng mục. Mốc [07/11](https://github.com/LqHung06/GradStudio/blob/e6b1a7d4e381eb6693e51d38a38f455ac07bc624/AI-LOG.md#L68-L74) ở phiên bổ sung bắt đầu từ mục 6. Dòng 217 ghi lần xác minh 08/11. Brief PA2 có 20 tin ngày 07/11. Mục 1–22 vào Git tại `fcfb1c9`, mục 23–25 vào Git tại `e6b1a7d`, cùng ngày 09/11. Các mốc này chỉ xác nhận thời điểm ghi vào Git.
+- **PA3, mục 7, 20 và 21.** Tra `brief.md` ở SHA chốt PA3 `2526dc5`. Sau khi ghép các nhánh, yêu cầu mục 7 từ mục 5 trên nhánh cũ chuyển sang [mục 6](https://github.com/LqHung06/GradStudio/blob/2526dc5c8893594005294b56ff9b0cdccad6d678/brief.md#L437). Yêu cầu cho mục 20 và 21 trước đây mang số 16, 17, nay ở [mục 20](https://github.com/LqHung06/GradStudio/blob/2526dc5c8893594005294b56ff9b0cdccad6d678/brief.md#L1760) và [mục 21](https://github.com/LqHung06/GradStudio/blob/2526dc5c8893594005294b56ff9b0cdccad6d678/brief.md#L1807).
+- **PA3, mục 8.** Trong cùng brief, có hai tiêu đề số 7 tại dòng 470 và 594. Phần giao việc ở dòng 475–591 và tin nhắn 3 ở dòng 615–741 trùng nhau sau khi chuẩn hóa khoảng trắng. Phần dẫn nhập của hai khối khác nhau.
+- **PA4, mục 66.** Tại `d9eda90`, yêu cầu nằm ở [dòng 611](https://github.com/LqHung06/GradStudio/blob/d9eda90dca8fca507e860338b4a534565a3b6572/brief.md#L611). Dòng 610 trống.
