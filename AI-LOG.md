@@ -2892,3 +2892,10 @@ Các ca dưới đây dùng HTTP trên server PA4 với seed reset theo ca. Các
 - **Rejected** Giữ nguyên mục 93 và thứ tự nhật ký cũ. Không suy ngày làm từ thứ tự số mục.
 - **Checked** PR #54 đã dùng số 63–66. Khi đồng bộ nhánh #55 qua `6313dc2` ngày 07/12, các mục 63–65 của nhánh này được đánh lại thành 67–69 và cập nhật tham chiếu sang brief dòng 617, 654, 659. Vì vậy mục 65–66 ngày 07/12 đứng trước mục 67–68 ngày 06/12. Các thay đổi số và liên kết không làm thay đổi kết quả nghiệp vụ. Xem [mục 70](https://github.com/LqHung06/GradStudio/blob/d9eda90dca8fca507e860338b4a534565a3b6572/AI-LOG.md#L1778-L1793).
 - **Commits** Nguồn lịch sử gồm `2be3286`, `03e65cf`, `6313dc2`. Đây là ghi chú bổ sung cho các mốc đó.
+
+<a id="pa5-tv3-78-addendum"></a>
+
+### TV3 · 26/12/2026 · Bổ sung P5-08, lượt sửa PR #78 ngày 19/12
+
+- **Tool** Hưng ghi phần bổ sung theo [ủy quyền tích hợp](brief.md#tv1-supp-b52) và xác nhận của Nhựt về việc có nhờ Codex hỗ trợ. P5-08 ghi Codex và [brief](brief.md#p5-08-tv3-review-pr78) lưu yêu cầu sửa theo review của Kiệt. Tiểu mục gốc thiếu dòng Tool riêng nên Nhựt chưa xác định được phần nào làm thủ công.
+- **Commits** `824df98` lưu prompt vào brief.md, `714c19f` cập nhật dẫn chứng trong HARNESS.md và `8f6b851` ghi các kiểm tra sau review vào AI-LOG.md. [Tiểu mục gốc](https://github.com/LqHung06/GradStudio/blob/d9eda90dca8fca507e860338b4a534565a3b6572/AI-LOG.md#L2414-L2420).
