@@ -1,0 +1,203 @@
+/* The swash follows a whole phrase, including the Vietnamese tone marks. */
+.studio-accent {
+  display: inline-block;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  font: italic 510 1.15em/1.18 var(--font-display-vi);
+  color: var(--primary);
+  letter-spacing: -0.045em;
+}
+.studio-accent svg {
+  position: absolute;
+  left: 1%;
+  bottom: -0.19em;
+  width: 98%;
+  height: 0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.74;
+  pointer-events: none;
+}
+.studio-home :is(.album-heading, .collection-title, .client-notes) h2,
+.sign-in-layout .auth-card h1 {
+  font: 600 clamp(1.9rem, 3.55vw, 3.8rem)/1.32 var(--studio-body);
+  letter-spacing: -0.052em;
+  text-wrap: balance;
+}
+.sign-in-layout .auth-card h1 {
+  font-size: clamp(2.3rem, 3.55vw, 3.8rem);
+  margin-bottom: 0.46em;
+}
+.album-heading h2 .studio-accent,
+.collection-title h2 .studio-accent,
+.auth-card h1 .studio-accent {
+  margin-inline: 0.04em;
+}
+@media (max-width: 540px) {
+  .album-heading h2 .studio-accent,
+  .client-notes h2 .studio-accent {
+    display: block;
+    margin: 0;
+  }
+  .album-heading {
+    gap: 20px;
+  }
+}
+.studio-home .booking-guide h2 .studio-accent {
+  display: block;
+  font-size: 1em;
+}
+.spread h1 .studio-accent {
+  font-size: 1em;
+  line-height: 1.12;
+  font-weight: 460;
+}
+.spread h1 {
+  margin-bottom: max(0.46em, 24px);
+}
+.shoot h3,
+.package-story #chi-tiet h2 {
+  font: 570 clamp(1.25rem, 1.83vw, 1.88rem)/1.32 var(--font-display-vi);
+  letter-spacing: -0.036em;
+}
+.app-shell[data-view='workspace'] :is(.role-desk, .admin-workspace, .chat-desk) h1 {
+  font: 560 clamp(1.9rem, 3.1vw, 3rem)/1.25 var(--font-display-vi);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio-accent.in-view path {
+    stroke-dasharray: 1;
+    animation: ink-line 780ms ease-out 180ms backwards;
+  }
+  @keyframes ink-line {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  .spread-portrait,
+  .login-photo {
+    overflow: hidden;
+  }
+  .spread-portrait img,
+  .login-photo img {
+    animation: studio-develop 1100ms var(--studio-ease);
+  }
+  .spread-inset img {
+    animation: place-inset 750ms var(--studio-ease) 110ms backwards;
+  }
+  @keyframes place-inset {
+    from {
+      opacity: 0.45;
+      transform: translateY(24px) rotate(3deg) scale(0.94);
+    }
+  }
+  .spread-copy h1,
+  .auth-card h1,
+  .login-caption,
+  .note-grid figure.in-view,
+  .booking-guide li.in-view {
+    animation: studio-lift 560ms var(--studio-ease) var(--beat, 0ms) backwards;
+  }
+  .shoot-comparison,
+  .compare-note {
+    animation: studio-lift 360ms var(--studio-ease);
+  }
+  .services-info[open] .catalog-grid,
+  .app-shell[data-view='workspace'] :is(.role-desk, .admin-workspace, .chat-desk) h1 {
+    animation: studio-lift 340ms var(--studio-ease);
+  }
+  @keyframes studio-lift {
+    from {
+      opacity: 0.65;
+      transform: translateY(16px);
+    }
+  }
+  :is(.shoot-frame, .print-frame).in-view img {
+    animation: studio-develop 900ms var(--studio-ease) var(--beat, 0ms) backwards;
+  }
+  @keyframes studio-develop {
+    from {
+      opacity: 0.45;
+      scale: 1.14;
+    }
+  }
+  @media (min-width: 901px) {
+    :is(.shoot, .portfolio-card):nth-child(3n + 2),
+    .note-grid figure:nth-child(even),
+    .booking-guide li:nth-child(2) {
+      --beat: 70ms;
+    }
+    :is(.shoot, .portfolio-card):nth-child(3n),
+    .booking-guide li:nth-child(3) {
+      --beat: 140ms;
+    }
+    .booking-guide li:nth-child(4) {
+      --beat: 210ms;
+    }
+  }
+
+  /* Only the public album passes a thumbnail origin. */
+  .portfolio-preview-panel[open] .viewer-image img[data-direction='0'] {
+    animation: album-open 460ms var(--studio-ease);
+  }
+  @keyframes album-open {
+    from {
+      transform: translate(var(--from-x, 0px), var(--from-y, 0px)) scale(var(--from-scale, 0.85));
+    }
+  }
+  .portfolio-preview-panel[open] .viewer-image img:is([data-direction='1'], [data-direction='-1']) {
+    animation: album-turn 380ms var(--studio-ease);
+  }
+  .viewer-image img[data-direction='-1'] {
+    --slide-from: -6%;
+  }
+  @keyframes album-turn {
+    from {
+      opacity: 0.5;
+      transform: translateX(var(--slide-from, 6%)) scale(0.96);
+    }
+  }
+  .viewer-strip button[aria-pressed='true'],
+  :is(.album-filters, .desk-filters, .staff-filter-bar, .account-filters, .catalog-filters)
+    button[aria-pressed='true'] {
+    animation: studio-select 220ms var(--studio-ease);
+  }
+  @keyframes studio-select {
+    from {
+      scale: 0.94;
+    }
+    65% {
+      scale: 1.025;
+    }
+  }
+  .auth-card .field-error {
+    animation: studio-fade 200ms var(--studio-ease);
+  }
+  :is(.story-chat, .auth-submit, .booking-guide a) svg {
+    transition: translate 220ms var(--studio-ease);
+  }
+  :is(.story-chat, .auth-submit, .booking-guide a):is(:hover, :focus-visible, :active) svg {
+    translate: 5px 0;
+  }
+  .auth-card .form-field:focus-within label::after {
+    content: '';
+    display: inline-block;
+    vertical-align: middle;
+    width: 28px;
+    height: 1px;
+    margin-left: 10px;
+    background: var(--primary);
+    transform-origin: left;
+    animation: label-line 280ms var(--studio-ease);
+  }
+  @keyframes label-line {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}

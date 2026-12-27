@@ -319,11 +319,6 @@
     sans-serif;
   letter-spacing: -0.02em;
 }
-.staff-date-heading span {
-  font-size: 0.8rem;
-  color: var(--muted);
-  font-weight: 400;
-}
 .staff-job-list {
   display: grid;
   gap: 0;
@@ -862,6 +857,28 @@
   font-size: 0.94rem;
   font-weight: 600;
 }
+.staff-filter-bar .staff-filter-btn[aria-pressed='true'],
+.superadmin-page .account-filters button[aria-pressed='true'] {
+  background: var(--primary);
+  color: white;
+}
+.staff-date-heading svg {
+  color: var(--primary);
+}
+.staff-date-heading span {
+  font-size: 0.8rem;
+  margin-left: auto;
+  color: var(--primary);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .staff-job-card,
+  .admins-table tbody tr {
+    transition: background-color 160ms ease;
+  }
+}
+.staff-job-list .staff-job-card:focus-within,
+.superadmin-page .admins-table tbody tr:is(:hover, :focus-within),
 .staff-job-list .staff-job-card:hover {
   background: var(--studio-paper);
 }

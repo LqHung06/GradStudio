@@ -1,5 +1,6 @@
 /* PA6 · typography, shared controls and studio shell */
 :root {
+  --studio-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --studio-body: 'Be Vietnam Pro', system-ui, sans-serif;
   --studio-danger: #933a26;
   --studio-danger-hover: #772c1c;
@@ -423,11 +424,49 @@ h3 {
       box-shadow 0.16s ease,
       color 0.16s ease;
   }
+  .app-shell
+    :is(
+      .button,
+      .cinema-buy a,
+      .story-chat,
+      .consult-link,
+      .cinema-controls button,
+      .portfolio-preview-panel button,
+      .clear-search,
+      .password-entry button
+    ) {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      scale 100ms ease;
+  }
+  .app-shell
+    :is(
+      .button,
+      .cinema-buy a,
+      .story-chat,
+      .consult-link,
+      .cinema-controls button,
+      .portfolio-preview-panel button,
+      .clear-search,
+      .password-entry button
+    ):active:not(:disabled) {
+    scale: 0.98;
+  }
+  .app-shell :is(.form-field, .desk-search) :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .app-shell :is(.field-error, .form-alert, .form-success) {
+    animation: studio-fade 160ms var(--studio-ease);
+  }
   .gallery-photo-card.is-selected .gallery-photo-meta input {
     animation: pick-feedback 0.2s ease-out;
   }
   .portfolio-preview-panel[open] .viewer-image img {
-    animation: studio-fade 0.2s ease-out;
+    animation: studio-fade 180ms var(--studio-ease);
   }
   .booking-desk details[open] > :not(summary) {
     animation: studio-fade 0.18s ease-out;
@@ -447,6 +486,7 @@ h3 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  html,
   .app-shell *,
   .app-shell *::before,
   .app-shell *::after {

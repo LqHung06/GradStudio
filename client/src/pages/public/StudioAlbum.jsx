@@ -1,13 +1,18 @@
 import { useRef, useState } from 'react';
+import { studioArt } from '../../utils/studioArt.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
 import { StudioIcon } from '../../components/StudioIcon.jsx';
 import { PhotoViewer } from '../../components/PhotoViewer.jsx';
+import { StudioAccent } from '../../components/StudioAccent.jsx';
+import { revealOnce } from '../../utils/revealOnce.js';
 
 export function StudioAlbum({ request, services }) {
   const photos = request.data?.photos || [];
   const [filter, setFilter] = useState('');
   const [preview, setPreview] = useState(null);
-  const visible = photos.filter((photo) => !filter || photo.serviceId === filter);
+  const visible = photos
+    .filter((photo) => !filter || photo.serviceId === filter)
+    .map((photo) => ({ ...photo, url: studioArt(photo.url) }));
   const trigger = useRef(null);
 
   return (
@@ -18,7 +23,7 @@ export function StudioAlbum({ request, services }) {
             Album ảnh <span role="status">/ {visible.length} ảnh</span>
           </p>
           <h2 id="portfolio-heading">
-            Những khung hình <em>yêu thích.</em>
+            Những khung hình <StudioAccent>yêu thích.</StudioAccent>
           </h2>
         </div>
         <p>Chọn ảnh để xem lớn. Ảnh trong album mẫu này do AI tạo để minh họa.</p>
@@ -39,7 +44,7 @@ export function StudioAlbum({ request, services }) {
         isEmpty={!visible.length}
         emptyMessage="Chưa có ảnh mẫu nào trong mục này."
       >
-        <div className="portfolio-grid" data-count={visible.length}>
+        <div className="portfolio-grid" key={filter} data-count={visible.length}>
           {visible.map((photo, index) => (
             <button
               type="button"
@@ -48,10 +53,13 @@ export function StudioAlbum({ request, services }) {
               aria-haspopup="dialog"
               onClick={(event) => {
                 trigger.current = event.currentTarget;
-                setPreview(index);
+                setPreview({
+                  index,
+                  origin: event.currentTarget.querySelector('.print-frame').getBoundingClientRect(),
+                });
               }}
             >
-              <span className="print-frame">
+              <span className="print-frame" ref={revealOnce}>
                 <img src={photo.url} alt={photo.alt} loading="lazy" />
                 <span className="print-expand">
                   <StudioIcon name="expand" />
@@ -65,10 +73,11 @@ export function StudioAlbum({ request, services }) {
           ))}
         </div>
       </AsyncState>
-      {preview !== null && visible[preview] && (
+      {preview && visible[preview.index] && (
         <PhotoViewer
           photos={visible}
-          initialIndex={preview}
+          initialIndex={preview.index}
+          origin={preview.origin}
           dismiss={() => {
             setPreview(null);
             trigger.current?.focus({ preventScroll: true });

@@ -14,6 +14,7 @@ import './styles/showcase.css';
 import './styles/album.css';
 import './styles/desk.css';
 import './styles/roles.css';
+import './styles/studio-motion.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

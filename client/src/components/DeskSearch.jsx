@@ -1,11 +1,32 @@
+import { useRef } from 'react';
 import { StudioIcon } from './StudioIcon.jsx';
 
 export function DeskSearch({ label, value, onChange }) {
+  const input = useRef(null);
   return (
-    <label className="desk-search">
+    <div className="desk-search">
       <StudioIcon name="search" />
-      <span className="sr-only">{label}</span>
-      <input type="search" placeholder={label} value={value} onChange={(event) => onChange(event.target.value)} />
-    </label>
+      <input
+        ref={input}
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {value && (
+        <button
+          type="button"
+          className="clear-search"
+          aria-label="Xóa tìm kiếm"
+          onClick={() => {
+            onChange('');
+            input.current.focus();
+          }}
+        >
+          <StudioIcon name="close" />
+        </button>
+      )}
+    </div>
   );
 }

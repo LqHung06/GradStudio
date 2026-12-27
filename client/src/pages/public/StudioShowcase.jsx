@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { studioArt } from '../../utils/studioArt.js';
 import { usePhotoSwipe } from '../../hooks/usePhotoSwipe.js';
 import { Money } from '../../components/Money.jsx';
 import { StudioIcon } from '../../components/StudioIcon.jsx';
+import { StudioAccent } from '../../components/StudioAccent.jsx';
+import { revealOnce } from '../../utils/revealOnce.js';
 
 // Only editorial copy and artwork live here. Package details always come from the API.
 const stories = {
@@ -30,43 +33,73 @@ const number = (n) => String(n).padStart(2, '0');
 const hours = (pkg) => pkg.durationHours.toLocaleString('vi-VN') + ' giờ';
 const packageUrl = (pkg) => '/packages/' + encodeURIComponent(pkg.id);
 
-// Read coordinates on a fixed plane so the transform never changes its own input.
-function tilt(event) {
-  if (
-    event.pointerType !== 'mouse' ||
-    !window.matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches
-  )
-    return;
-  const frame = event.currentTarget;
-  const { left, top, width, height } = frame.getBoundingClientRect();
-  frame.style.setProperty('--rx', (0.5 - (event.clientY - top) / height) * 8 + 'deg');
-  frame.style.setProperty('--ry', ((event.clientX - left) / width - 0.5) * 11 + 'deg');
+function CoverPhoto({ slide, active, previous, direction }) {
+  const [ready, setReady] = useState(false);
+  return (
+    <div
+      className="cinema-shot"
+      data-current={active}
+      data-previous={previous}
+      data-ready={ready}
+      data-direction={direction}
+    >
+      <img
+        fetchPriority={active ? 'high' : 'low'}
+        src={slide.image}
+        alt=""
+        data-subject={slide.serviceId}
+        onLoad={() => setReady(true)}
+      />
+    </div>
+  );
 }
-function reset(event) {
-  event.currentTarget.style.removeProperty('--rx');
-  event.currentTarget.style.removeProperty('--ry');
-}
-const depth = { onPointerMove: tilt, onPointerLeave: reset, onPointerCancel: reset };
 
 export function Cover({ packages, services }) {
-  const [index, setIndex] = useState(0);
+  const [{ index, previous, direction }, setPosition] = useState({ index: 0, previous: -1, direction: 0 });
   const current = index % Math.max(packages.length, 1);
   const pkg = packages[current];
-  const service = services.find((s) => s.id === pkg?.serviceId);
-  const story = stories[pkg?.serviceId];
-  const image = service?.image || story?.image;
+  // The studio cover remains available while the catalogue loads or is empty.
+  const story = pkg ? stories[pkg.serviceId] : stories['sv-tot-nghiep'];
+  const slides = packages.map((item) => {
+    const service = services.find((s) => s.id === item.serviceId);
+    return {
+      ...item,
+      label: service?.name || shortName(item),
+      image: studioArt(service?.image || stories[item.serviceId]?.image),
+    };
+  });
+  const slide = slides[current];
+  const multiple = slides.length > 1;
+  const showStrip = multiple && slides.length <= 4;
+  const frames = pkg ? slides : [{ id: 'cover', serviceId: 'sv-tot-nghiep', image: studioArt(story.image) }];
+
+  function select(next, step) {
+    if (next !== current) setPosition({ index: next, previous: current, direction: Math.sign(step) });
+  }
   function move(delta) {
-    if (packages.length > 1) setIndex((current + delta + packages.length) % packages.length);
+    if (multiple) select((current + delta + slides.length) % slides.length, delta);
   }
   const swipe = usePhotoSwipe(move);
   return (
-    <section className="cinema" aria-label="Gói chụp nổi bật" {...depth} {...swipe}>
+    <section className="cinema" aria-label="Gói chụp nổi bật" {...swipe}>
       <div className="cinema-frame">
-        {image && <img key={image} fetchPriority="high" src={image} alt="" data-subject={pkg.serviceId} />}
+        {frames.map(
+          (item, i) =>
+            item.image &&
+            (showStrip || i === current || i === previous) && (
+              <CoverPhoto
+                key={item.image + ':' + i}
+                slide={item}
+                active={i === current}
+                previous={i === previous}
+                direction={direction}
+              />
+            ),
+        )}
       </div>
       <div className="cinema-copy" aria-live="polite" aria-atomic="true">
-        <p className="film-label">{service?.name || (pkg ? shortName(pkg) : 'GradStudio')}</p>
-        <h1>
+        <p className="film-label">{slide?.label || 'GradStudio'}</p>
+        <h1 key={current}>
           {story ? (
             <>
               {story.heading[0]} <em>{story.heading[1]}</em>
@@ -81,7 +114,7 @@ export function Cover({ packages, services }) {
               <Link to={packageUrl(pkg)}>
                 Xem gói chụp <StudioIcon name="open" />
               </Link>
-              <span>
+              <span className="cinema-facts">
                 <Money amount={pkg.price} /> &nbsp;/&nbsp; {hours(pkg)}
               </span>
             </>
@@ -92,13 +125,27 @@ export function Cover({ packages, services }) {
           )}
         </div>
       </div>
-      {packages.length > 1 && (
+      {multiple && (
         <div className="cinema-controls">
           <span aria-hidden="true">{number(current + 1)}</span>
-          <span className="film-meter" aria-hidden="true">
-            <span style={{ width: ((current + 1) / packages.length) * 100 + '%' }} />
-          </span>
-          <span aria-hidden="true">{number(packages.length)}</span>
+          {showStrip ? (
+            <div className="cinema-strip" role="group" aria-label="Chọn gói nổi bật">
+              {slides.map((item, i) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={item.name}
+                  aria-pressed={i === current}
+                  onClick={() => select(i, i - current)}
+                />
+              ))}
+            </div>
+          ) : (
+            <span className="film-meter" aria-hidden="true">
+              <span style={{ transform: 'scaleX(' + (current + 1) / slides.length + ')' }} />
+            </span>
+          )}
+          <span aria-hidden="true">{number(slides.length)}</span>
           <button type="button" onClick={() => move(-1)} aria-label="Gói chụp trước">
             <StudioIcon name="prev" />
           </button>
@@ -121,7 +168,7 @@ export function Collection({ packages, services }) {
         <div>
           <p className="section-eyebrow">Studio ảnh &nbsp; / &nbsp; Sài Gòn</p>
           <h2 id="packages-heading">
-            Chọn buổi chụp của bạn<span>.</span>
+            Chọn <StudioAccent>gói chụp</StudioAccent> của bạn.
           </h2>
         </div>
         <button
@@ -162,10 +209,10 @@ export function Collection({ packages, services }) {
           const deposit = Math.round(pkg.price * 0.3);
           return (
             <article key={pkg.id} className="shoot">
-              <Link to={packageUrl(pkg)} {...depth}>
+              <Link to={packageUrl(pkg)}>
                 {image && (
-                  <div className="shoot-frame">
-                    <img src={image} alt="" data-subject={pkg.serviceId} loading="lazy" />
+                  <div className="shoot-frame" ref={revealOnce}>
+                    <img src={studioArt(image)} alt="" data-subject={pkg.serviceId} loading="lazy" />
                   </div>
                 )}
                 <h3>
@@ -229,8 +276,8 @@ export function PackageStory({ pkg, packages }) {
     <>
       <div className="spread">
         {story && (
-          <div className="spread-portrait" {...depth}>
-            <img src={story.image} alt={'Minh họa ' + pkg.name} data-subject={pkg.serviceId} />
+          <div className="spread-portrait">
+            <img src={studioArt(story.image)} alt={'Minh họa ' + pkg.name} data-subject={pkg.serviceId} />
           </div>
         )}
         <div className="spread-copy">
@@ -240,7 +287,7 @@ export function PackageStory({ pkg, packages }) {
           <h1 id="package-title">
             {story ? (
               <>
-                {story.heading[0]} <em>{story.heading[1]}</em>
+                {story.heading[0]} <StudioAccent>{story.heading[1]}</StudioAccent>
               </>
             ) : (
               pkg.name
@@ -255,8 +302,8 @@ export function PackageStory({ pkg, packages }) {
           </Link>
         </div>
         {story && (
-          <div className="spread-inset" {...depth}>
-            <img src={story.inset} alt="" />
+          <div className="spread-inset">
+            <img src={studioArt(story.inset)} alt="" />
             {index >= 0 && (
               <span>
                 {number(index + 1)} &nbsp; / &nbsp; {number(packages.length)}

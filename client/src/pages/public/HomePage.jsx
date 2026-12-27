@@ -8,6 +8,8 @@ import { StudioIcon } from '../../components/StudioIcon.jsx';
 import { Money } from '../../components/Money.jsx';
 import { formatDate } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
+import { StudioAccent } from '../../components/StudioAccent.jsx';
+import { revealOnce } from '../../utils/revealOnce.js';
 import '../../styles/customer-pages.css';
 
 const PROCESS_STEPS = [
@@ -132,7 +134,9 @@ export function HomePage() {
 
       <section className="public-page-section client-notes" id="danh-gia" aria-labelledby="reviews-heading">
         <p className="section-eyebrow">Đánh giá</p>
-        <h2 id="reviews-heading">Khách kể sau buổi chụp.</h2>
+        <h2 id="reviews-heading">
+          Khách kể <StudioAccent>sau buổi chụp.</StudioAccent>
+        </h2>
         <AsyncState
           loading={reviewsReq.loading}
           error={reviewsReq.error}
@@ -142,7 +146,7 @@ export function HomePage() {
         >
           <div className="note-grid">
             {reviews.map((review) => (
-              <figure key={review.id}>
+              <figure ref={revealOnce} key={review.id}>
                 <blockquote>“{review.text}”</blockquote>
                 <figcaption>
                   <div>
@@ -164,7 +168,7 @@ export function HomePage() {
         <div>
           <p className="film-label">Cách đặt lịch</p>
           <h2 id="process-heading">
-            Mình chụp <em>ngày nào?</em>
+            Mình chụp <StudioAccent>ngày nào?</StudioAccent>
           </h2>
           <Link to="/chat">
             Bắt đầu tư vấn <StudioIcon name="open" />
@@ -172,7 +176,7 @@ export function HomePage() {
         </div>
         <ol>
           {PROCESS_STEPS.map((step) => (
-            <li key={step.number}>
+            <li ref={revealOnce} key={step.number}>
               <span aria-hidden="true">{step.number}</span>
               <div>
                 <h3>{step.title}</h3>

@@ -5,6 +5,7 @@ import { FormField } from '../components/FormField.jsx';
 import { StudioIcon } from '../components/StudioIcon.jsx';
 import { Layout } from '../components/Layout.jsx';
 import { useForm } from '../hooks/useForm.js';
+import { StudioAccent } from '../components/StudioAccent.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -75,7 +76,7 @@ export function SignInPage() {
   return (
     <Layout mainClassName="sign-in-layout">
       <div className="login-photo" aria-hidden="true">
-        <img src="/art/graduation-diploma.png" alt="" fetchPriority="high" />
+        <img src="/art/graduation-diploma.webp" alt="" fetchPriority="high" />
         <div>
           <p className="film-label">GradStudio · Sài Gòn</p>
           <p className="login-caption">
@@ -84,7 +85,10 @@ export function SignInPage() {
         </div>
       </div>
       <section className="auth-card" aria-labelledby="signin-heading">
-        <h1 id="signin-heading">Đăng nhập</h1>
+        <p className="film-label">{from?.pathname === '/chat' ? 'Tư vấn gói chụp' : 'Tài khoản GradStudio'}</p>
+        <h1 id="signin-heading">
+          Đăng <StudioAccent>nhập</StudioAccent>
+        </h1>
         <p className="auth-lead">
           {from?.pathname === '/chat'
             ? 'Đăng nhập để tiếp tục trao đổi với studio.'
@@ -106,7 +110,7 @@ export function SignInPage() {
           </p>
         )}
 
-        <form onSubmit={handleSignInSubmit} noValidate>
+        <form aria-busy={form.submitting} onSubmit={handleSignInSubmit} noValidate>
           <FormField
             name="email"
             label="Email"
@@ -142,6 +146,7 @@ export function SignInPage() {
                 <button
                   type="button"
                   aria-controls="password"
+                  aria-pressed={showPassword}
                   aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                   onClick={() => setShowPassword(!showPassword)}
                 >
