@@ -10,6 +10,7 @@ export function AuthorizedImage({ src, alt = '', className = '', loading, fallba
   const [imageUrl, setImageUrl] = useState(null);
   const [status, setStatus] = useState(() => (src ? 'loading' : 'error'));
   const [errorMessage, setErrorMessage] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!src) {
@@ -80,7 +81,7 @@ export function AuthorizedImage({ src, alt = '', className = '', loading, fallba
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [src, loading]);
+  }, [src, loading, attempt]);
 
   let content;
   if (status === 'loaded' && imageUrl) {
@@ -90,8 +91,9 @@ export function AuthorizedImage({ src, alt = '', className = '', loading, fallba
         alt={alt}
         className={className || undefined}
         loading={loading}
-        onLoad={({ currentTarget: image }) => {
-          image.dataset.orientation = image.naturalWidth > image.naturalHeight ? 'landscape' : 'portrait';
+        onError={() => {
+          setErrorMessage('Không thể hiển thị ảnh.');
+          setStatus('error');
         }}
       />
     );
@@ -102,10 +104,22 @@ export function AuthorizedImage({ src, alt = '', className = '', loading, fallba
       ) : (
         <div
           className={`authorized-image-state authorized-image-error ${className}`.trim()}
-          role="img"
-          aria-label={alt || errorMessage}
+          role="group"
+          aria-label={alt || 'Ảnh xem trước'}
         >
           <span>{errorMessage || 'Không thể tải ảnh'}</span>
+          {src && (
+            <button
+              type="button"
+              className="image-retry"
+              onClick={() => {
+                containerRef.current.focus({ preventScroll: true });
+                setAttempt((value) => value + 1);
+              }}
+            >
+              Thử lại
+            </button>
+          )}
         </div>
       );
   } else {
@@ -121,7 +135,7 @@ export function AuthorizedImage({ src, alt = '', className = '', loading, fallba
   }
 
   return (
-    <div ref={containerRef} className="authorized-image">
+    <div ref={containerRef} className="authorized-image" tabIndex={-1}>
       {content}
     </div>
   );

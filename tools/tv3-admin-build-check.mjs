@@ -20,14 +20,14 @@ const requests = [];
 const errors = [];
 const allowed = [
   /^(GET|POST) \/api\/auth\/(login|logout|me)$/,
-  /^GET \/api\/(conversations(\/[^/]+)?|bookings|resources|schedule|services|packages|extras)$/,
+  /^GET \/api\/(conversations(\/[^/]+)?|bookings|resources|schedule|services|packages|extras|portfolio|reviews)$/,
   /^POST \/api\/(conversations(\/[^/]+\/(messages|proposals))?|availability\/check|bookings)$/,
   /^PATCH \/api\/conversations\/[^/]+\/proposals\/[^/]+$/,
   /^POST \/api\/bookings\/GS-\d+\/cancel$/,
   /^(GET|PATCH) \/api\/bookings\/GS-\d+$/,
   /^PUT \/api\/bookings\/GS-\d+\/(final-link|selection)$/,
   /^POST \/api\/bookings\/GS-\d+\/(payments|previews|receive)$/,
-  /^GET \/api\/(jobs|reminders|bookings\/GS-\d+\/photos)$/,
+  /^GET \/api\/(jobs|reminders|bookings\/GS-\d+\/(photos|payments))$/,
   /^POST \/api\/test-gateway\/PAY-\d+$/,
   /^(GET|PATCH) \/api\/jobs\/J-GS-\d+-(shoot|edit)$/,
 ];
@@ -149,11 +149,30 @@ try {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception.description);
     return result.result.value;
   };
-  const see = (phrase) => waitFor(() => run((text) => document.body.innerText.includes(text), phrase), phrase);
-  const navigate = (path) => send('Page.navigate', { url: origin + path });
+  const see = (phrase) => waitFor(() => run((text) => document.body?.innerText.includes(text), phrase), phrase);
+  const hasBookingLink = (code) => run((id) => [...document.querySelectorAll('main a[href]')].some((link) =>
+    link.getAttribute('aria-label') === 'Xem chi tiết ' + id && link.pathname === '/admin/bookings/' + id
+    && link.getClientRects().length > 0), code);
+  const seeBooking = (code) => waitFor(() => hasBookingLink(code), 'booking link ' + code);
+  const filterBy = async (label) => {
+    const control = await run((text) => [...document.querySelectorAll('main [role=group] button[aria-pressed]')]
+      .find((button) => button.querySelector('span')?.textContent.trim() === text)?.textContent.trim(), label);
+    assert(control, 'Missing filter ' + label);
+    await click(control);
+    await waitFor(() => run((text) => document.querySelector('main [role=group] button[aria-pressed=true]')
+      ?.textContent.trim() === text, control), 'selected filter ' + label);
+  };
+  // Page.navigate and Page.reload can resolve while the previous document is still visible.
+  async function loadPage(path) {
+    const previous = await run(() => performance.timeOrigin);
+    if (path) await send('Page.navigate', { url: origin + path });
+    else await send('Page.reload');
+    await waitFor(() => run((epoch) => performance.timeOrigin !== epoch && Boolean(document.body), previous),
+      path || 'reload');
+  }
   const click = (label) => waitFor(() => run((text) => {
     const item = [...document.querySelectorAll('button'), ...document.querySelectorAll('a')]
-      .find((el) => el.textContent.trim() === text);
+      .find((el) => (el.getAttribute('aria-label') || el.textContent.trim()) === text && el.getClientRects().length);
     if (!item || item.disabled) return false;
     item.click();
     return true;
@@ -172,7 +191,11 @@ try {
   });
   const login = async (name) => {
     const { email, password } = credentials(name);
-    await see('Đăng nhập bằng tài khoản GradStudio');
+    await waitFor(() => run(() => {
+      const form = document.querySelector('main form');
+      return location.pathname === '/sign-in' && document.querySelector('main h1')?.textContent.trim() === 'Đăng nhập'
+        && form?.elements.email?.type === 'email' && form.elements.password?.type === 'password';
+    }), 'sign-in heading and fields');
     await fill('email', email);
     await fill('password', password);
     await click('Đăng nhập');
@@ -180,7 +203,7 @@ try {
   async function switchRole(path, name) {
     await click('Đăng xuất');
     await waitFor(() => run(() => !localStorage.getItem('gradstudio_token')), 'sign-out');
-    await navigate(path);
+    await loadPage(path);
     await login(name);
     await waitFor(() => run((expected) => location.pathname === expected, path), 'role route ' + path);
   }
@@ -247,38 +270,32 @@ try {
   const bookingList = '/admin/bookings';
   const firstDetail = bookingList + '/GS-1024';
   const firstApi = '/api/bookings/GS-1024';
-  await navigate(firstDetail);
+  await loadPage(firstDetail);
   await login('thao');
   await see('Không tìm thấy booking GS-1024');
   assert.equal(await run(() => location.pathname), firstDetail);
-  for (const [path, content] of [
-    [bookingList, 'Xem chi tiết GS-1023'],
-    [bookingList + '/GS-1023', 'Lê Ngọc Hân'],
-    [detail, 'Kiểm tra và đề xuất giờ'],
-    [list, 'Trần Minh Khoa'],
+  for (const [path, checkContent] of [
+    [bookingList, () => seeBooking('GS-1023')],
+    [bookingList + '/GS-1023', () => see('Lê Ngọc Hân')],
+    [detail, () => see('Kiểm tra và đề xuất giờ')],
+    [list, () => see('Trần Minh Khoa')],
   ]) {
-    await navigate(path);
-    await see(content);
+    await loadPage(path);
+    await checkContent();
     assert.equal(await run(() => location.pathname), path);
-    const beforeReload = await run(() => performance.timeOrigin);
-    await send('Page.reload');
-    await waitFor(() => run((previous) => performance.timeOrigin !== previous, beforeReload), 'reload ' + path);
-    await see(content);
+    await loadPage();
+    await checkContent();
     assert.equal(await run(() => location.pathname), path);
     console.log('PASS direct/F5 as thao:', path);
   }
-  const filter = await run(() => [...document.querySelectorAll('button')].find(
-    (button) => button.textContent.startsWith('Chưa trả lời'),
-  ).textContent.trim());
-  await click(filter);
+  await filterBy('Chưa trả lời');
   await see('Trần Minh Khoa');
-  assert.equal(await run(() => document.querySelector('.admin-actions [aria-pressed=true]').textContent.trim()), filter);
   const idleCount = requests.length;
   await sleep(700);
   assert.equal(requests.length, idleCount, 'Unexpected requests while idle');
   console.log('PASS UI: direct/F5, returning from sign-in, filters and idle requests');
 
-  await navigate(detail);
+  await loadPage(detail);
   await see('Kiểm tra và đề xuất giờ');
   await see('Tạo booking');
   await see('Chọn gói chụp');
@@ -418,11 +435,11 @@ try {
   assert.equal(await buttonDisabled(), undefined);
   await click('Xem danh sách booking');
   await see('GS-1024');
-  await send('Page.reload');
+  await loadPage();
   await see('GS-1024');
   await switchRole('/my-bookings', 'linh');
   for (const path of ['/my-bookings', '/my-bookings/GS-1024']) {
-    await navigate(path);
+    await loadPage(path);
     for (const text of ['GS-1024', 'Gói Tốt nghiệp Premium', 'Chờ cọc 30%', '13:00–14:00', '14:00–16:00',
       '1.800.000đ', '540.000đ', '1.260.000đ']) await see(text);
   }
@@ -451,7 +468,7 @@ try {
   await see('Áp dụng lịch mới');
   await see('Người chỉnh ảnh đã chọn: Tuấn');
   await see('Studio đã nhận cọc nhưng chưa giữ được chỗ.');
-  await send('Page.reload');
+  await loadPage();
   await see('Áp dụng lịch mới');
   await checkWidths(firstDetail);
   const original = (await api('GET', firstApi, thao, null, 200)).booking;
@@ -472,15 +489,21 @@ try {
   await see('Đã áp dụng lịch mới.');
   await see('Đã đặt lịch');
   assert(!(await run(() => document.querySelector('main').innerText.includes('chưa giữ được chỗ'))));
-  assert.deepEqual(requests.slice(beforeRecovery), ['PATCH ' + firstApi]);
+  // The detail view refreshes adminActions after the PATCH. No other write or request is expected.
+  await waitFor(() => requests.length >= beforeRecovery + 2, 'booking refresh after reschedule');
+  assert.deepEqual(requests.slice(beforeRecovery), ['PATCH ' + firstApi, 'GET ' + firstApi]);
   const booked = (await api('GET', firstApi, thao, null, 200)).booking;
   assert.equal(booked.code, original.code);
   assert.equal(booked.status, 'booked');
   assert.equal(booked.paymentStatus, 'deposit_paid');
   const sent = (await remindersForFirst()).find(({ emailStatus }) => emailStatus === 'sent');
   assert(sent);
-  console.log('PASS B4.1 UI: real deposit clash, same booking confirmed from PATCH, no reload or new payment');
+  console.log('PASS B4.1 UI: real deposit clash, same booking confirmed with PATCH and GET, no new payment');
+  const beforeRefresh = requests.length;
   await click('Làm mới booking');
+  await waitFor(() => requests.slice(beforeRefresh).includes('GET ' + firstApi), 'manual booking refresh');
+  await waitFor(() => run(() => [...document.querySelectorAll('main button:enabled')]
+    .some((button) => button.textContent.trim() === 'Áp dụng lịch mới')), 'schedule editable after refresh');
   await see('Chờ khách thanh toán đủ trước khi lưu link.');
   await fill('date', '2027-11-01');
   const beforeMove = requests.filter((request) => request === 'PATCH ' + firstApi).length;
@@ -529,7 +552,7 @@ try {
   assert.deepEqual((await api('GET', jobPath, tuan, null, 200)).job, job);
   await api('PATCH', jobPath, tuan, { status: 'done' }, 409);
   await api('POST', firstApi + '/previews', tuan, upload(), 409);
-  await send('Page.reload');
+  await loadPage();
   await see('Đã hủy');
   assert.equal(await run(() => Boolean(document.getElementById('date'))), false);
   console.log('PASS G10: missing/direct/F5, reschedule 400/409 and success, jobs/reminders, cancel and Staff locks');
@@ -537,7 +560,7 @@ try {
     conversationId: 'c-linh', proposalId, shootType: 'Tốt nghiệp cá nhân',
     packageId: 'pkg-tn-premium', extraIds: [], editorId: 'u-tuan',
   }, 409);
-  await navigate(detail);
+  await loadPage(detail);
   await see('Khách cần gửi yêu cầu mới để đặt lại.');
   assert.equal(await buttonDisabled(), undefined);
   const { conversation: newThread } = await api('POST', '/api/conversations', linh, {
@@ -546,7 +569,7 @@ try {
       preferredDate: '2026-10-25', preferredTime: '14:00', extraIds: ['ex-costume'] },
   }, 201);
   assert.notEqual(newThread.id, 'c-linh');
-  await navigate('/admin/conversations/' + newThread.id);
+  await loadPage('/admin/conversations/' + newThread.id);
   await fill('date', '2026-10-25');
   await fill('items.0.start', '14:00');
   await fill('items.0.end', '16:00');
@@ -570,12 +593,12 @@ try {
   await see('GS-1025');
   assert.equal((await api('GET', '/api/conversations/c-linh', linh, null, 200)).conversation.bookingCode, 'GS-1024');
   await click('Xem danh sách booking');
-  await see('Xem chi tiết GS-1025');
-  await click('Đã hủy');
-  await see('Xem chi tiết GS-1024');
-  assert.equal(await run(() => document.querySelector('main').innerText.includes('Xem chi tiết GS-1025')), false);
-  await click('Tất cả');
-  await see('Xem chi tiết GS-1025');
+  await seeBooking('GS-1025');
+  await filterBy('Đã hủy');
+  await seeBooking('GS-1024');
+  assert.equal(await hasBookingLink('GS-1025'), false);
+  await filterBy('Tất cả');
+  await seeBooking('GS-1025');
   console.log('PASS QA10: cancellation history, separate booking request and list filter');
 
   const replacementApi = '/api/bookings/GS-1025';
@@ -621,7 +644,7 @@ try {
   await see('Hoàn thành');
   assert.equal((await api('GET', replacementApi, linh, null, 200)).booking.status, 'completed');
   assert.equal((await api('GET', nextThreadPath, linh, null, 200)).conversation.status, 'done');
-  await navigate(replacementDetail);
+  await loadPage(replacementDetail);
   await see('Không có quyền truy cập');
   await switchRole(replacementDetail, 'thao');
 
@@ -668,10 +691,12 @@ try {
   }
 
   async function checkWidths(path) {
+    // Include actions inside the booking disclosures in the target-size check.
+    await run(() => document.querySelectorAll('main details').forEach((details) => { details.open = true; }));
     for (const width of [360, 768, 1280]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
       const metrics = await run(() => {
-        const targets = [...document.querySelectorAll('main a, main button')];
+        const targets = [...document.querySelectorAll('main a, main button, main summary')];
         const height = (el) => el.getBoundingClientRect().height;
         return {
           width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
@@ -687,16 +712,16 @@ try {
     }
   }
   for (const path of [list, detail, '/admin/bookings']) {
-    await navigate(path);
+    await loadPage(path);
     await see(path === list ? 'Trần Minh Khoa' : path === detail ? 'GS-1024' : 'GS-1025');
     await checkWidths(path);
   }
-  await navigate('/admin/conversations/c-absent');
+  await loadPage('/admin/conversations/c-absent');
   await see('Không tìm thấy hội thoại.');
   await click('Về danh sách hội thoại');
   await see('Trần Minh Khoa');
-  await navigate(bookingList);
-  await see('Xem chi tiết GS-1021');
+  await loadPage(bookingList);
+  await seeBooking('GS-1021');
   await mode('error');
   await click('Xem chi tiết GS-1021');
   await see('Thử lại');
@@ -708,13 +733,13 @@ try {
   await mode('slow');
   await click('Về danh sách booking');
   await see('Đang tải…');
-  await see('Xem chi tiết GS-1021');
+  await seeBooking('GS-1021');
   await click('Xem chi tiết GS-1021');
   await see('Đang tải…');
   await see('Áp dụng lịch mới');
   await mode('normal');
   console.log('PASS G10: Customer receive, role guard, slow list/detail and retry without reload');
-  await navigate(list);
+  await loadPage(list);
   await see('Trần Minh Khoa');
   await mode('error');
   await click('Linh');
@@ -728,28 +753,28 @@ try {
   await see('Đang tải…');
   await see('Trần Minh Khoa');
   await mode('empty');
-  await navigate(list);
+  await loadPage(list);
   await see('Chưa có hội thoại nào.');
   await click('Booking');
   await see('Chưa có booking nào.');
-  await navigate(bookingList + '/GS-1021');
+  await loadPage(bookingList + '/GS-1021');
   await see('Chưa có nhân sự để xếp lịch.');
-  await navigate(detail);
+  await loadPage(detail);
   await see('Chưa có nhân sự để xếp lịch.');
   await see('Chưa có gói chụp.');
   await see('Không có dịch vụ thêm.');
   await mode('normal');
   await click('Đăng xuất');
-  await navigate('/sign-in');
+  await loadPage('/sign-in');
   await login('linh');
   await see('Lịch chụp của tôi');
-  await navigate(detail);
+  await loadPage(detail);
   await see('Không có quyền truy cập');
   await click('Đăng xuất');
-  await navigate('/sign-in');
+  await loadPage('/sign-in');
   await login('tuan');
   await see('Việc của tôi');
-  await navigate(firstDetail);
+  await loadPage(firstDetail);
   await see('Không có quyền truy cập');
   assert.deepEqual(errors, []);
   assert.deepEqual(requests.filter((request) => !allowed.some((rule) => rule.test(request))), []);

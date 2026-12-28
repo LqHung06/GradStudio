@@ -19,6 +19,7 @@ export function ExpandPhoto({ id, onClick }) {
 
 export function PhotoViewer({ photos, initialIndex, origin, dismiss }) {
   const dialog = useRef(null);
+  const opener = useRef(null);
   const [{ index, direction }, setSlide] = useState({ index: initialIndex, direction: 0 });
   const photo = photos[index] || photos[0];
   function move(delta) {
@@ -30,12 +31,18 @@ export function PhotoViewer({ photos, initialIndex, origin, dismiss }) {
 
   useEffect(() => {
     const panel = dialog.current;
+    opener.current = document.activeElement;
     panel.showModal();
     if (origin && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const frame = panel.querySelector('.viewer-image').getBoundingClientRect();
-      panel.style.setProperty('--from-x', origin.left + origin.width / 2 - frame.left - frame.width / 2 + 'px');
-      panel.style.setProperty('--from-y', origin.top + origin.height / 2 - frame.top - frame.height / 2 + 'px');
-      panel.style.setProperty('--from-scale', Math.min(0.85, origin.width / frame.width, origin.height / frame.height));
+      if (frame.width > 0 && frame.height > 0) {
+        panel.style.setProperty('--from-x', origin.left + origin.width / 2 - frame.left - frame.width / 2 + 'px');
+        panel.style.setProperty('--from-y', origin.top + origin.height / 2 - frame.top - frame.height / 2 + 'px');
+        panel.style.setProperty(
+          '--from-scale',
+          Math.min(0.85, origin.width / frame.width, origin.height / frame.height),
+        );
+      }
     }
     return () => panel.close();
   }, [origin]);
@@ -53,7 +60,10 @@ export function PhotoViewer({ photos, initialIndex, origin, dismiss }) {
       ref={dialog}
       onKeyDown={navigate}
       onClose={(event) => {
-        if (!event.currentTarget.open) dismiss();
+        if (event.currentTarget.open) return;
+        dismiss();
+        // Native dialogs normally return focus. Recover only when the browser dropped it.
+        if (document.activeElement === document.body) opener.current?.focus({ preventScroll: true });
       }}
     >
       <header>

@@ -687,14 +687,12 @@
   }
 }
 
-/* Private galleries. Native source dimensions are available only after the authorised image loads.
-   Don't use dense packing: thumbnail and keyboard order must match the full-size viewer. */
+/* Keep each thumbnail in its original slot while protected photos load in any order. */
 .gallery-photo-grid,
 .staff-photo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 174px), 1fr));
   gap: 16px;
-  container-type: inline-size;
 }
 .staff-photo-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
@@ -723,13 +721,27 @@
   height: 100%;
   object-fit: contain;
 }
-:is(.gallery-photo-card, .staff-photo-card) .authorized-image:has([data-orientation='landscape']) {
-  aspect-ratio: 3 / 2;
+/* Keep the retry control above the checkbox label covering the thumbnail. */
+.gallery-photo-card .authorized-image-error {
+  position: relative;
+  z-index: 1;
 }
-@container (min-width: 364px) {
-  :is(.gallery-photo-card, .staff-photo-card):has([data-orientation='landscape']) {
-    grid-column: span 2;
-  }
+.authorized-image-error {
+  align-content: center;
+  gap: 8px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.authorized-image-error .image-retry {
+  width: auto;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--studio-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 .gallery-photo-meta,
 .staff-photo-card figcaption {
@@ -812,9 +824,6 @@
   .staff-photo-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-  }
-  :is(.gallery-photo-card, .staff-photo-card):has([data-orientation='landscape']) {
-    grid-column: 1/-1;
   }
 }
 :is(.gallery-photo-card, .staff-photo-card) {

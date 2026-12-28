@@ -328,7 +328,9 @@ export function BookingDetailPage() {
                           className="button button-dark"
                           to={`/my-bookings/${encodeURIComponent(booking.code)}/gallery`}
                         >
-                          Mở gallery chọn ảnh &amp; thanh toán 70%
+                          {booking.status === 'completed' || booking.paymentStatus === 'paid_in_full'
+                            ? 'Xem ảnh đã chọn'
+                            : 'Mở gallery chọn ảnh & thanh toán 70%'}
                         </Link>
                         <Link className="button button-outline" to="/notifications">
                           Xem nhắc lịch

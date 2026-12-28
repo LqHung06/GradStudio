@@ -445,10 +445,12 @@ export function CustomerChatPage() {
                       )}
                     </div>
 
-                    <p className="chat-hold-notice">
-                      <StudioIcon name="info" /> Đồng ý giờ chụp chưa giữ chỗ. Hãy đặt cọc 30% và kiểm tra trạng thái
-                      “Đã đặt lịch”.
-                    </p>
+                    {!conversation.bookingCode && conversation.status !== 'done' && (
+                      <p className="chat-hold-notice">
+                        <StudioIcon name="info" /> Đồng ý giờ chụp chưa giữ chỗ. Sau khi studio tạo lịch, hãy đặt cọc
+                        30% và kiểm tra trạng thái “Đã đặt lịch”.
+                      </p>
+                    )}
 
                     {proposalError && (
                       <p className="form-alert" role="alert">

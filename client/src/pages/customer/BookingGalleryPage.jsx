@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiFetch, ApiError } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
@@ -28,7 +28,9 @@ function BookingGalleryContent({ code }) {
   const savedIds = Array.isArray(photosReq.data?.selectedIds) ? photosReq.data.selectedIds : [];
   const isNotFound = bookingReq.error?.status === 404 || photosReq.error?.status === 404;
 
-  const [selectedIds, setSelectedIds] = useState([]);
+  // Only keep local edits. The first render with photos already has the saved selection.
+  const [draftIds, setDraftIds] = useState(null);
+  const selectedIds = draftIds ?? savedIds;
   const [onlySelected, setOnlySelected] = useState(false);
   const filterButton = useRef(null);
   const visiblePhotos = onlySelected ? photos.filter((photo) => selectedIds.includes(photo.id)) : photos;
@@ -69,12 +71,6 @@ function BookingGalleryContent({ code }) {
   }, [canHaveActiveRemaining, reloadActiveRemaining]);
   useResetOnPageShow(resetPaying);
 
-  useEffect(() => {
-    if (Array.isArray(photosReq.data?.selectedIds)) {
-      setSelectedIds(photosReq.data.selectedIds);
-    }
-  }, [photosReq.data?.selectedIds]);
-
   const paidButClashed = booking?.status === 'awaiting_deposit' && booking?.paymentStatus === 'deposit_paid';
 
   let selectionLockReason = '';
@@ -103,17 +99,14 @@ function BookingGalleryContent({ code }) {
     setSaveSuccess(null);
     setLimitNotice(null);
 
-    if (onlySelected && selectedIds.includes(photoId)) filterButton.current?.focus({ preventScroll: true });
-    setSelectedIds((prev) => {
-      if (prev.includes(photoId)) {
-        return prev.filter((id) => id !== photoId);
-      }
-      if (prev.length >= limit) {
-        setLimitNotice(`Gói cho phép tối đa ${limit} ảnh.`);
-        return prev;
-      }
-      return [...prev, photoId];
-    });
+    if (selectedIds.includes(photoId)) {
+      if (onlySelected) filterButton.current?.focus({ preventScroll: true });
+      setDraftIds(selectedIds.filter((id) => id !== photoId));
+    } else if (selectedIds.length >= limit) {
+      setLimitNotice(`Gói cho phép tối đa ${limit} ảnh.`);
+    } else {
+      setDraftIds([...selectedIds, photoId]);
+    }
   }
 
   async function handleSaveSelection(event) {
@@ -139,6 +132,7 @@ function BookingGalleryContent({ code }) {
         method: 'PUT',
         body: { photoIds: selectedIds },
       });
+      setDraftIds(null);
       photosReq.setData((prev) => (prev ? { ...prev, selectedIds: res.selectedIds, limit: res.limit } : prev));
       bookingReq.setData((prev) =>
         prev?.booking
@@ -234,7 +228,8 @@ function BookingGalleryContent({ code }) {
     }
   }
 
-  const savedCount = savedIds.length || booking?.selection?.selectedCount || 0;
+  const savedCount = photosReq.data ? savedIds.length : (booking?.selection?.selectedCount ?? 0);
+  const selectedCount = photosReq.data ? selectedIds.length : savedCount;
 
   const apiRemainingBlockedReason = bookingReq.data?.customerActions?.remainingBlockedReason || '';
 
@@ -328,7 +323,7 @@ function BookingGalleryContent({ code }) {
                     <p className="gallery-counter" aria-live="polite" aria-atomic="true">
                       Đã chọn{' '}
                       <strong>
-                        {selectedIds.length}/{limit}
+                        {selectedCount}/{limit}
                       </strong>{' '}
                       ảnh
                       {savedCount > 0 ? ` (đã lưu ${savedCount} ảnh)` : ''}

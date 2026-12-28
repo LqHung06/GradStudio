@@ -113,7 +113,7 @@ function PackageView({ id, catalogue }) {
                   </section>
 
                   <div className="catalog-card-actions">
-                    <Link className="button button-dark" to={`/chat?packageId=${pkg.id}`}>
+                    <Link className="button button-dark" to={`/chat?packageId=${encodeURIComponent(pkg.id)}`}>
                       Hỏi lịch gói này
                     </Link>
                     <a className="button button-outline" href="/#dich-vu">

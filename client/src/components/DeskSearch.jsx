@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { StudioIcon } from './StudioIcon.jsx';
 
-export function DeskSearch({ label, value, onChange }) {
-  const input = useRef(null);
+export function DeskSearch({ label, value, onChange, inputRef }) {
+  const localRef = useRef(null);
+  const input = inputRef ?? localRef;
   return (
     <div className="desk-search">
       <StudioIcon name="search" />

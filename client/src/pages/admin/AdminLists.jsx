@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { DeskSearch } from '../../components/DeskSearch.jsx';
 import { searchable } from '../../utils/searchable.js';
 import { useListFilters } from '../../hooks/useListFilters.jsx';
@@ -29,6 +30,7 @@ const icons = {
 };
 
 function Dashboard({ request, records, title, statuses, searchLabel, searchText, children }) {
+  const searchInput = useRef(null);
   const { query, setQuery, filter, setFilter } = useListFilters();
   const search = searchable(query);
   const matches = search ? records.filter((item) => searchable(searchText(item)).includes(search)) : records;
@@ -41,7 +43,7 @@ function Dashboard({ request, records, title, statuses, searchLabel, searchText,
           <p className="section-eyebrow">Quản lý studio</p>
           <h1>{title}</h1>
         </div>
-        <DeskSearch label={searchLabel} value={query} onChange={setQuery} />
+        <DeskSearch label={searchLabel} value={query} onChange={setQuery} inputRef={searchInput} />
       </div>
       {request.data && !request.loading && !request.error && (
         <div className="desk-filters" role="group" aria-label={'Lọc trạng thái ' + type}>
@@ -72,6 +74,7 @@ function Dashboard({ request, records, title, statuses, searchLabel, searchText,
             onClick={() => {
               setQuery('');
               setFilter('');
+              searchInput.current?.focus();
             }}
           >
             <StudioIcon name="close" />
