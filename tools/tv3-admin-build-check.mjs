@@ -200,9 +200,13 @@ try {
     await fill('password', password);
     await click('Đăng nhập');
   };
-  async function switchRole(path, name) {
+  async function signOut() {
     await click('Đăng xuất');
     await waitFor(() => run(() => !localStorage.getItem('gradstudio_token')), 'sign-out');
+  }
+
+  async function switchRole(path, name) {
+    await signOut();
     await loadPage(path);
     await login(name);
     await waitFor(() => run((expected) => location.pathname === expected, path), 'role route ' + path);
@@ -764,13 +768,13 @@ try {
   await see('Chưa có gói chụp.');
   await see('Không có dịch vụ thêm.');
   await mode('normal');
-  await click('Đăng xuất');
+  await signOut();
   await loadPage('/sign-in');
   await login('linh');
   await see('Lịch chụp của tôi');
   await loadPage(detail);
   await see('Không có quyền truy cập');
-  await click('Đăng xuất');
+  await signOut();
   await loadPage('/sign-in');
   await login('tuan');
   await see('Việc của tôi');
