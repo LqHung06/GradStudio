@@ -1,0 +1,506 @@
+/* Public album, client notes and booking guide share the width of the package grid. */
+.studio-home :is(.money, .film-meter, .cinema-controls),
+.gallery-counter,
+.portfolio-preview-panel footer {
+  font-variant-numeric: tabular-nums;
+}
+.cinema,
+.viewer-image {
+  touch-action: pan-y pinch-zoom;
+}
+.studio-home #dich-vu {
+  padding-bottom: 0;
+}
+.studio-home #dich-vu-them {
+  border: 0;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  column-gap: 5%;
+  row-gap: 12px;
+  padding-top: 36px;
+}
+#dich-vu-them .section-header-row,
+#dich-vu-them .extras-note {
+  margin: 0;
+}
+#dich-vu-them h2 {
+  font-size: clamp(1.4rem, 2vw, 2rem);
+}
+#dich-vu-them .extras-list {
+  grid-area: 1 / 2 / 3 / 3;
+  align-content: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#dich-vu-them .extra-card {
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  padding: 8px 0 8px 24px;
+  align-content: start;
+}
+.album-section,
+.booking-guide {
+  padding: clamp(52px, 6vw, 108px) max(5%, (100% - 1392px)/2);
+}
+.album-section {
+  background: var(--studio-paper);
+  color: var(--ink);
+}
+.album-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 30px;
+}
+.album-heading > p {
+  margin: 0 0 4px;
+  max-width: 31ch;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.album-heading h2,
+.booking-guide h2 {
+  font: 400 clamp(2.25rem, 4.2vw, 4.6rem)/1.14 var(--font-display-vi);
+  letter-spacing: -0.05em;
+  margin: 18px 0 0;
+}
+.album-heading em {
+  color: var(--primary);
+}
+.album-heading .film-label::before,
+.booking-guide .film-label::before {
+  content: '';
+  width: 38px;
+  border-top: 1px solid;
+}
+.album-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px clamp(16px, 2.2vw, 36px);
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 32px;
+}
+.album-filters button {
+  border: 0;
+  padding: 12px 0;
+  min-height: 46px;
+  background: transparent;
+  color: var(--muted);
+  font:
+    600 0.93rem 'Be Vietnam Pro',
+    sans-serif;
+}
+.album-filters button:is(:hover, [aria-pressed='true']) {
+  color: var(--primary);
+  box-shadow: inset 0 -2px;
+}
+.album-heading .film-label span {
+  color: #745745;
+}
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.55fr 1fr;
+  gap: clamp(22px, 2.7vw, 48px) clamp(14px, 1.75vw, 28px);
+}
+.portfolio-grid:is([data-count='1'], [data-count='2']) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.portfolio-card {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 14px;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.print-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #e6e1d4;
+  height: min(29vw, 452px);
+}
+.print-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.print-frame img[src*='graduation-portrait'] {
+  object-position: 50% 22%;
+}
+.print-expand {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fffef7;
+}
+.portfolio-card-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: clamp(0.9rem, 1.12vw, 1.1rem);
+  font-weight: 600;
+}
+.portfolio-card-caption > span {
+  font: italic 1rem var(--font-display-vi);
+  color: var(--primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .print-frame img {
+    transition: transform 280ms var(--studio-ease);
+  }
+  .portfolio-card:focus-visible img {
+    transform: scale(1.025);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .portfolio-card:hover img {
+    transform: scale(1.025);
+  }
+}
+
+/* Native modal keeps keyboard focus inside and isolates the underlying page. */
+html:has(.portfolio-preview-panel[open]) {
+  overflow: hidden;
+}
+.portfolio-preview-panel {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 4%;
+  border: 0;
+  background: #191516;
+  color: #fffdf6;
+}
+.portfolio-preview-panel[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.portfolio-preview-panel :is(header, footer) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: clamp(10px, 2.2vh, 24px);
+}
+.portfolio-preview-panel header {
+  justify-content: space-between;
+  font: 600 1.55rem var(--font-display-vi);
+  letter-spacing: -0.055em;
+}
+.portfolio-preview-panel button {
+  display: grid;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #fffb;
+  color: inherit;
+  background: transparent;
+}
+.portfolio-preview-panel button:hover {
+  background: #fffdf6;
+  color: #191516;
+}
+.portfolio-preview-panel button:focus-visible,
+.booking-guide a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+.portfolio-preview-panel .viewer-strip {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.portfolio-preview-panel .viewer-strip button {
+  width: 44px;
+  height: 44px;
+  padding: 3px;
+  border-radius: 2px;
+  border-color: transparent;
+}
+.portfolio-preview-panel .viewer-strip button[aria-pressed='true'] {
+  border-color: white;
+}
+.viewer-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-height: 560px) {
+  .portfolio-preview-panel .viewer-strip {
+    display: none;
+  }
+}
+.viewer-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.portfolio-preview-panel footer > div {
+  margin-right: auto;
+  display: flex;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.portfolio-preview-panel footer span {
+  font-size: 0.875rem;
+  color: #e2dccd;
+}
+.portfolio-preview-panel h3 {
+  margin: 0;
+  font: 500 clamp(1rem, 2vw, 1.6rem)/1.35 var(--font-display-vi);
+  color: inherit;
+}
+
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 6%;
+  margin-top: 32px;
+}
+.note-grid figure {
+  margin: 0;
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 20px;
+}
+.note-grid blockquote {
+  margin: 0;
+  color: var(--ink);
+  font: 400 clamp(1.27rem, 1.7vw, 1.75rem)/1.46 var(--font-display-vi);
+  letter-spacing: -0.025em;
+}
+.note-grid figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+.note-grid time {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 5px;
+}
+.note-stars {
+  color: var(--primary);
+  letter-spacing: 0.12em;
+}
+.booking-guide {
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  align-items: center;
+  gap: 7%;
+  background: var(--primary-dark);
+  color: #fffcf1;
+}
+.booking-guide h2 {
+  font-size: clamp(3.3rem, 6.1vw, 6.5rem);
+}
+.booking-guide h2 em {
+  display: block;
+  color: #f0e1c4;
+}
+.booking-guide a {
+  display: inline-flex;
+  gap: 26px;
+  align-items: center;
+  padding: 16px 24px;
+  border-radius: 40px;
+  background: #fffcf1;
+  color: #251f20;
+  margin-top: 34px;
+  font-weight: 600;
+}
+.booking-guide a:hover {
+  background: #f0e1c4;
+}
+.booking-guide ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.booking-guide li {
+  padding-block: 24px;
+  display: flex;
+  gap: 28px;
+  border-top: 1px solid #ffffff4d;
+}
+.booking-guide li:last-child {
+  border-bottom: 1px solid #ffffff4d;
+}
+.booking-guide li span {
+  font: italic 1.5rem var(--font-display-vi);
+  color: #f0e1c4;
+  min-width: 2em;
+}
+.booking-guide h3 {
+  font:
+    600 1.2rem/1.45 'Be Vietnam Pro',
+    sans-serif;
+  color: inherit;
+  margin: 0;
+}
+.booking-guide li p {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #ebe4de;
+  margin: 8px 0 0;
+}
+
+@media (max-width: 900px) {
+  .album-heading {
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .album-heading > p {
+    max-width: none;
+  }
+  .studio-home #dich-vu-them {
+    display: block;
+  }
+  #dich-vu-them .extras-note {
+    margin: 12px 0 20px;
+  }
+  #dich-vu-them .extra-card {
+    padding: 0 12px 0 16px;
+  }
+  .portfolio-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .print-frame {
+    height: 39vw;
+  }
+  .booking-guide {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .booking-guide h2 em {
+    display: inline;
+  }
+}
+@media (max-width: 640px) {
+  .album-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 18px;
+    border: 0;
+  }
+  .album-filters button {
+    box-shadow: none;
+    border: 1px solid #989689;
+    border-radius: 24px;
+    padding: 0 12px;
+    font-size: 0.82rem;
+    min-height: 44px;
+  }
+  .album-filters button[aria-pressed='true'] {
+    box-shadow: none;
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .portfolio-card-caption {
+    display: block;
+    font-size: 0.875rem;
+  }
+  .portfolio-card-caption > span {
+    display: none;
+  }
+  .portfolio-card {
+    gap: 9px;
+  }
+  .portfolio-grid,
+  .portfolio-grid:is([data-count='1'], [data-count='2']) {
+    grid-template-columns: 1fr;
+  }
+  .print-frame {
+    height: min(74vw, 380px);
+  }
+  .print-frame img[src*='graduation-diploma'] {
+    object-position: 50% 27%;
+  }
+  .print-expand {
+    width: 30px;
+    height: 30px;
+    right: 8px;
+    bottom: 8px;
+  }
+  .print-expand svg {
+    width: 16px;
+  }
+  .portfolio-grid[data-count='6'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+  .portfolio-grid[data-count='6'] .portfolio-card:not(:nth-child(3), :nth-child(4)) {
+    grid-column: 1 / -1;
+  }
+  .portfolio-grid[data-count='6'] .print-frame {
+    height: min(60vw, 350px);
+  }
+  .note-grid {
+    grid-template-columns: 1fr;
+    margin-top: 22px;
+  }
+  .note-grid figure {
+    padding: 22px 0;
+    gap: 16px;
+  }
+  .booking-guide h2 {
+    font-size: clamp(2.6rem, 10vw, 3rem);
+  }
+  .booking-guide li {
+    gap: 8px;
+  }
+  .booking-guide li span {
+    font-size: 1.1rem;
+  }
+  .booking-guide h3 {
+    font-size: 1.05rem;
+  }
+  .portfolio-preview-panel footer > div {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+
+.viewer-image .authorized-image {
+  height: 100%;
+  aspect-ratio: auto;
+}
+.viewer-image .authorized-image-state {
+  aspect-ratio: auto;
+  background: transparent;
+  color: inherit;
+  border: 0;
+}

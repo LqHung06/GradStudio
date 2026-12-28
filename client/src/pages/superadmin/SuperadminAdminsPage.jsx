@@ -1,3 +1,7 @@
+import { StudioIcon } from '../../components/StudioIcon.jsx';
+import { DeskSearch } from '../../components/DeskSearch.jsx';
+import { searchable } from '../../utils/searchable.js';
+import { useListFilters } from '../../hooks/useListFilters.jsx';
 import { useState } from 'react';
 import { ApiError } from '../../api/client.js';
 import { createAdmin, setAdminActive } from '../../api/superadmin.js';
@@ -46,6 +50,11 @@ export function SuperadminAdminsPage() {
   const { data, error, loading, reload, setData } = useFetch('/api/admins');
   const admins = data?.admins || [];
 
+  const { query, setQuery, filter, setFilter } = useListFilters();
+  const term = searchable(query);
+  const matches = admins.filter((admin) => searchable([admin.name, admin.email].join(' ')).includes(term));
+  const activeCount = matches.filter((admin) => admin.active !== false).length;
+  const visible = matches.filter((admin) => !filter || (filter === 'active') === (admin.active !== false));
   const [busyAdminId, setBusyAdminId] = useState(null);
   const [toggleError, setToggleError] = useState('');
   const [toggleMessage, setToggleMessage] = useState('');
@@ -105,18 +114,32 @@ export function SuperadminAdminsPage() {
   };
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk superadmin-desk">
       <section className="superadmin-page" aria-labelledby="superadmin-admins-heading">
         <header className="superadmin-header">
+          <p className="section-eyebrow">Quản trị hệ thống</p>
           <h1 id="superadmin-admins-heading">Tài khoản Admin</h1>
-          <p className="superadmin-lead">
-            Xem danh sách, tạo tài khoản Admin mới và khóa hoặc mở khóa quyền đăng nhập.
-          </p>
         </header>
 
         <div className="superadmin-layout">
           <section className="superadmin-panel" aria-labelledby="admins-list-heading">
-            <h2 id="admins-list-heading">Danh sách tài khoản</h2>
+            <div className="role-title">
+              <h2 id="admins-list-heading">Danh sách tài khoản</h2>
+              <DeskSearch label="Tìm tên hoặc email" value={query} onChange={setQuery} />
+            </div>
+            {data && !loading && !error && (
+              <div className="account-filters" role="group" aria-label="Lọc tài khoản">
+                {[
+                  ['', 'Tất cả', matches.length],
+                  ['active', 'Đang hoạt động', activeCount],
+                  ['locked', 'Đã khóa', matches.length - activeCount],
+                ].map(([key, label, count]) => (
+                  <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                    {label} ({count})
+                  </button>
+                ))}
+              </div>
+            )}
 
             {toggleError && (
               <p className="form-alert" role="alert">
@@ -134,11 +157,15 @@ export function SuperadminAdminsPage() {
               loading={loading}
               error={error}
               onRetry={reload}
-              isEmpty={admins.length === 0}
-              emptyMessage="Chưa có tài khoản Admin nào."
+              isEmpty={visible.length === 0}
+              emptyMessage={
+                admins.length
+                  ? 'Không có tài khoản phù hợp. Thử từ khóa hoặc trạng thái khác.'
+                  : 'Chưa có tài khoản Admin nào.'
+              }
             >
               <table className="admins-table">
-                <caption>Danh sách tài khoản Admin</caption>
+                <caption className="sr-only">Danh sách tài khoản Admin</caption>
                 <thead>
                   <tr>
                     <th scope="col">Họ tên</th>
@@ -149,7 +176,7 @@ export function SuperadminAdminsPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {admins.map((admin) => {
+                  {visible.map((admin) => {
                     const isActive = admin.active !== false;
                     const isBusy = busyAdminId === admin.id;
                     return (
@@ -167,6 +194,7 @@ export function SuperadminAdminsPage() {
                           <button
                             type="button"
                             className={`button ${isActive ? 'button-outline' : 'button-dark'}`}
+                            aria-label={`${isBusy ? 'Đang xử lý' : isActive ? 'Khóa' : 'Mở khóa'} tài khoản ${admin.name}`}
                             disabled={isBusy}
                             onClick={() => handleToggleActive(admin)}
                           >
@@ -182,7 +210,9 @@ export function SuperadminAdminsPage() {
           </section>
 
           <section className="superadmin-panel" aria-labelledby="create-admin-heading">
-            <h2 id="create-admin-heading">Tạo Admin</h2>
+            <h2 id="create-admin-heading">
+              <StudioIcon name="plus" /> Tạo Admin
+            </h2>
 
             <form onSubmit={createForm.handleSubmit} noValidate>
               <FormField

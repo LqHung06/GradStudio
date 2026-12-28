@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
-import { Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './auth/AuthContext.jsx';
+import { useEffect, useLayoutEffect } from 'react';
+import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { ListFiltersProvider } from './hooks/useListFilters.jsx';
+import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { adminRoutes } from './routes/admin.jsx';
 import { customerRoutes } from './routes/customer.jsx';
@@ -40,6 +41,12 @@ const pageTitles = {
 };
 
 function TitledPage({ path, children }) {
+  const { pathname, hash } = useLocation();
+  const navigation = useNavigationType();
+  useLayoutEffect(() => {
+    if (!hash && navigation !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname, hash, navigation]);
+
   useEffect(() => {
     const title = pageTitles[path];
     document.title = title ? `${title} · GradStudio` : 'GradStudio — Dịch vụ & đặt lịch chụp ảnh';
@@ -51,11 +58,20 @@ function TitledPage({ path, children }) {
 export function App() {
   return (
     <AuthProvider>
+      <SessionRoutes />
+    </AuthProvider>
+  );
+}
+
+function SessionRoutes() {
+  const { user } = useAuth();
+  return (
+    <ListFiltersProvider key={user?.id ?? 'guest'}>
       <Routes>
         {allRoutes.map(({ path, element }) => (
           <Route key={path} path={path} element={<TitledPage path={path}>{element}</TitledPage>} />
         ))}
       </Routes>
-    </AuthProvider>
+    </ListFiltersProvider>
   );
 }

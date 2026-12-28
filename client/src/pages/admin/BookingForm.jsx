@@ -82,7 +82,9 @@ export function BookingForm({ conversation, request, proposal, resources, busy, 
 
   return (
     <section className="admin-card">
-      <h2>Booking mới</h2>
+      <h2 id="new-booking" tabIndex={-1}>
+        Booking mới
+      </h2>
       <p>
         Khách hàng · <strong>{conversation.customer.name}</strong>
       </p>

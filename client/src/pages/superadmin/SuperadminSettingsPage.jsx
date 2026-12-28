@@ -1,3 +1,4 @@
+import { StudioIcon } from '../../components/StudioIcon.jsx';
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../api/client.js';
 import { saveSettings } from '../../api/superadmin.js';
@@ -119,19 +120,20 @@ export function SuperadminSettingsPage() {
     setValues(settingsToFormValues(settings));
   }, [settings, setValues]);
 
+  const saved = settingsToFormValues(settings);
+  const modified = Object.keys(saved).some((key) => saved[key] !== form.values[key]);
+
   const handleFieldChange = (event) => {
     setSavedMessage('');
     form.handleChange(event);
   };
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk superadmin-desk">
       <section className="superadmin-page" aria-labelledby="superadmin-settings-heading">
         <header className="superadmin-header">
+          <p className="section-eyebrow">Quản trị hệ thống</p>
           <h1 id="superadmin-settings-heading">Cài đặt hệ thống</h1>
-          <p className="superadmin-lead">
-            Thiết lập khung giờ mở cửa ngày thường, cuối tuần của studio và thời gian gửi nhắc lịch trước buổi chụp.
-          </p>
         </header>
 
         <AsyncState
@@ -141,93 +143,119 @@ export function SuperadminSettingsPage() {
           isEmpty={!settings}
           emptyMessage="Chưa có dữ liệu cài đặt."
         >
-          <section className="superadmin-panel superadmin-settings-panel" aria-labelledby="settings-form-heading">
-            <h2 id="settings-form-heading">Giờ hoạt động &amp; Nhắc lịch</h2>
-
-            <form onSubmit={form.handleSubmit} noValidate>
-              <fieldset className="superadmin-hours-group">
-                <legend>Ngày thường (T2–T6)</legend>
-                <div className="superadmin-time-grid">
-                  <FormField
-                    name="weekdayOpen"
-                    label="Giờ mở cửa (T2–T6)"
-                    type="time"
-                    required
-                    value={form.values.weekdayOpen}
-                    error={form.errors.weekdayOpen}
-                    onChange={handleFieldChange}
-                  />
-
-                  <FormField
-                    name="weekdayClose"
-                    label="Giờ đóng cửa (T2–T6)"
-                    type="time"
-                    required
-                    value={form.values.weekdayClose}
-                    error={form.errors.weekdayClose}
-                    onChange={handleFieldChange}
-                    hint="Phải sau giờ mở cửa."
-                  />
+          <div className="settings-workspace">
+            <aside className="saved-hours" aria-labelledby="saved-hours-title">
+              <h2 id="saved-hours-title">
+                <StudioIcon name="clock" /> Cấu hình đã lưu
+              </h2>
+              <dl>
+                <div>
+                  <dt>Thứ Hai – Thứ Sáu</dt>
+                  <dd>
+                    {saved.weekdayOpen} – {saved.weekdayClose}
+                  </dd>
                 </div>
-              </fieldset>
-
-              <fieldset className="superadmin-hours-group">
-                <legend>Cuối tuần (T7–CN)</legend>
-                <div className="superadmin-time-grid">
-                  <FormField
-                    name="weekendOpen"
-                    label="Giờ mở cửa (T7–CN)"
-                    type="time"
-                    required
-                    value={form.values.weekendOpen}
-                    error={form.errors.weekendOpen}
-                    onChange={handleFieldChange}
-                  />
-
-                  <FormField
-                    name="weekendClose"
-                    label="Giờ đóng cửa (T7–CN)"
-                    type="time"
-                    required
-                    value={form.values.weekendClose}
-                    error={form.errors.weekendClose}
-                    onChange={handleFieldChange}
-                    hint="Phải sau giờ mở cửa."
-                  />
+                <div>
+                  <dt>Thứ Bảy – Chủ Nhật</dt>
+                  <dd>
+                    {saved.weekendOpen} – {saved.weekendClose}
+                  </dd>
                 </div>
-              </fieldset>
+                <div>
+                  <dt>Nhắc trước buổi chụp</dt>
+                  <dd>{saved.reminderHoursBefore} giờ</dd>
+                </div>
+              </dl>
+            </aside>
+            <section className="superadmin-panel superadmin-settings-panel" aria-labelledby="settings-form-heading">
+              <h2 id="settings-form-heading">Giờ hoạt động &amp; Nhắc lịch</h2>
 
-              <FormField
-                name="reminderHoursBefore"
-                label="Gửi nhắc lịch trước (giờ)"
-                type="number"
-                required
-                value={form.values.reminderHoursBefore}
-                error={form.errors.reminderHoursBefore}
-                onChange={handleFieldChange}
-                hint="Số nguyên từ 1 đến 168 giờ (mặc định 24 giờ). Áp dụng cho nhắc lịch tạo mới hoặc tính lại khi đổi lịch."
-                inputProps={{ min: 1, max: 168, step: 1 }}
-              />
+              <form onSubmit={form.handleSubmit} noValidate>
+                <fieldset className="superadmin-hours-group">
+                  <legend>Ngày thường (T2–T6)</legend>
+                  <div className="superadmin-time-grid">
+                    <FormField
+                      name="weekdayOpen"
+                      label="Giờ mở cửa (T2–T6)"
+                      type="time"
+                      required
+                      value={form.values.weekdayOpen}
+                      error={form.errors.weekdayOpen}
+                      onChange={handleFieldChange}
+                    />
 
-              {form.submitError && (
-                <p className="form-alert" role="alert">
-                  {form.submitError}
-                </p>
-              )}
+                    <FormField
+                      name="weekdayClose"
+                      label="Giờ đóng cửa (T2–T6)"
+                      type="time"
+                      required
+                      value={form.values.weekdayClose}
+                      error={form.errors.weekdayClose}
+                      onChange={handleFieldChange}
+                      hint="Phải sau giờ mở cửa."
+                    />
+                  </div>
+                </fieldset>
 
-              {savedMessage && (
-                <p className="form-success" role="status">
-                  {savedMessage}
-                </p>
-              )}
+                <fieldset className="superadmin-hours-group">
+                  <legend>Cuối tuần (T7–CN)</legend>
+                  <div className="superadmin-time-grid">
+                    <FormField
+                      name="weekendOpen"
+                      label="Giờ mở cửa (T7–CN)"
+                      type="time"
+                      required
+                      value={form.values.weekendOpen}
+                      error={form.errors.weekendOpen}
+                      onChange={handleFieldChange}
+                    />
 
-              <div className="superadmin-form-actions">
-                <button type="submit" className="button button-dark" disabled={form.submitting}>
-                  {form.submitting ? 'Đang lưu…' : 'Lưu cài đặt'}
-                </button>
-              </div>
-            </form>
-          </section>
+                    <FormField
+                      name="weekendClose"
+                      label="Giờ đóng cửa (T7–CN)"
+                      type="time"
+                      required
+                      value={form.values.weekendClose}
+                      error={form.errors.weekendClose}
+                      onChange={handleFieldChange}
+                      hint="Phải sau giờ mở cửa."
+                    />
+                  </div>
+                </fieldset>
+
+                <FormField
+                  name="reminderHoursBefore"
+                  label="Gửi nhắc lịch trước (giờ)"
+                  type="number"
+                  required
+                  value={form.values.reminderHoursBefore}
+                  error={form.errors.reminderHoursBefore}
+                  onChange={handleFieldChange}
+                  hint="Số nguyên từ 1 đến 168 giờ (mặc định 24 giờ). Áp dụng cho nhắc lịch tạo mới hoặc tính lại khi đổi lịch."
+                  inputProps={{ min: 1, max: 168, step: 1 }}
+                />
+
+                {form.submitError && (
+                  <p className="form-alert" role="alert">
+                    {form.submitError}
+                  </p>
+                )}
+
+                {savedMessage && (
+                  <p className="form-success" role="status">
+                    {savedMessage}
+                  </p>
+                )}
+
+                <div className="superadmin-form-actions">
+                  {modified && <span role="status">Có thay đổi chưa lưu</span>}
+                  <button type="submit" className="button button-dark" disabled={form.submitting}>
+                    {form.submitting ? 'Đang lưu…' : 'Lưu cài đặt'}
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
         </AsyncState>
       </section>
     </Layout>

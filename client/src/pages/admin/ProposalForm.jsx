@@ -197,7 +197,9 @@ export function ProposalForm({ preferredDate, resources, busy, onPropose }) {
 
   return (
     <section className="admin-card">
-      <h2>Kiểm tra và đề xuất giờ</h2>
+      <h2 id="propose" tabIndex={-1}>
+        Kiểm tra và đề xuất giờ
+      </h2>
       <AsyncState
         loading={resources.loading}
         error={resources.error}

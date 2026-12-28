@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
 import { FormField } from '../../components/FormField.jsx';
+import { StudioIcon } from '../../components/StudioIcon.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { Money } from '../../components/Money.jsx';
 import { formatDateTime } from '../../constants/status.js';
@@ -64,7 +65,7 @@ function CancelBooking({ busy, update }) {
   });
 
   return (
-    <section className="admin-card">
+    <section className="admin-card cancel-panel">
       <h2>Hủy booking</h2>
       <p>Booking đã hủy vẫn giữ thông tin thanh toán và lịch sử việc. Studio xử lý hoàn tiền ngoài hệ thống.</p>
       {confirming ? (
@@ -210,14 +211,23 @@ function BookingDetail({ code }) {
   }
 
   return (
-    <Layout mainClassName="section-shell page-main admin-workspace">
-      <h1>Chi tiết booking {code}</h1>
-      <div className="admin-actions">
-        <Link className="admin-link" to="/admin/bookings">
+    <Layout mainClassName="section-shell page-main admin-workspace admin-detail">
+      <div>
+        <Link className="admin-link detail-back" to="/admin/bookings">
+          <StudioIcon name="prev" />
           Về danh sách booking
         </Link>
+        <h1>
+          Chi tiết booking <span className="record-code">{code}</span>
+        </h1>
+      </div>
+      <div className="admin-actions detail-tools">
         {booking?.conversationId && (
-          <Link className="admin-link" to={'/admin/conversations/' + encodeURIComponent(booking.conversationId)}>
+          <Link
+            className="admin-link detail-chat"
+            to={'/admin/conversations/' + encodeURIComponent(booking.conversationId)}
+          >
+            <StudioIcon name="chat" />
             Mở hội thoại của {booking.customer.name}
           </Link>
         )}
@@ -235,76 +245,80 @@ function BookingDetail({ code }) {
         emptyMessage={'Không tìm thấy booking ' + code + '. Booking có thể chưa được tạo.'}
       >
         {booking && (
-          <>
-            <section className="admin-card">
-              <BookingSummary booking={booking} heading="h2" />
-              <dl className="admin-amounts">
-                <div>
-                  <dt>Tổng đã thanh toán</dt>
-                  <dd>
-                    <Money amount={appliedTotal} />
-                  </dd>
-                </div>
-              </dl>
-              {booking.status === 'awaiting_deposit' && booking.paymentStatus === 'deposit_paid' && (
-                <p>Studio đã nhận cọc nhưng chưa giữ được chỗ. Khoản cọc vẫn gắn với booking này.</p>
-              )}
-              {actions?.editor && <p>Người chỉnh ảnh đã chọn: {actions.editor.name}</p>}
-              {retryAt && (
-                <p>
-                  Khóa thanh toán hết lúc <time dateTime={retryAt}>{formatDateTime(retryAt)}</time>.
-                </p>
-              )}
-              <h3>Dịch vụ thêm</h3>
-              {booking.extras.length ? (
-                <ul>
-                  {booking.extras.map(({ id, name }) => (
-                    <li key={id}>{name}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p>Booking này chưa có dịch vụ thêm.</p>
-              )}
-            </section>
-            {data?.lateCaptures?.length > 0 && <LateCaptures entries={data.lateCaptures} />}
-            {(busy || notice) && <p role="status">{busy ? 'Đang lưu thay đổi…' : notice}</p>}
-            {editable &&
-              actions &&
-              (actions.rescheduleBlockedReason ? (
-                <section className="admin-card">
-                  <h2>Đổi lịch</h2>
-                  <p>{actions.rescheduleBlockedReason}</p>
-                </section>
-              ) : (
-                <RescheduleForm booking={booking} busy={savingBlocked} update={update} />
-              ))}
-            <section className="admin-card">
-              <h2>Ảnh hoàn chỉnh</h2>
-              {booking.finalLink ? (
-                <a className="admin-link" href={booking.finalLink} target="_blank" rel="noreferrer">
-                  Mở link ảnh hoàn chỉnh
-                </a>
-              ) : (
-                <p>Chưa có link ảnh hoàn chỉnh.</p>
-              )}
+          <div className="admin-columns booking-columns">
+            <div className="admin-columns-side">
+              <section className="admin-card booking-summary">
+                <BookingSummary booking={booking} heading="h2" />
+                <dl className="admin-amounts">
+                  <div>
+                    <dt>Tổng đã thanh toán</dt>
+                    <dd>
+                      <Money amount={appliedTotal} />
+                    </dd>
+                  </div>
+                </dl>
+                {booking.status === 'awaiting_deposit' && booking.paymentStatus === 'deposit_paid' && (
+                  <p>Studio đã nhận cọc nhưng chưa giữ được chỗ. Khoản cọc vẫn gắn với booking này.</p>
+                )}
+                {actions?.editor && <p>Người chỉnh ảnh đã chọn: {actions.editor.name}</p>}
+                {retryAt && (
+                  <p>
+                    Khóa thanh toán hết lúc <time dateTime={retryAt}>{formatDateTime(retryAt)}</time>.
+                  </p>
+                )}
+                <h3>Dịch vụ thêm</h3>
+                {booking.extras.length ? (
+                  <ul>
+                    {booking.extras.map(({ id, name }) => (
+                      <li key={id}>{name}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>Booking này chưa có dịch vụ thêm.</p>
+                )}
+              </section>
+              {data?.lateCaptures?.length > 0 && <LateCaptures entries={data.lateCaptures} />}
+            </div>
+            <div className="admin-columns-side">
+              {(busy || notice) && <p role="status">{busy ? 'Đang lưu thay đổi…' : notice}</p>}
               {editable &&
                 actions &&
-                (actions.finalLinkBlockedReason ? (
-                  <p>{actions.finalLinkBlockedReason}</p>
+                (actions.rescheduleBlockedReason ? (
+                  <section className="admin-card">
+                    <h2>Đổi lịch</h2>
+                    <p>{actions.rescheduleBlockedReason}</p>
+                  </section>
                 ) : (
-                  <FinalLinkForm finalLink={booking.finalLink} busy={savingBlocked} update={update} />
+                  <RescheduleForm booking={booking} busy={savingBlocked} update={update} />
                 ))}
-            </section>
-            {editable &&
-              (actions?.cancelBlockedReason ? (
-                <section className="admin-card">
-                  <h2>Hủy booking</h2>
-                  <p>{actions.cancelBlockedReason}</p>
-                </section>
-              ) : (
-                <CancelBooking busy={savingBlocked} update={update} />
-              ))}
-          </>
+              <section className="admin-card">
+                <h2>Ảnh hoàn chỉnh</h2>
+                {booking.finalLink ? (
+                  <a className="admin-link" href={booking.finalLink} target="_blank" rel="noreferrer">
+                    Mở link ảnh hoàn chỉnh
+                  </a>
+                ) : (
+                  <p>Chưa có link ảnh hoàn chỉnh.</p>
+                )}
+                {editable &&
+                  actions &&
+                  (actions.finalLinkBlockedReason ? (
+                    <p>{actions.finalLinkBlockedReason}</p>
+                  ) : (
+                    <FinalLinkForm finalLink={booking.finalLink} busy={savingBlocked} update={update} />
+                  ))}
+              </section>
+              {editable &&
+                (actions?.cancelBlockedReason ? (
+                  <section className="admin-card">
+                    <h2>Hủy booking</h2>
+                    <p>{actions.cancelBlockedReason}</p>
+                  </section>
+                ) : (
+                  <CancelBooking busy={savingBlocked} update={update} />
+                ))}
+            </div>
+          </div>
         )}
       </AsyncState>
     </Layout>

@@ -1,4 +1,4 @@
-/* Superadmin G11 screens (/superadmin/admins, /superadmin/settings) — Blue Theme tokens */
+/* Superadmin G11 screens (/superadmin/admins, /superadmin/settings) — Studio tokens */
 
 .superadmin-page {
   display: grid;
@@ -27,9 +27,9 @@
   gap: var(--space-6);
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1150px) {
   .superadmin-layout {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(310px, 32%);
     align-items: start;
   }
 }
@@ -50,7 +50,7 @@
 }
 
 .superadmin-settings-panel {
-  width: min(620px, 100%);
+  width: 100%;
 }
 
 .superadmin-hours-group {
@@ -98,7 +98,7 @@
 
 .admins-table th,
 .admins-table td {
-  padding: var(--space-3);
+  padding: 12px 8px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: middle;
@@ -182,5 +182,21 @@
   .superadmin-form-actions .button {
     width: 100%;
     justify-content: center;
+  }
+}
+@media (min-width: 768px) {
+  .admins-table {
+    font-size: 0.89rem;
+  }
+  .admins-table th {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .admins-table tr:hover {
+    background: var(--primary-soft);
+  }
+  .admins-table td:first-child {
+    min-width: 5rem;
+    font-weight: 600;
   }
 }

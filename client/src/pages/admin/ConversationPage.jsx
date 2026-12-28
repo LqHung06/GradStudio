@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
+import { StudioIcon } from '../../components/StudioIcon.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { ChatThread } from '../../components/chat/ChatThread.jsx';
@@ -22,9 +23,10 @@ function ConversationDetail({ id }) {
   const conversation = detail.data?.conversation;
 
   return (
-    <Layout mainClassName="section-shell page-main admin-workspace">
+    <Layout mainClassName="section-shell page-main admin-workspace admin-detail">
       <div>
-        <Link className="admin-link" to="/admin/conversations">
+        <Link className="admin-link detail-back" to="/admin/conversations">
+          <StudioIcon name="prev" />
           Về danh sách hội thoại
         </Link>
         <h1>{conversation ? conversation.topic : 'Chi tiết hội thoại'}</h1>
@@ -129,9 +131,9 @@ function ConversationWorkspace({ path, conversation, detail }) {
 
   return (
     <>
-      <div className="admin-actions">
+      <div className="admin-actions detail-tools">
         <strong>{conversation.customer.name}</strong>
-        <span>Hội thoại</span>
+
         <StatusBadge map={CONVERSATION_STATUS} status={conversation.status} />
         <button
           type="button"
@@ -142,9 +144,17 @@ function ConversationWorkspace({ path, conversation, detail }) {
           Làm mới hội thoại
         </button>
       </div>
+      <nav aria-label="Trong hội thoại" className="detail-jumps">
+        <a href="#messages">Tin nhắn</a>
+        {canCreate && <a href="#propose">Đề xuất giờ</a>}
+        {canCreate && <a href="#new-booking">Đặt lịch</a>}
+        <a href="#history">Lịch sử</a>
+      </nav>
       <div className="admin-columns">
         <section className="admin-card">
-          <h2>Tin nhắn</h2>
+          <h2 id="messages" tabIndex={-1}>
+            Tin nhắn
+          </h2>
           <ChatThread messages={conversation.messages} viewerRole="admin" onSend={sendMessage} sending={busy} />
         </section>
         <div className="admin-columns-side">
@@ -171,7 +181,9 @@ function ConversationWorkspace({ path, conversation, detail }) {
             <p role="alert">Chưa tìm thấy booking {conversation.bookingCode} trong danh sách trả về.</p>
           )}
           <section className="admin-card">
-            <h2>Lịch sử booking</h2>
+            <h2 id="history" tabIndex={-1}>
+              Lịch sử booking
+            </h2>
             <AsyncState
               loading={history.loading}
               error={history.error}

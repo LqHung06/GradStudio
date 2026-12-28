@@ -95,3 +95,14 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+.admin-workspace h1 {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  margin: 0;
+}
+.admin-workspace .admin-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

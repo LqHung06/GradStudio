@@ -7,7 +7,7 @@ export function ForbiddenPage() {
   const homePath = (user && ROLE_HOME[user.role]) || '/';
 
   return (
-    <Layout>
+    <Layout mainClassName="section-shell page-main role-desk">
       <section className="not-found-shell" aria-labelledby="forbidden-heading">
         <h1 id="forbidden-heading">Không có quyền truy cập</h1>
         <p>

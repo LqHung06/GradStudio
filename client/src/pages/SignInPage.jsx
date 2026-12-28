@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ROLE_HOME, canRoleAccessPath, useAuth } from '../auth/AuthContext.jsx';
 import { FormField } from '../components/FormField.jsx';
+import { StudioIcon } from '../components/StudioIcon.jsx';
 import { Layout } from '../components/Layout.jsx';
 import { useForm } from '../hooks/useForm.js';
+import { StudioAccent } from '../components/StudioAccent.jsx';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -31,6 +33,7 @@ function validateSignIn(values) {
 
 export function SignInPage() {
   const { user, ready, clearAuthNotice, signIn } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from;
@@ -66,14 +69,31 @@ export function SignInPage() {
   const handleSignInSubmit = (event) => {
     setDismissedNoticeKey(location.key);
     clearAuthNotice();
+    setShowPassword(false);
     form.handleSubmit(event);
   };
 
   return (
-    <Layout>
+    <Layout mainClassName="sign-in-layout">
+      <div className="login-photo" aria-hidden="true">
+        <img src="/art/graduation-diploma.webp" alt="" fetchPriority="high" />
+        <div>
+          <p className="film-label">GradStudio · Sài Gòn</p>
+          <p className="login-caption">
+            Ngày mình <em>tốt nghiệp.</em>
+          </p>
+        </div>
+      </div>
       <section className="auth-card" aria-labelledby="signin-heading">
-        <h1 id="signin-heading">Đăng nhập</h1>
-        <p className="auth-lead">Đăng nhập bằng tài khoản GradStudio để tiếp tục.</p>
+        <p className="film-label">{from?.pathname === '/chat' ? 'Tư vấn gói chụp' : 'Tài khoản GradStudio'}</p>
+        <h1 id="signin-heading">
+          Đăng <StudioAccent>nhập</StudioAccent>
+        </h1>
+        <p className="auth-lead">
+          {from?.pathname === '/chat'
+            ? 'Đăng nhập để tiếp tục trao đổi với studio.'
+            : 'Dùng email bạn đã đăng ký với GradStudio.'}
+        </p>
 
         {visibleRedirectNotice && (
           <p className="form-alert auth-redirect-alert" role="alert">
@@ -90,29 +110,51 @@ export function SignInPage() {
           </p>
         )}
 
-        <form onSubmit={handleSignInSubmit} noValidate>
+        <form aria-busy={form.submitting} onSubmit={handleSignInSubmit} noValidate>
           <FormField
             name="email"
-            label="E-mail"
+            label="Email"
             type="email"
             required
             value={form.values.email}
             error={form.errors.email}
             onChange={form.handleChange}
-            inputProps={{ autoComplete: 'email', maxLength: 120, onFocus: form.clearSubmitError }}
+            inputProps={{
+              placeholder: 'ban@example.com',
+              autoComplete: 'username',
+              autoCapitalize: 'none',
+              spellCheck: false,
+              maxLength: 120,
+              onFocus: form.clearSubmitError,
+            }}
           />
 
-          <FormField
-            name="password"
-            label="Mật khẩu"
-            type="password"
-            required
-            value={form.values.password}
-            error={form.errors.password}
-            onChange={form.handleChange}
-            inputProps={{ autoComplete: 'current-password', maxLength: 100, onFocus: form.clearSubmitError }}
-          />
-
+          <FormField name="password" label="Mật khẩu" required error={form.errors.password}>
+            {(props) => (
+              <div className="password-entry">
+                <input
+                  {...props}
+                  type={showPassword ? 'text' : 'password'}
+                  value={form.values.password}
+                  autoComplete="current-password"
+                  spellCheck={false}
+                  autoCapitalize="none"
+                  maxLength={100}
+                  onFocus={form.clearSubmitError}
+                  onChange={form.handleChange}
+                />
+                <button
+                  type="button"
+                  aria-controls="password"
+                  aria-pressed={showPassword}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  <StudioIcon name={showPassword ? 'hide' : 'eye'} />
+                </button>
+              </div>
+            )}
+          </FormField>
           {form.submitError && (
             <p className="form-alert" role="alert">
               {form.submitError}
@@ -120,7 +162,7 @@ export function SignInPage() {
           )}
 
           <button type="submit" className="button button-dark auth-submit" disabled={form.submitting}>
-            {form.submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
+            {form.submitting ? 'Đang đăng nhập…' : 'Đăng nhập'} <StudioIcon name="next" />
           </button>
         </form>
       </section>
