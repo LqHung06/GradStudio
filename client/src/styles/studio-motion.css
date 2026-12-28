@@ -167,12 +167,10 @@
     button[aria-pressed='true'] {
     animation: studio-select 220ms var(--studio-ease);
   }
+  /* Keep 44px hit targets intact throughout selection. */
   @keyframes studio-select {
     from {
-      scale: 0.94;
-    }
-    65% {
-      scale: 1.025;
+      filter: brightness(0.9);
     }
   }
   .auth-card .field-error {
