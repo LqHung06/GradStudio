@@ -545,7 +545,7 @@ function RecoveryNotice({ pending, job, onCheck, onAccept, waiting }) {
   const upload = pending.kind === 'upload';
   const ready = pending.phase === 'review';
   return (
-    <div role="alert" className="staff-inline-error">
+    <div role="alert" className="staff-inline-error staff-recovery">
       {upload ? (
         <p>
           Chưa xác nhận ảnh đã tải lên. Hãy đối chiếu mã và nội dung ảnh trong thư viện {job.bookingCode} trước khi chọn
@@ -558,7 +558,7 @@ function RecoveryNotice({ pending, job, onCheck, onAccept, waiting }) {
               ? 'Hãy đối chiếu lần lưu trước với dữ liệu hiện tại.'
               : 'Bản nháp khác dữ liệu trên máy chủ.'}
           </p>
-          <p style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>
+          <p className="staff-recovery-note">
             Máy chủ đang lưu <strong>{getStatusLabel(JOB_STATUS, job.status)}</strong> ·{' '}
             {job.note || 'Không có ghi chú'}
           </p>
@@ -566,6 +566,7 @@ function RecoveryNotice({ pending, job, onCheck, onAccept, waiting }) {
       ) : (
         <p>Chưa xác minh được lần lưu trước. Hãy kiểm tra lại khi có kết nối.</p>
       )}
+      {!upload && !pending.restored && <p>Tải lại hoặc rời trang sẽ làm mất bản nháp chưa lưu.</p>}
       <div className="staff-form-actions">
         <button type="button" className="button button-outline" onClick={onCheck} disabled={waiting}>
           Kiểm tra lại
