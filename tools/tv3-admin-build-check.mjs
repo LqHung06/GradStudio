@@ -1,6 +1,7 @@
 /**
  * Run from the repo root after npm run build in client:
  *   node tools/tv3-admin-build-check.mjs
+ *   node tools/tv3-admin-build-check.mjs --lost-booking-response
  * Node 22, Chrome (CHROME_PATH overrides Windows default), ports 3001 and 4179.
  */
 import assert from 'node:assert/strict';
@@ -426,12 +427,38 @@ try {
     editorId: 'Kiểm tra 400: Người chỉnh ảnh', extraIds: 'Kiểm tra 400: Dịch vụ thêm',
   });
   console.log('PASS UI: simulated API 400 messages, aria-describedby, focus and preserved form values');
+  const lostResponse = process.argv.includes('--lost-booking-response');
+  const startCreate = requests.length;
+  if (lostResponse) {
+    // Let the mock commit normally. Drop just its first successful create response.
+    await run(() => {
+      const original = window.fetch;
+      window.fetch = async (path, options) => {
+        if (path !== '/api/bookings' || options?.method !== 'POST') return original(path, options);
+        window.fetch = original;
+        const response = await original(path, options);
+        if (response.status !== 201) return response;
+        window.droppedBooking = (await response.json()).booking.code;
+        throw new TypeError('Failed to fetch');
+      };
+    });
+  }
   const beforeBooking = requests.filter((request) => request === 'POST /api/bookings').length;
   await run(() => {
     const submit = [...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Tạo booking');
     submit.click();
     submit.click();
   });
+  if (lostResponse) {
+    await waitFor(() => run(() => window.droppedBooking === 'GS-1024'), '201 before response loss');
+    await waitFor(() => run(() => document.body.innerText.includes('GS-1024')
+      || document.body.innerText.includes('Failed to fetch')), 'booking reconciliation');
+    assert.notEqual(await buttonDisabled(), false, 'Create re-enabled after a lost 201');
+    assert(requests.slice(startCreate).includes('GET /api/conversations/c-linh'));
+    assert(requests.slice(startCreate).includes('GET /api/bookings'));
+    assert.equal(await run(() => document.querySelectorAll('main a[href="/admin/bookings/GS-1024"]').length), 1);
+    console.log('PASS G6: lost 201 reconciled with both reads and one matching booking link');
+  }
   await see('GS-1024');
   assert.equal(requests.filter((request) => request === 'POST /api/bookings').length, beforeBooking + 1);
   await see('Chờ cọc 30%');
