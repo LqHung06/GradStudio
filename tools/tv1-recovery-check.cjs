@@ -1,0 +1,120 @@
+// Run only on a disposable, freshly seeded Express demo. This writes a job and a preview.
+// Install playwright-core outside the checkout, set NODE_PATH to that node_modules and run
+// CHROME_PATH=/path/to/chrome node tools/tv1-recovery-check.cjs --disposable http://127.0.0.1:PORT
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright-core');
+
+const [, , consent, origin] = process.argv;
+assert.equal(consent, '--disposable');
+assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
+const failures = [];
+
+async function signIn(context, name, path) {
+  const page = await context.newPage();
+  await page.goto(path);
+  await page.fill('#email', name + '@gradstudio.test');
+  await page.fill('#password', name + '-demo');
+  await page.click('.auth-submit');
+  await page.waitForURL(origin + path);
+  return page;
+}
+
+async function check(label, verify) {
+  try {
+    await verify();
+    console.log('PASS', label);
+  } catch (error) {
+    console.error('FAIL', label, error.message.split('\n')[0]);
+    failures.push(label);
+  }
+}
+
+async function checkLogout(context) {
+  const path = '/admin/conversations';
+  const first = await signIn(context, 'thao', path);
+  const second = await context.newPage();
+  await second.goto(path);
+  await second.locator('.desk-filters').waitFor();
+  await first.route('**/api/auth/logout', (route) => route.abort());
+  await first.locator('.sign-out').first().click();
+  await first.waitForURL(origin + '/');
+  await check('F2-01 local logout in both tabs after a lost request', async () => {
+    await second.locator('#signin-heading').waitFor({ timeout: 3000 });
+    assert.equal(await second.locator('.desk-filters').count(), 0);
+    await first.getByText(/chưa xác nhận.*máy chủ/i).first().waitFor();
+  });
+}
+
+async function checkStaff(context) {
+  const id = 'J-GS-1017-shoot';
+  const page = await signIn(context, 'tuan', '/staff/jobs/' + id);
+  const cards = page.locator('.staff-photo-card');
+  await cards.nth(35).waitFor();
+  assert.equal(await cards.count(), 36, 'Expected a fresh GS-1017');
+  const status = page.locator('form:has(#status)');
+  const upload = page.locator('form:has(#file)');
+  const submit = (form) => form.locator('[type=submit]');
+
+  // Pass the first real write to Express, then discard its response. Block a second write.
+  async function dropResponse(path, method, form, expected) {
+    let writes = 0;
+    await page.route(origin + path, async (route) => {
+      if (route.request().method() !== method) return route.continue();
+      if (++writes === 1) {
+        const response = await route.fetch({ maxRetries: 0 });
+        assert.equal(response.status(), expected);
+      }
+      await route.abort();
+    });
+    const failed = page.waitForEvent('requestfailed', (req) => req.url() === origin + path && req.method() === method);
+    await submit(form).click();
+    await failed;
+    return () => assert.equal(writes, 1);
+  }
+
+  await page.selectOption('#status', 'in_progress');
+  await page.fill('#note', 'staff-recovery-test');
+  const oncePatch = await dropResponse('/api/jobs/' + id, 'PATCH', status, 200);
+  await check('F8-02 reconcile status and note after lost 200', async () => {
+    await status.getByText(/đã xác minh/i).waitFor({ timeout: 3500 });
+    assert.equal(await page.inputValue('#status'), 'in_progress');
+    assert.equal(await page.inputValue('#note'), 'staff-recovery-test');
+  });
+  const sample = await context.newPage();
+  await sample.setViewportSize({ width: 128, height: 96 });
+  const buffer = await sample.screenshot({ type: 'png' });
+  await sample.close();
+  await page.setInputFiles('#file', { name: 'fixture.png', mimeType: 'image/png', buffer });
+  const oncePost = await dropResponse('/api/bookings/GS-1017/previews', 'POST', upload, 201);
+  await check('F8-01 refresh gallery and block blind retry after lost 201', async () => {
+    await cards.nth(36).waitFor({ timeout: 3500 });
+    assert.equal(await cards.count(), 37);
+    assert.equal(await submit(upload).isDisabled(), true);
+  });
+  oncePatch();
+  oncePost();
+}
+
+async function main() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  try {
+    for (const test of [checkLogout, checkStaff]) {
+      const context = await browser.newContext({ baseURL: origin, reducedMotion: 'reduce' });
+      context.setDefaultTimeout(10000);
+      await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
+      try {
+        await test(context);
+      } finally {
+        await context.close();
+      }
+    }
+    assert.deepEqual(failures, []);
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch((error) => {
+  console.error(error.message.split('\n')[0]);
+  process.exitCode = 1;
+});

@@ -286,6 +286,8 @@ Content-Type: application/json
 
 Every change to this file, once front-end code uses it, gets a line here: the date, what changed and why.
 
+- 2026-12-29 · PA6 client recovery. When logout is interrupted, other tabs can still hold the same local session. Clear that session across tabs and distinguish local sign-out from confirmed server revocation. API unchanged. (TV1)
+
 - 2026-12-04: PA#4 M2 — make file self-contained from fresh seed (`npm run seed`), document all 7 PA#4 demo accounts (`customer2`/`u-han`, `staff3`/`u-ha` enabled for S4 checks), specify salted `scrypt` password storage, signed `HS256` JWT (`exp <= 24h`, `sub`/`jti`/`role`) backed by PostgreSQL `sessions` revocation on `POST /api/auth/logout`, and uniform `401 INVALID_CREDENTIALS` responses. (TV1)
 
 - 2026-11-19: first version. (TV1)
