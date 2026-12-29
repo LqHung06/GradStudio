@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client.js';
 import { AsyncState } from '../../components/AsyncState.jsx';
@@ -45,11 +45,32 @@ function ConversationDetail({ id }) {
   );
 }
 
+function matchesBooking(booking, conversationId) {
+  return Boolean(
+    booking?.code &&
+    booking.conversationId === conversationId &&
+    booking.customer?.name &&
+    booking.package?.name &&
+    Array.isArray(booking.items) &&
+    booking.items.every((item) => item?.staff?.name),
+  );
+}
+
 function ConversationWorkspace({ path, conversation, detail }) {
   const history = useFetch('/api/bookings');
+  const [recovery, setRecovery] = useState(null);
+  const bookingRequest = useRef(null);
+  const closed = useRef(false);
+  useEffect(() => {
+    closed.current = false;
+    return () => {
+      closed.current = true;
+      bookingRequest.current?.abort();
+    };
+  }, []);
   const [mutating, setMutating] = useState(false);
   const mutation = useRef(false);
-  const busy = detail.loading || mutating || Boolean(detail.error);
+  const busy = detail.loading || mutating || Boolean(detail.error) || Boolean(recovery);
   const bookings = (history.data?.bookings ?? []).filter(({ conversationId }) => conversationId === conversation.id);
   const linked = bookings.find(({ code }) => code === conversation.bookingCode);
   const canCreate = Boolean(
@@ -108,15 +129,68 @@ function ConversationWorkspace({ path, conversation, detail }) {
       detail.reload();
     });
 
+  async function withDeadline(request, milliseconds) {
+    const controller = new AbortController();
+    bookingRequest.current = controller;
+    const timer = setTimeout(() => controller.abort(), milliseconds);
+    try {
+      return await request(controller.signal);
+    } finally {
+      clearTimeout(timer);
+      controller.abort();
+      bookingRequest.current = null;
+    }
+  }
+
+  async function checkBooking(manual = false) {
+    if (closed.current || bookingRequest.current) return;
+    setRecovery('checking');
+    try {
+      // Publish both reads together. One stale or failed read must not discard the draft.
+      const [thread, list] = await withDeadline(
+        (signal) => Promise.all([apiFetch(path, { signal }), apiFetch('/api/bookings', { signal })]),
+        10000,
+      );
+      const current = thread?.conversation;
+      const rows = list?.bookings?.filter((item) => item.conversationId === conversation.id);
+      if (
+        current?.id === conversation.id &&
+        current.customer?.id === conversation.customer.id &&
+        Array.isArray(current.messages) &&
+        rows
+      ) {
+        const found =
+          rows.length === 1 && matchesBooking(rows[0], conversation.id) && rows[0].code === current.bookingCode;
+        const empty = current.bookingCode === null && rows.length === 0;
+        // A first empty snapshot may race a commit. Require an explicit recheck before another submission.
+        if (found || (manual && empty)) {
+          detail.setData(thread);
+          history.setData(list);
+          setRecovery(null);
+          return;
+        }
+      }
+    } catch {
+      // The outcome is still unknown. Leave the form intact for a read-only retry.
+    }
+    setRecovery('unknown');
+  }
+
   const createBooking = (create) =>
     mutate(async () => {
-      const { booking } = await create().catch((error) => {
+      let result;
+      try {
+        result = await withDeadline(create, 30000);
+      } catch (error) {
         if (error.status === 409) {
           detail.reload();
           history.reload();
         }
+        if (!error.status || error.status === 408 || error.status >= 500) return checkBooking();
         throw error;
-      });
+      }
+      const booking = result?.booking;
+      if (!matchesBooking(booking, conversation.id)) return checkBooking();
       history.setData(({ bookings }) => ({ bookings: [...bookings, booking] }));
       detail.setData(({ conversation: current }) => ({
         conversation: { ...current, bookingCode: booking.code },
@@ -124,7 +198,7 @@ function ConversationWorkspace({ path, conversation, detail }) {
     });
 
   function refresh() {
-    if (mutating || mutation.current || detail.loading || history.loading) return;
+    if (recovery || mutating || mutation.current || detail.loading || history.loading) return;
     detail.reload();
     history.reload();
   }
@@ -138,7 +212,7 @@ function ConversationWorkspace({ path, conversation, detail }) {
         <button
           type="button"
           className="button button-outline"
-          disabled={mutating || detail.loading || history.loading}
+          disabled={Boolean(recovery) || mutating || detail.loading || history.loading}
           onClick={refresh}
         >
           Làm mới hội thoại
@@ -177,6 +251,15 @@ function ConversationWorkspace({ path, conversation, detail }) {
               onCreate={createBooking}
             />
           )}
+          {recovery === 'checking' && <p role="status">Đang kiểm tra booking trong hội thoại…</p>}
+          {recovery === 'unknown' && (
+            <div className="admin-card" role="alert">
+              <p>Chưa xác định được booking đã tạo hay chưa. Hãy kiểm tra lại trước khi tạo mới.</p>
+              <button type="button" className="button button-outline" onClick={() => checkBooking(true)}>
+                Kiểm tra lại
+              </button>
+            </div>
+          )}
           {conversation.bookingCode && !linked && history.data && !history.loading && !history.error && (
             <p role="alert">Chưa tìm thấy booking {conversation.bookingCode} trong danh sách trả về.</p>
           )}
@@ -189,7 +272,7 @@ function ConversationWorkspace({ path, conversation, detail }) {
               error={history.error}
               onRetry={refresh}
               isEmpty={!bookings.length}
-              emptyMessage="Chưa có booking trong hội thoại này."
+              emptyMessage={recovery ? 'Đang chờ xác minh booking.' : 'Chưa có booking trong hội thoại này.'}
             >
               <ul className="admin-cards">
                 {bookings.map((booking) => (

@@ -430,6 +430,29 @@ try {
   const lostResponse = process.argv.includes('--lost-booking-response');
   const startCreate = requests.length;
   if (lostResponse) {
+    // First simulate a request that never reached the server. Empty reads alone must not trigger a retry.
+    await run(() => {
+      const original = window.fetch;
+      window.fetch = async (path, options) => {
+        if (path !== '/api/bookings' || options?.method !== 'POST') return original(path, options);
+        window.fetch = original;
+        throw new TypeError('Failed to fetch');
+      };
+    });
+    await click('Tạo booking');
+    await see('Kiểm tra lại');
+    assert.equal(await buttonDisabled(), true);
+    assert.equal(await run(() => document.body.innerText.includes('Đang gửi tin nhắn')), false);
+    await click('Kiểm tra lại');
+    await waitFor(async () => (await buttonDisabled()) === false, 'manual verification of an empty thread');
+    assert.equal(await run(() => document.querySelector('[name="editorId"]').value), 'u-tuan');
+    const reads = requests.slice(startCreate);
+    assert(!reads.includes('POST /api/bookings'));
+    for (const path of ['GET /api/conversations/c-linh', 'GET /api/bookings']) {
+      assert.equal(reads.filter((request) => request === path).length, 2, path);
+    }
+    console.log('PASS G6: empty reads keep the draft locked until explicit recheck, no automatic POST');
+
     // Let the mock commit normally. Drop just its first successful create response.
     await run(() => {
       const original = window.fetch;
@@ -443,6 +466,7 @@ try {
       };
     });
   }
+  const beforeWrite = requests.length;
   const beforeBooking = requests.filter((request) => request === 'POST /api/bookings').length;
   await run(() => {
     const submit = [...document.querySelectorAll('button')].find((button) => button.textContent.trim() === 'Tạo booking');
@@ -454,8 +478,8 @@ try {
     await waitFor(() => run(() => document.body.innerText.includes('GS-1024')
       || document.body.innerText.includes('Failed to fetch')), 'booking reconciliation');
     assert.notEqual(await buttonDisabled(), false, 'Create re-enabled after a lost 201');
-    assert(requests.slice(startCreate).includes('GET /api/conversations/c-linh'));
-    assert(requests.slice(startCreate).includes('GET /api/bookings'));
+    assert(requests.slice(beforeWrite).includes('GET /api/conversations/c-linh'));
+    assert(requests.slice(beforeWrite).includes('GET /api/bookings'));
     assert.equal(await run(() => document.querySelectorAll('main a[href="/admin/bookings/GS-1024"]').length), 1);
     console.log('PASS G6: lost 201 reconciled with both reads and one matching booking link');
   }

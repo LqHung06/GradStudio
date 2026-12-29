@@ -116,7 +116,7 @@ export function ChatThread({ messages = [], viewerRole, onSend, sending = false,
           )}
         </FormField>
         {submitError && <p role="alert">{submitError}</p>}
-        {busy && <p role="status">Đang gửi tin nhắn…</p>}
+        {form.submitting && <p role="status">Đang gửi tin nhắn…</p>}
         <div className="compose-actions">
           <span className="compose-hint">Ctrl / ⌘ + Enter để gửi</span>
           <span className="message-count">{form.values.text.length}/1000</span>

@@ -29,9 +29,10 @@ export function BookingForm({ conversation, request, proposal, resources, busy, 
       return errors;
     },
     onSubmit: (values) =>
-      onCreate(() =>
+      onCreate((signal) =>
         apiFetch('/api/bookings', {
           method: 'POST',
+          signal,
           body: {
             conversationId: conversation.id,
             proposalId: proposal.id,
