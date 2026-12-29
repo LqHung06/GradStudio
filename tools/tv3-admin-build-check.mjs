@@ -272,6 +272,84 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
 
+  if (process.argv.includes('--lost-booking-response')) {
+    const failures = [];
+    for (const fault of ['reload', 'price', 'deposit', 'remaining', 'all amounts', 'items']) {
+      const admin = (await api('POST', '/api/auth/login', null, credentials('thao'), 200)).token;
+      const customer = (await api('POST', '/api/auth/login', null, credentials('linh'), 200)).token;
+      const proposals = '/api/conversations/c-linh/proposals';
+      const { proposal } = await api('POST', proposals, admin, {
+        date: '2026-10-24',
+        items: [
+          { kind: 'makeup', start: '13:00', end: '14:00', staffId: 'u-mai', roomId: null },
+          { kind: 'shoot', start: '14:00', end: '16:00', staffId: 'u-tuan', roomId: 'r-b' },
+        ],
+      }, 201);
+      await api('PATCH', proposals + '/' + proposal.id, customer, { decision: 'accepted' }, 200);
+      await loadPage(detail);
+      await login('thao');
+      await waitFor(async () => (await buttonDisabled()) === false, 'accepted booking');
+      await fill('shootType', 'Tốt nghiệp cá nhân');
+      await fill('packageId', 'pkg-tn-premium');
+      await fill('editorId', 'u-tuan');
+      await see('540.000đ');
+      const start = requests.length;
+      await run((fault) => {
+        const original = window.fetch;
+        window.fetch = async (path, options) => {
+          if (path !== '/api/bookings' || options?.method !== 'POST') return original(path, options);
+          window.fetch = original;
+          if (fault === 'reload') {
+            window.pendingCreate = JSON.parse(options.body);
+            return new Promise(() => {});
+          }
+          const response = await original(path, options);
+          const result = await response.json();
+          if (fault === 'items') result.booking.items = [];
+          else if (fault === 'all amounts') {
+            for (const field of ['price', 'deposit', 'remaining']) delete result.booking[field];
+          } else delete result.booking[fault];
+          return Response.json(result, { status: response.status });
+        };
+      }, fault);
+      await click('Tạo booking');
+      let verifyHistory = true;
+      if (fault === 'reload') {
+        // Hold the original body outside the page until the first empty reads complete.
+        const body = await waitFor(() => run(() => window.pendingCreate), 'interrupted create');
+        await loadPage();
+        await waitFor(() => run(() => Boolean(document.querySelector('#editorId option[value="u-tuan"]'))), 'resources');
+        if (!(await buttonDisabled()) || !(await run(() => document.body.innerText.includes('Kiểm tra lại')))) {
+          failures.push('reload unlocked a pending create');
+          verifyHistory = false;
+        } else {
+          await click('Kiểm tra lại');
+          await see('Kiểm tra lại');
+          assert.equal(await buttonDisabled(), true, 'early empty recheck must stay locked');
+          await api('POST', '/api/bookings', admin, body, 201);
+          await click('Kiểm tra lại');
+        }
+      }
+      if (verifyHistory) {
+        const amounts = await waitFor(() => run(() => {
+          const cells = document.querySelectorAll('section:has(> #history) .admin-amounts dd');
+          return cells.length && [...cells].map((el) => el.textContent);
+        }), 'verified booking amounts');
+        const calls = requests.slice(start);
+        assert.equal(calls.filter((call) => call === 'POST /api/bookings').length, 1);
+        if (amounts.join('/') !== '1.800.000đ/540.000đ/1.260.000đ' ||
+            !calls.includes('GET /api/conversations/c-linh') || !calls.includes('GET /api/bookings')) {
+          failures.push(fault + ' did not recover via both reads: ' + amounts.join('/'));
+        }
+      }
+      await signOut();
+      await loadPage('/sign-in');
+      await mode('normal');
+    }
+    assert.deepEqual(failures, []);
+    console.log('PASS G6: reload while pending, early recheck, incomplete 201 amounts and empty items');
+  }
+
   const bookingList = '/admin/bookings';
   const firstDetail = bookingList + '/GS-1024';
   const firstApi = '/api/bookings/GS-1024';

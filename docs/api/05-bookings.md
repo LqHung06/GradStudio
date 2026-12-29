@@ -408,6 +408,8 @@ For PA4 S4, Hưng will seed `staff3` (Hà, `u-ha`, `ha@gradstudio.test`). After 
 
 ## Changes
 
+- 2026-12-29 — G6 Admin review. Reloading the page can interrupt a create before the server finishes. Keep the pending check across reloads in the same tab for that Admin and conversation. A partial 201 or list entry must not display missing amounts as zero. Reconcile the complete booking using both reads. No API change.
+
 - 2026-12-29 — G6 Admin UI. A lost response can hide a committed booking. Before offering another create, compare the conversation's booking code with the booking list for that conversation. Recheck with GET only. The API and one-booking-per-thread rule are unchanged.
 
 - 2026-12-10 — PO clarified paid-clash messaging and Admin reimbursement. Customer views use the received deposit from the server. Admin detail uses the existing `lateCaptures[]` and shows the reimbursement note for both expired payment kinds. Compare Admin, owner and assigned Staff reads using an on-time paid clash and fresh GS-1023/GS-1017 late-capture fixtures from [10](10-admin-bookings.md#payment-scenarios-after-separate-resets). Kiệt owns the customer views and payment attempt flow in [06](06-payments.md).
