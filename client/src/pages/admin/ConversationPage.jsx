@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiFetch } from '../../api/client.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
 import { AsyncState } from '../../components/AsyncState.jsx';
 import { StudioIcon } from '../../components/StudioIcon.jsx';
 import { Layout } from '../../components/Layout.jsx';
@@ -14,10 +15,12 @@ import { ProposalForm } from './ProposalForm.jsx';
 
 export function ConversationPage() {
   const { id } = useParams();
-  return <ConversationDetail key={id} id={id} />;
+  const { user } = useAuth();
+  const pendingKey = JSON.stringify(['gradstudio.pendingBooking', user.id, id]);
+  return <ConversationDetail key={pendingKey} id={id} pendingKey={pendingKey} />;
 }
 
-function ConversationDetail({ id }) {
+function ConversationDetail({ id, pendingKey }) {
   const path = '/api/conversations/' + encodeURIComponent(id);
   const detail = useFetch(path);
   const conversation = detail.data?.conversation;
@@ -39,26 +42,64 @@ function ConversationDetail({ id }) {
         />
       )}
       {conversation && detail.error?.status !== 404 && (
-        <ConversationWorkspace path={path} conversation={conversation} detail={detail} />
+        <ConversationWorkspace pendingKey={pendingKey} path={path} conversation={conversation} detail={detail} />
       )}
     </Layout>
   );
 }
 
-function matchesBooking(booking, conversationId) {
+const CREATE_TIMEOUT = 30000;
+
+function pendingDeadline(key) {
+  try {
+    return Number(sessionStorage.getItem(key));
+  } catch {
+    return 0;
+  }
+}
+
+function clearPending(key) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    // A stale marker only requests another verification on the next visit.
+  }
+}
+
+function matchesBooking(booking, conversation) {
   return Boolean(
     booking?.code &&
-    booking.conversationId === conversationId &&
+    booking.conversationId === conversation.id &&
+    booking.customer?.id === conversation.customer.id &&
     booking.customer?.name &&
     booking.package?.name &&
     Array.isArray(booking.items) &&
-    booking.items.every((item) => item?.staff?.name),
+    booking.items.length > 0 &&
+    booking.items.every(
+      (item) =>
+        typeof item?.staff?.id === 'string' &&
+        item.staff.id.trim() &&
+        typeof item.staff.name === 'string' &&
+        item.staff.name.trim(),
+    ) &&
+    Number.isSafeInteger(booking.price) &&
+    booking.price >= 0 &&
+    booking.deposit === Math.round(booking.price * 0.3) &&
+    booking.remaining === booking.price - booking.deposit,
   );
 }
 
-function ConversationWorkspace({ path, conversation, detail }) {
+// null means unverifiable. Only a valid, empty list can permit another create.
+function verifiedRows(list, conversation) {
+  if (!Array.isArray(list?.bookings) || !list.bookings.every((row) => row?.conversationId)) return null;
+  const rows = list.bookings.filter((row) => row.conversationId === conversation.id);
+  return rows.every((row) => matchesBooking(row, conversation)) ? rows : null;
+}
+
+function ConversationWorkspace({ path, conversation, detail, pendingKey }) {
   const history = useFetch('/api/bookings');
-  const [recovery, setRecovery] = useState(null);
+  const [restoredUntil] = useState(() => pendingDeadline(pendingKey));
+  const [recovery, setRecovery] = useState(restoredUntil ? 'restored' : null);
   const bookingRequest = useRef(null);
   const closed = useRef(false);
   useEffect(() => {
@@ -71,11 +112,22 @@ function ConversationWorkspace({ path, conversation, detail }) {
   const [mutating, setMutating] = useState(false);
   const mutation = useRef(false);
   const busy = detail.loading || mutating || Boolean(detail.error) || Boolean(recovery);
-  const bookings = (history.data?.bookings ?? []).filter(({ conversationId }) => conversationId === conversation.id);
+  const rows = verifiedRows(history.data, conversation);
+  const bookings = rows ?? [];
+  const invalidHistory = history.data && !rows;
   const linked = bookings.find(({ code }) => code === conversation.bookingCode);
   const canCreate = Boolean(
-    history.data && !conversation.bookingCode && !bookings.length && conversation.status !== 'done',
+    rows && conversation.bookingCode === null && !bookings.length && conversation.status !== 'done',
   );
+  // The initial detail and history GETs can prove success after F5, but empty reads cannot prove failure.
+  const confirmed = bookings.length === 1 && Boolean(linked);
+  useEffect(() => {
+    if (recovery === 'restored' && confirmed) {
+      clearPending(pendingKey);
+      setRecovery(null);
+    }
+  }, [recovery, confirmed, pendingKey]);
+
   const resources = useFetch(canCreate ? '/api/resources' : null);
   const request = conversation.messages.findLast((message) => message.request)?.request;
   const proposal = conversation.messages.findLast((message) => message.proposal)?.proposal;
@@ -92,7 +144,7 @@ function ConversationWorkspace({ path, conversation, detail }) {
       return await operation();
     } finally {
       mutation.current = false;
-      setMutating(false);
+      if (!closed.current) setMutating(false);
     }
   }
 
@@ -151,21 +203,23 @@ function ConversationWorkspace({ path, conversation, detail }) {
         (signal) => Promise.all([apiFetch(path, { signal }), apiFetch('/api/bookings', { signal })]),
         10000,
       );
+      if (closed.current) return;
       const current = thread?.conversation;
-      const rows = list?.bookings?.filter((item) => item.conversationId === conversation.id);
+      const rows = verifiedRows(list, conversation);
       if (
         current?.id === conversation.id &&
         current.customer?.id === conversation.customer.id &&
         Array.isArray(current.messages) &&
         rows
       ) {
-        const found =
-          rows.length === 1 && matchesBooking(rows[0], conversation.id) && rows[0].code === current.bookingCode;
+        const found = rows.length === 1 && rows[0].code === current.bookingCode;
         const empty = current.bookingCode === null && rows.length === 0;
         // A first empty snapshot may race a commit. Require an explicit recheck before another submission.
-        if (found || (manual && empty)) {
+        if (found || (manual && empty && Date.now() >= restoredUntil)) {
+          clearPending(pendingKey);
           detail.setData(thread);
           history.setData(list);
+          if (history.error) history.reload();
           setRecovery(null);
           return;
         }
@@ -173,24 +227,34 @@ function ConversationWorkspace({ path, conversation, detail }) {
     } catch {
       // The outcome is still unknown. Leave the form intact for a read-only retry.
     }
-    setRecovery('unknown');
+    if (!closed.current) setRecovery('unknown');
   }
 
   const createBooking = (create) =>
     mutate(async () => {
+      // Persist before dispatch. The browser can drop the request while the server still commits it.
+      try {
+        sessionStorage.setItem(pendingKey, String(Date.now() + CREATE_TIMEOUT));
+      } catch {
+        throw new Error('Không thể lưu trạng thái tạo booking. Vui lòng cho phép lưu dữ liệu phiên rồi thử lại.');
+      }
       let result;
       try {
-        result = await withDeadline(create, 30000);
+        result = await withDeadline(create, CREATE_TIMEOUT);
       } catch (error) {
+        if (closed.current) return;
+        if (!error.status || error.status === 408 || error.status >= 500) return checkBooking();
+        clearPending(pendingKey);
         if (error.status === 409) {
           detail.reload();
           history.reload();
         }
-        if (!error.status || error.status === 408 || error.status >= 500) return checkBooking();
         throw error;
       }
+      if (closed.current) return;
       const booking = result?.booking;
-      if (!matchesBooking(booking, conversation.id)) return checkBooking();
+      if (!matchesBooking(booking, conversation)) return checkBooking();
+      clearPending(pendingKey);
       history.setData(({ bookings }) => ({ bookings: [...bookings, booking] }));
       detail.setData(({ conversation: current }) => ({
         conversation: { ...current, bookingCode: booking.code },
@@ -252,10 +316,16 @@ function ConversationWorkspace({ path, conversation, detail }) {
             />
           )}
           {recovery === 'checking' && <p role="status">Đang kiểm tra booking trong hội thoại…</p>}
-          {recovery === 'unknown' && (
+          {(recovery === 'unknown' || recovery === 'restored') && (
             <div className="admin-card" role="alert">
               <p>Chưa xác định được booking đã tạo hay chưa. Hãy kiểm tra lại trước khi tạo mới.</p>
-              <button type="button" className="button button-outline" onClick={() => checkBooking(true)}>
+              {restoredUntil > 0 && <p>Nếu chưa thấy booking, hãy kiểm tra lại sau 30 giây kể từ lần gửi trước.</p>}
+              <button
+                type="button"
+                className="button button-outline"
+                disabled={history.loading}
+                onClick={() => checkBooking(true)}
+              >
                 Kiểm tra lại
               </button>
             </div>
@@ -269,8 +339,11 @@ function ConversationWorkspace({ path, conversation, detail }) {
             </h2>
             <AsyncState
               loading={history.loading}
-              error={history.error}
-              onRetry={refresh}
+              error={
+                history.error ||
+                (invalidHistory ? { message: 'Dữ liệu booking chưa đầy đủ. Vui lòng kiểm tra lại.' } : null)
+              }
+              onRetry={recovery ? undefined : refresh}
               isEmpty={!bookings.length}
               emptyMessage={recovery ? 'Đang chờ xác minh booking.' : 'Chưa có booking trong hội thoại này.'}
             >
