@@ -91,6 +91,23 @@ async function checkStaff(context) {
     assert.equal(await cards.count(), 37);
     assert.equal(await submit(upload).isDisabled(), true);
   });
+  await check('F8-01 an incomplete booking cannot unlock the next upload', async () => {
+    const booking = origin + '/api/bookings/GS-1017';
+    const retry = upload.getByRole('button', { name: 'Kiểm tra lại' });
+    const acknowledge = upload.getByRole('button', { name: /đã đối chiếu/i });
+    await acknowledge.waitFor();
+    await page.route(booking, (r) => r.fulfill({ json: { booking: { code: 'GS-1017' } } }), { times: 1 });
+    const read = page.waitForResponse(booking);
+    await retry.click();
+    await read;
+    await retry.waitFor();
+    assert.equal(await acknowledge.count(), 0, 'Cannot confirm without the booking lock fields');
+    assert.equal(await submit(upload).isDisabled(), true);
+    await retry.click();
+    await acknowledge.waitFor();
+    await acknowledge.click();
+    assert.equal(await page.locator('#file').evaluate((el) => el.files.length), 0);
+  });
   oncePatch();
   oncePost();
 }

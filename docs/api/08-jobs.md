@@ -647,7 +647,7 @@ Content-Type: application/json
 
 Every change to this file gets a line here: the date, what changed and why.
 
-- 2026-12-29 · PA6 client recovery. A dropped PATCH or preview POST response can hide a successful write. Re-read the assigned job or gallery and require reconciliation before another write. A higher photo count alone cannot identify the upload. API unchanged. (TV1)
+- 2026-12-29 · PA6 client recovery. A dropped PATCH or preview POST response can hide a successful write. Re-read the assigned job or gallery and require reconciliation before another write. A higher photo count alone cannot identify the upload. Rechecks also need the booking fields that govern Staff permissions. API unchanged. (TV1)
 
 - 2026-12-07. Describe the mixed shoot/edit job lists and add the seeded `J-GS-1018-edit` response with null `date`, `start`, `end` and `room`. [PR #56 review](https://github.com/LqHung06/GradStudio/pull/56#pullrequestreview-6217178733)
 
