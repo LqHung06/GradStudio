@@ -101,9 +101,13 @@ export async function apiFetch(path, options = {}) {
     method,
     headers,
     body: payloadBody,
+    keepalive: options.keepalive,
     signal,
   });
 
+  if (res.ok && options.expectedStatus !== undefined && res.status !== options.expectedStatus) {
+    throw new ApiError({ status: res.status, message: 'Máy chủ trả về phản hồi không đúng dự kiến.' });
+  }
   if (res.status === 204) return null;
 
   if (!res.ok) {

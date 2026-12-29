@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation, useNavigate } from 'react-router-dom';
 import { fetchMe, login as apiLogin, logout as apiLogout } from '../api/auth.js';
 import { ApiError, TOKEN_STORAGE_KEY, readStoredToken, registerAuthHandlers } from '../api/client.js';
+import './session.css';
 
 const USER_STORAGE_KEY = 'gradstudio_user';
 
@@ -84,15 +85,35 @@ export function AuthProvider({ children }) {
   const [authNotice, setAuthNotice] = useState('');
   const [signingOut, setSigningOut] = useState(false);
 
+  const [logoutUnconfirmed, setLogoutUnconfirmed] = useState(false);
   const tokenRef = useRef(token);
-  tokenRef.current = token;
 
   const clearSession = useCallback(() => {
+    // A late response from this tab must never erase a newer login in another tab.
+    if (tokenRef.current && readStoredToken() === tokenRef.current) writeSession(null, null);
     tokenRef.current = null;
-    writeSession(null, null);
     setToken(null);
     setUser(null);
+    setReady(true);
   }, []);
+
+  useEffect(() => {
+    function syncSession(event) {
+      if (event.type === 'pageshow' && !event.persisted) return;
+      if (event.type === 'storage' && event.key !== TOKEN_STORAGE_KEY && event.key !== null) return;
+      // Re-read storage rather than applying a queued event to a different session.
+      if (tokenRef.current && readStoredToken() !== tokenRef.current) {
+        clearSession();
+        setAuthNotice('Phiên đăng nhập đã thay đổi ở thẻ khác. Vui lòng đăng nhập lại.');
+      }
+    }
+    window.addEventListener('storage', syncSession);
+    window.addEventListener('pageshow', syncSession);
+    return () => {
+      window.removeEventListener('storage', syncSession);
+      window.removeEventListener('pageshow', syncSession);
+    };
+  }, [clearSession]);
 
   const clearAuthNotice = useCallback(() => {
     setAuthNotice('');
@@ -126,16 +147,17 @@ export function AuthProvider({ children }) {
   }, [handleUnauthorized]);
 
   useEffect(() => {
-    const savedToken = readStoredToken();
-    if (!savedToken) {
-      setReady(true);
+    const savedToken = tokenRef.current;
+    if (!savedToken || readStoredToken() !== savedToken) {
+      clearSession();
       return undefined;
     }
 
     const controller = new AbortController();
     fetchMe({ signal: controller.signal })
       .then((res) => {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || tokenRef.current !== savedToken) return;
+        if (readStoredToken() !== savedToken) return clearSession();
         const verifiedUser = res?.user || null;
         if (verifiedUser) {
           writeSession(savedToken, verifiedUser);
@@ -146,7 +168,8 @@ export function AuthProvider({ children }) {
         setReady(true);
       })
       .catch((err) => {
-        if (controller.signal.aborted || err?.name === 'AbortError') return;
+        if (controller.signal.aborted || err?.name === 'AbortError' || tokenRef.current !== savedToken) return;
+        if (readStoredToken() !== savedToken) return clearSession();
         if (err instanceof ApiError && err.status === 401) {
           handleUnauthorized(err, savedToken);
         }
@@ -166,22 +189,24 @@ export function AuthProvider({ children }) {
     setUser(res.user);
     setAuthNotice('');
     setSigningOut(false);
+    setLogoutUnconfirmed(false);
     setReady(true);
     return res.user;
   }, []);
 
   const signOut = useCallback(async () => {
+    if (!tokenRef.current) return;
+    // apiLogout captures the current credential before we detach both local and sibling views.
+    const pending = apiLogout();
     setSigningOut(true);
-    if (tokenRef.current) {
-      try {
-        await apiLogout();
-      } catch {
-        // Always clear local session even if the server is unavailable.
-      }
-    }
     setAuthNotice('');
     clearSession();
     navigateRef.current('/', { replace: true, state: null });
+    try {
+      await pending;
+    } catch {
+      if (!tokenRef.current && !readStoredToken()) setLogoutUnconfirmed(true);
+    }
   }, [clearSession]);
 
   useEffect(() => {
@@ -195,7 +220,19 @@ export function AuthProvider({ children }) {
     [user, token, ready, authNotice, signingOut, clearAuthNotice, signIn, signOut],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {logoutUnconfirmed && !user && (
+        <div className="async-error logout-warning" role="alert">
+          <p>Đã đăng xuất trên trình duyệt này. Chưa xác nhận được việc thu hồi phiên trên máy chủ.</p>
+          <button type="button" className="button button-outline" onClick={() => setLogoutUnconfirmed(false)}>
+            Đã hiểu
+          </button>
+        </div>
+      )}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

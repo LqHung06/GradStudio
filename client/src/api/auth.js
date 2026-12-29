@@ -20,6 +20,9 @@ export function fetchMe({ signal } = {}) {
 
 export function logout() {
   return apiFetch('/api/auth/logout', {
+    expectedStatus: 204,
+    keepalive: true,
+    signal: AbortSignal.timeout(10000),
     method: 'POST',
     skipUnauthorized: true,
   });
