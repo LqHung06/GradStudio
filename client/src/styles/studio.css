@@ -448,7 +448,7 @@ h3 {
       .story-chat,
       .consult-link,
       .cinema-controls button,
-      .portfolio-preview-panel button,
+      .portfolio-preview-panel :is(header, footer) button,
       .clear-search,
       .password-entry button
     ):active:not(:disabled) {

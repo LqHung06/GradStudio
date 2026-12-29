@@ -19767,3 +19767,9 @@ Báo cáo cuối bằng tiếng Việt, ngắn gọn:
 ## PA#6 · 28/12/2026 · Hưng · Phase 6.07 · Chờ đăng xuất khi đổi vai trong harness TV3
 
 <pre><code>Tôi duyệt triển khai Phase 6.07 theo đề xuất trên nhé, bạn hãy sửa lỗi harness, kiểm thử lại, commit, push và phản hồi Nhựt, mời cả hai review lại. Khi đủ điều kiện thì merge và kiểm tra CI trên main giúp tôi nhé.</code></pre>
+
+## PA#6 · 29/12/2026 · Hưng · Phase 6.10 · Giữ vùng bấm ổn định khi chọn bộ lọc và ảnh
+
+<pre><code>Rà soát PR mới review của Nhựt nhé</code></pre>
+
+<pre><code>Tôi duyệt triển khai Phase 6.10 theo đề xuất trên nhé, bạn hãy sửa lỗi animation ở cả 7 vị trí, kiểm thử lại và mở PR riêng để Kiệt và Nhựt review giúp tôi nhé.</code></pre>
