@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../../api/client.js';
+import { BOOKING_STATUS, JOB_STATUS, PAYMENT_STATUS } from '../../constants/status.js';
 
 function restore(key) {
   try {
@@ -27,10 +28,24 @@ function validJob(row, job) {
     row.bookingCode === job.bookingCode &&
     row.kind === job.kind &&
     row.staff?.id === job.staff.id &&
-    ['todo', 'in_progress', 'done'].includes(row.status) &&
+    Object.hasOwn(JOB_STATUS, row.status) &&
     typeof row.note === 'string' &&
     Number.isSafeInteger(row.previewCount) &&
     row.previewCount >= 0
+  );
+}
+
+// Only publish a snapshot if the UI can still determine which Staff actions are locked.
+export function hasBookingLockFields(booking, job) {
+  if (!job || !booking || booking.code !== job.bookingCode) return false;
+  if (!Object.hasOwn(BOOKING_STATUS, booking.status) || !Object.hasOwn(PAYMENT_STATUS, booking.paymentStatus)) {
+    return false;
+  }
+  if (job.kind !== 'edit') return true;
+  return (
+    (booking.finalLink === null || (typeof booking.finalLink === 'string' && booking.finalLink.length > 0)) &&
+    Number.isSafeInteger(booking.selection?.selectedCount) &&
+    booking.selection.selectedCount >= 0
   );
 }
 
@@ -82,7 +97,7 @@ export function useJobRecovery(key, job, onRead) {
           Array.isArray(gallery.photos) &&
           gallery.photos.length === current?.previewCount &&
           gallery.photos.every((photo) => validPhoto(photo, job.bookingCode)));
-      if (validJob(current, job) && booking?.booking?.code === job.bookingCode && validGallery) {
+      if (validJob(current, job) && hasBookingLockFields(booking?.booking, job) && validGallery) {
         if (!request.current) return;
         if (onRead(detail, booking, gallery, restored)) finish();
         else setPending({ kind, restored, phase: 'review' });

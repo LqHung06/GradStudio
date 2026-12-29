@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/AuthContext.jsx';
-import { useJobRecovery } from './useJobRecovery.js';
+import { hasBookingLockFields, useJobRecovery } from './useJobRecovery.js';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ApiError } from '../../api/client.js';
 import { updateJob, uploadBookingPreview } from '../../api/jobs.js';
@@ -115,7 +115,8 @@ function JobDetail({ id, pendingKey }) {
     setData: setPhotosData,
   } = useFetch(photosPath);
 
-  const booking = bookingData?.booking || null;
+  const booking = hasBookingLockFields(bookingData?.booking, job) ? bookingData.booking : null;
+  const incompleteBooking = bookingPath && !bookingLoading && !booking && !bookingError;
   const isCancelled = booking?.status === 'cancelled';
   const statusLockReason = getJobStatusLockReason(job, booking);
   const isStatusLocked = Boolean(statusLockReason);
@@ -303,9 +304,9 @@ function JobDetail({ id, pendingKey }) {
 
         {jobError && <AsyncState error={jobError} onRetry={reloadJob} />}
 
-        {bookingError && (
+        {(bookingError || incompleteBooking) && (
           <div className="staff-inline-error" role="alert">
-            <p>Không thể tải trạng thái booking: {bookingError.message}</p>
+            <p>Không thể tải trạng thái booking: {bookingError?.message || 'Dữ liệu chưa đầy đủ.'}</p>
             <button type="button" className="button button-outline" onClick={reloadBooking}>
               Thử lại
             </button>
