@@ -69,7 +69,10 @@ async function checkStaff(context) {
     const failed = page.waitForEvent('requestfailed', (req) => req.url() === origin + path && req.method() === method);
     await submit(form).click();
     await failed;
-    return () => assert.equal(writes, 1);
+    return async () => {
+      await page.unroute(origin + path);
+      assert.equal(writes, 1);
+    };
   }
 
   await page.selectOption('#status', 'in_progress');
@@ -108,8 +111,57 @@ async function checkStaff(context) {
     await acknowledge.click();
     assert.equal(await page.locator('#file').evaluate((el) => el.files.length), 0);
   });
-  oncePatch();
-  oncePost();
+  await oncePatch();
+  await oncePost();
+
+  const other = await context.newPage();
+  await other.goto('/staff/jobs/' + id);
+  await other.locator('#status').waitFor();
+
+  async function saveInOtherTab(nextStatus, nextNote) {
+    await other.selectOption('#status', nextStatus);
+    await other.fill('#note', nextNote);
+    await other.locator('form:has(#status) [type=submit]').click();
+    await other.locator('form:has(#status)').getByText('Đã cập nhật công việc').waitFor({ timeout: 3500 });
+  }
+
+  await saveInOtherTab('todo', 'tab-b-clean-sync');
+  await page.setInputFiles('#file', { name: 'fixture-2.png', mimeType: 'image/png', buffer });
+  const oncePostClean = await dropResponse('/api/bookings/GS-1017/previews', 'POST', upload, 201);
+  await check('F8-01 sync clean status form from GET after lost 201 when another tab edited job', async () => {
+    await cards.nth(37).waitFor({ timeout: 3500 });
+    assert.equal(await cards.count(), 38);
+    assert.equal(await page.inputValue('#status'), 'todo');
+    assert.equal(await page.inputValue('#note'), 'tab-b-clean-sync');
+    assert.equal(await status.getByText(/máy chủ đã thay đổi/i).count(), 0);
+    const acknowledge = upload.getByRole('button', { name: /đã đối chiếu/i });
+    await acknowledge.waitFor();
+    await acknowledge.click();
+  });
+  await oncePostClean();
+
+  await page.selectOption('#status', 'done');
+  await page.fill('#note', 'tab-a-unsaved-draft');
+  await saveInOtherTab('in_progress', 'tab-b-newer-note');
+  await page.setInputFiles('#file', { name: 'fixture-3.png', mimeType: 'image/png', buffer });
+  const oncePostDraft = await dropResponse('/api/bookings/GS-1017/previews', 'POST', upload, 201);
+  await check('F8-01 preserve draft and warn on server change after lost 201', async () => {
+    await cards.nth(38).waitFor({ timeout: 3500 });
+    assert.equal(await cards.count(), 39);
+    assert.equal(await page.inputValue('#status'), 'done');
+    assert.equal(await page.inputValue('#note'), 'tab-a-unsaved-draft');
+    await status.getByText(/máy chủ đã thay đổi/i).waitFor();
+    await status.getByText(/tab-b-newer-note/).waitFor();
+    const acknowledge = upload.getByRole('button', { name: /đã đối chiếu/i });
+    await acknowledge.waitFor();
+    await acknowledge.click();
+    await status.getByText(/máy chủ đã thay đổi/i).waitFor();
+    await status.getByRole('button', { name: 'Dùng dữ liệu máy chủ' }).click();
+    assert.equal(await page.inputValue('#status'), 'in_progress');
+    assert.equal(await page.inputValue('#note'), 'tab-b-newer-note');
+    assert.equal(await status.getByText(/máy chủ đã thay đổi/i).count(), 0);
+  });
+  await oncePostDraft();
 }
 
 async function main() {

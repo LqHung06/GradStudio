@@ -125,6 +125,7 @@ function JobDetail({ id, pendingKey }) {
 
   const [statusMessage, setStatusMessage] = useState('');
   const [uploadMessage, setUploadMessage] = useState('');
+  const [statusDrift, setStatusDrift] = useState(false);
   const syncedJobIdRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -132,21 +133,39 @@ function JobDetail({ id, pendingKey }) {
     pendingKey,
     job,
     (detail, currentBooking, gallery, restored) => {
+      const current = detail.job;
+      const prevStatus = job?.status;
+      const prevNote = job?.note || '';
+      const nextNote = current.note || '';
+      const { status, note } = statusForm.values;
       setJobData(detail);
       setBookingData(currentBooking);
       if (gallery) {
         setPreviewIndex(null);
         setPhotosData(gallery);
+        const edited = status !== prevStatus || note !== prevNote;
+        const serverChanged = current.status !== prevStatus || nextNote !== prevNote;
+        if (!edited) {
+          if (serverChanged) {
+            statusForm.reset({ status: current.status, note: nextNote });
+            setStatusMessage('');
+          }
+          setStatusDrift(false);
+        } else if (current.status === status && nextNote === note) {
+          setStatusDrift(false);
+        } else if (serverChanged) {
+          setStatusDrift(true);
+        }
         // Another person can add photos. A higher count is not proof of this upload.
         return false;
       }
-      const current = detail.job;
-      const { status, note } = statusForm.values;
       if (restored) {
-        statusForm.setValues({ status: current.status, note: current.note });
+        statusForm.reset({ status: current.status, note: nextNote });
+        setStatusDrift(false);
         return false;
       }
-      if (current.status !== status || current.note !== note) return false;
+      if (current.status !== status || nextNote !== note) return false;
+      setStatusDrift(false);
       setStatusMessage('Đã xác minh trạng thái và ghi chú trên máy chủ.');
       return true;
     },
@@ -166,6 +185,7 @@ function JobDetail({ id, pendingKey }) {
           status: result.job.status,
           note: result.job.note || '',
         });
+        setStatusDrift(false);
         setStatusMessage('Đã cập nhật công việc');
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
@@ -223,6 +243,19 @@ function JobDetail({ id, pendingKey }) {
     finish();
   }
 
+  function applyServerStatus() {
+    if (!job) return;
+    statusForm.reset({ status: job.status, note: job.note || '' });
+    setStatusDrift(false);
+    setStatusMessage('');
+  }
+
+  const showStatusDrift =
+    statusDrift &&
+    pending?.kind !== 'status' &&
+    Boolean(job) &&
+    (statusForm.values.status !== job.status || statusForm.values.note !== (job.note || ''));
+
   const { reset: resetStatusForm } = statusForm;
   const { reset: resetUploadForm } = uploadForm;
 
@@ -234,6 +267,7 @@ function JobDetail({ id, pendingKey }) {
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
+      setStatusDrift(false);
       setStatusMessage('');
       setUploadMessage('');
     }
@@ -241,6 +275,15 @@ function JobDetail({ id, pendingKey }) {
 
   const handleStatusChange = (event) => {
     setStatusMessage('');
+    if (statusDrift && job) {
+      const target = event.target;
+      const name = target.name || target.id;
+      const nextStatus = name === 'status' ? target.value : statusForm.values.status;
+      const nextNote = name === 'note' ? target.value : statusForm.values.note;
+      if (nextStatus === job.status && nextNote === (job.note || '')) {
+        setStatusDrift(false);
+      }
+    }
     statusForm.handleChange(event);
   };
 
@@ -413,6 +456,26 @@ function JobDetail({ id, pendingKey }) {
                 <p id="job-status-lock-reason" className="field-hint">
                   {statusLockReason}
                 </p>
+              )}
+
+              {showStatusDrift && (
+                <div role="alert" className="staff-inline-error staff-recovery">
+                  <p>Dữ liệu công việc trên máy chủ đã thay đổi. Hãy đối chiếu với bản nháp trước khi lưu.</p>
+                  <p className="staff-recovery-note">
+                    Máy chủ đang lưu <strong>{getStatusLabel(JOB_STATUS, job.status)}</strong> ·{' '}
+                    {job.note || 'Không có ghi chú'}
+                  </p>
+                  <div className="staff-form-actions">
+                    <button
+                      type="button"
+                      className="button button-outline"
+                      onClick={applyServerStatus}
+                      disabled={statusDisabled}
+                    >
+                      Dùng dữ liệu máy chủ
+                    </button>
+                  </div>
+                </div>
               )}
 
               {pending?.kind === 'status' && (
