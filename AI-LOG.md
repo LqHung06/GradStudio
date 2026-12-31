@@ -2992,3 +2992,15 @@ Các tiêu đề dưới đây ghi ngày công việc. Phần sau P5-19 diễn r
 - **PA3, mục 7, 20 và 21.** Tra `brief.md` ở SHA chốt PA3 `2526dc5`. Sau khi ghép các nhánh, yêu cầu mục 7 từ mục 5 trên nhánh cũ chuyển sang [mục 6](https://github.com/LqHung06/GradStudio/blob/2526dc5c8893594005294b56ff9b0cdccad6d678/brief.md#L437). Yêu cầu cho mục 20 và 21 trước đây mang số 16, 17, nay ở [mục 20](https://github.com/LqHung06/GradStudio/blob/2526dc5c8893594005294b56ff9b0cdccad6d678/brief.md#L1760) và [mục 21](https://github.com/LqHung06/GradStudio/blob/2526dc5c8893594005294b56ff9b0cdccad6d678/brief.md#L1807).
 - **PA3, mục 8.** Trong cùng brief, có hai tiêu đề số 7 tại dòng 470 và 594. Phần giao việc ở dòng 475–591 và tin nhắn 3 ở dòng 615–741 trùng nhau sau khi chuẩn hóa khoảng trắng. Phần dẫn nhập của hai khối khác nhau.
 - **PA4, mục 66.** Tại `d9eda90`, yêu cầu nằm ở [dòng 611](https://github.com/LqHung06/GradStudio/blob/d9eda90dca8fca507e860338b4a534565a3b6572/brief.md#L611). Dòng 610 trống.
+
+## PA#6
+
+### TV3 · 31/12/2026 · Kiểm ca F6 thiếu phòng chụp và bàn giao M2
+
+- **Tool** Mình dùng Codex, Git, Node 22.24.0, Express, Docker/PostgreSQL 17.12 và Playwright/Chromium 156. Mình dùng skill humanizer khi chỉnh phần bàn giao.
+- **Request** [Prompt gốc](brief.md#tv3-pa6-m2-f6-room) yêu cầu kiểm trên main, sửa ca 201 thiếu phòng chụp, chạy lại các ca #95 và cập nhật phần bàn giao M2 của TV3. Ở lượt sau, mình duyệt push, mở PR và nhờ Kiệt cùng Hưng review.
+- **Changed** Trong ConversationPage, mình yêu cầu ca chụp có ID và tên phòng để xác minh booking. Nếu 201 thiếu phòng, trang đọc lại hội thoại và danh sách booking bằng GET. Makeup `room: null` vẫn hợp lệ. Ghi lý do dưới `## Changes` của contract 05. Cập nhật P6-13, P6-16 và P6-12, chuẩn bị bản offline P6-19 và bản nháp phần TV3 cho P6-22.
+- **Rejected** Mình giữ quy tắc gửi lại của #95 và assertion HTTP hiện có. Mình giữ log 29/43 của lượt bind mount Windows chạy đồng thời với Chromium. Ảnh Customer GS-1019 và bản ghi thanh toán, giao link GS-1024 được để ở đúng mã khi đối chiếu P6-12.
+- **Checked** Fetch lại `origin/main` và kiểm trên worktree từ `ad3a17f7b389513e7123f9f7dab321e2606af189`. Trước sửa, ca thiếu phòng có một POST, không có GET đối soát, còn GET độc lập trả Phòng B. Sau sửa, trang gọi hai GET và hiện Phòng B. Chromium đạt 5/5, gồm makeup null, thiếu giờ và hai ca giữ POST trước/sau F5. Build client, lint và format client/server đạt. HTTP offline chạy riêng trên filesystem Linux đạt 43/43 theo lệnh mặc định. Diff `server/test` trống. Log, ảnh, lệnh và patch ở `ke-hoach-PA6/TV3-M2/retest-f6-room/`. Đã kiểm các liên kết W2/W3 theo SHA và mở HTML trong Chromium offline.
+- **Human decision** Chờ Kiệt review M2 và xác nhận mã booking chung cho P6-12. Chờ Hưng chốt SHA demo, CI và bàn giao job edit. Mục này để theo tên, chờ Kiệt phối hợp nếu cần cấp số.
+- **Commits** Bản sửa F6 và ghi chú contract ở `0431035`, trên nền `ad3a17f`. Brief và AI log đi cùng nhánh review `fix/pa6-tv3-booking-room-recovery`.
