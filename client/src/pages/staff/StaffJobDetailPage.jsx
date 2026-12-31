@@ -143,19 +143,19 @@ function JobDetail({ id, pendingKey }) {
       if (gallery) {
         setPreviewIndex(null);
         setPhotosData(gallery);
-        const edited = status !== prevStatus || note !== prevNote;
+        // PATCH sends both fields. Keep only the fields edited in this tab.
+        const merged = {
+          status: status === prevStatus ? current.status : status,
+          note: note === prevNote ? nextNote : note,
+        };
         const serverChanged = current.status !== prevStatus || nextNote !== prevNote;
-        if (!edited) {
-          if (serverChanged) {
-            statusForm.reset({ status: current.status, note: nextNote });
-            setStatusMessage('');
-          }
-          setStatusDrift(false);
-        } else if (current.status === status && nextNote === note) {
-          setStatusDrift(false);
-        } else if (serverChanged) {
-          setStatusDrift(true);
+        const hasDraft = merged.status !== current.status || merged.note !== nextNote;
+        if (serverChanged) {
+          if (hasDraft) statusForm.setValues(merged);
+          else statusForm.reset(merged);
+          setStatusMessage('');
         }
+        setStatusDrift((previous) => hasDraft && (serverChanged || previous));
         // Another person can add photos. A higher count is not proof of this upload.
         return false;
       }

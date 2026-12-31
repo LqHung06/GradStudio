@@ -162,6 +162,34 @@ async function checkStaff(context) {
     assert.equal(await status.getByText(/máy chủ đã thay đổi/i).count(), 0);
   });
   await oncePostDraft();
+
+  for (const field of ['note', 'status']) {
+    const noteOnly = field === 'note';
+    if (noteOnly) await page.fill('#note', 'draft-note-only');
+    else await page.selectOption('#status', 'in_progress');
+    await saveInOtherTab('todo', 'other-' + field);
+    await page.setInputFiles('#file', { name: field + '.png', mimeType: 'image/png', buffer });
+    const once = await dropResponse('/api/bookings/GS-1017/previews', 'POST', upload, 201);
+    await check('F8-01 preserve the untouched field after editing only ' + field, async () => {
+      await upload.getByRole('button', { name: /đã đối chiếu/i }).click();
+      const expectedStatus = noteOnly ? 'todo' : 'in_progress';
+      const expectedNote = noteOnly ? 'draft-note-only' : 'other-status';
+      assert.equal(await page.inputValue('#status'), expectedStatus);
+      assert.equal(await page.inputValue('#note'), expectedNote);
+      const saved = page.waitForResponse((r) => r.url() === origin + '/api/jobs/' + id && r.request().method() === 'PATCH');
+      await submit(status).click();
+      const response = await saved;
+      assert.equal(response.status(), 200);
+      const body = response.request().postDataJSON();
+      assert.equal(body.status, expectedStatus);
+      assert.equal(body.note, expectedNote);
+      await page.reload();
+      await page.locator('#status:enabled').waitFor();
+      assert.equal(await page.inputValue('#status'), expectedStatus);
+      assert.equal(await page.inputValue('#note'), expectedNote);
+    });
+    await once();
+  }
 }
 
 async function main() {
