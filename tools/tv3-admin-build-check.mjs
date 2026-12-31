@@ -274,7 +274,7 @@ try {
 
   if (process.argv.includes('--lost-booking-response')) {
     const failures = [];
-    for (const fault of ['reload', 'price', 'deposit', 'remaining', 'all amounts', 'items', 'date', 'status']) {
+    for (const fault of ['reload', 'price', 'deposit', 'remaining', 'all amounts', 'items', 'date', 'status', 'hours']) {
       const admin = (await api('POST', '/api/auth/login', null, credentials('thao'), 200)).token;
       const customer = (await api('POST', '/api/auth/login', null, credentials('linh'), 200)).token;
       const proposals = '/api/conversations/c-linh/proposals';
@@ -308,7 +308,7 @@ try {
           if (fault === 'items') result.booking.items = [];
           else if (fault === 'all amounts') {
             for (const field of ['price', 'deposit', 'remaining']) delete result.booking[field];
-          } else if (fault === 'date' || fault === 'status') delete result.booking[fault];
+          } else if (fault === 'hours') delete result.booking.items[0].start;
           else delete result.booking[fault];
           return Response.json(result, { status: response.status });
         };
@@ -523,12 +523,24 @@ try {
     assert.equal(await buttonDisabled(), true);
     assert.equal(await run(() => document.body.innerText.includes('Đang gửi tin nhắn')), false);
     await click('Kiểm tra lại');
+    await see('Kiểm tra lại');
+    assert.equal(await buttonDisabled(), true, 'early empty reads must stay locked without reload');
+    // Simulate expiry only after the first manual check has finished.
+    await run(() => {
+      window.originalNow = Date.now;
+      Date.now = () => window.originalNow() + 31000;
+    });
+    await click('Kiểm tra lại');
     await waitFor(async () => (await buttonDisabled()) === false, 'manual verification of an empty thread');
+    await run(() => {
+      Date.now = window.originalNow;
+      delete window.originalNow;
+    });
     assert.equal(await run(() => document.querySelector('[name="editorId"]').value), 'u-tuan');
     const reads = requests.slice(startCreate);
     assert(!reads.includes('POST /api/bookings'));
     for (const path of ['GET /api/conversations/c-linh', 'GET /api/bookings']) {
-      assert.equal(reads.filter((request) => request === path).length, 2, path);
+      assert.equal(reads.filter((request) => request === path).length, 3, path);
     }
     console.log('PASS G6: empty reads keep the draft locked until explicit recheck, no automatic POST');
 

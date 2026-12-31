@@ -11,7 +11,7 @@ import { CONVERSATION_STATUS, BOOKING_STATUS, PAYMENT_STATUS } from '../../const
 import { useFetch } from '../../hooks/useFetch.js';
 import { BookingForm } from './BookingForm.jsx';
 import { BookingSummary } from './BookingSummary.jsx';
-import { ProposalForm } from './ProposalForm.jsx';
+import { isDate, isTime, ProposalForm } from './ProposalForm.jsx';
 
 export function ConversationPage() {
   const { id } = useParams();
@@ -66,10 +66,6 @@ function clearPending(key) {
   }
 }
 
-function isIsoDate(value) {
-  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
-}
-
 function matchesBooking(booking, conversation) {
   return Boolean(
     booking?.code &&
@@ -77,14 +73,17 @@ function matchesBooking(booking, conversation) {
     booking.customer?.id === conversation.customer.id &&
     booking.customer?.name &&
     booking.package?.name &&
-    isIsoDate(booking.date) &&
+    isDate(booking.date) &&
     Object.hasOwn(BOOKING_STATUS, booking.status) &&
     Object.hasOwn(PAYMENT_STATUS, booking.paymentStatus) &&
     Array.isArray(booking.items) &&
     booking.items.length > 0 &&
     booking.items.every(
       (item) =>
-        typeof item?.staff?.id === 'string' &&
+        isTime(item?.start) &&
+        isTime(item.end) &&
+        item.start < item.end &&
+        typeof item.staff?.id === 'string' &&
         item.staff.id.trim() &&
         typeof item.staff.name === 'string' &&
         item.staff.name.trim(),
@@ -105,8 +104,8 @@ function verifiedRows(list, conversation) {
 
 function ConversationWorkspace({ path, conversation, detail, pendingKey }) {
   const history = useFetch('/api/bookings');
-  const [restoredUntil] = useState(() => pendingDeadline(pendingKey));
-  const [recovery, setRecovery] = useState(restoredUntil ? 'restored' : null);
+  const [retryAfter, setRetryAfter] = useState(() => pendingDeadline(pendingKey));
+  const [recovery, setRecovery] = useState(retryAfter ? 'restored' : null);
   const bookingRequest = useRef(null);
   const closed = useRef(false);
   useEffect(() => {
@@ -222,7 +221,7 @@ function ConversationWorkspace({ path, conversation, detail, pendingKey }) {
         const found = rows.length === 1 && rows[0].code === current.bookingCode;
         const empty = current.bookingCode === null && rows.length === 0;
         // A first empty snapshot may race a commit. Require an explicit recheck before another submission.
-        if (found || (manual && empty && Date.now() >= restoredUntil)) {
+        if (found || (manual && empty && Date.now() >= retryAfter)) {
           clearPending(pendingKey);
           detail.setData(thread);
           history.setData(list);
@@ -241,7 +240,9 @@ function ConversationWorkspace({ path, conversation, detail, pendingKey }) {
     mutate(async () => {
       // Persist before dispatch. The browser can drop the request while the server still commits it.
       try {
-        sessionStorage.setItem(pendingKey, String(Date.now() + CREATE_TIMEOUT));
+        const deadline = Date.now() + CREATE_TIMEOUT;
+        sessionStorage.setItem(pendingKey, String(deadline));
+        setRetryAfter(deadline);
       } catch {
         throw new Error('Không thể lưu trạng thái tạo booking. Vui lòng cho phép lưu dữ liệu phiên rồi thử lại.');
       }
@@ -326,7 +327,7 @@ function ConversationWorkspace({ path, conversation, detail, pendingKey }) {
           {(recovery === 'unknown' || recovery === 'restored') && (
             <div className="admin-card" role="alert">
               <p>Chưa xác định được booking đã tạo hay chưa. Hãy kiểm tra lại trước khi tạo mới.</p>
-              {restoredUntil > 0 && <p>Nếu chưa thấy booking, hãy kiểm tra lại sau 30 giây kể từ lần gửi trước.</p>}
+              {retryAfter > 0 && <p>Nếu chưa thấy booking, hãy kiểm tra lại sau 30 giây kể từ lần gửi trước.</p>}
               <button
                 type="button"
                 className="button button-outline"
