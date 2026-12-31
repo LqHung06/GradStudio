@@ -7,8 +7,9 @@ import { useFetch } from '../../hooks/useFetch.js';
 import { useForm } from '../../hooks/useForm.js';
 
 export const kinds = ['shoot', 'makeup'];
-const isTime = (value) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
-const isDate = (value) => {
+export const isTime = (value) => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+export const isDate = (value) => {
+  if (typeof value !== 'string') return false;
   const date = new Date(value + 'T00:00:00Z');
   return (
     /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
