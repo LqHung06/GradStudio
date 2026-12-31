@@ -7,7 +7,7 @@ import { StudioIcon } from '../../components/StudioIcon.jsx';
 import { Layout } from '../../components/Layout.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { ChatThread } from '../../components/chat/ChatThread.jsx';
-import { CONVERSATION_STATUS } from '../../constants/status.js';
+import { CONVERSATION_STATUS, BOOKING_STATUS, PAYMENT_STATUS } from '../../constants/status.js';
 import { useFetch } from '../../hooks/useFetch.js';
 import { BookingForm } from './BookingForm.jsx';
 import { BookingSummary } from './BookingSummary.jsx';
@@ -66,6 +66,10 @@ function clearPending(key) {
   }
 }
 
+function isIsoDate(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
 function matchesBooking(booking, conversation) {
   return Boolean(
     booking?.code &&
@@ -73,6 +77,9 @@ function matchesBooking(booking, conversation) {
     booking.customer?.id === conversation.customer.id &&
     booking.customer?.name &&
     booking.package?.name &&
+    isIsoDate(booking.date) &&
+    Object.hasOwn(BOOKING_STATUS, booking.status) &&
+    Object.hasOwn(PAYMENT_STATUS, booking.paymentStatus) &&
     Array.isArray(booking.items) &&
     booking.items.length > 0 &&
     booking.items.every(

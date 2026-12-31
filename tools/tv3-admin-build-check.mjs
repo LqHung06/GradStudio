@@ -274,7 +274,7 @@ try {
 
   if (process.argv.includes('--lost-booking-response')) {
     const failures = [];
-    for (const fault of ['reload', 'price', 'deposit', 'remaining', 'all amounts', 'items']) {
+    for (const fault of ['reload', 'price', 'deposit', 'remaining', 'all amounts', 'items', 'date', 'status']) {
       const admin = (await api('POST', '/api/auth/login', null, credentials('thao'), 200)).token;
       const customer = (await api('POST', '/api/auth/login', null, credentials('linh'), 200)).token;
       const proposals = '/api/conversations/c-linh/proposals';
@@ -308,7 +308,8 @@ try {
           if (fault === 'items') result.booking.items = [];
           else if (fault === 'all amounts') {
             for (const field of ['price', 'deposit', 'remaining']) delete result.booking[field];
-          } else delete result.booking[fault];
+          } else if (fault === 'date' || fault === 'status') delete result.booking[fault];
+          else delete result.booking[fault];
           return Response.json(result, { status: response.status });
         };
       }, fault);
