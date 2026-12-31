@@ -19794,3 +19794,45 @@ Báo cáo cuối bằng tiếng Việt, ngắn gọn:
 <pre><code>continue</code></pre>
 
 <pre><code>Tôi duyệt triển khai theo prompt trên nhé, bạn hãy sửa cả 4 góp ý của Kiệt và Nhựt trên PR #95, kiểm thử hồi quy, commit, push, phản hồi và mời cả hai review lại, chờ CI và dừng trước khi merge nhé.</code></pre>
+
+<a id="tv3-pa6-m2-f6-room"></a>
+
+## PA#6 · 31/12/2026 · Nhựt · F6 thiếu phòng chụp và bàn giao M2
+
+```text
+Mình là Nhựt (TV3). Tiếp tục phần M2 của mình trong GradStudio. Sửa những gì có thể kiểm chứng độc lập. Khi một bước cần Kiệt xác nhận, ghi rõ đang chờ, rồi tiếp tục các bước còn lại.
+
+1. Sửa lỗi F6 còn lại sau PR #95
+
+Đọc AGENTS.md, hồ sơ ke-hoach-PA6/TV3-M2/ và review #95. Lấy SHA mới nhất của origin/main rồi kiểm tra lại lỗi trên một worktree riêng. Mốc đã kiểm gần nhất là ad3a17f, có cả #95 và #96.
+
+Ca cần tái hiện là POST tạo booking trả 201 với ngày, giờ và nhân viên đầy đủ, nhưng thiếu riêng room của ca chụp. Trên bản đã kiểm, lịch sử hiện thiếu Phòng B, trong khi GET trả đủ. Trang cũng không tự đối soát.
+
+Đối chiếu contract với dữ liệu Express. Ca chụp phải có phòng hợp lệ, còn ca makeup được phép có room: null. Khi phản hồi thiếu phòng chụp, dùng luồng đối soát hiện có để đọc lại hội thoại và danh sách booking. Giữ nguyên quy tắc gửi lại khi yêu cầu đầu còn chờ. Nếu main mới đã xử lý ca này, chạy lại để xác nhận và ghi kết quả theo SHA.
+
+2. Chạy lại các ca liên quan
+
+- Phản hồi 201 thiếu riêng room của ca chụp. Kiểm tra chỉ có một POST, trang đọc lại bằng GET và lịch sử hiển thị đúng phòng.
+- Booking hợp lệ có makeup với room: null. Kiểm tra lịch vẫn hiển thị đầy đủ.
+- Các ca đã sửa ở #95 gồm 201 thiếu giờ và bấm “Kiểm tra lại” khi POST đầu còn chờ, cả khi ở nguyên trang và sau F5.
+
+Ưu tiên Express, PostgreSQL và Chromium trên dữ liệu thử riêng. Lưu SHA nền, lệnh chạy và kết quả trước/sau. Chạy build, lint và format cho phần thay đổi.
+
+3. Cập nhật phần bàn giao của Nhựt
+
+- Cập nhật P6-13 và P6-16 theo kết quả mới. Ghi rõ phần đã sửa, test đã chạy và giới hạn còn lại.
+- Trong P6-19, kiểm lại các liên kết minh chứng W2/W3 và chuẩn bị bản mở offline. Trạng thái review của Kiệt vẫn để chờ.
+- Chuẩn bị phần F4/F5/F6/F10 và W2/W3 cho bản nháp P6-22. Ghi SHA đã kiểm riêng với SHA demo đang chờ Hưng chốt.
+- Với P6-12, đối chiếu minh chứng theo cùng mã booking. Ảnh Customer hiện là GS-1019, còn dữ liệu thanh toán và giao link là GS-1024. Nếu chưa đủ bàn giao để chạy một booking xuyên vai, ghi đúng bước đang thiếu và người cần xác nhận.
+
+Cuối lượt, báo ngắn lỗi nào đã sửa, test nào đã qua, phần nào còn chờ Kiệt hoặc Hưng. Để bản sửa và log trong workspace để mình xem trước khi đăng GitHub.
+. Cập nhật brief và AI_log tương tự các lần dùng trước đây $humanizer:humanizer
+```
+
+```text
+tiep tuc
+```
+
+```text
+push, tạo PR, mô tả PR, yêu cầu thành viên review, comment tin nhắn nhờ 2 thành viên làm các việc còn chờ $humanizer:humanizer
+```
