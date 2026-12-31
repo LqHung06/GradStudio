@@ -647,6 +647,8 @@ Content-Type: application/json
 
 Every change to this file gets a line here: the date, what changed and why.
 
+- 2026-12-29 · PA6 client recovery. A dropped PATCH or preview POST response can hide a successful write. Re-read the assigned job or gallery and require reconciliation before another write. A higher photo count alone cannot identify the upload. Rechecks also need the booking fields that govern Staff permissions. API unchanged. (TV1)
+
 - 2026-12-07. Describe the mixed shoot/edit job lists and add the seeded `J-GS-1018-edit` response with null `date`, `start`, `end` and `room`. [PR #56 review](https://github.com/LqHung06/GradStudio/pull/56#pullrequestreview-6217178733)
 
 - 2026-12-04: PA#4 M2 — add `GET /api/bookings/:code/previews/:photoId` (`S4`, `S5` with `Content-Type` image and `Cache-Control: private, no-store`); specify S5 magic-byte JPEG/PNG verification, random UUID disk storage outside `server/src/`, and orphan cleanup on error; document PO `03/12/2026` rule #1 locking `shoot`/`makeup` backward transitions out of `done` during an active pending 70% payment (`409 CONFLICT` with `details.retryAt`, reopening after expiry/failure) and locking both at `paid_in_full`; rewrite examples to run self-contained from fresh seed (`GS-1017`, `GS-1018`, `GS-1021`, `GS-1022`). (TV1)

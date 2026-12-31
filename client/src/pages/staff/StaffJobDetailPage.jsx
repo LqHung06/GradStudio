@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { hasBookingLockFields, useJobRecovery } from './useJobRecovery.js';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ApiError } from '../../api/client.js';
 import { updateJob, uploadBookingPreview } from '../../api/jobs.js';
@@ -75,6 +77,12 @@ function getJobStatusLockReason(job, booking) {
 
 export function StaffJobDetailPage() {
   const { id } = useParams();
+  const { user } = useAuth();
+  const pendingKey = JSON.stringify(['gradstudio.staffJob', user.id, id]);
+  return <JobDetail key={pendingKey} id={id} pendingKey={pendingKey} />;
+}
+
+function JobDetail({ id, pendingKey }) {
   const status = useLocation().state?.status;
   const listPath = ALLOWED_JOB_STATUSES.includes(status) ? '/staff/jobs?status=' + status : '/staff/jobs';
   const jobPath = id ? `/api/jobs/${encodeURIComponent(id)}` : null;
@@ -95,12 +103,20 @@ export function StaffJobDetailPage() {
     error: bookingError,
     loading: bookingLoading,
     reload: reloadBooking,
+    setData: setBookingData,
   } = useFetch(bookingPath);
 
   const photosPath = canUploadPreviews ? `/api/bookings/${encodeURIComponent(job.bookingCode)}/photos` : null;
-  const { data: photosData, error: photosError, loading: photosLoading, reload: reloadPhotos } = useFetch(photosPath);
+  const {
+    data: photosData,
+    error: photosError,
+    loading: photosLoading,
+    reload: reloadPhotos,
+    setData: setPhotosData,
+  } = useFetch(photosPath);
 
-  const booking = bookingData?.booking || null;
+  const booking = hasBookingLockFields(bookingData?.booking, job) ? bookingData.booking : null;
+  const incompleteBooking = bookingPath && !bookingLoading && !booking && !bookingError;
   const isCancelled = booking?.status === 'cancelled';
   const statusLockReason = getJobStatusLockReason(job, booking);
   const isStatusLocked = Boolean(statusLockReason);
@@ -109,25 +125,67 @@ export function StaffJobDetailPage() {
 
   const [statusMessage, setStatusMessage] = useState('');
   const [uploadMessage, setUploadMessage] = useState('');
+  const [statusDrift, setStatusDrift] = useState(false);
   const syncedJobIdRef = useRef(null);
   const fileInputRef = useRef(null);
+
+  const { pending, write, recheck, finish } = useJobRecovery(
+    pendingKey,
+    job,
+    (detail, currentBooking, gallery, restored) => {
+      const current = detail.job;
+      const prevStatus = job?.status;
+      const prevNote = job?.note || '';
+      const nextNote = current.note || '';
+      const { status, note } = statusForm.values;
+      setJobData(detail);
+      setBookingData(currentBooking);
+      if (gallery) {
+        setPreviewIndex(null);
+        setPhotosData(gallery);
+        // PATCH sends both fields. Keep only the fields edited in this tab.
+        const merged = {
+          status: status === prevStatus ? current.status : status,
+          note: note === prevNote ? nextNote : note,
+        };
+        const serverChanged = current.status !== prevStatus || nextNote !== prevNote;
+        const hasDraft = merged.status !== current.status || merged.note !== nextNote;
+        if (serverChanged) {
+          if (hasDraft) statusForm.setValues(merged);
+          else statusForm.reset(merged);
+          setStatusMessage('');
+        }
+        setStatusDrift((previous) => hasDraft && (serverChanged || previous));
+        // Another person can add photos. A higher count is not proof of this upload.
+        return false;
+      }
+      if (restored) {
+        statusForm.reset({ status: current.status, note: nextNote });
+        setStatusDrift(false);
+        return false;
+      }
+      if (current.status !== status || nextNote !== note) return false;
+      setStatusDrift(false);
+      setStatusMessage('Đã xác minh trạng thái và ghi chú trên máy chủ.');
+      return true;
+    },
+  );
 
   const statusForm = useForm({
     initial: INITIAL_STATUS_FORM,
     validate: validateJobStatus,
     onSubmit: async (values) => {
-      if (!job || isStatusLocked) return;
+      if (!job || statusDisabled) return;
       setStatusMessage('');
       try {
-        const result = await updateJob(job.id, {
-          status: values.status,
-          note: values.note,
-        });
+        const result = await write('status', (signal) => updateJob(job.id, values, signal));
+        if (!result) return;
         setJobData({ job: result.job });
         statusForm.setValues({
           status: result.job.status,
           note: result.job.note || '',
         });
+        setStatusDrift(false);
         setStatusMessage('Đã cập nhật công việc');
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
@@ -150,10 +208,11 @@ export function StaffJobDetailPage() {
     initial: INITIAL_UPLOAD_FORM,
     validate: validatePreviewUpload,
     onSubmit: async (values, { reset }) => {
-      if (!job || isCancelled) return;
+      if (!job || uploadDisabled) return;
       setUploadMessage('');
       try {
-        const result = await uploadBookingPreview(job.bookingCode, values.file);
+        const result = await write('upload', (signal) => uploadBookingPreview(job.bookingCode, values.file, signal));
+        if (!result) return;
         setJobData((prev) => (prev?.job ? { job: { ...prev.job, previewCount: result.totalPhotos } } : prev));
         setUploadMessage(`Đã có ${result.totalPhotos} ảnh trong booking`);
         if (fileInputRef.current) {
@@ -171,6 +230,32 @@ export function StaffJobDetailPage() {
     },
   });
 
+  const waiting = jobLoading || bookingLoading || !booking || Boolean(jobError || bookingError);
+  const busy = waiting || Boolean(pending) || statusForm.submitting || uploadForm.submitting;
+  const statusDisabled = isStatusLocked || busy;
+  const uploadDisabled = isCancelled || busy || photosLoading || Boolean(photosError);
+
+  function acceptReview() {
+    if (pending.kind === 'upload') {
+      fileInputRef.current.value = '';
+      uploadForm.reset({ file: null });
+    }
+    finish();
+  }
+
+  function applyServerStatus() {
+    if (!job) return;
+    statusForm.reset({ status: job.status, note: job.note || '' });
+    setStatusDrift(false);
+    setStatusMessage('');
+  }
+
+  const showStatusDrift =
+    statusDrift &&
+    pending?.kind !== 'status' &&
+    Boolean(job) &&
+    (statusForm.values.status !== job.status || statusForm.values.note !== (job.note || ''));
+
   const { reset: resetStatusForm } = statusForm;
   const { reset: resetUploadForm } = uploadForm;
 
@@ -182,6 +267,7 @@ export function StaffJobDetailPage() {
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
+      setStatusDrift(false);
       setStatusMessage('');
       setUploadMessage('');
     }
@@ -189,6 +275,15 @@ export function StaffJobDetailPage() {
 
   const handleStatusChange = (event) => {
     setStatusMessage('');
+    if (statusDrift && job) {
+      const target = event.target;
+      const name = target.name || target.id;
+      const nextStatus = name === 'status' ? target.value : statusForm.values.status;
+      const nextNote = name === 'note' ? target.value : statusForm.values.note;
+      if (nextStatus === job.status && nextNote === (job.note || '')) {
+        setStatusDrift(false);
+      }
+    }
     statusForm.handleChange(event);
   };
 
@@ -250,9 +345,11 @@ export function StaffJobDetailPage() {
           </div>
         </header>
 
-        {bookingError && (
+        {jobError && <AsyncState error={jobError} onRetry={reloadJob} />}
+
+        {(bookingError || incompleteBooking) && (
           <div className="staff-inline-error" role="alert">
-            <p>Không thể tải trạng thái booking: {bookingError.message}</p>
+            <p>Không thể tải trạng thái booking: {bookingError?.message || 'Dữ liệu chưa đầy đủ.'}</p>
             <button type="button" className="button button-outline" onClick={reloadBooking}>
               Thử lại
             </button>
@@ -328,7 +425,7 @@ export function StaffJobDetailPage() {
                     {...controlProps}
                     value={statusForm.values.status}
                     onChange={handleStatusChange}
-                    disabled={isStatusLocked || statusForm.submitting}
+                    disabled={statusDisabled}
                   >
                     <option value="" disabled hidden>
                       Chọn trạng thái
@@ -351,7 +448,7 @@ export function StaffJobDetailPage() {
                 inputProps={{
                   maxLength: 500,
                   rows: 3,
-                  disabled: isStatusLocked || statusForm.submitting,
+                  disabled: statusDisabled,
                 }}
               />
 
@@ -359,6 +456,36 @@ export function StaffJobDetailPage() {
                 <p id="job-status-lock-reason" className="field-hint">
                   {statusLockReason}
                 </p>
+              )}
+
+              {showStatusDrift && (
+                <div role="alert" className="staff-inline-error staff-recovery">
+                  <p>Dữ liệu công việc trên máy chủ đã thay đổi. Hãy đối chiếu với bản nháp trước khi lưu.</p>
+                  <p className="staff-recovery-note">
+                    Máy chủ đang lưu <strong>{getStatusLabel(JOB_STATUS, job.status)}</strong> ·{' '}
+                    {job.note || 'Không có ghi chú'}
+                  </p>
+                  <div className="staff-form-actions">
+                    <button
+                      type="button"
+                      className="button button-outline"
+                      onClick={applyServerStatus}
+                      disabled={statusDisabled}
+                    >
+                      Dùng dữ liệu máy chủ
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {pending?.kind === 'status' && (
+                <RecoveryNotice
+                  pending={pending}
+                  job={job}
+                  onCheck={recheck}
+                  onAccept={acceptReview}
+                  waiting={waiting}
+                />
               )}
 
               {statusForm.submitError && (
@@ -377,7 +504,7 @@ export function StaffJobDetailPage() {
                 <button
                   type="submit"
                   className="button button-dark"
-                  disabled={isStatusLocked || statusForm.submitting}
+                  disabled={statusDisabled}
                   aria-describedby={isStatusLocked ? 'job-status-lock-reason' : undefined}
                 >
                   {statusForm.submitting ? 'Đang lưu…' : 'Lưu cập nhật'}
@@ -405,7 +532,7 @@ export function StaffJobDetailPage() {
                       type="file"
                       accept="image/jpeg,image/png"
                       onChange={handleFileChange}
-                      disabled={isCancelled || uploadForm.submitting}
+                      disabled={uploadDisabled}
                     />
                   )}
                 </FormField>
@@ -414,6 +541,16 @@ export function StaffJobDetailPage() {
                   <p className="field-hint">
                     Không thể đăng thêm ảnh xem trước vì booking {job.bookingCode} đã bị hủy.
                   </p>
+                )}
+
+                {pending?.kind === 'upload' && (
+                  <RecoveryNotice
+                    pending={pending}
+                    job={job}
+                    onCheck={recheck}
+                    onAccept={acceptReview}
+                    waiting={waiting || photosLoading || Boolean(photosError)}
+                  />
                 )}
 
                 {uploadForm.submitError && (
@@ -429,7 +566,7 @@ export function StaffJobDetailPage() {
                 )}
 
                 <div className="staff-form-actions">
-                  <button type="submit" className="button button-dark" disabled={isCancelled || uploadForm.submitting}>
+                  <button type="submit" className="button button-dark" disabled={uploadDisabled}>
                     {uploadForm.submitting ? 'Đang tải ảnh…' : 'Tải ảnh lên'}
                   </button>
                 </div>
@@ -463,5 +600,46 @@ export function StaffJobDetailPage() {
         </div>
       </section>
     </Layout>
+  );
+}
+
+function RecoveryNotice({ pending, job, onCheck, onAccept, waiting }) {
+  if (pending.phase === 'checking') return <p role="status">Đang kiểm tra dữ liệu trên máy chủ…</p>;
+  const upload = pending.kind === 'upload';
+  const ready = pending.phase === 'review';
+  return (
+    <div role="alert" className="staff-inline-error staff-recovery">
+      {upload ? (
+        <p>
+          Chưa xác nhận ảnh đã tải lên. Hãy đối chiếu mã và nội dung ảnh trong thư viện {job.bookingCode} trước khi chọn
+          ảnh khác.
+        </p>
+      ) : ready ? (
+        <>
+          <p>
+            {pending.restored
+              ? 'Hãy đối chiếu lần lưu trước với dữ liệu hiện tại.'
+              : 'Bản nháp khác dữ liệu trên máy chủ.'}
+          </p>
+          <p className="staff-recovery-note">
+            Máy chủ đang lưu <strong>{getStatusLabel(JOB_STATUS, job.status)}</strong> ·{' '}
+            {job.note || 'Không có ghi chú'}
+          </p>
+        </>
+      ) : (
+        <p>Chưa xác minh được lần lưu trước. Hãy kiểm tra lại khi có kết nối.</p>
+      )}
+      {!upload && !pending.restored && <p>Tải lại hoặc rời trang sẽ làm mất bản nháp chưa lưu.</p>}
+      <div className="staff-form-actions">
+        <button type="button" className="button button-outline" onClick={onCheck} disabled={waiting}>
+          Kiểm tra lại
+        </button>
+        {ready && (
+          <button type="button" className="button button-outline" onClick={onAccept} disabled={waiting}>
+            {upload ? 'Đã đối chiếu, chọn ảnh mới' : pending.restored ? 'Đã đối chiếu' : 'Tiếp tục sửa bản nháp'}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
