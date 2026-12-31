@@ -86,7 +86,12 @@ function matchesBooking(booking, conversation) {
         typeof item.staff?.id === 'string' &&
         item.staff.id.trim() &&
         typeof item.staff.name === 'string' &&
-        item.staff.name.trim(),
+        item.staff.name.trim() &&
+        (item.kind !== 'shoot' ||
+          (typeof item.room?.id === 'string' &&
+            item.room.id.trim() &&
+            typeof item.room.name === 'string' &&
+            item.room.name.trim())),
     ) &&
     Number.isSafeInteger(booking.price) &&
     booking.price >= 0 &&

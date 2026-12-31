@@ -408,6 +408,8 @@ For PA4 S4, Hưng will seed `staff3` (Hà, `u-ha`, `ha@gradstudio.test`). After 
 
 ## Changes
 
+- 2026-12-31 — G6 Admin recovery. A partial booking response can omit the shoot room even when the server has saved it. Validate the shoot room ID and name before showing the booking as verified. Makeup may still have a null room. If the create response is incomplete, use the existing conversation and booking-list reads. The API response and retry rules are unchanged.
+
 - 2026-12-29 — G6 Admin review. Reloading the page can interrupt a create before the server finishes. Keep the pending check across reloads in the same tab for that Admin and conversation. A partial 201 or list entry must not display missing amounts as zero. Reconcile the complete booking using both reads. No API change.
 
 - 2026-12-29 — G6 Admin UI. A lost response can hide a committed booking. Before offering another create, compare the conversation's booking code with the booking list for that conversation. Recheck with GET only. The API and one-booking-per-thread rule are unchanged.
