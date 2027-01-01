@@ -3004,3 +3004,12 @@ Các tiêu đề dưới đây ghi ngày công việc. Phần sau P5-19 diễn r
 - **Checked** Fetch lại `origin/main` và kiểm trên worktree từ `ad3a17f7b389513e7123f9f7dab321e2606af189`. Trước sửa, ca thiếu phòng có một POST, không có GET đối soát, còn GET độc lập trả Phòng B. Sau sửa, trang gọi hai GET và hiện Phòng B. Chromium đạt 5/5, gồm makeup null, thiếu giờ và hai ca giữ POST trước/sau F5. Build client, lint và format client/server đạt. HTTP offline chạy riêng trên filesystem Linux đạt 43/43 theo lệnh mặc định. Diff `server/test` trống. Log, ảnh, lệnh và patch ở `ke-hoach-PA6/TV3-M2/retest-f6-room/`. Đã kiểm các liên kết W2/W3 theo SHA và mở HTML trong Chromium offline.
 - **Human decision** Chờ Kiệt review M2 và xác nhận mã booking chung cho P6-12. Chờ Hưng chốt SHA demo, CI và bàn giao job edit. Mục này để theo tên, chờ Kiệt phối hợp nếu cần cấp số.
 - **Commits** Bản sửa F6 và ghi chú contract ở `0431035`, trên nền `ad3a17f`. Brief và AI log đi cùng nhánh review `fix/pa6-tv3-booking-room-recovery`.
+
+### TV3 · 01/01/2027 · Hoàn thiện nháp 25 hàng P6-22
+
+- **Tool** Codex, Git, GitHub API, Google Drive, pdftotext và Node.js.
+- **Request** [Prompt P6-22](brief.md#tv3-pa6-p622-full-review) yêu cầu hoàn thiện bản nháp tự chấm local để Hưng và Kiệt review, đối chiếu theo SHA demo và kiểm 25 hàng.
+- **Changed** Cập nhật nháp trong `ke-hoach-PA6/TV3-M2/P6-22-ban-nhap-TV3.md` đủ 11 hàng Build, 14 hàng Workflow, phần đóng góp, hai giới hạn demo và bảng minh chứng mở offline. Đã đối chiếu bản P6-18 gốc của Kiệt và giữ ba ghi chú về prompt `242a72f`, review COMMENTED và TAP R9.
+- **Rejected** Lượt P6-12 và P6-20 13/13 giữ tại `ad3a17f`. File log sạch của `cd0d7c3` và bộ ảnh/log `Phase-6.22/` chưa thấy trong workspace hoặc Drive. F2 và F11 đề xuất nửa điểm đến khi Hưng bổ sung minh chứng theo vai và sau F5.
+- **Checked** GitHub xác nhận CI push 52974222015 trên `cd0d7c36799ce0eb41f85b234a49816f1d5f9364` có 7/7 job xanh. Luồng #99 chưa có phản hồi P6-19 từ Kiệt. Đã so 25 ID và điểm tối đa với mẫu, kiểm 52 liên kết và đối chiếu tổng 55,5/60 Build + 40/40 Workflow = 95,5/100. Hưng đã duyệt 22 điểm W1/W4, 18 điểm W2/W3 còn là đề xuất. Không chạy lại ứng dụng ở lượt soát hồ sơ.
+- **Commits** Nháp review ở `docs/pa6/P6-22-ban-nhap-TV3.md` trên nhánh `docs/pa6-p6-22-review`. Bản trong repo kèm vị trí tìm minh chứng local và link GitHub. Nhựt yêu cầu push, mở PR và mời Hưng, Kiệt review.

@@ -19836,3 +19836,27 @@ tiep tuc
 ```text
 push, tạo PR, mô tả PR, yêu cầu thành viên review, comment tin nhắn nhờ 2 thành viên làm các việc còn chờ $humanizer:humanizer
 ```
+
+<a id="tv3-pa6-p622-full-review"></a>
+
+## PA#6 · 01/01/2027 · Nhựt · Hoàn thiện bản nháp P6-22
+
+```text
+Mình là Nhựt (TV3). Tiếp tục P6-22 của GradStudio PA6. Hoàn thiện bản nháp tự chấm để Hưng và Kiệt review trước khi chốt điểm.
+
+Đọc AGENTS.md, mẫu tự chấm PA6 và hồ sơ trong ../ke-hoach-PA6/TV3-M2/, nhất là P6-22-ban-nhap-TV3.md, P6-19-workflow-evidence.md và phần bàn giao của Hưng, Kiệt. Nếu có bàn giao mới, đối chiếu trước khi cập nhật trạng thái.
+
+1. Dùng SHA demo Hưng đã chốt là cd0d7c36799ce0eb41f85b234a49816f1d5f9364, với CI push 7/7 tại https://github.com/LqHung06/GradStudio/actions/runs/52974222015. Ghi SHA riêng cho từng lượt kiểm. P6-12 trên GS-1024 và log P6-20 đạt 13/13 trước đó thuộc ad3a17f. Nếu tìm thấy log P6-20 mới, kiểm SHA rồi mới dùng làm bằng chứng cho bản demo.
+
+2. Rà đủ 25 hàng F1–F11 và W1.1–W4.3 theo mẫu chính thức. Mỗi hàng ghi điểm tối đa, điểm đề xuất, minh chứng và phần còn chờ. Ghép 8 hàng W1/W4 của P6-18 mà Hưng đã duyệt, giữ đủ ba ghi chú minh bạch. Với 5 hàng P6-19 đã gửi Kiệt, kiểm phản hồi ở PR #99 và ghi đúng trạng thái review. Nếu chưa có phản hồi, để mức điểm là đề xuất. Kiểm lại tổng Build /60, Workflow /40 và tổng /100.
+
+3. Ghi hai giới hạn còn lại của SHA demo. Khi mất mạng, đăng xuất chỉ bảo đảm xóa phiên cục bộ trên các tab và nháp Staff chỉ giữ trong trang. Hai lượt ghi hợp lệ đồng thời dùng last-write-wins, nên khi demo dùng một cửa sổ cho mỗi tác vụ. Ghi ca 201 thiếu phòng chụp ở kết quả F6 đã sửa qua #99.
+
+4. Rà các liên kết trong bản nháp và chỉ rõ minh chứng nào cần mở offline. Nếu thiếu tệp hoặc xác nhận, ghi tên tài liệu, hàng rubric bị ảnh hưởng và người cần bổ sung. Tiếp tục các hàng đủ dữ liệu.
+
+Cập nhật bản nháp trong workspace và ghi brief, AI-LOG theo quy định repo. Phạm vi lượt này là hồ sơ local. Xuất PDF chính thức, commit, push hoặc đăng GitHub cần mình duyệt riêng. Cuối lượt báo ngắn bản nháp nằm ở đâu, điểm nào đã được duyệt và còn chờ ai.
+```
+
+```text
+push len va tao PR yeu cau review $humanizer:humanizer
+```
